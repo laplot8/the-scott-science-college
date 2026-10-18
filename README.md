@@ -77,23 +77,24 @@ Roles are WebsiteAdmin/WebsiteEditor. Confidential inquiry, recruitment and supp
 
 Run from the repository root:
 
-| Command                                | Purpose                                          |
-| -------------------------------------- | ------------------------------------------------ |
-| `pnpm typecheck`                       | Generate route types and check strict TypeScript |
-| `pnpm lint`                            | ESLint with zero warnings                        |
-| `pnpm format:check`                    | Prettier                                         |
-| `pnpm test`                            | Unit and component contracts                     |
-| `pnpm test:integration`                | Isolated MongoDB integration contracts           |
-| `pnpm test:e2e`                        | Foundation browser flows                         |
-| `pnpm test:contact-programs`           | Contact and program workflows                    |
-| `pnpm test:program-admissions`         | Program and admissions restrictions              |
-| `pnpm test:engineering`                | Cross-browser navigation/editor regressions      |
-| `pnpm test:shared-review`              | Shared component acceptance                      |
-| `pnpm test:quality`                    | Production route/SEO/accessibility checks        |
-| `pnpm build`                           | Production build verification only               |
-| `pnpm check:ci`                        | Local workflow policy checks                     |
-| `node scripts/check-public-assets.mjs` | Approved-media hashes/allowlist                  |
-| `node scripts/audit-repository.mjs`    | Source file and sensitive-path audit             |
+| Command                                | Purpose                                                        |
+| -------------------------------------- | -------------------------------------------------------------- |
+| `pnpm typecheck`                       | Generate route types and check strict TypeScript               |
+| `pnpm lint`                            | ESLint with zero warnings                                      |
+| `pnpm format:check`                    | Prettier                                                       |
+| `pnpm test`                            | Unit and component contracts                                   |
+| `pnpm test:integration`                | Isolated MongoDB integration contracts                         |
+| `pnpm test:e2e`                        | Foundation browser flows                                       |
+| `pnpm test:contact-programs`           | Contact and program workflows                                  |
+| `pnpm test:program-admissions`         | Program and admissions restrictions                            |
+| `pnpm test:engineering`                | Cross-browser navigation/editor regressions                    |
+| `pnpm test:shared-review`              | Shared component acceptance                                    |
+| `pnpm test:quality`                    | Production route/SEO/accessibility checks                      |
+| `pnpm test:repository`                 | 404 recovery across browsers against the running local preview |
+| `pnpm build`                           | Production build verification only                             |
+| `pnpm check:ci`                        | Local workflow policy checks                                   |
+| `node scripts/check-public-assets.mjs` | Approved-media hashes/allowlist                                |
+| `node scripts/audit-repository.mjs`    | Source file and sensitive-path audit                           |
 
 Install browser runtimes with `pnpm --filter @scott/web exec playwright install --with-deps chromium firefox webkit` where supported. Windows Chromium tests use installed Edge. MongoDB/Mailpit are needed for service-backed suites; tests use separate synthetic databases. Run suites sequentially where they share test ports/build output. See [CI operations](docs/CI_OPERATIONS.md).
 

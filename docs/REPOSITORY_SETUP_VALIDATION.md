@@ -53,7 +53,9 @@ The isolated production server on4600 returned health200, missing top-level rout
 
 ## GitHub validation status
 
-The private containers and owner/privacy/default-branch metadata are verified. Source commit/push, permanent-branch verification, supported protection requests and hosted CI inspection are recorded below as they complete. Local success does not claim hosted success.
+The baseline `d92c073` was committed after the source/hash/secret review and pushed successfully to `main` and `develop` in both private repositories. No force push, remote replacement or reconstructed history was used. Both accounts’ `main` protection requests were rejected with HTTP403: their plans require GitHub Pro for this private-repository feature. Protection is **not active**; both repositories remain private. The maintenance guide records manual review/CI expectations and the plan limitation.
+
+The workflow is active, validation only, and now supports an explicit `workflow_dispatch` trigger. Hosted run results are inspected separately below; local success does not claim hosted success. No Pages, deployment or production secret was added. The initial snapshot contains 569 reviewed files; the brief’s legacy repeated-CR line endings were normalized without changing its requirement text so `git diff --cached --check` passes.
 
 ## Changed implementation and configuration
 

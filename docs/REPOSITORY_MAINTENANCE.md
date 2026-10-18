@@ -10,6 +10,8 @@ Both copies start with the same genuine initial source commit. `main` is the rev
 
 Branch protection availability depends on the personal account plan. Configure required pull requests and successful checks where GitHub supports them; a rejected API request or unenforced rule is a documented limitation, not an active safeguard. See [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
+18 October2026 actual setup: GitHub rejected `main` protection for both personal repositories with HTTP403 and “Upgrade to GitHub Pro or make this repository public to enable this feature.” Both remain private; protection is **not active**. Follow the documented review/CI workflow manually until the owners enable a supported plan. No visibility change or plan purchase was made.
+
 ## Safe source boundary
 
 `node scripts/audit-repository.mjs` checks candidate/staged filenames, sizes, private keys and credential-bearing URLs. `--snapshot` additionally copies the proposed files into an ignored local snapshot for independent secret scanning. Run Gitleaks with its default rules and redacted reporting against that snapshot and, after committing, the Git history. These automated checks complement manual review of fixtures, documentation and asset provenance.

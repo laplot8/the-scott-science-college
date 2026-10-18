@@ -17,6 +17,7 @@
     "audit:links": "pnpm --filter @scott/web exec playwright test --config playwright.quality.config.ts --project chromium --grep internal",
     "audit:dependencies": "node scripts/audit-dependencies.mjs",
     "test:quality": "pnpm --filter @scott/web exec playwright test --config playwright.quality.config.ts",
+    "test:repository": "pnpm --filter @scott/web exec playwright test --config playwright.repository.config.ts",
     "test:redesign": "pnpm --filter @scott/web exec playwright test --config playwright.redesign.config.ts",
     "test:redesign-workflows": "node scripts/run-redesign-workflows.mjs",
     "verify:workflows": "node scripts/verify-workflows.mjs",
