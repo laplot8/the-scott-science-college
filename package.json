@@ -1,0 +1,48 @@
+{
+  "name": "scott-college",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.18.0 <25",
+    "pnpm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @scott/web dev",
+    "build": "pnpm --filter @scott/web build",
+    "start": "pnpm --filter @scott/web start",
+    "typecheck": "pnpm --filter @scott/web typecheck",
+    "db:check": "pnpm --filter @scott/web db:check",
+    "healthcheck": "node scripts/healthcheck.mjs",
+    "audit:links": "pnpm --filter @scott/web exec playwright test --config playwright.quality.config.ts --project chromium --grep internal",
+    "audit:dependencies": "node scripts/audit-dependencies.mjs",
+    "test:quality": "pnpm --filter @scott/web exec playwright test --config playwright.quality.config.ts",
+    "test:redesign": "pnpm --filter @scott/web exec playwright test --config playwright.redesign.config.ts",
+    "test:redesign-workflows": "node scripts/run-redesign-workflows.mjs",
+    "verify:workflows": "node scripts/verify-workflows.mjs",
+    "test:resilience": "pnpm --filter @scott/web exec node --conditions=react-server --import tsx scripts/verify-resilience.ts",
+    "lint": "pnpm --filter @scott/web lint",
+    "test": "pnpm --filter @scott/web test",
+    "test:integration": "pnpm --filter @scott/web test:integration",
+    "test:e2e": "pnpm --filter @scott/web test:e2e",
+    "test:news": "pnpm --filter @scott/web test:news",
+    "test:media": "pnpm --filter @scott/web test:media",
+    "test:contact-programs": "pnpm --filter @scott/web test:contact-programs",
+    "test:program-admissions": "pnpm --filter @scott/web test:program-admissions",
+    "test:intake": "pnpm --filter @scott/web test:intake",
+    "test:directory": "pnpm --filter @scott/web test:directory",
+    "test:website": "pnpm --filter @scott/web test:website",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "setup:local": "node scripts/setup-local.mjs",
+    "seed": "pnpm --filter @scott/web seed",
+    "editor:create": "pnpm --filter @scott/web editor:create",
+    "email:test": "pnpm --filter @scott/web email:test",
+    "test:engineering": "pnpm --filter @scott/web exec playwright test --config playwright.engineering.config.ts",
+    "test:shared-review": "pnpm --filter @scott/web exec playwright test --config playwright.shared-review.config.ts",
+    "check:ci": "node scripts/validate-ci.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.9.10"
+  }
+}

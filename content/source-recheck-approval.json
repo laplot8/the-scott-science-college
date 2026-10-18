@@ -1,0 +1,35 @@
+{
+  "recordedOn": "2026-10-15",
+  "authority": "Direct project-owner request to compare all official-site data, use relevant missing images, and simplify programs.",
+  "reuseConsent": "Existing college project reuse and identifiable-photo/name consent are retained.",
+  "sourcePagesEvidence": "docs/evidence/source-recheck/pages.json",
+  "approvedMedia": [
+    {
+      "id": "6ad107103682e8524d6c7583",
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/img/119065840_196696068514751_6033381471094129153_n.jpg",
+      "filename": "scott-0083cf9ad3df38eb.webp",
+      "width": 1280,
+      "height": 854,
+      "sha256": "9255a904290461137adbd9e4ea0885448b68eaa24f0c8ffea570f6467d025028",
+      "approved": true,
+      "purpose": "Branded promotional artwork only; not a campus photograph or an admission-open announcement."
+    },
+    {
+      "id": "6ad107103682e8524d6c7584",
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/img/banner_1.jpeg",
+      "filename": "scott-a759bb50a4bdbcde.webp",
+      "width": 1280,
+      "height": 720,
+      "sha256": "435d3cbd930bf41962d46a6fa32793dc3ad1ea6d363d8c933856e53419558b88",
+      "approved": true,
+      "gallerySlug": "scott-source-community-group"
+    }
+  ],
+  "programSource": "https://scott.edu.pk/index/courses",
+  "limits": [
+    "No stock/template photograph is represented as a Scott campus photograph.",
+    "No event dates or participant names are inferred from the newly reused community photo.",
+    "The source promotional artwork makes no current intake claim.",
+    "The public program listing contains short notes; internal editorial data is retained."
+  ]
+}

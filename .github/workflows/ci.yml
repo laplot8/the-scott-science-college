@@ -1,0 +1,154 @@
+name: Website checks
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+permissions:
+  contents: read
+concurrency:
+  group: website-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ['127.0.0.1:27018:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.31.5
+        ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan Git history for secrets
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/gitleaks" git . --redact --no-banner
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.18.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/audit-repository.mjs
+      - run: node scripts/check-public-assets.mjs
+      - run: pnpm setup:local
+      - run: pnpm seed
+      - run: pnpm db:check
+      - run: pnpm audit:dependencies
+        env:
+          SCOTT_DEPENDENCY_EVIDENCE_DIR: docs/evidence/engineering-02
+      - run: pnpm check:ci
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm build
+      - run: node scripts/check-standalone-image-runtime.mjs
+      - name: Retain dependency and CI policy evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: website-core-${{ github.run_id }}
+          path: |
+            docs/evidence/engineering-02/dependency-audit.json
+            docs/evidence/engineering-02/ci-validation.json
+          retention-days: 7
+          if-no-files-found: warn
+  browser:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [editorial, submissions, shared, production]
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ['127.0.0.1:27018:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.31.5
+        ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+    env:
+      SCOTT_WORKFLOW_OUTPUT: docs/evidence/engineering-02/workflows
+      SCOTT_SHARED_EVIDENCE_DIR: ../../docs/evidence/engineering-02/shared
+      SCOTT_QUALITY_EVIDENCE_DIR: ../../docs/evidence/engineering-02/quality
+      SCOTT_PRIVATE_PRODUCTION_EVIDENCE_DIR: ../../docs/evidence/engineering-02/private-production
+      SCOTT_RELEASE_MATRIX: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.18.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:local
+      - run: pnpm --filter @scott/web exec playwright install --with-deps chromium firefox webkit
+      - name: Editorial workflows
+        if: matrix.suite == 'editorial'
+        run: pnpm test:redesign-workflows
+        env:
+          SCOTT_REDESIGN_WORKFLOWS: news,media,directory,website
+      - name: Submission workflows
+        if: matrix.suite == 'submissions'
+        run: pnpm test:redesign-workflows
+        env:
+          SCOTT_REDESIGN_WORKFLOWS: contact,admissions,intake,private
+      - name: Shared component and foundation acceptance
+        if: matrix.suite == 'shared'
+        run: pnpm test:shared-review
+      - name: Cross-browser engineering regressions
+        if: matrix.suite == 'shared'
+        run: pnpm test:engineering
+      - name: Build production fixtures after all development servers
+        if: matrix.suite == 'production'
+        run: pnpm build
+      - name: Native standalone image runtime
+        if: matrix.suite == 'production'
+        run: node scripts/check-standalone-image-runtime.mjs
+      - name: Production confidential boundaries
+        if: matrix.suite == 'production'
+        run: pnpm --filter @scott/web exec playwright test --config playwright.private-production.config.ts
+      - name: Warm image cache respects withdrawn consent
+        if: matrix.suite == 'production'
+        working-directory: apps/web
+        run: node --conditions=react-server --import tsx scripts/verify-image-approval.ts
+      - name: HTTPS metadata, links and accessibility
+        if: matrix.suite == 'production'
+        run: pnpm test:quality
+      - name: Retain public synthetic quality evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: website-quality-${{ matrix.suite }}-${{ github.run_id }}
+          path: |
+            docs/evidence/engineering-02/quality/*-pages.json
+            docs/evidence/engineering-02/quality/*-crawler.json
+            docs/evidence/engineering-02/quality/quality-results.json
+            docs/evidence/engineering-02/quality/*.png
+            docs/evidence/engineering-02/public/*.png
+            docs/evidence/master-03/security/image-approval-after.json
+          retention-days: 7
+          if-no-files-found: warn

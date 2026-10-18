@@ -1,0 +1,25 @@
+# Prompt 17 — private recruitment applications
+
+Validated locally on 15 October 2026. The user directly authorized 17 and 18 together; 17 was implemented and validated before starting 18 in the same existing application.
+
+Approved active vacancy details now include relevant qualifications/experience, name, validated email/phone, optional message, explicit consent and a private PDF/DOCX resume form. Unknown, unpublished, closed and expired roles retain actual 404s. The server checks the live vacancy gate before accepting a new application; a retry of an existing accepted payload returns its original receipt. UTC instants govern closing and the UI explains Pakistan time. Existing metadata, breadcrumbs and deep links remain.
+
+MongoDB stores resume bytes outside public media and excludes personal fields/files from ordinary queries. The recruitment API and `/studio/recruitment` require an explicit live `recruitmentAccess` capability, even for Admins. Details and downloads are audited; disabled/revoked accounts lose access on the next request. Downloads use attachment/no-store/nosniff/sandbox headers and a fixed safe filename. CVs are never emailed or exposed as public static URLs. New indexes are additive through the existing seed command.
+
+Payload-bound idempotency and unique indexes cover concurrent retries. Persistence precedes acknowledgment. An atomic expiring lease and durable pending status permit SMTP retry with `email:retry`; SMTP is at-least-once and can duplicate after a crash. Honeypot, bounded multipart streaming, strict Zod validation, origin checking and durable rate controls apply. Files have a 3 MB limit; PDFs require header/catalog/end markers and reject known active/encrypted features. DOCX requires a bounded valid OOXML ZIP, CRC/local-central checks and an allowlist excluding macros, external relationships and embedded executable objects. These structural checks are not a malware guarantee.
+
+The antivirus adapter implements [ClamAV INSTREAM](https://docs.clamav.net/manual/Usage/ClamdProtocol.html). Outside loopback development, uploads fail closed without a clean scanner response. Local development explicitly labels its structural-only fallback and is for synthetic applications. Protocol fixtures tested clean/detection/error replies; an actual production antivirus engine/signature service was not installed or certified here. No real vacancy or institutional policy was approved. JobPosting markup remains withheld because approved structured employer/address data is absent; no schema is fabricated.
+
+## Actual commands and results
+
+- `pnpm test`: 36 passed at the first checkpoint. After adding scanner tests, `pnpm exec vitest run tests/unit/private-scanner.test.ts tests/unit/private-uploads.test.ts`: 4 passed (2 upload tests already in the 36; final complete unit run is recorded in the batch report).
+- `pnpm test:integration`: 39 passed, including 2 new recruitment concurrency/privacy/SMTP failure-and-retry cases.
+- `pnpm exec playwright test --config playwright.private.config.ts recruitment.spec.ts`: 3 passed. Real browser → MongoDB → Mailpit acknowledgment; private CV denial/download, live revocation/auditing, unknown/closed roles, malformed/spoofed/oversized files, validation/origin rejection.
+- `pnpm exec playwright test --config playwright.directory.config.ts`: 5 passed after updating the former no-upload assertion to the newly authorized application form.
+- `pnpm typecheck`, final `pnpm lint`, final `pnpm build`: passed.
+- Initial browser run caught a 422 rather than 413 for an oversized file; fixed and regression passed. The initial build caught a test-fixture type error; fixture typing corrected and final build passed. A restricted-page Link lint issue was corrected before the final lint pass.
+- No automated WCAG A/AA-tag violations in the tested vacancy form; no horizontal overflow at 360/390/768/1024/1440. This is not formal accessibility certification.
+
+Screenshots: [360](evidence/phase-17/application-360.png), [390](evidence/phase-17/application-390.png), [768](evidence/phase-17/application-768.png), [1024](evidence/phase-17/application-1024.png), [1440](evidence/phase-17/application-1440.png), [private desk](evidence/phase-17/recruitment-desk.png). All populated content is labelled synthetic and lives in retained isolated test databases; fixture accounts are disabled by teardown. The 390 capture was visually inspected. The final batch rerun may refresh these captures.
+
+The attempted promotion of already installed sharp to a direct dependency failed because offline registry metadata was missing. No dependency was added and no package security policy was bypassed. The implemented workflow uses built-in bounded ZIP parsing; Prompt 18 will use built-in PNG processing. No deployment or external inbox delivery occurred. MongoDB/Mailpit remain running for the authorized Prompt 18 validation; all existing data is preserved. The exact combined source inventory and final service state are recorded in the 17/18 batch report.

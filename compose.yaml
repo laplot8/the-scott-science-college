@@ -1,0 +1,47 @@
+services:
+  mongo:
+    image: mongo:8.0
+    ports: ['127.0.0.1:27018:27017']
+    volumes: ['mongo-data:/data/db']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.31.5
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+    volumes: ['mailpit-data:/data']
+    environment:
+      MP_DATABASE: /data/mailpit.db
+  web:
+    profiles: ['app']
+    build: .
+    ports: ['127.0.0.1:3000:3000']
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    env_file: apps/web/.env.local
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/scott_local
+      SMTP_HOST: mailpit
+      MEDIA_ROOT: /app/apps/web/.local/media
+    volumes: ['development-media:/app/apps/web/.local/media']
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+volumes:
+  mongo-data:
+  mailpit-data:
+  development-media:

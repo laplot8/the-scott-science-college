@@ -1,0 +1,24 @@
+{
+  "recordedOn": "2026-10-15",
+  "policy": "Code-native neutral website artwork; does not replace the official college logo or imply approval of institutional branding. Existing legacy source manifest remains unchanged.",
+  "assets": [
+    {
+      "filename": "apps/web/src/app/icon.svg",
+      "sourceUrl": null,
+      "source": "Created as repository SVG geometry",
+      "width": 64,
+      "height": 64,
+      "rightsStatus": "project-authored",
+      "institutionalBrandApproval": "pending"
+    },
+    {
+      "filename": "apps/web/src/app/apple-icon.tsx",
+      "sourceUrl": null,
+      "source": "Created as repository ImageResponse geometry",
+      "width": 180,
+      "height": 180,
+      "rightsStatus": "project-authored",
+      "institutionalBrandApproval": "pending"
+    }
+  ]
+}

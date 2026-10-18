@@ -1,0 +1,60 @@
+# Legacy Asset Register
+
+Prompt 08 update, 15 October 2026: source Gallery remains a review reference. No real legacy file has been imported or approved. Its repeated files and asd/WC/supports1 labels must be corrected only with college evidence, event dates when known and applicable person consent. The implemented Gallery deduplicates approved files by SHA-256 and rejects non-descriptive labels. Approved originals will be stored outside public/ at apps/web/.local/media with AssetRecord rights/consent/source/credit evidence and served through /api/media/[id]. Acceptance screenshots use code-generated geometric PNGs in isolated test databases; those fixtures are not college assets.
+
+Audited 14 October 2026. See [source manifest](../content/source-manifest.json) and browser evidence in `docs/evidence/`. URLs were observed in image elements or gallery links. Natural dimensions are recorded only when loaded; null means **not verified**. Initial DOM captures can precede image and gallery loading. No images have been downloaded or published: reuse rights and identifiable-person consent require college approval. Logos must remain original and undistorted.
+
+After permission: fetch originals at a sensible rate, verify MIME and dimensions, compute SHA-256 over bytes to deduplicate, retain raw files, and record any derivative separately. Suggested names below are deterministic source-URL identifiers, not content hashes.
+
+| ID        | Source                                                                                                       | Suggested filename                | Dimensions   | Rights / consent            |
+| --------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- | ------------ | --------------------------- |
+| legacy-1  | [Original](https://scott.edu.pk/uploads/Scott-logo.jpeg)                                                     | college-logo-052f00b7da05.jpeg    | 376 × 504    | pending / needsVerification |
+| legacy-2  | [Original](https://scott.edu.pk/assets/frontend/img/about1.jpg)                                              | legacy-image-c9d055eadd6a.jpg     | 370 × 332    | pending / needsVerification |
+| legacy-3  | [Original](https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-05-at-11.47.18-PM-1.jpeg)         | legacy-portrait-64e5aea6be60.jpeg | 526 × 596    | pending / needsVerification |
+| legacy-4  | [Original](https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-06-at-12.30.00-AM-1-768x794.jpeg) | legacy-portrait-0f19bc795fa4.jpeg | not verified | pending / needsVerification |
+| legacy-5  | [Original](https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-06-at-12.39.49-AM-2-768x810.jpeg) | legacy-portrait-d95ad7a6fa88.jpeg | not verified | pending / needsVerification |
+| legacy-6  | [Original](https://scott.edu.pk/assets/frontend/img/Capture.jpg)                                             | legacy-image-d86b7622f319.jpg     | not verified | pending / needsVerification |
+| legacy-7  | [Original](https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-07-at-5.32.43-PM-1.jpeg)          | legacy-portrait-be192add57a0.jpeg | not verified | pending / needsVerification |
+| legacy-8  | [Original](https://scott.edu.pk/assets/frontend/img/Asad-pic-269x300.png)                                    | legacy-image-c3deabe6bc92.png     | not verified | pending / needsVerification |
+| legacy-9  | [Original](https://scott.edu.pk/uploads/Scott-logo-removebg-preview.png)                                     | college-logo-2beaa8431d2c.png     | 376 × 504    | pending / needsVerification |
+| legacy-10 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_1.jpeg)                                            | legacy-gallery-5b959edbf101.jpeg  | 1280 × 720   | pending / needsVerification |
+| legacy-11 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_2.jpeg)                                            | legacy-gallery-f1c1eec19cde.jpeg  | 1280 × 720   | pending / needsVerification |
+| legacy-12 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_3.jpeg)                                            | legacy-gallery-711ac5dd2c5c.jpeg  | 1332 × 624   | pending / needsVerification |
+| legacy-13 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_4.jpeg)                                            | legacy-gallery-4d3e1633c4a6.jpeg  | 1280 × 720   | pending / needsVerification |
+| legacy-14 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_5.jpeg)                                            | legacy-gallery-997a5b57b20c.jpeg  | 1280 × 720   | pending / needsVerification |
+| legacy-15 | [Original](https://scott.edu.pk/assets/frontend/img/thumb_6.jpeg)                                            | legacy-gallery-d4b862f45c2e.jpeg  | 1280 × 720   | pending / needsVerification |
+| legacy-16 | [Original](https://scott.edu.pk/assets/frontend/img/location.png)                                            | legacy-image-b815c66a5564.png     | not verified | pending / needsVerification |
+| legacy-17 | [Original](https://scott.edu.pk/assets/frontend/img/mail.png)                                                | legacy-image-b192715600e9.png     | not verified | pending / needsVerification |
+| legacy-18 | [Original](https://scott.edu.pk/assets/frontend/img/call.png)                                                | legacy-image-f28e5a73fbf3.png     | not verified | pending / needsVerification |
+| legacy-19 | [Original](https://scott.edu.pk/assets/frontend/img/course_1.png)                                            | legacy-image-c96bb5fc1ca8.png     | 800 × 600    | pending / needsVerification |
+| legacy-20 | [Original](https://scott.edu.pk/assets/frontend/img/course_2.png)                                            | legacy-image-93bc7382a2c3.png     | 500 × 333    | pending / needsVerification |
+| legacy-21 | [Original](https://scott.edu.pk/assets/frontend/img/course_3.png)                                            | legacy-image-71d8db939918.png     | 1280 × 720   | pending / needsVerification |
+| legacy-22 | [Original](https://scott.edu.pk/uploads/teacher_image/3.jpg)                                                 | legacy-image-b61c68bb117c.jpg     | not verified | pending / needsVerification |
+| legacy-23 | [Original](https://scott.edu.pk/uploads/teacher_image/6.jpg)                                                 | legacy-image-ca50579fde1c.jpg     | not verified | pending / needsVerification |
+| legacy-24 | [Original](https://scott.edu.pk/uploads/teacher_image/8.jpg)                                                 | legacy-image-4e2f0b027e83.jpg     | not verified | pending / needsVerification |
+| legacy-25 | [Original](https://scott.edu.pk/uploads/teacher_image/9.jpg)                                                 | legacy-image-342122120bfa.jpg     | not verified | pending / needsVerification |
+| legacy-26 | [Original](https://scott.edu.pk/uploads/teacher_image/12.jpg)                                                | legacy-image-8c651adf00d4.jpg     | not verified | pending / needsVerification |
+| legacy-27 | [Original](https://scott.edu.pk/uploads/teacher_image/14.jpg)                                                | legacy-image-948273e2b032.jpg     | not verified | pending / needsVerification |
+| legacy-28 | [Original](https://scott.edu.pk/uploads/user.jpg)                                                            | legacy-image-9ad5d3f0ba27.jpg     | not verified | pending / needsVerification |
+| legacy-29 | [Original](https://scott.edu.pk/uploads/teacher_image/35.jpg)                                                | legacy-image-5b5efb71dc6c.jpg     | not verified | pending / needsVerification |
+| legacy-30 | [Original](https://scott.edu.pk/uploads/teacher_image/36.jpg)                                                | legacy-image-cedef5ee6e8c.jpg     | not verified | pending / needsVerification |
+| legacy-31 | [Original](https://scott.edu.pk/uploads/gallery/77305542ac33ea0d60c064c29f9dfc25.jpeg)                       | legacy-gallery-f36cc1796b13.jpeg  | not verified | pending / needsVerification |
+| legacy-32 | [Original](https://scott.edu.pk/uploads/gallery/d5ba72743772f0ac7a486654e99e65a9.jpeg)                       | legacy-gallery-9f68ce6e69ac.jpeg  | not verified | pending / needsVerification |
+| legacy-33 | [Original](https://scott.edu.pk/uploads/gallery/b5a2dc2385ec45a96caa4b0ad3e9a2d4.jpeg)                       | legacy-gallery-393415ace8c5.jpeg  | not verified | pending / needsVerification |
+| legacy-34 | [Original](https://scott.edu.pk/assets/frontend/img/banner_2.jpg)                                            | legacy-image-eb591869d084.jpg     | not verified | pending / needsVerification |
+| legacy-35 | [Original](https://scott.edu.pk/assets/frontend/img/inner-banner.png)                                        | legacy-image-6a41e859216f.png     | not verified | pending / needsVerification |
+| legacy-36 | [Original](https://scott.edu.pk/assets/frontend/img/119065840_196696068514751_6033381471094129153_n.jpg)     | legacy-image-0083cf9ad3df.jpg     | not verified | pending / needsVerification |
+| legacy-37 | [Original](https://scott.edu.pk/assets/frontend/img/banner_1.jpeg)                                           | legacy-image-a759bb50a4bd.jpeg    | not verified | pending / needsVerification |
+| legacy-38 | [Original](https://scott.edu.pk/assets/frontend/img/course_4.png)                                            | legacy-image-a55b5ebb37f7.png     | 2121 × 1414  | pending / needsVerification |
+| legacy-39 | [Original](https://scott.edu.pk/assets/frontend/img/course_5.png)                                            | legacy-image-c31e53c2317b.png     | 1400 × 788   | pending / needsVerification |
+| legacy-40 | [Original](https://scott.edu.pk/uploads/gallery/3a85d28d53955c8e19a04a94daf81278.jpeg)                       | legacy-gallery-2865d7d9b3ca.jpeg  | not verified | pending / needsVerification |
+| legacy-41 | [Original](https://scott.edu.pk/uploads/gallery/71d76cc0aaa5e95957f03e85614f6515.jpeg)                       | legacy-gallery-29e8f03d468a.jpeg  | not verified | pending / needsVerification |
+| legacy-42 | [Original](https://scott.edu.pk/uploads/gallery/7c5893df878948390ebcda3ce2801a58.jpeg)                       | legacy-gallery-4584ce33ac4b.jpeg  | not verified | pending / needsVerification |
+| legacy-43 | [Original](https://scott.edu.pk/uploads/gallery/ea50f6fd88fc7a95e544fd7cc497d7de.jpeg)                       | legacy-gallery-77d6b9335f05.jpeg  | not verified | pending / needsVerification |
+| legacy-44 | [Original](https://scott.edu.pk/uploads/gallery/3dde10d4c61654a9cae6300fc295f942.jpeg)                       | legacy-gallery-7a697a6644c3.jpeg  | not verified | pending / needsVerification |
+| legacy-45 | [Original](https://scott.edu.pk/uploads/gallery/3cfc0a3b6836b6f98191cc89d0a478c8.jpeg)                       | legacy-gallery-4efcbfdceed1.jpeg  | not verified | pending / needsVerification |
+| legacy-46 | [Original](https://scott.edu.pk/uploads/gallery/92424f22085718e991a8063bad4e645c.jpeg)                       | legacy-gallery-afcbce00690c.jpeg  | not verified | pending / needsVerification |
+
+Pending requests: official logo originals, campus photographs, faculty portrait consent, gallery event captions/dates, student-photo consent, and written reuse authorization. Footer thumbnails labelled news are not evidence of news articles.
+
+15 October 2026 Faculty recheck: `source-manifest.json.latestFacultyAudit` records unique source portrait URLs and observed natural dimensions for the 23 unverified profile references. Repeated user.jpg is a source placeholder; teacher_image/8.jpg reported zero natural dimensions. No source portrait bytes were imported or publicly reused. Source-page screenshots are audit evidence, not approval. The working directory's profile-image workflow requires both approved asset permissions and a separate Admin-confirmed portrait use on the profile.

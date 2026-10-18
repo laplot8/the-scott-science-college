@@ -1,0 +1,16 @@
+# Prompt 19 — FAQ checkpoint
+
+15 October 2026. The user explicitly authorized 19–22 in order; stop before 23. FAQ is implemented in the same app and validated before Privacy work.
+
+`/faq` now SSR-reads approved, genuine, released, unexpired MongoDB FAQ records. Five categories, literal bounded search, GET URL state, no-results/empty/error/loading paths, keyboard-native details/summary, question anchors with server-open deep links and relevant approved internal links work without JavaScript for core content. Home's FAQ preview uses the same approved records; no invented scholarship, facility, affiliation or eligibility answer was seeded. Search/filter URLs canonicalize to `/faq` and are noindex. FAQ rich-result/schema eligibility is not asserted; [Google's official guidance](https://developers.google.com/search/blog/2023/08/howto-faq-changes) restricts eligibility and this site has no verified eligibility. No fabricated schema or ratings were emitted.
+
+`/studio/faqs` adds a protected editor desk with real draft/review/Admin publication, dates, private evidence, filtering/pagination, honest manual-save state, hydration guards, stale-write detection, archive confirmation and versioned editor-attributed snapshots recoverable as drafts. Every API access checks a live editor; mutations use strict schemas/origin/limits/rate controls. Editing/recovery withdraws approval. New `WebsiteRecord` indexes are additive.
+
+Actual validation:
+
+- `pnpm exec vitest run tests/integration/website-records.test.ts`: 3 passed (approval, public changes/withholding, recovery, stale versions, HTML/link/date rejection).
+- `pnpm exec playwright test --config playwright.website.config.ts faq.spec.ts`: 2 passed (real CMS-to-public change, keyboard, five widths, axe, search/categories/deep links, no-JS, withdrawal and origin denial).
+- `pnpm build`, `pnpm typecheck`, corrected `pnpm lint`: passed. Lint caught JSX inside a data-fetch catch; rendering moved outside it. Browser assertions were scoped to main to avoid the header's unrelated disclosure. Axe caught inline links needing underlines; fixed and rerun passed.
+- Five responsive PNGs at `docs/evidence/phase-19/faq-{360,390,768,1024,1440}.png`. Synthetic isolated records only. A harmless dev aborted-destination-stream diagnostic appeared after the no-JS context closed; assertions passed. No database was deleted; synthetic reviewer disabled.
+
+Changed files: `apps/web/src/lib/content/website-records.ts`, `src/models/website-record.ts`, `src/models/index.ts`, `src/services/website-records.ts`, `src/repositories/website-records.ts`, `src/app/api/editor/website/[kind]/route.ts`, `src/app/api/editor/website/[kind]/[id]/route.ts`, `src/app/(editor)/studio/faqs/page.tsx`, `src/app/(site)/faq/page.tsx`, `src/components/sections/{website-desk,faq-preview,studio-tools}.tsx`, `src/app/globals.css`, `apps/web/playwright.website.config.ts`, `apps/web/tests/integration/website-records.test.ts`, `apps/web/tests/website-e2e/faq.spec.ts`, and this checkpoint/memory update. Final batch inventory will provide exact absolute links and hashes. MongoDB/Mailpit remain running for the authorized remaining phases. Next: authorized 20, then 21 and 22; no deployment or actual content approval inferred.

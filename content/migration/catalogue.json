@@ -1,0 +1,794 @@
+{
+  "batchId": "official-site-2026-10-15",
+  "sourceRoot": "https://www.scott.edu.pk/",
+  "authorization": "content/migration/owner-authorization.json",
+  "programs": [
+    {
+      "title": "F.Sc. Pre-Medical",
+      "slug": "f-sc-pre-medical",
+      "category": "intermediate",
+      "summary": "Core foundation for future medical professionals",
+      "description": "Core foundation for future medical professionals\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": ["Biology", "Chemistry", "Physics"],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "F.Sc (Pre-Med)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_1.png"
+    },
+    {
+      "title": "F.Sc. Pre-Engineering",
+      "slug": "f-sc-pre-engineering",
+      "category": "intermediate",
+      "summary": "Foundation for engineering and technology careers.",
+      "description": "Foundation for engineering and technology careers.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": ["Mathematics", "Chemistry", "Physics"],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "F.Sc (Pre-Eng)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_2.png"
+    },
+    {
+      "title": "ICS",
+      "slug": "ics",
+      "category": "intermediate",
+      "summary": "Computer Science and Mathematics with Physics, Statistics or Economics.",
+      "description": "Computer Science and Mathematics with Physics, Statistics or Economics.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": ["Computer Science", "Mathematics"],
+      "combinations": [
+        "Physics, Computer Science, Mathematics",
+        "Statistics, Computer Science, Mathematics",
+        "Economics, Computer Science, Mathematics"
+      ],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "ICS Combinations",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "F.A.",
+      "slug": "f-a",
+      "category": "intermediate",
+      "summary": "Various combinations in Humanities and Social Sciences",
+      "description": "Various combinations in Humanities and Social Sciences\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "F.A",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "F.A. Information Technology",
+      "slug": "f-a-information-technology",
+      "category": "intermediate",
+      "summary": "Information Technology with Humanities electives",
+      "description": "Information Technology with Humanities electives\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "F.A (IT)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "ADP Arts",
+      "slug": "adp-arts",
+      "category": "associate",
+      "summary": "An associate degree pathway in Arts. Contact the college for the current subject choices and awarding-body details.",
+      "description": "An associate degree pathway in Arts. Contact the college for the current subject choices and awarding-body details.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "ADP Arts",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_2.png"
+    },
+    {
+      "title": "BS Zoology",
+      "slug": "bs-zoology",
+      "category": "undergraduate",
+      "summary": "An undergraduate science pathway listed in the college course catalogue.",
+      "description": "An undergraduate science pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS Sciences",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "BS Botany",
+      "slug": "bs-botany",
+      "category": "undergraduate",
+      "summary": "An undergraduate science pathway listed in the college course catalogue.",
+      "description": "An undergraduate science pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS Sciences",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "BS Chemistry",
+      "slug": "bs-chemistry",
+      "category": "undergraduate",
+      "summary": "An undergraduate science pathway listed in the college course catalogue.",
+      "description": "An undergraduate science pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS Sciences",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "BS Information Technology",
+      "slug": "bs-information-technology",
+      "category": "undergraduate",
+      "summary": "An undergraduate computing pathway listed in the college course catalogue.",
+      "description": "An undergraduate computing pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS (I.T)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "BS Computer Science",
+      "slug": "bs-computer-science",
+      "category": "undergraduate",
+      "summary": "An undergraduate computing pathway listed in the college course catalogue.",
+      "description": "An undergraduate computing pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS (I.T)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    },
+    {
+      "title": "BS Software Engineering",
+      "slug": "bs-software-engineering",
+      "category": "undergraduate",
+      "summary": "An undergraduate computing pathway listed in the college course catalogue.",
+      "description": "An undergraduate computing pathway listed in the college course catalogue.\n\nContact admissions to confirm the current intake, duration, eligibility and subject availability before applying.",
+      "subjects": [],
+      "combinations": [],
+      "intakeStatus": "unknown",
+      "sourceUrl": "https://scott.edu.pk/index/courses",
+      "originalTitle": "BS (I.T)",
+      "sourceImage": "https://scott.edu.pk/assets/frontend/img/course_3.png"
+    }
+  ],
+  "admissionOnlyDrafts": [
+    {
+      "title": "I.Com",
+      "slug": "i-com",
+      "sourceUrl": "https://scott.edu.pk/index/admission",
+      "reason": "Admission selector only; absent from course catalogue. Current offer requires confirmation."
+    },
+    {
+      "title": "BS Mathematics",
+      "slug": "bs-mathematics",
+      "sourceUrl": "https://scott.edu.pk/index/admission",
+      "reason": "Admission selector only; absent from course catalogue. Current offer requires confirmation."
+    },
+    {
+      "title": "BS English",
+      "slug": "bs-english",
+      "sourceUrl": "https://scott.edu.pk/index/admission",
+      "reason": "Admission selector only; absent from course catalogue. Current offer requires confirmation."
+    }
+  ],
+  "people": [
+    {
+      "title": "Prof. Dr. Muhammad Azmat",
+      "slug": "scott-prof-dr-muhammad-azmat",
+      "position": "Academics Director",
+      "department": "College leadership",
+      "qualifications": [
+        "Postdoc from University of Zurich , Switzerland.",
+        "PhD. from Politecnico di Milano University Italy."
+      ],
+      "leadershipGroup": "board",
+      "homeIntroduction": true,
+      "image": "https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-05-at-11.47.18-PM-1.jpeg",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Rana Muhammad Afzal Khan",
+      "slug": "scott-rana-muhammad-afzal-khan",
+      "position": "Operational Director",
+      "department": "College leadership",
+      "qualifications": [],
+      "leadershipGroup": "board",
+      "homeIntroduction": true,
+      "image": "https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-06-at-12.30.00-AM-1-768x794.jpeg",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Muhammad Dawood Mughal",
+      "slug": "scott-muhammad-dawood-mughal",
+      "position": "Finance Director",
+      "department": "College leadership",
+      "qualifications": [],
+      "leadershipGroup": "board",
+      "homeIntroduction": true,
+      "image": "https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-06-at-12.39.49-AM-2-768x810.jpeg",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Numan Arshad Warraich",
+      "slug": "scott-numan-arshad-warraich",
+      "position": "Director of Administration",
+      "department": "College leadership",
+      "qualifications": [],
+      "leadershipGroup": "administration",
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/assets/frontend/img/Capture.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Dr. Muhammad Fezan Afzal",
+      "slug": "scott-dr-muhammad-fezan-afzal",
+      "position": "Director of I.T",
+      "department": "College leadership",
+      "qualifications": ["PhD Software Engineering (International Islamic University Islamabad)"],
+      "leadershipGroup": "coordination",
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/assets/frontend/img/WhatsApp-Image-2024-04-07-at-5.32.43-PM-1.jpeg",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Dr. Asad Abbas",
+      "slug": "scott-dr-asad-abbas",
+      "position": "Research Assistant",
+      "department": "College leadership",
+      "qualifications": ["PhD (Computer Science and Engineering)"],
+      "leadershipGroup": "coordination",
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/assets/frontend/img/Asad-pic-269x300.png",
+      "sourceUrl": "https://scott.edu.pk/index/aboutus",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Tahreem Iftikhar",
+      "slug": "legacy-tahreem-iftikhar",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/3.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Rimsha Ashraf",
+      "slug": "legacy-rimsha-ashraf",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/6.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Akasha BAshir",
+      "slug": "legacy-akasha-bashir",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/8.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Muhammad Ejaz Khan",
+      "slug": "legacy-muhammad-ejaz-khan",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/9.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Saba Ashraf Bhatti",
+      "slug": "legacy-saba-ashraf-bhatti",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/12.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Ahmad Ashraf",
+      "slug": "legacy-ahmad-ashraf",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/14.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Saira Tasneem",
+      "slug": "legacy-saira-tasneem",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["MSC Zoology"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Tahira Asad",
+      "slug": "legacy-tahira-asad",
+      "position": "Vice Principal",
+      "department": "Administration",
+      "qualifications": ["M.A English"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Tehmina Shehzad",
+      "slug": "legacy-tehmina-shehzad",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["M.A Arabic"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Momna Nasir",
+      "slug": "legacy-momna-nasir",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["BS Chemistry"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Nida Asghar",
+      "slug": "legacy-nida-asghar",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["M.A Urdu"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Dr. Aamna Basheer",
+      "slug": "legacy-dr-aamna-basheer",
+      "position": "Assistant Professor",
+      "department": "Faculty",
+      "qualifications": ["PhD Bionano Technology"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Maryam Jabbar",
+      "slug": "legacy-maryam-jabbar",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Haifa Dar",
+      "slug": "legacy-haifa-dar",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["BS MAth"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Laiba Bibi",
+      "slug": "legacy-laiba-bibi",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["Bs Zoology"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Sonia William",
+      "slug": "legacy-sonia-william",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["M.A Urdu"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Humaira Anwer",
+      "slug": "legacy-humaira-anwer",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["BS English"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Laiba Akram",
+      "slug": "legacy-laiba-akram",
+      "position": "Clerk",
+      "department": "Administration",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Hifza Dar",
+      "slug": "legacy-hifza-dar",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/35.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Madsiha Hassan",
+      "slug": "legacy-madsiha-hassan",
+      "position": "Faculty member",
+      "department": "Faculty",
+      "qualifications": [],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": "https://scott.edu.pk/uploads/teacher_image/36.jpg",
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": true
+    },
+    {
+      "title": "Anam Salsabeel",
+      "slug": "legacy-anam-salsabeel",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["BS Education"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Sumaira Butt",
+      "slug": "legacy-sumaira-butt",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["M.A Political Science"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    },
+    {
+      "title": "Sudaif Akbar",
+      "slug": "legacy-sudaif-akbar",
+      "position": "Lecturer",
+      "department": "Faculty",
+      "qualifications": ["Msc Mathematics"],
+      "leadershipGroup": null,
+      "homeIntroduction": false,
+      "image": null,
+      "sourceUrl": "https://scott.edu.pk/index/faculties",
+      "sourceRoleMissing": false
+    }
+  ],
+  "gallery": [
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/77305542ac33ea0d60c064c29f9dfc25.jpeg",
+      "legacyCaption": "Farewell",
+      "group": "farewell",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/d5ba72743772f0ac7a486654e99e65a9.jpeg",
+      "legacyCaption": "Farewell",
+      "group": "farewell",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/b5a2dc2385ec45a96caa4b0ad3e9a2d4.jpeg",
+      "legacyCaption": "Supports",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/3a85d28d53955c8e19a04a94daf81278.jpeg",
+      "legacyCaption": "Supports",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/71d76cc0aaa5e95957f03e85614f6515.jpeg",
+      "legacyCaption": "Supports",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/7c5893df878948390ebcda3ce2801a58.jpeg",
+      "legacyCaption": "Supports",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/ea50f6fd88fc7a95e544fd7cc497d7de.jpeg",
+      "legacyCaption": "Welcome Party",
+      "group": "welcome",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/3dde10d4c61654a9cae6300fc295f942.jpeg",
+      "legacyCaption": "supports1",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/3cfc0a3b6836b6f98191cc89d0a478c8.jpeg",
+      "legacyCaption": "WC",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    },
+    {
+      "image": "https://scott.edu.pk/uploads/gallery/92424f22085718e991a8063bad4e645c.jpeg",
+      "legacyCaption": "asd",
+      "group": "college-life",
+      "sourceUrl": "https://scott.edu.pk/index/gallery"
+    }
+  ],
+  "faqs": [
+    {
+      "title": "What programs can I explore at Scott?",
+      "slug": "academic-programs",
+      "category": "academics",
+      "answer": "Explore F.Sc. Pre-Medical, F.Sc. Pre-Engineering, ICS, F.A., F.A. IT, ADP Arts and undergraduate science and computing pathways in our academic catalogue. Ask the college to confirm current availability and entry requirements.",
+      "links": ["/academics"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "title": "Is scholarship support available?",
+      "slug": "scholarship-support",
+      "category": "scholarships",
+      "answer": "The college website describes merit-based and need-based scholarship support. Contact admissions for the current criteria, availability and application process.",
+      "links": ["/contact"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "title": "What learning facilities does Scott describe?",
+      "slug": "campus-facilities",
+      "category": "campus",
+      "answer": "The college describes science laboratories, computer labs, libraries and academic guidance. Contact us to arrange a visit and discuss the facilities relevant to your program.",
+      "links": ["/contact"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "title": "How can I ask about admission?",
+      "slug": "admission-guidance",
+      "category": "admissions",
+      "answer": "Explore the program catalogue and contact the college in Wahndo, Gujranwala, for the current intake, eligibility and application arrangements. Online applications are currently unavailable here; the college can guide you through the next steps.",
+      "links": ["/admissions", "/contact"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "title": "What activities can students take part in?",
+      "slug": "student-activities",
+      "category": "campus",
+      "answer": "The college website describes sports, debates, science fairs and cultural events. Explore the campus gallery and contact the college for current activities.",
+      "links": ["/contact"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "title": "Can I get academic or career guidance?",
+      "slug": "academic-career-guidance",
+      "category": "academics",
+      "answer": "The college describes academic and career guidance to help students consider higher education and career pathways. Contact the college to discuss the guidance available for your interests.",
+      "links": ["/contact"],
+      "sourceUrl": "https://www.scott.edu.pk/"
+    }
+  ],
+  "heldClaims": [
+    {
+      "claim": "Operations in 2020 versus 10+ years",
+      "reason": "Contradictory source; both withheld."
+    },
+    {
+      "claim": "ADP university awarding body and BISE affiliation",
+      "reason": "Requires documentary institutional confirmation; not inferred from source text."
+    },
+    {
+      "claim": "Admissions open / current session / deadlines",
+      "reason": "Undated source announcement is not a current approved intake policy."
+    },
+    {
+      "claim": "Vacancies and news",
+      "reason": "No dated actual vacancy or authored news article found; gallery thumbnails are not news."
+    },
+    {
+      "claim": "Privacy / terms / result portal",
+      "reason": "Source legal links are javascript placeholders. No policy, ERP or examination records imported."
+    }
+  ],
+  "sourcePageEvidence": [
+    {
+      "url": "https://scott.edu.pk/robots.txt",
+      "status": 404,
+      "retrievedAt": "2026-10-15T16:50:10.062Z",
+      "file": ".local/source-migration/robots.html",
+      "bytes": 10331,
+      "sha256": "03f88632120a2c326b3e65c8a6f6b1d1abab89155dcb4df50d3f363faed3f7e4"
+    },
+    {
+      "url": "https://www.scott.edu.pk/",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:50:16.638Z",
+      "file": ".local/source-migration/home.html",
+      "bytes": 40372,
+      "sha256": "77cfd7a8670e5dc551ebc6fe4323c5ae60f11d54309aa5d2fe4c59c6db295a8a"
+    },
+    {
+      "url": "https://scott.edu.pk/index/aboutus",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:50:19.214Z",
+      "file": ".local/source-migration/aboutus.html",
+      "bytes": 28762,
+      "sha256": "d6ff3e84aa306b33d430ac8696647d6c514a47d5cce92f91ac12395cb0b13927"
+    },
+    {
+      "url": "https://scott.edu.pk/index/courses",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:50:20.610Z",
+      "file": ".local/source-migration/courses.html",
+      "bytes": 29749,
+      "sha256": "ea8adae8d8506f78e2e659a37767f5934bf7459508ffcc3614a9773f083ad7bd"
+    },
+    {
+      "url": "https://scott.edu.pk/index/faculties",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:50:25.978Z",
+      "file": ".local/source-migration/faculties.html",
+      "bytes": 42935,
+      "sha256": "54a1c4fbfeda1174682257be64f6def82eb7552f48b4947540d83422822e8ed1"
+    },
+    {
+      "url": "https://scott.edu.pk/index/gallery",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:53:44.783Z",
+      "file": ".local/source-migration/gallery.html",
+      "bytes": 40584,
+      "sha256": "a6c7da9567900b226d750641cafae1d619ab03743f63f9d7a718f23da2bcb8e6"
+    },
+    {
+      "url": "https://scott.edu.pk/index/contactus",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:53:46.793Z",
+      "file": ".local/source-migration/contactus.html",
+      "bytes": 22618,
+      "sha256": "974fb6592eac878fb862e992403e988dd5d053c8031e55f54795b75af30a5ff1"
+    },
+    {
+      "url": "https://scott.edu.pk/index/admission",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:53:49.042Z",
+      "file": ".local/source-migration/admission.html",
+      "bytes": 44494,
+      "sha256": "d72153621a124644f9680d081ddb6a01eab0f0b5266517c329a07f18ae6f5746"
+    },
+    {
+      "url": "https://scott.edu.pk/index/career",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:53:50.850Z",
+      "file": ".local/source-migration/career.html",
+      "bytes": 20612,
+      "sha256": "78e7a653afe7d92f56de6b7e9bc53a7dd7abadfcba0f583c868da2af7b62c00b"
+    },
+    {
+      "url": "https://scott.edu.pk/index/result",
+      "status": 200,
+      "retrievedAt": "2026-10-15T16:53:52.813Z",
+      "file": ".local/source-migration/result.html",
+      "bytes": 28395,
+      "sha256": "37892b07ce70ddccfe4c394e00df15f00a4ee3d878cf1e1488e3bbb98c08536b"
+    }
+  ],
+  "additionalGallery": [
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_1.jpeg",
+      "title": "Campus activity",
+      "group": "college-life",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_2.jpeg",
+      "title": "College community gathering",
+      "group": "college-life",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_3.jpeg",
+      "title": "Laboratory learning",
+      "group": "learning",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_4.jpeg",
+      "title": "College gathering",
+      "group": "college-life",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_5.jpeg",
+      "title": "Community on campus",
+      "group": "college-life",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    },
+    {
+      "image": "https://scott.edu.pk/assets/frontend/img/thumb_6.jpeg",
+      "title": "Campus activities",
+      "group": "college-life",
+      "sourceUrl": "https://www.scott.edu.pk/"
+    }
+  ]
+}

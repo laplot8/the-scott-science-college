@@ -1,0 +1,20 @@
+{
+  "recordedOn": "2026-10-15",
+  "assets": [
+    {
+      "sourceUrl": "https://scott.edu.pk/uploads/user.jpg",
+      "sourcePage": "https://scott.edu.pk/index/faculties",
+      "retrievedAt": "2026-10-15T16:56:11.570Z",
+      "filename": "profile-placeholder.webp",
+      "storage": "apps/web/public/images/profile-placeholder.webp",
+      "width": 64,
+      "height": 64,
+      "bytes": 1608,
+      "sha256": "7ff9660eb40ac52b76ff001ec7db4029af1c06c970b1142cbb8bc505194ea111",
+      "rightsStatus": "owner-approved-interface-placeholder",
+      "approvalSource": "Direct user request: apply the original-site default placeholder wherever profile photos are missing.",
+      "approvedUse": "Clearly labeled generic profile placeholder only; never an actual person portrait.",
+      "editorialMediaRecord": "Remains private; no profile assetId or source photograph approval is changed."
+    }
+  ]
+}

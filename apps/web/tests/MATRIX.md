@@ -1,0 +1,27 @@
+# Website acceptance matrix
+
+Current source, Prompts 23–25. Run unit/integration from `apps/web`; browser configurations are actual runnable files in that directory. `node scripts/verify-workflows.mjs` from the repository root runs critical suites sequentially and saves sanitized result summaries plus ignored local logs. Shared UI: `SCOTT_SHARED_EVIDENCE_DIR=../../docs/evidence/phase-24/shared pnpm test:e2e`. Quality: `pnpm test:quality` after a build; each browser checks twenty pages. Final release uses five widths and a separate output directory.
+
+| Area                                                         | Unit/integration contracts                          | Browser proof                                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Home/navbar/footer/mobile menu                               | `public-content`, `button`, `shared-states`         | `e2e/design-home`, production `quality-e2e` crawler and keyboard                       |
+| About factual rules/leadership                               | `news-about`, `directory`                           | `news-e2e`, shared/quality                                                             |
+| News search/detail/draft/review/schedule/publish/archive     | `news-contracts`, `news-about`, `article-gallery`   | `news-e2e`, `media-e2e` previews/social/rich rendering                                 |
+| Gallery/albums/rights/media                                  | `article-gallery-contracts`, `article-gallery`      | `media-e2e` uploads/filter/lightbox/keyboard/swipe/archive/retry                       |
+| Contact persist/receipts/email                               | `backend`, `contact-programs`                       | `contact-programs-e2e`, shared foundation, actual resilience SMTP stop/restart         |
+| Programs/details                                             | `program-admissions`, `contact-programs`            | `contact-programs-e2e`, `program-admissions-e2e`, quality                              |
+| Admissions policy gates/complete application/secure tracking | `admission-workflows`, `program-admissions`         | `intake-e2e` full application, retries, emailed browser-bound code, status and privacy |
+| Faculty visibility/rights/current appointment                | `directory`                                         | `directory-e2e`, quality                                                               |
+| Careers/private CV                                           | `recruitment`, `private-uploads`, `private-scanner` | `private-e2e/recruitment`, production missing-scanner refusal                          |
+| Tickets/assignment/private note/public reply/follow-up       | `support-tickets`, `support-contracts`              | `private-e2e/support`, production minimal DTO/private cookie                           |
+| FAQ/search/no-JS/revisions                                   | `website-records`                                   | `website-e2e/faq`                                                                      |
+| Privacy/Terms signoff/withholding/history                    | `legal`                                             | `website-e2e/privacy`, `terms`, production website                                     |
+| Studio roles/CAS/settings/announcements/inquiries/password   | `studio`, `security`                                | `website-e2e/studio`, existing desk suites and anonymous API checks                    |
+| Empty/error/loading/404/offline/notifications/dialogs        | `shared-states`, `security`                         | shared design system; quality real 404; actual DB outage/recovery screenshots          |
+| Validation/rate/origin/idempotency/private DTOs              | `backend`, all workflow integration contracts       | contact/intake/private negative/retry cases and production unauthorized checks         |
+| SEO/redirect/query/indexing/lastmod                          | `seo-release`, publication suites                   | production quality crawler/metadata/image probes                                       |
+| CSP/form associations/zoom/reduced motion                    | `form-field`, `seo-release`, safe schema runtime    | quality whole-document axe, no CSP violations, keyboard/reflow                         |
+| Runtime logging/env/staging boundary                         | `logging`, `security`                               | generic safe outage/request ID; health/db scripts                                      |
+| Dependency/CI/operations                                     | `audit:dependencies`, immutable CI pins             | frozen install; actual resilience drill; Docker/hosted CI explicitly unrun             |
+
+Negative states include empty, loading UI, validation, 401/403, stale edits, 404, closed/expired records, rate limits, server rejection of forged/oversized files, HTML/URL injection, SMTP pending/retry, Mongo unavailable/recovered and repeated submission deduplication. Do not add fixtures to the ordinary database or delete retained data. Browser evidence uses labeled synthetic content and fresh guarded database names. Test passes do not approve real college facts, private collection, branding, production scanning or deployment.

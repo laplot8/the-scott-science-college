@@ -1,0 +1,71 @@
+{
+  "recordedOn": "2026-10-15",
+  "sourceStylesheet": "https://scott.edu.pk/assets/frontend/css/style.css",
+  "assets": [
+    {
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/images/bg.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 21122,
+      "retrievedAt": "2026-10-15T18:22:23.748Z",
+      "sha256": "a2f7c371ad1fbae3601f8742e3097a91aa3690444315cb1c3569f59de7aa06a0",
+      "width": 800,
+      "height": 534,
+      "filename": "bg.jpg",
+      "rightsStatus": "pending-template-review",
+      "publicationStatus": "withheld-generic-template"
+    },
+    {
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/images/online-course-bg.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 10801,
+      "retrievedAt": "2026-10-15T18:22:25.047Z",
+      "sha256": "7ff85e1aae9b52320d2dfa8f45c43ad244700250b7bde36f6b78dd1be32ba5eb",
+      "width": 729,
+      "height": 360,
+      "filename": "online-course-bg.jpg",
+      "rightsStatus": "pending-template-review",
+      "publicationStatus": "withheld-generic-template"
+    },
+    {
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/images/video-bg.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 34968,
+      "retrievedAt": "2026-10-15T18:22:26.557Z",
+      "sha256": "b03cb441b41a8ef9ffd5af4afd4f0cad397a8ff3df36f0691a8ffd7ac9feabb5",
+      "width": 964,
+      "height": 670,
+      "filename": "video-bg.jpg",
+      "rightsStatus": "pending-template-review",
+      "publicationStatus": "withheld-generic-template"
+    },
+    {
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/images/inner-bg.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 97260,
+      "retrievedAt": "2026-10-15T18:22:29.263Z",
+      "sha256": "2146cd83096cb8d956ef9d0f6971292484826b800ff99215da774beecba778d7",
+      "width": 1074,
+      "height": 443,
+      "filename": "inner-bg.jpg",
+      "rightsStatus": "pending-template-review",
+      "publicationStatus": "withheld-generic-template"
+    },
+    {
+      "sourceUrl": "https://scott.edu.pk/assets/frontend/images/bg_1.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 466723,
+      "retrievedAt": "2026-10-15T18:22:31.999Z",
+      "sha256": "7907e1a8db6e46e20aaff6950ccf79438d9fdff927b17843f01f320a3fcd5e9e",
+      "width": 1920,
+      "height": 873,
+      "filename": "bg_1.jpg",
+      "rightsStatus": "pending-template-review",
+      "publicationStatus": "withheld-generic-template"
+    }
+  ]
+}

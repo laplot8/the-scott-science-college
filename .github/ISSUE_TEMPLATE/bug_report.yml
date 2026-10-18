@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a website or editorial-tool defect without private data.
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe the observed and expected behavior. Do not include secrets or personal submissions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the public route, browser and viewport. Use synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Safe evidence
+      description: Redact credentials and personal information before attaching anything.

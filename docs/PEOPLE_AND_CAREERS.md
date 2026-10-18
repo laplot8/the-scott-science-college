@@ -1,0 +1,41 @@
+# Faculty and Careers editorial workflow
+
+Prompts 15/16 established the public directory and vacancy publishing workflow. Authorized Prompt 17 subsequently added private recruitment applications/CVs to the same detail page; see `PRIVATE_SUBMISSION_WORKFLOWS.md` and `PHASE_17_18_VALIDATION.md`. There are no teacher/student accounts, employment decision automation, payroll or attendance tools.
+
+## Faculty and academic leadership
+
+Open **Faculty desk** in `/studio`, at `/studio/directory/faculty`. An Editor can create/edit drafts, send for review, unpublish and reversibly archive. Only an Admin can approve publication. A save invalidates the previous factual approval; version conflicts return 409 and preserve the user's entries. Controls wait for hydration and block duplicate in-flight saves.
+
+Publication requires a genuine record, explicit management confirmation, a private verification reference, publication time, designation, department/discipline, confirmed current appointment, public-profile consent and future verification expiry. A future publication must precede that expiry. Unverified names/appointments/degrees are not public merely because they appeared on the legacy website. Optional specialty, qualifications, biography and appointment year are omitted when unknown. No private email/contact field is editable or returned by public APIs.
+
+Choose an optional portrait only from available assets already approved through the project's media register. Admin publication also requires **Portrait rights and consent are approved for this profile**, recording permission for this specific use. The server validates both the per-profile confirmation and the asset's rights/consent/file/MIME/dimensions/SHA-256 checks. An unavailable or unapproved selected image blocks publication; later asset withdrawal removes the image immediately while the still-consented text profile can remain. A missing portrait produces no invented image, blank placeholder or initial/avatar. New image uploads and source portrait reuse remain disabled without the existing approved asset intake procedure.
+
+Leadership groups are academic leadership, college leadership and academic coordination. Set the Home introduction only for appropriate confirmed people. Directory, Home and About share the same current-appointment/consent/source/release/expiry gates. Expired, unapproved, archived, future and revoked records cannot leak through an older surface. Person structured data describes only the verified visible results; public DTOs omit source evidence, approval identities, verification administration, private contacts and database record IDs.
+
+The public `/faculty` page is server-rendered with native GET search and verified department filters. Matching is bounded literal text, never a user regex or Mongo operator. Filters derive from approved records; a one-department selector is omitted. The bounded collection is paginated, preserving search/facet/limit in URLs. No-profile and no-match states differ, and loading/error/retry reuse the shared components.
+
+## Legacy import and image rights
+
+The 15 October 2026 browser fallback observed 23 legacy names and source role/qualification text, many incomplete. `content/imports/legacy-faculty-unverified.json` retains spellings as observed, source image URLs/dimensions and explicit unverified/rights-pending flags. No email addresses or portrait files were imported. Natural dimensions of zero identify an unavailable source image, not a valid approved asset. The source site still needs owner/canonical verification.
+
+`pnpm --filter @scott/web faculty:import-legacy` creates private draft FacultyProfile records with no appointment verification, public consent, publication time or expiry. It preserves existing slugs/records on rerun; it does not approve anything. The first local run created 23 drafts; a repeat created zero and preserved all 23. `legacyImageSource` is private and never used as a public image URL. Departments and specialties are not guessed from degree titles. A source role such as Clerk is an unverified directory observation and does not create any ERP role or screen. Management decides which people belong in this public academic directory.
+
+Raw browser screenshots are audit evidence only. They do not grant portrait reuse rights or establish current employment. Obtain factual approval and media rights/consent independently before publication. `content/source-manifest.json` and the retained audit list the source references and pending decisions.
+
+## Careers
+
+Open **Vacancy desk**, `/studio/directory/vacancies`. Each record has verified title/slug, category, employment type, campus/location, summary, role description, optional requirements/recruitment guidance, publication time, closing instant and recruitment status. Drafts start closed and development-only. Admin publication needs genuine content, factual confirmation/evidence and complete details; closing must follow both publication and the present time. Scheduled jobs become public only at their release time. A closed recruitment flag, past deadline, archive, ordinary edit or withdrawn approval removes the role from list and detail on a fresh request.
+
+`/careers` shows approved open unexpired roles only. Posting/closing dates use Pakistan time; the detail also shows the exact closing time. Categories/search/pagination operate through native GET URLs, with categories derived from actual active records and a single-category selector omitted. An empty college database says **No current openings** and offers a recruitment inquiry. There are no invented salaries, benefits, testimonials, locations or openings. Introductory copy asks visitors to confirm the campus and process rather than asserting unapproved workplace facts.
+
+`/careers/[slug]` is server-rendered outside collection loading boundaries, so draft/closed/expired/nonexistent roles return actual 404 with noindex. Active approved roles now offer the Prompt 17 private application and PDF/DOCX upload plus a working contact inquiry link. Confidential recruitment access, explicit consent, payload-bound retries, acknowledgment delivery, scanner requirements and private downloads are documented in `PRIVATE_SUBMISSION_WORKFLOWS.md`. No JobPosting markup is fabricated from incomplete organization/address facts.
+
+## Contracts, security and operations
+
+Public: `GET /api/faculty` and `GET /api/careers` accept bounded q, department/category, page and limit (1–24). Unexpected keys/operators or invalid queries return 422. Collection rendering uses per-request reads and React request memoization, with no persistent approval cache. Career sitemap entries use the identical live approval/open/deadline gate and are emitted only under the existing approved canonical-origin/indexing conditions.
+
+Private: `GET/POST /api/editor/directory/{faculty|vacancies}` and `GET/PATCH/DELETE /api/editor/directory/{kind}/{id}` require a live enabled editor session. Mutations require same-origin size-bounded JSON, shared strict Zod validation and MongoDB rate limiting. PATCH includes version/action/confirmAccuracy/content; DELETE is reversible archival with a version. Only Admin can publish; approval identities are taken from the live session. No personal contact or source evidence enters the public DTOs. Unknown/malformed approved legacy records are omitted safely rather than rendered or leaked.
+
+Run additive `pnpm seed` after installing this update. It builds the new directory/vacancy indexes and preserves all records/settings. There is no destructive migration or automatic deletion. Production uses the project's existing TLS/private MongoDB/approved media access controls, noindex preview and operational logging rules. Actual appointments, qualifications, portraits, canonical domain, recruitment guidance and genuine vacancies remain college approval prerequisites.
+
+`pnpm test:directory` uses a separate guarded loopback database on port 3800, labelled synthetic people/vacancies and geometric PNG fixtures. It retains records and disables its synthetic accounts. Run browser suites sequentially because the isolated Next compiler output is shared. These fixtures establish behavior, never real college facts or portrait rights.
