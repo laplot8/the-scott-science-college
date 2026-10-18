@@ -1,5 +1,7 @@
 # CI review and runbook
 
+18 October2026 repository setup: the current workflow remains validation only and supports `workflow_dispatch`, pull requests and main/develop pushes. Official immutable pins now use checkout7.0.1, setup-node7.1.0, upload-artifact7.0.2 and pnpm/action-setup6.1.0; each declares Node24 and its used inputs were checked. Ubuntu24.04 is fixed to preserve the tested LTS image instead of tomorrow's announced ubuntu-latest migration. Gitleaks scans history; source/media allowlists run before local configuration is generated. See `REPOSITORY_SETUP_VALIDATION.md` for actual local and hosted results. Earlier runtime notes below are historical. Private branch protection remains unavailable on the current personal plans; no deployment or visibility change is implied.
+
 Current Master Prompt03 maintenance: see [validation](MASTER_PROMPT_03_VALIDATION.md), [exact files](MASTER_PROMPT_03_FILES.md) and [screenshots](evidence/master-03/SCREENSHOTS.md). Same app/data/gates. Live consent-checked image resizing, targeted shell/home queries, accessible recovery/confirmation/editor changes and enlarged-text navigation are verified. Functional/build/CI policy pass locally; final performance comparison is inconclusive because independent empty-page CPU calibration deteriorated. Stable-host performance, real assistive technology, hosted CI/Docker and deployment/institutional gates remain outstanding. Review4500 and owner3000 are retained; no live launch is authorized.
 
 ## Current Master Prompt02 pipeline

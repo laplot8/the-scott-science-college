@@ -205,7 +205,7 @@ test('final gallery detail, keyboard lightbox, external targets and not-found sh
       await page.setViewportSize({ width, height: 900 });
       const response = await page.goto('/final-missing-page');
       expect(response?.status()).toBe(404);
-      await expect(page.locator('main h1')).toHaveText('A different path awaits.');
+      await expect(page.locator('main h1')).toHaveText('Page Not Found');
       await page.screenshot({
         path: `${output}/${info.project.name}-not-found-${width}.png`,
         fullPage: true,

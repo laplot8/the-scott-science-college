@@ -57,6 +57,10 @@ The baseline `d92c073` was committed after the source/hash/secret review and pus
 
 The workflow is active, validation only, and now supports an explicit `workflow_dispatch` trigger. Hosted run results are inspected separately below; local success does not claim hosted success. No Pages, deployment or production secret was added. The initial snapshot contains 569 reviewed files; the brief’s legacy repeated-CR line endings were normalized without changing its requirement text so `git diff --cached --check` passes.
 
+First manual runs [umarazamdev](https://github.com/umarazamdev/the-scott-science-college/actions/runs/39114801459) and [laplot8](https://github.com/laplot8/the-scott-science-college/actions/runs/39114804859) completed their core verification successfully before being canceled as superseded. An older production browser assertion still expected the previous404 heading; it now expects Page Not Found. The corrected existing production Gallery/Contact/404 test also passed locally against the isolated production build (Chromium, HTTPS, synthetic database).
+
+The initial hosted run warned that the old action pins used deprecated Node20 and that ubuntu-latest would migrate the following day. Current official releases and their Node24 runtime/input metadata were verified through GitHub: [checkout7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-node7.1.0](https://github.com/actions/setup-node/releases/tag/v7.1.0), [upload-artifact7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2), [pnpm/action-setup6.1.0](https://github.com/pnpm/action-setup/releases/tag/v6.1.0). The workflow now pins those exact commit SHAs and Ubuntu24.04. Application dependencies were unchanged. Local YAML/CI policy and secret scans passed after the update; final hosted runs are recorded below.
+
 ## Changed implementation and configuration
 
 - `apps/web/src/app/not-found.tsx`
@@ -67,14 +71,16 @@ The workflow is active, validation only, and now supports an explicit `workflow_
 - `apps/web/tests/e2e/design-home.spec.ts`
 - `apps/web/tests/repository-e2e/not-found.spec.ts`
 - `apps/web/tests/quality-e2e/recovery.spec.ts`
+- `apps/web/tests/quality-e2e/walkthrough.spec.ts`
 - `apps/web/tests/ux-e2e/refinement.spec.ts`
 - `apps/web/playwright.repository.config.ts`
 - `.gitignore`, `.editorconfig`, `.gitattributes`
 - `.github/workflows/ci.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/config.yml`
-- `README.md`, `CONTRIBUTING.md`, `AGENTS.md`
+- `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `package.json`
+- `PROJECT_BRIEF.md`: line-ending normalization only
 - `scripts/audit-repository.mjs`, `scripts/check-public-assets.mjs`
 - `content/public-assets/`: 34 approved files
-- `docs/REPOSITORY_MAINTENANCE.md`, this report and the portable decisions update
+- `docs/REPOSITORY_MAINTENANCE.md`, `docs/CI_OPERATIONS.md`, this report and the portable decisions update
 - Local-only memory and audit evidence remain ignored.
 
 **No production deployment was performed or authorized.** No ERP modules, live intake activation, institutional approval, database reset or DNS change occurred. GitHub Actions contains validation only. Optional demo tagging awaits the final committed baseline/hosted evidence; no production release is implied.
