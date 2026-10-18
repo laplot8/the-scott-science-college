@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, stat, mkdir, copyFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir, copyFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 
@@ -13,6 +13,20 @@ const files = [
   ),
 ].sort();
 const failures = [];
+const proposed = new Set(files);
+for (const root of ['apps/web/src', 'apps/web/scripts', 'apps/web/tests', 'scripts']) {
+  for (const entry of await readdir(root, { recursive: true })) {
+    const path = `${root}/${entry.replaceAll('\\', '/')}`;
+    if ((await stat(path)).isFile() && !proposed.has(path))
+      failures.push({ path, reason: 'source-file-excluded' });
+  }
+}
+// This fail-closed legacy endpoint is source, never a runtime uploads directory.
+if (!proposed.has('apps/web/src/app/api/uploads/route.ts'))
+  failures.push({
+    path: 'apps/web/src/app/api/uploads/route.ts',
+    reason: 'required-source-missing',
+  });
 const manifest = [];
 const snapshot = process.argv.includes('--snapshot')
   ? resolve('.local/repository-safety', `snapshot-${Date.now()}`)
@@ -20,9 +34,11 @@ const snapshot = process.argv.includes('--snapshot')
 for (const path of files) {
   const normalized = path.replaceAll('\\', '/');
   if (
-    /(^|\/)(node_modules|\.local|\.next[^/]*|coverage|test-results|playwright-report|exports|private-uploads|uploads)(\/|$)/.test(
+    /(^|\/)(node_modules|\.local|\.next[^/]*|coverage|test-results|playwright-report)(\/|$)/.test(
       normalized,
     ) ||
+    /^(?:apps\/web\/)?(?:exports|private-uploads)\//.test(normalized) ||
+    /^apps\/web\/public\/(?:uploads|media\/uploads)\//.test(normalized) ||
     /^docs\/evidence\//.test(normalized) ||
     /^content\/imports\//.test(normalized) ||
     (/(^|\/)\.env(?:\..*)?$/.test(normalized) && !/\.env(?:\.test)?\.example$/.test(normalized)) ||

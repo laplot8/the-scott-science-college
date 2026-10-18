@@ -27,9 +27,11 @@ MEMORY.md
 START_NEXT_CHAT.md
 
 # Confidential runtime data, credentials, backups and generated archives.
-**/uploads/
-**/private-uploads/
-**/exports/
+apps/web/public/uploads/
+/private-uploads/
+apps/web/private-uploads/
+/exports/
+apps/web/exports/
 *.pem
 *.key
 *.p12
