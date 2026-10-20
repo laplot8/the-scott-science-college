@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState, useId } from 'react';
+import { useEffect, useState, useId } from 'react';
 import type { learningView } from '@/server/learning/service';
 import { Field, Feedback, Save, safeForm, useDomainAction, domainApi } from './domain-forms';
 import { useDomainView } from './use-domain-view';
+import { PrivateAttachments } from './private-attachments';
 type View = Awaited<ReturnType<typeof learningView>>;
 type FileRow = View['files'][number];
 type Run = (path: string, input: unknown, message?: string) => Promise<unknown>;
@@ -593,7 +594,6 @@ function Files({
   files,
   editable,
   csrf,
-  run,
   reload,
 }: {
   parentId: string;
@@ -604,107 +604,21 @@ function Files({
   run: Run;
   reload: () => void;
 }) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [message, setMessage] = useState(''),
-    pending = useRef<{ signature: string; key: string } | null>(null);
   return (
-    <div className="private-files">
-      <h4>Private attachments</h4>
-      <p>
-        Local synthetic text testing only. UTF-8 .txt/.md up to64KiB; content must start “Synthetic
-        ”. Quarantined files cannot be downloaded. Unavailable scanner stays blocked. 50 retained
-        files /1MiB per actor.
-      </p>
-      <Feedback error={error} message={message} />
-      {files.length === 0 && <p>No attached files.</p>}
-      <ul>
-        {files.map((f) => (
-          <li key={f._id}>
-            {f.name} · {f.bytes} bytes · {f.state} / {f.scan}{' '}
-            {f.state === 'Clean' ? (
-              <a href={`/api/learning/files/${f._id}`}>Download {f.name}</a>
-            ) : (
-              <span>Download blocked</span>
-            )}
-            {editable && (
-              <div className="actions">
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run(
-                      `files/${f._id}/scan`,
-                      { version: f.version },
-                      'Scan result recorded; unavailable/rejected files remain blocked.',
-                    )
-                  }
-                >
-                  {f.scan === 'Unavailable' ? 'Retry scan' : 'Scan synthetic text'}
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run(
-                      `files/${f._id}/unlink`,
-                      { version: f.version },
-                      'Attachment unlinked; private bytes/history retained.',
-                    )
-                  }
-                >
-                  Unlink attachment
-                </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {editable && (
-        <form
-          {...safeForm}
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget,
-              file = new FormData(form).get('file');
-            if (!(file instanceof File) || !file.size) return;
-            setBusy(true);
-            setError('');
-            setMessage('');
-            const signature = [parentId, file.name, file.size, file.lastModified].join(':');
-            if (pending.current?.signature !== signature)
-              pending.current = { signature, key: crypto.randomUUID() };
-            try {
-              const r = await fetch(`/api/learning/uploads/${parentKind}/${parentId}`, {
-                method: 'POST',
-                credentials: 'same-origin',
-                signal: AbortSignal.timeout(20000),
-                headers: {
-                  'Content-Type': file.type || 'text/plain',
-                  'X-File-Name': file.name,
-                  'X-CSRF-Token': csrf,
-                  'Idempotency-Key': pending.current.key,
-                },
-                body: file,
-              });
-              const b = await r.json();
-              if (!r.ok || !b.ok)
-                throw new Error(b.error?.message ?? 'Upload failed. Retry the same file.');
-              pending.current = null;
-              setMessage('Uploaded into quarantine. Scan explicitly before publishing.');
-              form.reset();
-              reload();
-            } catch (e) {
-              setError(e instanceof Error ? e.message : 'Upload failed. Retry the same file.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Field name="file" label="Synthetic private text file">
-            <input type="file" name="file" required accept=".txt,.md,text/plain,text/markdown" />
-          </Field>
-          <Save busy={busy}>Upload into quarantine</Save>
-        </form>
-      )}
-    </div>
+    <PrivateAttachments
+      area="learning"
+      uploadPath={`uploads/${parentKind}/${parentId}`}
+      files={files.map((f) => ({
+        id: f._id,
+        version: f.version,
+        name: f.name,
+        bytes: f.bytes,
+        state: f.state,
+        scan: f.scan,
+      }))}
+      editable={editable}
+      csrf={csrf}
+      reload={reload}
+    />
   );
 }

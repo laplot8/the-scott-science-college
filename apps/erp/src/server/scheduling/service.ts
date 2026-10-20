@@ -178,12 +178,19 @@ export async function saveSetting(context: Context, raw: unknown, key: string, i
 }
 export async function settings(context: Context) {
   await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
-  return (await database())
+  const rows = await (
+    await database()
+  )
     .collection<Setting>('scheduleSettings')
     .find({ schoolId: SCHOOL })
     .sort({ updatedAt: -1 })
-    .limit(200)
+    .limit(2001)
     .toArray();
+  if (rows.length > 2000)
+    conflict(
+      'Scheduling settings exceed the local2000-record catalog limit. Refine academic scope before larger use.',
+    );
+  return rows;
 }
 export async function choices(context: Context) {
   await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
@@ -208,8 +215,12 @@ export async function choices(context: Context) {
     .collection<TeachingAssignment>('scopeAssignments')
     .find({ schoolId: SCHOOL, revoked: false, teacherId: { $exists: true } })
     .sort({ validFrom: -1 })
-    .limit(200)
+    .limit(1001)
     .toArray();
+  if (allocations.length > 1000)
+    conflict(
+      'Teaching assignment choices exceed the local1000-record catalog limit. Refine academic scope before larger use.',
+    );
   const label = (id: string) =>
     records.find((r) => r._id === id)?.data.name ?? 'Historical reference';
   return {

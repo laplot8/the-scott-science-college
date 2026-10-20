@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local', quiet: true });
 const { dispatchResetMail } = await import('../src/server/identity/mail');
+const { dispatchPendingInternal } = await import('../src/server/communications/delivery');
 const { connection } = await import('../src/server/db');
 const watch = process.argv.includes('--watch');
 let stopping = false;
@@ -12,7 +13,7 @@ try {
   let completed = 0;
   do {
     try {
-      if (await dispatchResetMail()) {
+      if ((await dispatchResetMail()) || (await dispatchPendingInternal())) {
         completed++;
         continue;
       }
@@ -24,7 +25,7 @@ try {
     if (!watch) break;
     await new Promise((r) => setTimeout(r, 1000));
   } while (!stopping);
-  if (completed) console.log(`Local reset-mail worker completed ${completed} job(s).`);
+  if (completed) console.log(`Local reset/internal worker completed ${completed} job(s).`);
 } finally {
   await (await connection()).close();
 }

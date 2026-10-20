@@ -1,5 +1,7 @@
 # ERP architecture and local phase reports
 
+Latest completion,21 October2026:07 committed2b241ae and08 passes on feature/erp-communications. [Prompt07 report](prompt-07-validation.md), [assessment design](assessment-implementation.md), [Prompt08 report](prompt-08-validation.md), [communications design](communications-implementation.md) and [Phase08 files](phase-08-files.md) are current evidence. Authorized07/08 batch is complete locally; stop before09 until its prompt and separate owner authorization. Older progress pointers below are historical. No production, remote publication, live policy, import or external-send authority follows.
+
 Current07/08 batch,21 October2026: owner supplied both files and requested continuation. [Assessment07 report](prompt-07-validation.md) and [implemented boundaries](assessment-implementation.md) record the first validated checkpoint; proceed to authorized08 after its commit. No09 or institutional/live/production approval follows. Older phase stop pointers are historical.
 
 Latest completion,21 October2026:05 committed fdf3815;06 implementation and actual acceptance evidence are in [Prompt06 report](prompt-06-validation.md), [learning design](learning-implementation.md) and [changed files](phase-06-files.md). Both authorized phases pass locally on stacked ERP feature branches. No07, integration/remote publication, live institutional approval or production work follows. Older progress/stop pointers below are historical.

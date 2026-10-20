@@ -55,6 +55,9 @@ try {
     assessmentReviewer = await makeIdentity('Principal', { mfa: true }),
     correctionReviewer = await makeIdentity('Principal', { mfa: true });
   const learningOutsider = await makeIdentity('Student');
+  const noticeReviewer = await makeIdentity('Principal', { mfa: true }),
+    supportClerk = await makeIdentity('Clerk', { mfa: true }),
+    supportAdmin = await makeIdentity('Principal', { mfa: true });
   const { createRecord } = await import('../src/server/registry/service');
   await createRecord(
     registryAdmin.context,
@@ -95,6 +98,15 @@ try {
         clerk: attendanceClerk,
       },
       learning: { outsider: learningOutsider },
+      communications: {
+        ...attendance,
+        studentLogin: registryA,
+        otherStudentLogin: registryB,
+        outsider: learningOutsider,
+        reviewer: noticeReviewer,
+        clerk: supportClerk,
+        admin: supportAdmin,
+      },
       assessments: {
         ...assessments,
         reviewer: assessmentReviewer,

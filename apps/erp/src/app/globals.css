@@ -111,6 +111,21 @@ textarea {
   background: white;
   color: var(--ink);
 }
+.notification-bell {
+  min-width: 0;
+  max-width: 100%;
+}
+.notification-bell section {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.notification-bell li {
+  margin: 16px 0;
+}
 .filter-form {
   max-width: none;
   display: flex;

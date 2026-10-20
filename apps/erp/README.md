@@ -36,7 +36,15 @@ Open Attendance & leave for assigned dated roster preview, explicit confirmation
 
 Private uploads accept only UTF-8 .txt/.md <=64KiB with content starting `Synthetic `; scan explicitly before publishing/submitting. Pending/unavailable/rejected attachments never download. Retry scan after outage or unlink rejected attachments; retained bytes/history still count toward50 files /1MiB. Only this narrow local text adapter is supported; it is not production antivirus. Files stay under apps/erp/.local/private-files/learning and require authenticated parent authorization for download. Back up these private objects with ERP metadata; no automatic deletion/retention policy is configured.
 
-## Checks
+## Assessments and private communication
+
+After migration7/8, sign in again if module-grant updates expired your old session. Assessments & results offers Teacher source marks and explicit missing/absent/exempt/zero states, independent Principal review and immutable publication/correction history; Student sees/downloads only own published sources. Create a labelled synthetic grading scheme explicitly or leave percentage/grades PolicyPending. No actual college grading rule is supplied by setup. See [assessment boundaries](../../docs/erp/assessment-implementation.md).
+
+Private communications offers scoped notice drafts and independent review, actual in-app bell/read history, and own support tracking/office triage. Academic/Payroll cases require explicit synthetic handler bindings and reporter routing; generic oversight cannot open them. Files reuse the narrow quarantined text adapter and require parent participation. Start/dev server worker processes internal jobs; authorized Principal can retry visible Failed jobs. Deferred notices wait for their local start date. Email/WhatsApp always remain BlockedConfiguration. See [communications boundaries](../../docs/erp/communications-implementation.md). No public guest bridge or live-policy approval.
+
+The local scheduling settings catalog now returns all records up to2,000 and fails explicitly beyond; assignment choices fail beyond1,000. This replaces an old silent200 slice that could hide Period choices after retained history grew. Larger-scale filtered pagination is still required before live institutional use. No retained history is cleared to make tests pass.
+
+## Validation commands
 
 Root commands: `pnpm erp:typecheck`, `pnpm erp:lint`, `pnpm erp:test`, `pnpm erp:test:integration`, `pnpm erp:build`, `pnpm erp:test:e2e`. Integration fixtures use scott_erp_test_identity; E2E uses scott_erp_test_e2e/TLS3444/internal3101. Never point tests at demo or website databases. Readiness `/api/health` returns only a safe ready/unavailable result after credentials, replica-set, migration and rolled-back transaction check.
 

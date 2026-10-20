@@ -7,6 +7,7 @@ import { cookieName } from '@/server/identity/cookies';
 import { csrf, login } from '@/server/identity/auth';
 import {
   saveSetting,
+  settings,
   createDraft,
   publishDraft,
   editDraft,
@@ -406,4 +407,39 @@ it('eligibility mismatch and revoked assignment block new publication and scoped
       randomUUID(),
     ),
   ).rejects.toMatchObject({ status: 409 });
+});
+
+it('retained settings history cannot silently hide core period selectors after two hundred records', async () => {
+  await guardTestDatabase();
+  const db = await database(),
+    codes = Array.from(
+      { length: 203 },
+      (_, n) => `DEMO-PICKER-HISTORY-${String(n).padStart(3, '0')}`,
+    );
+  const existing = await db
+      .collection<Setting>('scheduleSettings')
+      .find({ schoolId: 'scott-local-demo', 'data.code': { $in: codes } })
+      .toArray(),
+    found = new Set(existing.map((s) => s.data.code));
+  const missing = codes
+    .filter((code) => !found.has(code))
+    .map((code) => ({
+      _id: randomUUID(),
+      schoolId: 'scott-local-demo',
+      data: {
+        kind: 'Room' as const,
+        source: 'SyntheticLocal' as const,
+        code,
+        name: `Synthetic retained selector history ${code.slice(-3)}`,
+      },
+      active: false,
+      version: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+  if (missing.length) await db.collection<Setting>('scheduleSettings').insertMany(missing);
+  const rows = await settings(admin.context);
+  expect(rows.length).toBeGreaterThan(200);
+  expect(rows.find((s) => s._id === f.period1)?.data.kind).toBe('Period');
+  expect(rows.find((s) => s._id === f.period2)?.data.kind).toBe('Period');
 });

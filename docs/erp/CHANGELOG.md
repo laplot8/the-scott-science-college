@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 21 October2026 — Prompt08
+
+- Added private reviewed notices with explicit server-targeted roles/audiences, persisted bell/unread/read history and current-safe source links, idempotent in-app outbox worker/failure/retry/defer, and blocked external channels.
+- Added random-reference support intake/triage/tracking, participant threads/states/files, explicit synthetic sensitive handler bindings and revocation; generic Principal cannot inspect Academic/Payroll cases. Shared attachment UI preserves learning behavior. Runtime thread/recipient evidence is find/insert only.
+- Fixed silent scheduling settings/assignment catalog truncation exposed by retained-history regression. No data reset/deletion, timeout increase or authorization weakening.
+- Final42unit/113DB/35browser plus strict types/lint/build; website104unit/type/isolated build pass. Reports/inventory: prompt-08-validation.md, communications-implementation.md, phase-08-files.md. No dependencies, website source, real import, external send, deployment, push/PR/merge or stable/integration mutation. ERP3443 review/worker refreshed. Authorized07/08 complete;09 requires separate authorization.
+
 ## 21 October2026 — Prompt07
 
 - Added tests/exams, exact source points and missing/absent/exempt distinctions, independent Principal review, immutable synthetic schemes/publications, protected corrections, own reproducible result history/sheets and identity-free permitted aggregates.

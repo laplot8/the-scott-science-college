@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { NotificationBell } from './notification-bell';
 import type { sessionView } from '@/server/identity/auth';
 type Me = Awaited<ReturnType<typeof sessionView>>;
 let resetToken = '';
@@ -211,6 +212,10 @@ export function SessionNavigation({ me }: { me: Me }) {
         <Link href="/attendance">Attendance & leave</Link>
         <Link href="/learning">Diary & homework</Link>
         <Link href="/assessments">Assessments & results</Link>
+        <Link href="/communications">Private communications</Link>
+        {!me.needsMfa && me.actions.includes('notification.manage') && (
+          <NotificationBell csrf={me.csrf} />
+        )}
         {me.actions.includes('identity.manage') && (
           <Link href="/accounts">Manage demo accounts</Link>
         )}
