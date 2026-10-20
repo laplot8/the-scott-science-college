@@ -8,6 +8,8 @@ The public site includes Home, About, Academics, Admissions guidance, News, Gall
 
 20 October 2026: owner-authorized ERP01–02 are complete locally. Read [ERP reports and architecture](docs/erp/README.md) and [local setup](apps/erp/README.md). Existing website commands and functionality are preserved. ERP runs separately at `https://127.0.0.2:3443` with a local self-signed certificate and mandatory privileged MFA. No deployment, real import or external messaging is authorized.
 
+Subsequent authorized03–04 are also complete locally: governed synthetic registry/enrollment, guardian consent/import preview and verified versioned timetables/replacement availability. [Phase03 report](docs/erp/prompt-03-validation.md) and [Phase04 report](docs/erp/prompt-04-validation.md) record actual tests, exact files and limitations.05 onward remains planned; no production or institutional policy approval follows.
+
 ## Stack and prerequisites
 
 Versions come from the current manifests and lockfile:

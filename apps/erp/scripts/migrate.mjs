@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { state, uri, migrate, assertTarget } from './local.mjs';
 import { identityMigration } from './identity-schema.mjs';
 import { registryMigration } from './registry-schema.mjs';
+import { schedulingMigration } from './scheduling-schema.mjs';
 const name = process.env.ERP_DATABASE_NAME ?? 'scott_erp_demo';
 assertTarget(name, name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST');
 const client = await new mongoose.mongo.MongoClient(uri(state(), name, 'migrator')).connect();
@@ -9,6 +10,7 @@ try {
   await migrate(client.db(name));
   await identityMigration(client.db(name));
   await registryMigration(client.db(name));
+  await schedulingMigration(client.db(name));
   console.log('ERP additive platform migration complete.');
 } finally {
   await client.close();

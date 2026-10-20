@@ -7,6 +7,7 @@ const { config } = await import('../src/server/config');
 const { database, connection } = await import('../src/server/db');
 const { makeIdentity, protectedFile, scopeFor, signedIdentity } = await import('../tests/fixtures');
 const { academicFixture } = await import('../tests/registry-fixtures');
+const { schedulingFixture } = await import('../tests/scheduling-fixtures');
 try {
   if (config().ERP_MODE !== 'LOCAL_TEST' || config().ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
     throw new Error('E2E_ONLY');
@@ -46,6 +47,11 @@ try {
   });
   const browserAdmin = await makeIdentity('Principal', { mfa: true }),
     previewAdmin = await makeIdentity('Principal', { mfa: true });
+  const scheduling = await schedulingFixture(registryAdmin.context, registry);
+  const scheduler = await makeIdentity('Principal', { mfa: true }),
+    settingsAdmin = await makeIdentity('Principal', { mfa: true }),
+    candidateAdmin = await makeIdentity('Principal', { mfa: true }),
+    scheduleClerk = await makeIdentity('Clerk', { mfa: true });
   await mkdir(resolve(output, '..'), { recursive: true });
   await writeFile(
     output,
@@ -57,6 +63,15 @@ try {
       principal,
       limited,
       staff,
+      scheduling: {
+        ...scheduling,
+        admin: scheduler,
+        settingsAdmin,
+        candidateAdmin,
+        clerk: scheduleClerk,
+        studentLogin: registryA,
+        teacherLogin: registryTeacher,
+      },
       registry: {
         ...registry,
         admin: browserAdmin,

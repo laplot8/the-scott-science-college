@@ -87,16 +87,14 @@ export async function registryMigration(db) {
           .updateOne({ _id: name }, { $set: { grants: next }, $inc: { version: 1 } });
       }
     }
-  await db
-    .collection('migrations')
-    .updateOne(
-      { version: 3 },
-      {
-        $setOnInsert: { name: 'synthetic-academic-registry', appliedAt: new Date() },
-        $set: { checksum },
-      },
-      { upsert: true },
-    );
+  await db.collection('migrations').updateOne(
+    { version: 3 },
+    {
+      $setOnInsert: { name: 'synthetic-academic-registry', appliedAt: new Date() },
+      $set: { checksum },
+    },
+    { upsert: true },
+  );
 }
 export function registryPrivileges(db) {
   return registryCollections.map((collection) => ({

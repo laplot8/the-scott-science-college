@@ -1,5 +1,7 @@
 # Domain and database blueprint
 
+Implemented subset,20 October2026: identity02, registry03 and scheduling04 use the strict schemas/services/migrations described in identity-security.md, registry-implementation.md and scheduling-design.md. Actual acceptance is in the corresponding phase reports. The broader blueprint below includes future unimplemented entities; no fees/payroll/attendance/assessment/report/AI module is claimed complete. Website records remain separate.
+
 Proposed models, not implemented schemas. Source references: F pp4–7, R pp1–3, A pp1–3; pack minimum map and Prompts 02–14. Single institution, explicit schoolId; no multitenant features assumed. Table owners are service boundaries, not unrestricted user roles. Foreign references stay inside ERP; no website user/student/program ID is authoritative ERP master data.
 
 ## Common contract

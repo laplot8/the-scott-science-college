@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 20 October 2026 — Prompt04
+
+- Added explicit periods/calendar/rooms/dated eligibility and TeachingAssignment verification; versioned lesson draft/save/publish/restore with shared transaction fences, source rechecks and teacher/section/room conflicts. Published occurrences are immutable; historical reads retain scopes.
+- Working weekly/list/filter/print views, settings editor, publication history and read-only replacement candidates with transparent exclusions. No attendance/pay/replacement assignment created.
+- Passed30 unit,58 DB/API and23 built-artifact browser cases, strict type/lint/build, CI/media/source and unchanged dependency gate. Snapshot/screenshots, actual errors/fixes, schema/index/limit details and exact files: prompt-04-validation.md, scheduling-design.md, phase-04-files.md.
+- No website source, real import, external send, production or remote/integration/stable mutation. Stop before05 pending authorization.
+
 ## 20 October 2026 — Prompt03
 
 - Owner authorized continuation with03/04. Added real synthetic academic registry, effective memberships/transfers, allocation scope/revocation, protected guardian consent/history, paginated role-safe screens and zero-write CSV preview.

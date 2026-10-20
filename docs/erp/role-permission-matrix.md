@@ -1,5 +1,7 @@
 # Role, action, record and field policy
 
+Actual local03/04 grant subset: Student/Teacher/Staff registry.read own; Teacher registry.roster exact effective section+subject; Clerk registry.manage/roster office and registry.guardian guardian-class only; Principal explicit registry.manage/roster school and guardian-class grant. schedule.read is own for Student/Teacher/Staff, office for Clerk and school for Principal; service queries resolve dated enrollment/live allocation. Only Principal default grants include schedule.manage/publish/availability, with recent MFA for writes. Restricted role assignments are never silently widened. Other matrix rows below remain the proposed later-phase policy contract, not live institutional delegation. See registry/scheduling implementation and actual negative tests.
+
 Source: R pp1–3; F pp2–3/6–7; A pp1–3. This is a proposed server policy contract, not institutional delegation approval. Each cell requires a named grant and current resource relationship; a role name is insufficient. Unlisted actions deny. S=Student, T=Teacher, C=Clerk, P=Principal, E=limited non-teaching Staff, G=Guest. Guests stay on the website and have **no ERP grants**.
 
 | Action family / proposed permission                      | S                                 | T                                                                       | C                                                                      | P                                                                 | E                                   | G                          |

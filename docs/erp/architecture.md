@@ -1,6 +1,6 @@
 # Proposed ERP architecture and implementation contract
 
-Status: proposed, 20 October 2026; all supplied sources reviewed, owner architecture review pending. All controls below are future implementation requirements, not claims of working software.
+Status,20 October2026: owner “complete01 and02” accepted ADR-0001 for local implementation; subsequent “continue” with03/04 implemented those modules sequentially. Actual schemas/controls/tests and limits are in prompt-01-validation.md through prompt-04-validation.md, registry-implementation.md and scheduling-design.md. The blueprint below remains the architectural contract for later phases; unimplemented05–17 controls are requirements, not claims of working software. No live policy or production approval.
 
 ## Application boundary
 

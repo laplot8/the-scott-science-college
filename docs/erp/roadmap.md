@@ -1,6 +1,6 @@
 # Sequential development backlog and source traceability
 
-All rows are **Planned**, except Prompt 00 documentation delivered for review. No ERP functionality is implemented. F = Full Project Documentation (8 pages); R = Role Features Summary (3 pages); A = AI Specification (3 pages); M = Master Prompt Pack. Page references are PDF page numbers. Service owner is engineering accountability; institutional decision owner is named in P01–P16. No development team/person or college policy is invented.
+Current implementation status,20 October2026:00 source-reviewed blueprint and01–04 local foundation/identity/registry/scheduling are implemented; actual commands/limits are in prompt-01-validation.md through prompt-04-validation.md. Owner “continue” with03/04 authorized that batch only.05–17 remain planned and require subsequent authorization. The table below preserves the original backlog/exit gates; it is not test evidence. F = Full Project Documentation (8 pages); R = Role Features Summary (3 pages); A = AI Specification (3 pages); M = Master Prompt Pack. Page references are PDF page numbers. Service owner is engineering accountability; institutional decision owner is named in P01–P16. No development team/person or college policy is invented.
 
 ## Phase backlog with exit gates
 

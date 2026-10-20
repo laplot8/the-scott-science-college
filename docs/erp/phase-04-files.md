@@ -1,0 +1,41 @@
+# Prompt04 exact changed source files
+
+Relative to registry8376269. Generated source inventory; ignored local credentials/DB/builds/memory/screenshots excluded. Registry migration file has formatting-only changes; migration3 checksum/behavior is unchanged. No apps/web paths changed.
+
+- AGENTS.md
+- CONTINUATION_RULES.md
+- PROJECT_BRIEF.md
+- README.md
+- apps/erp/README.md
+- apps/erp/scripts/infra.mjs
+- apps/erp/scripts/migrate.mjs
+- apps/erp/scripts/registry-schema.mjs
+- apps/erp/scripts/scheduling-schema.mjs
+- apps/erp/scripts/seed-identity-tests.ts
+- apps/erp/src/app/api/scheduling/[...segments]/route.ts
+- apps/erp/src/app/dashboard/page.tsx
+- apps/erp/src/app/globals.css
+- apps/erp/src/app/page.tsx
+- apps/erp/src/app/timetable/page.tsx
+- apps/erp/src/components/identity-forms.tsx
+- apps/erp/src/components/scheduling-workspace.tsx
+- apps/erp/src/server/db.ts
+- apps/erp/src/server/identity/policy.ts
+- apps/erp/src/server/identity/types.ts
+- apps/erp/src/server/scheduling/schema.ts
+- apps/erp/src/server/scheduling/service.ts
+- apps/erp/tests/e2e/scheduling.spec.ts
+- apps/erp/tests/integration/scheduling.test.ts
+- apps/erp/tests/scheduling-fixtures.ts
+- apps/erp/tests/unit/scheduling.test.ts
+- docs/DECISIONS.md
+- docs/erp/CHANGELOG.md
+- docs/erp/README.md
+- docs/erp/architecture.md
+- docs/erp/domain-model.md
+- docs/erp/open-policy-decisions.md
+- docs/erp/phase-04-files.md
+- docs/erp/prompt-04-validation.md
+- docs/erp/roadmap.md
+- docs/erp/role-permission-matrix.md
+- docs/erp/scheduling-design.md

@@ -131,6 +131,8 @@ export async function authorize(
       'finance.approve',
       'registry.manage',
       'registry.guardian',
+      'schedule.manage',
+      'schedule.publish',
     ].includes(action) &&
     a.privileged &&
     (!a.session.mfaVerifiedAt || Date.now() - a.session.mfaVerifiedAt.getTime() > 5 * 60 * 1000)
