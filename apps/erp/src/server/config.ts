@@ -6,7 +6,7 @@ const configSchema = z.object({
   ERP_DATABASE_NAME: z.string().regex(/^scott_erp_(demo|test_[a-z0-9_]+)$/),
   ERP_MONGODB_URI: z.string().min(1),
   ERP_SESSION_SECRET: z.string().regex(/^[a-f0-9]{96}$/),
-  ERP_FILE_ROOT: z.string().default('.local/private-files'),
+  ERP_FILE_ROOT: z.literal('.local/private-files').default('.local/private-files'),
   ERP_MAIL_HOST: z.literal('127.0.0.2'),
   ERP_MAIL_PORT: z.coerce.number().refine((v) => v === 1035),
   ERP_EXTERNAL_SENDS_ENABLED: z.literal('false'),
@@ -22,7 +22,7 @@ export function validateConfig(input: NodeJS.ProcessEnv) {
     u.hostname !== '127.0.0.1' ||
     u.port !== '27028' ||
     u.pathname !== `/${c.ERP_DATABASE_NAME}` ||
-    !u.username ||
+    u.username !== 'erp_runtime' ||
     !u.password ||
     u.searchParams.get('replicaSet') !== 'scottErpLocal' ||
     u.searchParams.get('authSource') !== c.ERP_DATABASE_NAME ||

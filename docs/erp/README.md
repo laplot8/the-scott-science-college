@@ -1,6 +1,6 @@
-# ERP Prompt 00 review package
+# ERP architecture and local phase reports
 
-Current continuation,20 October2026: owner authorized “complete 01 and 02,” accepting ADR-0001 for local work. [Prompt01 foundation validation](prompt-01-validation.md) passed; identity phase02 follows. Original Prompt00 review record below is preserved historically. No live institutional policy or deployment approval is implied.
+Current continuation,20 October2026: owner authorized “complete 01 and 02,” accepting ADR-0001 for local work. [Prompt01 foundation validation](prompt-01-validation.md) and [Prompt02 identity validation](prompt-02-validation.md) passed. Read [implemented identity controls](identity-security.md), [exact changed files](phase-01-02-files.md), [dependency exception approval](dependency-exception-review.md) and [local setup](../../apps/erp/README.md). Current feature/erp-identity stacks on feature/erp-bootstrap; integration/erp remains675a434 pending reviewed integration. No next03, live institutional policy or deployment approval is implied. Original Prompt00 review record below is preserved historically.
 
 20 October 2026 · **Source-reviewed, proposed architecture. No ERP application implemented.**
 

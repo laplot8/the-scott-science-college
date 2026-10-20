@@ -1,0 +1,113 @@
+# ERP01–02 exact changed source files
+
+20 October 2026. Generated from the local scoped commit/diff and nonignored source inventory. Paths are repository-relative; ignored env, credentials, databases, private files, build output, dependencies, local memory and screenshots are excluded. No apps/web paths changed.
+
+## Prompt01 — a2d7d8a
+
+- .github/workflows/erp.yml
+- apps/erp/.env.example
+- apps/erp/README.md
+- apps/erp/eslint.config.mjs
+- apps/erp/next.config.ts
+- apps/erp/package.json
+- apps/erp/playwright.config.ts
+- apps/erp/scripts/check-pr.mjs
+- apps/erp/scripts/db-check.ts
+- apps/erp/scripts/infra.mjs
+- apps/erp/scripts/local.mjs
+- apps/erp/scripts/migrate.mjs
+- apps/erp/scripts/reset.mjs
+- apps/erp/scripts/server.mjs
+- apps/erp/src/app/api/health/route.ts
+- apps/erp/src/app/error.tsx
+- apps/erp/src/app/globals.css
+- apps/erp/src/app/layout.tsx
+- apps/erp/src/app/loading.tsx
+- apps/erp/src/app/not-found.tsx
+- apps/erp/src/app/page.tsx
+- apps/erp/src/server/config.ts
+- apps/erp/src/server/db.ts
+- apps/erp/src/server/http.ts
+- apps/erp/src/server/platform.ts
+- apps/erp/tests/e2e/foundation.spec.ts
+- apps/erp/tests/integration/platform.test.ts
+- apps/erp/tests/server-only.ts
+- apps/erp/tests/setup.ts
+- apps/erp/tests/unit/config.test.ts
+- apps/erp/tests/unit/reset.test.mjs
+- apps/erp/tsconfig.json
+- apps/erp/vitest.config.ts
+- docs/erp/CHANGELOG.md
+- docs/erp/README.md
+- docs/erp/adr/0001-local-erp-boundaries.md
+- docs/erp/prompt-01-validation.md
+- package.json
+- pnpm-lock.yaml
+- pnpm-workspace.yaml
+- scripts/audit-repository.mjs
+- scripts/validate-ci.mjs
+
+## Prompt02 — feature/erp-identity, relative to a2d7d8a
+
+- .github/workflows/erp.yml
+- AGENTS.md
+- CONTINUATION_RULES.md
+- PROJECT_BRIEF.md
+- README.md
+- apps/erp/README.md
+- apps/erp/next.config.ts
+- apps/erp/package.json
+- apps/erp/playwright.config.ts
+- apps/erp/scripts/bootstrap.ts
+- apps/erp/scripts/identity-schema.mjs
+- apps/erp/scripts/infra.mjs
+- apps/erp/scripts/local.mjs
+- apps/erp/scripts/migrate.mjs
+- apps/erp/scripts/seed-identity-tests.ts
+- apps/erp/scripts/server.mjs
+- apps/erp/scripts/worker.ts
+- apps/erp/src/app/account/page.tsx
+- apps/erp/src/app/accounts/page.tsx
+- apps/erp/src/app/api/identity/[...segments]/route.ts
+- apps/erp/src/app/dashboard/page.tsx
+- apps/erp/src/app/forbidden/page.tsx
+- apps/erp/src/app/forgot-password/page.tsx
+- apps/erp/src/app/globals.css
+- apps/erp/src/app/icon.svg
+- apps/erp/src/app/layout.tsx
+- apps/erp/src/app/page.tsx
+- apps/erp/src/app/reset-password/page.tsx
+- apps/erp/src/app/sign-in/page.tsx
+- apps/erp/src/components/identity-forms.tsx
+- apps/erp/src/server/config.ts
+- apps/erp/src/server/db.ts
+- apps/erp/src/server/identity/accounts.ts
+- apps/erp/src/server/identity/auth.ts
+- apps/erp/src/server/identity/cookies.ts
+- apps/erp/src/server/identity/crypto.ts
+- apps/erp/src/server/identity/mail.ts
+- apps/erp/src/server/identity/page-guard.ts
+- apps/erp/src/server/identity/policy.ts
+- apps/erp/src/server/identity/types.ts
+- apps/erp/tests/e2e/form-safety.spec.ts
+- apps/erp/tests/e2e/identity.spec.ts
+- apps/erp/tests/e2e/setup.ts
+- apps/erp/tests/e2e/teardown.ts
+- apps/erp/tests/fixtures.ts
+- apps/erp/tests/integration/api.test.ts
+- apps/erp/tests/integration/identity.test.ts
+- apps/erp/tests/integration/migration.test.mjs
+- apps/erp/tests/unit/config.test.ts
+- apps/erp/tests/unit/crypto.test.ts
+- docs/DECISIONS.md
+- docs/erp/CHANGELOG.md
+- docs/erp/README.md
+- docs/erp/dependency-exception-review.md
+- docs/erp/identity-security.md
+- docs/erp/phase-01-02-files.md
+- docs/erp/prompt-02-validation.md
+- scripts/audit-dependencies.mjs
+- scripts/dependency-exception-policy.mjs
+- scripts/dependency-exception-policy.test.mjs
+
+Integration/website/stable branches remain unchanged; no push, PR or merge. The approved blueprint is a separate traceable cherry-pick a6bf83f before foundation, originating1964181.

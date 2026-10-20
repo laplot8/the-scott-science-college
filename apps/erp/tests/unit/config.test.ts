@@ -4,6 +4,7 @@ describe('local trust boundary', () => {
   it('accepts only the isolated configured local ERP', () =>
     expect(validateConfig(process.env).ERP_MODE).toBe('LOCAL_TEST'));
   for (const patch of [
+    { ERP_FILE_ROOT: '../../apps/web/.local/media' },
     { ERP_DATABASE_NAME: 'scott_local' },
     { ERP_MODE: 'production' },
     { ERP_EXTERNAL_SENDS_ENABLED: 'true' },
@@ -13,4 +14,9 @@ describe('local trust boundary', () => {
   ])
     it(`rejects ${Object.keys(patch)[0]}`, () =>
       expect(() => validateConfig({ ...process.env, ...patch })).toThrow());
+});
+it('refuses operator/migration credentials in the runtime', () => {
+  const uri = new URL(process.env.ERP_MONGODB_URI!);
+  uri.username = 'erp_migrator';
+  expect(() => validateConfig({ ...process.env, ERP_MONGODB_URI: uri.href })).toThrow();
 });

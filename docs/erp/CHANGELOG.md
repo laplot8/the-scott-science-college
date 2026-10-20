@@ -1,5 +1,13 @@
 # ERP incremental changelog
 
+## 20 October 2026 — Prompt 02
+
+- Added local identity/account APIs and working responsive screens, live role/scope/field authorization, secure opaque sessions, scrypt credentials, CSRF/throttles/lockouts, mandatory privileged TOTP/recovery, one-time synthetic bootstrap, transactional governance/revocation and leased local reset-mail worker.
+- Additive identity migration2 includes role records, scoped runtime privileges and indexes; migration checksums detect incompatible schema versions. Private file/report boundary uses server metadata and reauthorization; actual academic/report/upload modules remain later phases.
+- Final21 unit +33 real DB/API +16 browser tests pass; same16 browser identities pass both development and built artifact. Nine dependency policy checks pass. Both-app foundation checks are recorded separately. Fixed hydration/native-form fallback failures with regression coverage; supported Webpack dev and direct TLS preserve working forms.
+- Owner approved only the exact ERP braces3.0.3 development exception path; unchanged15November expiry, full audit one triaged/zero blocked, runtime zero. No secret/source-scan exception added. Reports and exact file list accompany the scoped commit.
+- First synthetic Principal bootstrapped without fixed or printed credentials; repeat leaves it unchanged. Local review server running independently. No website changes, remote publication, merge, real import, external send or production deployment. Stop before03.
+
 ## 20 October 2026 — Prompt 01
 
 - Owner authorized completion of01/02, accepting the local architecture. Added a separate runnable ERP foundation, authenticated native replica set, scoped runtime/migration identities, local TLS/mail, safe configuration/reset/migrations, responsive shell and verification-only CI.

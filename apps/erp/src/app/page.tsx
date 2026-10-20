@@ -5,12 +5,15 @@ export default function Home() {
       <p className="eyebrow">ERP FOUNDATION</p>
       <h1>A separate workspace for college operations.</h1>
       <p>
-        The local application and isolated infrastructure are ready for identity development.
-        Academic and financial modules are not implemented.
+        The private application has its own authentication, permissions and local infrastructure.
+        Academic and financial modules are scheduled for later phases.
       </p>
-      <Link className="button" href="/api/health">
-        Check local readiness
-      </Link>
+      <div className="actions">
+        <Link className="button" href="/sign-in">
+          Sign in to ERP
+        </Link>
+        <Link href="/api/health">Check local readiness</Link>
+      </div>
     </section>
   );
 }

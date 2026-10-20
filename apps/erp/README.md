@@ -8,14 +8,22 @@ Use repository Node24.18.0/pnpm11.25.0 and `pnpm install --frozen-lockfile`. Fro
 
 On this Windows host setup uses existing Mongo8.3 and workspace Mailpit binaries; elsewhere set MONGOD_BINARY/MAILPIT_BINARY/OPENSSL_BINARY to installed official binaries. Native setup is the verified equivalent to Compose; Docker is not required. CI provisions native dependencies and runs verification only. No container topology is claimed tested locally.
 
-ERP origin is `https://127.0.0.2:3443`. The certificate is local/self-signed; system hosts and trust are not changed. HTTP3100 is internal and rejects direct browser requests. Host validation and independent IP host isolate ERP cookies from localhost/127.0.0.1 website cookies. Occupied ports fail explicitly. Do not weaken browser/system security globally to trust the certificate; automated test contexts use this local certificate only.
+ERP origin is `https://127.0.0.2:3443`. The certificate is local/self-signed; system hosts and trust are not changed. HTTP3100 rejects direct browser requests with a TLS hint. Next attaches directly to the HTTPS server. Local development uses Next's supported Webpack mode because Turbopack dev cold-start reloads prevented reliable hydration on this host; optimized builds retain Turbopack. Host validation and independent IP host isolate ERP cookies from localhost/127.0.0.1 website cookies. Occupied ports fail explicitly. Do not weaken browser/system security globally to trust the certificate; automated test contexts use this local certificate only.
 
 Generated private files stay in root `.local/erp` and apps/erp `.env*.local` (ignored and permission-restricted). The operator/root database identity is used only by provisioning. Runtime has per-collection permissions within its own DB, append-only audit access and read-only migrations. It cannot read the website database or drop databases. Migrator is separate and scoped to one DB. No secrets/default passwords are committed or printed.
 
 Setup is additive/idempotent and preserves existing credentials/data. It creates demo and isolated identity/E2E test DBs. `pnpm --filter @scott/erp migrate` applies versioned additive indexes only, never syncIndexes or destructive migrations. Explicit demo/test reset requires exact ERP_MODE/ERP_DATABASE_NAME, matching ERP_RESET_CONFIRM and `--confirm-local-reset`; it uses only the scoped migrator, retains audit/schema, refuses every website/non-demo target and is never automatically run by setup. Do not reset retained data without scope-specific authorization.
 
-## Verification
+## Synthetic identity setup
+
+After setup, run `pnpm --filter @scott/erp bootstrap` once. The generated first Principal's credentials are in ignored, permission-restricted `.local/erp/bootstrap-login.json`; do not commit or paste them into logs. Repeating bootstrap preserves existing accounts/passwords. Sign in and enroll an authenticator with its current code before accessing privileged features; save the once-displayed recovery codes privately. No MFA bypass exists. Password reset messages are captured only by the separate local Mailpit UI at `http://127.0.0.2:8035`; the server starts the leased outbox worker automatically. A one-pass worker can also run with `pnpm --filter @scott/erp worker`.
+
+Working identity screens include sign-in/out, account/password/MFA management and explicitly authorized account creation/status/role changes. Academic/financial dashboards are labelled future modules. See [identity security](../../docs/erp/identity-security.md) for session, field, file and permission boundaries. All local accounts use synthetic .test/.invalid email addresses.
+
+## Checks
 
 Root commands: `pnpm erp:typecheck`, `pnpm erp:lint`, `pnpm erp:test`, `pnpm erp:test:integration`, `pnpm erp:build`, `pnpm erp:test:e2e`. Integration fixtures use scott_erp_test_identity; E2E uses scott_erp_test_e2e/TLS3444/internal3101. Never point tests at demo or website databases. Readiness `/api/health` returns only a safe ready/unavailable result after credentials, replica-set, migration and rolled-back transaction check.
+
+Use `ERP_E2E_BUILD=1` when running Playwright after `pnpm erp:build` to test the built artifact; the default tests development mode. Both were executed locally. Build output excludes private runtime files and environment files; it is a normal Next build for the custom local TLS server. Independent production hosting remains a later approved decision.
 
 Phase reports live under docs/erp. Other feature modules remain unimplemented until their phases. Keep integration/erp and website/stable branches unchanged until reviewed integration is authorized; implementation branches can be stacked locally while awaiting review. No PR/push/merge is implied by these commands.

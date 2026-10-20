@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 export const root = resolve(import.meta.dirname, '../../..');
 export const local = resolve(root, '.local/erp');
 export const app = resolve(root, 'apps/erp');
@@ -34,17 +35,34 @@ export const foundationCollections = [
   'migrations',
 ];
 export async function migrate(db) {
+  const checksum = await checkMigration(db, 1, {
+    collections: foundationCollections,
+    indexes: [
+      'audit.eventId.unique',
+      'outbox.state.nextAttempt.lease',
+      'rateLimits.expires.ttl0',
+      'migrations.version.unique',
+    ],
+  });
   for (const name of foundationCollections)
     if (!(await db.listCollections({ name }).toArray()).length) await db.createCollection(name);
   await db.collection('auditEvents').createIndex({ eventId: 1 }, { unique: true });
   await db.collection('outboxEvents').createIndex({ state: 1, nextAttemptAt: 1, leaseUntil: 1 });
   await db.collection('rateLimits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   await db.collection('migrations').createIndex({ version: 1 }, { unique: true });
-  await db
-    .collection('migrations')
-    .updateOne(
-      { version: 1 },
-      { $setOnInsert: { version: 1, name: 'platform-collections-v1', appliedAt: new Date() } },
-      { upsert: true },
-    );
+  await db.collection('migrations').updateOne(
+    { version: 1 },
+    {
+      $setOnInsert: { version: 1, name: 'platform-collections-v1', appliedAt: new Date() },
+      $set: { checksum },
+    },
+    { upsert: true },
+  );
+}
+export async function checkMigration(db, version, descriptor) {
+  const checksum = createHash('sha256').update(JSON.stringify(descriptor)).digest('hex');
+  const previous = await db.collection('migrations').findOne({ version });
+  if (previous?.checksum && previous.checksum !== checksum)
+    throw new Error('MIGRATION_CHECKSUM_MISMATCH');
+  return checksum;
 }

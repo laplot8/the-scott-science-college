@@ -4,9 +4,9 @@ Public institutional website and secured website editorial studio, built with Ne
 
 **This repository is maintained for private development, local demonstration and evaluation. Production deployment is not currently authorized.**
 
-The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. `/portal` is an informational development-status page; the future College Management ERP is a separate planned system and is not implemented here. Real intake and institutional/legal approvals retain their existing gates.
+The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. `/portal` remains an informational development-status page. The separate local ERP lives in `apps/erp`, with independent identity and data; its later academic/financial modules remain unimplemented. Real intake and institutional/legal approvals retain their existing gates.
 
-20 October 2026: separate local ERP discovery is now authorized. The [ERP architecture review package](docs/erp/README.md) records source requirements, proposed `apps/erp` boundaries and phased backlog. No ERP application is implemented in Prompt 00; architecture review precedes the local foundation. Website commands and functionality are preserved. No deployment, real import or external messaging is authorized.
+20 October 2026: owner-authorized ERP01–02 are complete locally. Read [ERP reports and architecture](docs/erp/README.md) and [local setup](apps/erp/README.md). Existing website commands and functionality are preserved. ERP runs separately at `https://127.0.0.2:3443` with a local self-signed certificate and mandatory privileged MFA. No deployment, real import or external messaging is authorized.
 
 ## Stack and prerequisites
 

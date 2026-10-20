@@ -20,7 +20,15 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
           </Link>
           <span className="badge">Local synthetic demonstration</span>
         </header>
-        <main id="main">{children}</main>
+        <main id="main">
+          <noscript>
+            <p className="status">
+              Enable JavaScript to use secure ERP forms. Submissions are disabled until the
+              application is ready.
+            </p>
+          </noscript>
+          {children}
+        </main>
         <footer>Private ERP · Asia/Karachi · Institutional policies pending approval</footer>
       </body>
     </html>

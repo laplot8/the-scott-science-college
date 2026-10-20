@@ -15,7 +15,9 @@
     "setup": "node scripts/infra.mjs",
     "migrate": "node scripts/migrate.mjs",
     "db:check": "node --conditions=react-server --import tsx scripts/db-check.ts",
-    "reset": "node scripts/reset.mjs"
+    "reset": "node scripts/reset.mjs",
+    "bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap.ts",
+    "worker": "node --conditions=react-server --import tsx scripts/worker.ts"
   },
   "dependencies": {
     "mongoose": "9.11.2",

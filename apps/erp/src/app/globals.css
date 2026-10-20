@@ -198,3 +198,41 @@ th {
     transition: none !important;
   }
 }
+
+.wide {
+  max-width: 1040px;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.table-wrap td {
+  overflow-wrap: anywhere;
+}
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 20px 0;
+  padding: 14px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.check input {
+  width: 20px;
+  min-height: 20px;
+}
+.secret {
+  display: block;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+section + section {
+  margin-top: 36px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}

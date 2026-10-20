@@ -8,6 +8,7 @@ on:
         'package.json',
         'pnpm-workspace.yaml',
         'pnpm-lock.yaml',
+        'scripts/*dependency*',
         '.github/workflows/erp.yml',
       ]
 permissions:
@@ -31,6 +32,8 @@ jobs:
           node-version: 24.18.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/dependency-exception-policy.test.mjs
+      - run: pnpm audit:dependencies
       - name: Check ERP pull request destination
         if: github.event_name == 'pull_request'
         env:
@@ -58,6 +61,8 @@ jobs:
       - run: pnpm erp:build
       - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
       - run: pnpm erp:test:e2e
+        env:
+          ERP_E2E_BUILD: '1'
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
