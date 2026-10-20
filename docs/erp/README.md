@@ -1,5 +1,7 @@
 # ERP architecture and local phase reports
 
+Latest05/06 batch: owner supplied both prompts and asked to continue. [Prompt05 attendance report](prompt-05-validation.md) and [implemented boundaries](attendance-implementation.md) record actual completion; proceed to authorized06 after scoped commit. No07, live-policy or production approval follows. Earlier completed03/04 stop pointers below are historical.
+
 Current completion: [Prompt03 registry](prompt-03-validation.md) committed8376269; [Prompt04 scheduling](prompt-04-validation.md) completed on stacked feature/erp-scheduling. Read [registry implementation](registry-implementation.md), [scheduling design](scheduling-design.md), exact phase inventories and [local operation](../../apps/erp/README.md). Owner's03/04 continuation is satisfied;05–17 remain planned. No live policy, remote publication, merge or production approval follows. Earlier progress/stop pointers below are historical.
 
 Latest batch: owner supplied03/04 and said “continue.” [Prompt03 registry](prompt-03-validation.md) passed; [registry implementation](registry-implementation.md) describes actual schemas/grants/bounds. Proceed to authorized04 sequentially; no05 authorization, live policy or production approval follows. Earlier01/02 stop pointers below are historical.

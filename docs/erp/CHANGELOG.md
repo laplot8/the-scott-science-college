@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 20 October2026 — Prompt05
+
+- Owner continuation with05/06 authorized the sequential batch. Added roster-bound preview/confirm/lock, approved leave semantics, personal attendance, employee independent verification, reviewed student/employee corrections, versioned synthetic policy and blocked/internal absence events.
+- Migration5, server-resolved resource guards and shared transaction fence preserve source authority and idempotency. Scheduling candidate lookup now excludes verified employee absence/approved leave. No payroll/message delivery effect.
+- Passed34unit/71DB/26browser plus type/lint/build/source/CI/media checks. Retained-name calendar assertion refined; no authorization weakening. Reports/inventory: prompt-05-validation.md, attendance-implementation.md, phase-05-files.md.
+- No website, production, real import, external send or remote/integration/stable mutation. Proceed to authorized06 after this commit, not07.
+
 ## 20 October 2026 — Prompt04
 
 - Added explicit periods/calendar/rooms/dated eligibility and TeachingAssignment verification; versioned lesson draft/save/publish/restore with shared transaction fences, source rechecks and teacher/section/room conflicts. Published occurrences are immutable; historical reads retain scopes.

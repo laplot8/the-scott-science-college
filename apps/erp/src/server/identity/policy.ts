@@ -133,6 +133,10 @@ export async function authorize(
       'registry.guardian',
       'schedule.manage',
       'schedule.publish',
+      'attendance.correct.review',
+      'attendance.employee.verify',
+      'attendance.policy',
+      'leave.review',
     ].includes(action) &&
     a.privileged &&
     (!a.session.mfaVerifiedAt || Date.now() - a.session.mfaVerifiedAt.getTime() > 5 * 60 * 1000)

@@ -299,6 +299,13 @@ th {
 .registry-table {
   min-width: 680px;
 }
+.attendance-table {
+  min-width: 520px;
+}
+.attendance-table td:first-child,
+.attendance-table td:nth-child(3) {
+  white-space: nowrap;
+}
 .registry-table th,
 .registry-table td:first-child,
 .registry-table button {

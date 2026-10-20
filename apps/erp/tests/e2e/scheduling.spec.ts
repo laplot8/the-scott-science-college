@@ -207,7 +207,10 @@ test('Principal setting editor saves real calendar data and replacement lookup e
     .fill('Correct synthetic holiday display');
   await page.getByRole('button', { name: 'Save setting', exact: true }).click();
   await expect(
-    page.getByRole('cell', { name: 'Synthetic Corrected Browser Holiday · Active', exact: true }),
+    page
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: code + ' · SchoolDayCalendar', exact: true }) })
+      .getByRole('cell', { name: 'Synthetic Corrected Browser Holiday · Active', exact: true }),
   ).toBeVisible();
   await page.getByLabel('Replacement section', { exact: true }).selectOption(f.sectionA);
   await page.getByLabel('Replacement period', { exact: true }).selectOption(f.period1);

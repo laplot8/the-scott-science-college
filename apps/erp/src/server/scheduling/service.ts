@@ -827,6 +827,35 @@ export async function availableReplacementTeachers(
         validUntil: { $gt: new Date() },
       });
     if (!user || !role) reasons.push('InactiveAccount');
+    const attendance = await db
+      .collection<{
+        schoolId: string;
+        personId: string;
+        date: string;
+        state: string;
+        status: string;
+      }>('employeeAttendance')
+      .findOne({ schoolId: SCHOOL, personId: t._id, date, state: 'Verified' });
+    if (attendance?.status === 'Absent') reasons.push('Absent');
+    if (
+      attendance?.status === 'Leave' ||
+      (await db
+        .collection<{
+          schoolId: string;
+          personId: string;
+          state: string;
+          start: string;
+          end: string;
+        }>('leaveRequests')
+        .findOne({
+          schoolId: SCHOOL,
+          personId: t._id,
+          state: 'Approved',
+          start: { $lte: date },
+          end: { $gt: date },
+        }))
+    )
+      reasons.push('ApprovedLeave');
     const eligible = await db.collection<Setting>('scheduleSettings').findOne({
       schoolId: SCHOOL,
       active: true,
