@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 20 October 2026 — Prompt03
+
+- Owner authorized continuation with03/04. Added real synthetic academic registry, effective memberships/transfers, allocation scope/revocation, protected guardian consent/history, paginated role-safe screens and zero-write CSV preview.
+- Additive migration3, exact module grants and coarse transaction fence prevent conflicting relationships and stale writes. Root setup command corrected for pnpm's built-in command collision.
+- Passed26 unit,46 DB/API and19 built-artifact browser cases, type/lint/build and source/CI checks. Select labels and a caption assertion corrected; no authorization/test gate bypass. See prompt-03-validation.md and phase-03-files.md.
+- No website source, real imports, external sends, production or integration/stable branches changed. Phase04 authorized next, not05.
+
 ## 20 October 2026 — Prompt 02
 
 - Added local identity/account APIs and working responsive screens, live role/scope/field authorization, secure opaque sessions, scrypt credentials, CSRF/throttles/lockouts, mandatory privileged TOTP/recovery, one-time synthetic bootstrap, transactional governance/revocation and leased local reset-mail worker.

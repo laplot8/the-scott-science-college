@@ -8,6 +8,7 @@ import net from 'node:net';
 import mongoose from 'mongoose';
 import { local, root, app, state, uri, migrate } from './local.mjs';
 import { identityMigration, identityPrivileges } from './identity-schema.mjs';
+import { registryMigration, registryPrivileges } from './registry-schema.mjs';
 const { MongoClient } = mongoose.mongo;
 const secret = () => randomBytes(32).toString('hex');
 await mkdir(local, { recursive: true });
@@ -140,7 +141,7 @@ try {
   if (hello.setName !== 'scottErpLocal') throw new Error('WRONG_ERP_INSTANCE');
   for (const name of Object.keys(s.databases)) {
     const db = admin.db(name);
-    const privileges = identityPrivileges(name);
+    const privileges = [...identityPrivileges(name), ...registryPrivileges(name)];
     const roles = await db.command({ rolesInfo: { role: 'erpRuntime', db: name } });
     await db.command({
       [roles.roles.length ? 'updateRole' : 'createRole']: 'erpRuntime',
@@ -163,6 +164,7 @@ try {
     }
     await migrate(db);
     await identityMigration(db);
+    await registryMigration(db);
     const env = `ERP_MODE=${name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST'}\nERP_APP_ORIGIN=https://127.0.0.2:${name === 'scott_erp_test_e2e' ? '3444' : '3443'}\nERP_DATABASE_NAME=${name}\nERP_MONGODB_URI=${uri(s, name)}\nERP_SESSION_SECRET=${s.sessionSecret}\nERP_FILE_ROOT=.local/private-files\nERP_MAIL_HOST=127.0.0.2\nERP_MAIL_PORT=1035\nERP_EXTERNAL_SENDS_ENABLED=false\nERP_AI_PROVIDER=disabled\n`;
     const target = resolve(
       app,

@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 dotenv.config({ path: '.env.e2e.local', quiet: true, override: true });
 const { config } = await import('../src/server/config');
 const { database, connection } = await import('../src/server/db');
-const { makeIdentity, protectedFile, scopeFor } = await import('../tests/fixtures');
+const { makeIdentity, protectedFile, scopeFor, signedIdentity } = await import('../tests/fixtures');
+const { academicFixture } = await import('../tests/registry-fixtures');
 try {
   if (config().ERP_MODE !== 'LOCAL_TEST' || config().ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
     throw new Error('E2E_ONLY');
@@ -34,6 +35,17 @@ try {
       subjectId: 'subject-a',
     });
   const output = resolve('../../.local/erp/e2e-fixtures.json');
+  const registryAdmin = await signedIdentity('Principal'),
+    registryA = await makeIdentity('Student'),
+    registryB = await makeIdentity('Student'),
+    registryTeacher = await makeIdentity('Teacher');
+  const registry = await academicFixture(registryAdmin.context, {
+    a: registryA.id,
+    b: registryB.id,
+    teacher: registryTeacher.id,
+  });
+  const browserAdmin = await makeIdentity('Principal', { mfa: true }),
+    previewAdmin = await makeIdentity('Principal', { mfa: true });
   await mkdir(resolve(output, '..'), { recursive: true });
   await writeFile(
     output,
@@ -45,6 +57,13 @@ try {
       principal,
       limited,
       staff,
+      registry: {
+        ...registry,
+        admin: browserAdmin,
+        previewAdmin,
+        studentLogin: registryA,
+        teacherLogin: registryTeacher,
+      },
       files: {
         own: own._id,
         other: other._id,

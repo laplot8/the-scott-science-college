@@ -206,6 +206,7 @@ export function SessionNavigation({ me }: { me: Me }) {
       <nav className="actions" aria-label="ERP account navigation">
         <Link href="/dashboard">Workspace</Link>
         <Link href="/account">Account & security</Link>
+        <Link href="/registry">Academic registry</Link>
         {me.actions.includes('identity.manage') && (
           <Link href="/accounts">Manage demo accounts</Link>
         )}

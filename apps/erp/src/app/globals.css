@@ -100,7 +100,8 @@ button:disabled {
   cursor: wait;
 }
 input,
-select {
+select,
+textarea {
   font: inherit;
   width: 100%;
   padding: 11px 12px;
@@ -109,6 +110,41 @@ select {
   min-height: 44px;
   background: white;
   color: var(--ink);
+}
+.filter-form {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.filter-form > .field {
+  flex: 1 1 180px;
+}
+.filter-form button {
+  margin-bottom: 0;
+}
+.history-json {
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  padding: 16px;
+}
+.record-block {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0;
+}
+details {
+  margin: 24px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
 }
 label {
   display: block;
@@ -208,6 +244,14 @@ th {
 }
 .table-wrap td {
   overflow-wrap: anywhere;
+}
+.registry-table {
+  min-width: 680px;
+}
+.registry-table th,
+.registry-table td:first-child,
+.registry-table button {
+  white-space: nowrap;
 }
 fieldset {
   border: 1px solid var(--border);

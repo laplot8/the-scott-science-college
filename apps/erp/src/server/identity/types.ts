@@ -4,6 +4,10 @@ export const roleNames = ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'] a
 export type RoleName = (typeof roleNames)[number];
 export type Scope = 'own' | 'assigned' | 'office' | 'school';
 export const actions = [
+  'registry.manage',
+  'registry.read',
+  'registry.roster',
+  'registry.guardian',
   'profile.read',
   'resource.read',
   'report.read',

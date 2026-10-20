@@ -59,4 +59,6 @@ export async function readiness() {
   if (!migration) throw new Error('ERP_MIGRATION_REQUIRED');
   if (!(await db.collection('migrations').findOne({ version: 2 })))
     throw new Error('ERP_IDENTITY_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 3 })))
+    throw new Error('ERP_REGISTRY_MIGRATION_REQUIRED');
 }

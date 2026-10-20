@@ -125,7 +125,13 @@ export async function authorize(
   if (action === 'finance.approve' && resource.proposerId === a.user._id)
     await deny('SELF_APPROVAL_DENIED', 'A different authorized person must approve.');
   if (
-    ['identity.manage', 'roles.manage', 'finance.approve'].includes(action) &&
+    [
+      'identity.manage',
+      'roles.manage',
+      'finance.approve',
+      'registry.manage',
+      'registry.guardian',
+    ].includes(action) &&
     a.privileged &&
     (!a.session.mfaVerifiedAt || Date.now() - a.session.mfaVerifiedAt.getTime() > 5 * 60 * 1000)
   )

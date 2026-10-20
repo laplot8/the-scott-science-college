@@ -1,5 +1,7 @@
 # ERP architecture and local phase reports
 
+Latest batch: owner supplied03/04 and said “continue.” [Prompt03 registry](prompt-03-validation.md) passed; [registry implementation](registry-implementation.md) describes actual schemas/grants/bounds. Proceed to authorized04 sequentially; no05 authorization, live policy or production approval follows. Earlier01/02 stop pointers below are historical.
+
 Current continuation,20 October2026: owner authorized “complete 01 and 02,” accepting ADR-0001 for local work. [Prompt01 foundation validation](prompt-01-validation.md) and [Prompt02 identity validation](prompt-02-validation.md) passed. Read [implemented identity controls](identity-security.md), [exact changed files](phase-01-02-files.md), [dependency exception approval](dependency-exception-review.md) and [local setup](../../apps/erp/README.md). Current feature/erp-identity stacks on feature/erp-bootstrap; integration/erp remains675a434 pending reviewed integration. No next03, live institutional policy or deployment approval is implied. Original Prompt00 review record below is preserved historically.
 
 20 October 2026 · **Source-reviewed, proposed architecture. No ERP application implemented.**

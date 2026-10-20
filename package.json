@@ -50,7 +50,7 @@
     "erp:test": "pnpm --filter @scott/erp test",
     "erp:test:integration": "pnpm --filter @scott/erp test:integration",
     "erp:test:e2e": "pnpm --filter @scott/erp test:e2e",
-    "erp:setup": "pnpm --filter @scott/erp setup",
+    "erp:setup": "pnpm --filter @scott/erp run setup",
     "erp:db:check": "pnpm --filter @scott/erp db:check"
   },
   "devDependencies": {
