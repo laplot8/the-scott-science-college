@@ -213,6 +213,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         <Link href="/learning">Diary & homework</Link>
         <Link href="/assessments">Assessments & results</Link>
         <Link href="/communications">Private communications</Link>
+        {me.actions.includes('fees.read') && <Link href="/fees">Fees & receipts</Link>}
         {!me.needsMfa && me.actions.includes('notification.manage') && (
           <NotificationBell csrf={me.csrf} />
         )}

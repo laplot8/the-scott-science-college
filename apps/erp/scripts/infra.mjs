@@ -14,6 +14,7 @@ import { attendanceMigration, attendancePrivileges } from './attendance-schema.m
 import { learningMigration, learningPrivileges } from './learning-schema.mjs';
 import { assessmentMigration, assessmentPrivileges } from './assessment-schema.mjs';
 import { communicationMigration, communicationPrivileges } from './communications-schema.mjs';
+import { feeMigration, feePrivileges } from './fees-schema.mjs';
 const { MongoClient } = mongoose.mongo;
 const secret = () => randomBytes(32).toString('hex');
 await mkdir(local, { recursive: true });
@@ -154,6 +155,7 @@ try {
       ...learningPrivileges(name),
       ...assessmentPrivileges(name),
       ...communicationPrivileges(name),
+      ...feePrivileges(name),
     ];
     const roles = await db.command({ rolesInfo: { role: 'erpRuntime', db: name } });
     await db.command({
@@ -183,6 +185,7 @@ try {
     await learningMigration(db);
     await assessmentMigration(db);
     await communicationMigration(db);
+    await feeMigration(db);
     const env = `ERP_MODE=${name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST'}\nERP_APP_ORIGIN=https://127.0.0.2:${name === 'scott_erp_test_e2e' ? '3444' : '3443'}\nERP_DATABASE_NAME=${name}\nERP_MONGODB_URI=${uri(s, name)}\nERP_SESSION_SECRET=${s.sessionSecret}\nERP_FILE_ROOT=.local/private-files\nERP_MAIL_HOST=127.0.0.2\nERP_MAIL_PORT=1035\nERP_EXTERNAL_SENDS_ENABLED=false\nERP_AI_PROVIDER=disabled\n`;
     const target = resolve(
       app,

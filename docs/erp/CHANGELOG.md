@@ -1,5 +1,11 @@
 # ERP incremental changelog
 
+## 21 October2026 — Prompt09
+
+- Added exact paisa/balanced-journal kernel, effective approved fee plans, immutable student charges/payments/allocations/receipts and independently approved concessions/scholarships/adjustments/full reversals.
+- Added due-cohort reconciliation, outstanding/overdue, own Student receipts and working office/approval forms, additive migration9 and immutable runtime permissions; synthetic Reject-overpayment policy only.
+- Actual tests, limits and institutional gates: [Prompt09 validation](prompt-09-validation.md) and [accounting design](fee-accounting.md). No live finance, website changes, external sends, remote publication or production authority.
+
 ## 21 October2026 — Prompt08
 
 - Added private reviewed notices with explicit server-targeted roles/audiences, persisted bell/unread/read history and current-safe source links, idempotent in-app outbox worker/failure/retry/defer, and blocked external channels.

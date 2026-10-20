@@ -1,5 +1,7 @@
 # ERP architecture and local phase reports
 
+21 October2026 authorized09/10 batch: owner explicitly confirmed “yes continue” after supplying both prompts. Phase09 fee accounting checkpoint on feature/erp-fees; [actual report](prompt-09-validation.md), [accounting basis](fee-accounting.md), [files](phase-09-files.md) and [batch plan](phase-09-10-plan.md). Continue10 only after verified09 commit; no11, live financial policy, real imports, external sends or remote merge/publication. Older stop pointers are historical.
+
 Latest completion,21 October2026:07 committed2b241ae and08 passes on feature/erp-communications. [Prompt07 report](prompt-07-validation.md), [assessment design](assessment-implementation.md), [Prompt08 report](prompt-08-validation.md), [communications design](communications-implementation.md) and [Phase08 files](phase-08-files.md) are current evidence. Authorized07/08 batch is complete locally; stop before09 until its prompt and separate owner authorization. Older progress pointers below are historical. No production, remote publication, live policy, import or external-send authority follows.
 
 Current07/08 batch,21 October2026: owner supplied both files and requested continuation. [Assessment07 report](prompt-07-validation.md) and [implemented boundaries](assessment-implementation.md) record the first validated checkpoint; proceed to authorized08 after its commit. No09 or institutional/live/production approval follows. Older phase stop pointers are historical.

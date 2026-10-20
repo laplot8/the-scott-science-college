@@ -58,6 +58,8 @@ try {
   const noticeReviewer = await makeIdentity('Principal', { mfa: true }),
     supportClerk = await makeIdentity('Clerk', { mfa: true }),
     supportAdmin = await makeIdentity('Principal', { mfa: true });
+  const feeClerk = await makeIdentity('Clerk', { mfa: true }),
+    feeReviewer = await makeIdentity('Principal', { mfa: true });
   const { createRecord } = await import('../src/server/registry/service');
   await createRecord(
     registryAdmin.context,
@@ -90,6 +92,14 @@ try {
       principal,
       limited,
       staff,
+      fees: {
+        clerk: feeClerk,
+        reviewer: feeReviewer,
+        student: registryA,
+        other: registryB,
+        studentId: registry.studentA,
+        prefix: registry.prefix,
+      },
       attendance: {
         ...attendance,
         studentLogin: registryB,
