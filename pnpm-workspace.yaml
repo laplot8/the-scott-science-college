@@ -1,5 +1,6 @@
 packages:
   - apps/web
+  - apps/erp
 fetchTimeout: 1800000
 fetchRetries: 2
 networkConcurrency: 8

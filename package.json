@@ -41,7 +41,17 @@
     "email:test": "pnpm --filter @scott/web email:test",
     "test:engineering": "pnpm --filter @scott/web exec playwright test --config playwright.engineering.config.ts",
     "test:shared-review": "pnpm --filter @scott/web exec playwright test --config playwright.shared-review.config.ts",
-    "check:ci": "node scripts/validate-ci.mjs"
+    "check:ci": "node scripts/validate-ci.mjs",
+    "erp:dev": "pnpm --filter @scott/erp dev",
+    "erp:build": "pnpm --filter @scott/erp build",
+    "erp:start": "pnpm --filter @scott/erp start",
+    "erp:typecheck": "pnpm --filter @scott/erp typecheck",
+    "erp:lint": "pnpm --filter @scott/erp lint",
+    "erp:test": "pnpm --filter @scott/erp test",
+    "erp:test:integration": "pnpm --filter @scott/erp test:integration",
+    "erp:test:e2e": "pnpm --filter @scott/erp test:e2e",
+    "erp:setup": "pnpm --filter @scott/erp setup",
+    "erp:db:check": "pnpm --filter @scott/erp db:check"
   },
   "devDependencies": {
     "prettier": "3.9.10"

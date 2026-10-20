@@ -1,0 +1,21 @@
+# Scott ERP local application
+
+Separate local Next.js application; public website and its studio/portal remain at apps/web. All data here is synthetic. No production environment, deployment, public chatbot, external notifications or real imports are enabled. Institutional policies are unapproved.
+
+## Setup
+
+Use repository Node24.18.0/pnpm11.25.0 and `pnpm install --frozen-lockfile`. From the root run `pnpm erp:setup`, `pnpm erp:db:check`, then `pnpm erp:dev`. This creates a new authenticated single-member replica set on127.0.0.1:27028, private ERP database users, separate Mailpit1035/UI8035, and an untrusted local TLS certificate. It never modifies website Mongo27018, mail1025/8025 or data. No shared session/environment is read.
+
+On this Windows host setup uses existing Mongo8.3 and workspace Mailpit binaries; elsewhere set MONGOD_BINARY/MAILPIT_BINARY/OPENSSL_BINARY to installed official binaries. Native setup is the verified equivalent to Compose; Docker is not required. CI provisions native dependencies and runs verification only. No container topology is claimed tested locally.
+
+ERP origin is `https://127.0.0.2:3443`. The certificate is local/self-signed; system hosts and trust are not changed. HTTP3100 is internal and rejects direct browser requests. Host validation and independent IP host isolate ERP cookies from localhost/127.0.0.1 website cookies. Occupied ports fail explicitly. Do not weaken browser/system security globally to trust the certificate; automated test contexts use this local certificate only.
+
+Generated private files stay in root `.local/erp` and apps/erp `.env*.local` (ignored and permission-restricted). The operator/root database identity is used only by provisioning. Runtime has per-collection permissions within its own DB, append-only audit access and read-only migrations. It cannot read the website database or drop databases. Migrator is separate and scoped to one DB. No secrets/default passwords are committed or printed.
+
+Setup is additive/idempotent and preserves existing credentials/data. It creates demo and isolated identity/E2E test DBs. `pnpm --filter @scott/erp migrate` applies versioned additive indexes only, never syncIndexes or destructive migrations. Explicit demo/test reset requires exact ERP_MODE/ERP_DATABASE_NAME, matching ERP_RESET_CONFIRM and `--confirm-local-reset`; it uses only the scoped migrator, retains audit/schema, refuses every website/non-demo target and is never automatically run by setup. Do not reset retained data without scope-specific authorization.
+
+## Verification
+
+Root commands: `pnpm erp:typecheck`, `pnpm erp:lint`, `pnpm erp:test`, `pnpm erp:test:integration`, `pnpm erp:build`, `pnpm erp:test:e2e`. Integration fixtures use scott_erp_test_identity; E2E uses scott_erp_test_e2e/TLS3444/internal3101. Never point tests at demo or website databases. Readiness `/api/health` returns only a safe ready/unavailable result after credentials, replica-set, migration and rolled-back transaction check.
+
+Phase reports live under docs/erp. Other feature modules remain unimplemented until their phases. Keep integration/erp and website/stable branches unchanged until reviewed integration is authorized; implementation branches can be stacked locally while awaiting review. No PR/push/merge is implied by these commands.

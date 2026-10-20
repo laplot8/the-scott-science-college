@@ -1,5 +1,7 @@
 # ERP Prompt 00 review package
 
+Current continuation,20 October2026: owner authorized “complete 01 and 02,” accepting ADR-0001 for local work. [Prompt01 foundation validation](prompt-01-validation.md) passed; identity phase02 follows. Original Prompt00 review record below is preserved historically. No live institutional policy or deployment approval is implied.
+
 20 October 2026 · **Source-reviewed, proposed architecture. No ERP application implemented.**
 
 The owner authorized local ERP discovery separately from the completed public-website phases. Website restrictions remain binding for `apps/web`; this authorization permits planning a separate `apps/erp`. Prompt 01 starts only after owner review of this package. No policy, import, external send, production change, remote publication or merge is approved by this document.

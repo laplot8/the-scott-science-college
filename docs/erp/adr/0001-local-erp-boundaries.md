@@ -1,6 +1,6 @@
 # ADR-0001: Additive, independently secured local ERP
 
-Date: 20 October 2026. Status: **Proposed — owner review pending.**
+Date: 20 October 2026. Status: **Accepted for local implementation** by the owner's subsequent “complete 01 and 02” instruction. Institutional policy gates, production, imports and external sends remain unapproved.
 
 ## Context
 

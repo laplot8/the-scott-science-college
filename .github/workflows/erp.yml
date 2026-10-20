@@ -1,0 +1,63 @@
+name: ERP local verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      [
+        'apps/erp/**',
+        'package.json',
+        'pnpm-workspace.yaml',
+        'pnpm-lock.yaml',
+        '.github/workflows/erp.yml',
+      ]
+permissions:
+  contents: read
+concurrency:
+  group: erp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.18.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check ERP pull request destination
+        if: github.event_name == 'pull_request'
+        env:
+          ERP_PR_HEAD: ${{ github.head_ref }}
+          ERP_PR_BASE: ${{ github.base_ref }}
+        run: node apps/erp/scripts/check-pr.mjs
+      - name: Install local-only native dependencies
+        run: |
+          docker create --name erp-mongo-binary mongo:8.0
+          docker cp erp-mongo-binary:/usr/bin/mongod "$RUNNER_TEMP/mongod"
+          docker rm erp-mongo-binary
+          curl --fail --silent --show-error --location https://github.com/axllent/mailpit/releases/download/v1.31.5/mailpit-linux-amd64.tar.gz -o "$RUNNER_TEMP/mailpit.tar.gz"
+          tar -xzf "$RUNNER_TEMP/mailpit.tar.gz" -C "$RUNNER_TEMP" mailpit
+          chmod 700 "$RUNNER_TEMP/mongod" "$RUNNER_TEMP/mailpit"
+      - name: Isolated replica set and mail sink
+        run: pnpm erp:setup
+        env:
+          MONGOD_BINARY: ${{ runner.temp }}/mongod
+          MAILPIT_BINARY: ${{ runner.temp }}/mailpit
+      - run: pnpm erp:db:check
+      - run: pnpm erp:typecheck
+      - run: pnpm erp:lint
+      - run: pnpm erp:test
+      - run: pnpm erp:test:integration
+      - run: pnpm erp:build
+      - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
+      - run: pnpm erp:test:e2e
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build

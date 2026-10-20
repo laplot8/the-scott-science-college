@@ -2,9 +2,26 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import prettier from 'prettier';
 import { resolve } from 'node:path';
 const workflow = await readFile('.github/workflows/ci.yml', 'utf8');
-for (const file of ['.github/workflows/ci.yml', 'compose.yaml', 'compose.staging.yaml'])
+const erpWorkflow = await readFile('.github/workflows/erp.yml', 'utf8');
+for (const file of [
+  '.github/workflows/ci.yml',
+  '.github/workflows/erp.yml',
+  'compose.yaml',
+  'compose.staging.yaml',
+])
   await prettier.__debug.parse(await readFile(file, 'utf8'), { parser: 'yaml' });
 const checks = {
+  erpVerificationOnly:
+    [...erpWorkflow.matchAll(/uses:\s+([^\s#]+)/g)].every(([, action]) =>
+      /@[a-f0-9]{40}$/.test(action),
+    ) &&
+    /contents: read/.test(erpWorkflow) &&
+    /persist-credentials: false/.test(erpWorkflow) &&
+    /pnpm erp:test:integration/.test(erpWorkflow) &&
+    /pnpm erp:test:e2e/.test(erpWorkflow) &&
+    !/write-all|contents: write|continue-on-error:\s*true|\b(deploy|publish):|vercel|kubectl|ssh-action|docker push/.test(
+      erpWorkflow,
+    ),
   pinnedActions: [...workflow.matchAll(/uses:\s+([^\s#]+)/g)].every(([, action]) =>
     /@[a-f0-9]{40}$/.test(action),
   ),
@@ -34,7 +51,7 @@ await writeFile(
   JSON.stringify(
     {
       checkedAt: new Date().toISOString(),
-      yamlParsed: 3,
+      yamlParsed: 4,
       checks,
       hostedExecution: false,
       dockerExecution: false,
@@ -51,5 +68,5 @@ if (Object.values(checks).some((v) => !v))
       .join(', ')}`,
   );
 console.log(
-  'Three YAML files parse; immutable actions, required checks, privileges, artifact allowlist and disabled deployment pass local policy review.',
+  'Four YAML files parse; website and ERP verification-only workflows pass local policy review.',
 );

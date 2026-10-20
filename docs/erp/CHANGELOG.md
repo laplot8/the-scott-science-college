@@ -1,5 +1,11 @@
 # ERP incremental changelog
 
+## 20 October 2026 — Prompt 01
+
+- Owner authorized completion of01/02, accepting the local architecture. Added a separate runnable ERP foundation, authenticated native replica set, scoped runtime/migration identities, local TLS/mail, safe configuration/reset/migrations, responsive shell and verification-only CI.
+- ERP18 unit/DB tests +2 Playwright cases passed; website104 unit tests, both-app typecheck/build, ERP lint and source safety/CI/media checks passed. No website code/data changed. See prompt-01-validation.md for actual commands/limits.
+- No push/merge/deploy/import/external send. Proceed to authorized identity phase02 on a stacked local feature branch while integration remains unchanged.
+
 ## 20 October 2026 — Prompt 00
 
 - Read complete Master Prompt Pack and the three owner-provided PDFs (8 + 3 + 3 pages), with local hash/extraction/render evidence.

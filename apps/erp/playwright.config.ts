@@ -1,0 +1,24 @@
+import { defineConfig } from '@playwright/test';
+import dotenv from 'dotenv';
+dotenv.config({ path: '.env.e2e.local', quiet: true });
+if (process.env.ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
+  throw new Error('ERP_E2E_DATABASE_REFUSED');
+export default defineConfig({
+  testDir: './tests/e2e',
+  workers: 1,
+  timeout: 60000,
+  use: {
+    baseURL: 'https://127.0.0.2:3444',
+    ignoreHTTPSErrors: true,
+    trace: 'off',
+    ...(process.platform === 'win32' ? { channel: 'msedge' } : {}),
+  },
+  webServer: {
+    command: 'node scripts/server.mjs dev',
+    url: 'https://127.0.0.2:3444/api/health',
+    ignoreHTTPSErrors: true,
+    reuseExistingServer: false,
+    timeout: 180000,
+    env: { ERP_ENV_FILE: '.env.e2e.local' },
+  },
+});

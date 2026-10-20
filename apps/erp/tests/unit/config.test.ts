@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import { validateConfig } from '@/server/config';
+describe('local trust boundary', () => {
+  it('accepts only the isolated configured local ERP', () =>
+    expect(validateConfig(process.env).ERP_MODE).toBe('LOCAL_TEST'));
+  for (const patch of [
+    { ERP_DATABASE_NAME: 'scott_local' },
+    { ERP_MODE: 'production' },
+    { ERP_EXTERNAL_SENDS_ENABLED: 'true' },
+    { ERP_APP_ORIGIN: 'https://localhost:3443' },
+    { ERP_MONGODB_URI: 'mongodb://127.0.0.1:27018/scott_local' },
+    { ERP_AI_PROVIDER: 'external' },
+  ])
+    it(`rejects ${Object.keys(patch)[0]}`, () =>
+      expect(() => validateConfig({ ...process.env, ...patch })).toThrow());
+});

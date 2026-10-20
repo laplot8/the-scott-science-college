@@ -14,7 +14,15 @@ const files = [
 ].sort();
 const failures = [];
 const proposed = new Set(files);
-for (const root of ['apps/web/src', 'apps/web/scripts', 'apps/web/tests', 'scripts']) {
+for (const root of [
+  'apps/web/src',
+  'apps/web/scripts',
+  'apps/web/tests',
+  'apps/erp/src',
+  'apps/erp/scripts',
+  'apps/erp/tests',
+  'scripts',
+]) {
   for (const entry of await readdir(root, { recursive: true })) {
     const path = `${root}/${entry.replaceAll('\\', '/')}`;
     if ((await stat(path)).isFile() && !proposed.has(path))
@@ -38,7 +46,7 @@ for (const path of files) {
       normalized,
     ) ||
     /^(?:apps\/web\/)?(?:exports|private-uploads)\//.test(normalized) ||
-    /^apps\/web\/public\/(?:uploads|media\/uploads)\//.test(normalized) ||
+    /^apps\/(?:web|erp)\/public\/(?:uploads|media\/uploads)\//.test(normalized) ||
     /^docs\/evidence\//.test(normalized) ||
     /^content\/imports\//.test(normalized) ||
     (/(^|\/)\.env(?:\..*)?$/.test(normalized) && !/\.env(?:\.test)?\.example$/.test(normalized)) ||
