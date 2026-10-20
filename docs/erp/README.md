@@ -1,0 +1,21 @@
+# ERP Prompt 00 review package
+
+20 October 2026 · **Source-reviewed, proposed architecture. No ERP application implemented.**
+
+The owner authorized local ERP discovery separately from the completed public-website phases. Website restrictions remain binding for `apps/web`; this authorization permits planning a separate `apps/erp`. Prompt 01 starts only after owner review of this package. No policy, import, external send, production change, remote publication or merge is approved by this document.
+
+Read in this order:
+
+1. [Discovery and evidence](discovery.md): actual repository state, source fingerprints and reconciliation.
+2. [Architecture](architecture.md) and [architectural decisions](adr/0001-local-erp-boundaries.md).
+3. [Domain model](domain-model.md), [permission matrix](role-permission-matrix.md), and [state machines and workflows](workflow-state-machines.md).
+4. [Policy decisions](open-policy-decisions.md) and [phase backlog and traceability](roadmap.md).
+5. [Prompt 00 validation](prompt-00-validation.md) and [changelog](CHANGELOG.md).
+
+## Owner review checkpoint
+
+Approve or amend ADR-0001: retain `apps/web`, add an independently secured `apps/erp`, retain compatible pinned tooling, use a separate authenticated local Mongo replica set and private storage, and introduce a Mongo-backed outbox/worker without Redis initially. Review the proposed local ports and finance/identity boundaries. This is additive workspace work; no website relocation or database migration is proposed.
+
+All three PDFs were subsequently provided by local path, read across all 14 pages and reconciled with the complete pack. Source fingerprints and differences are in discovery; page-level feature mapping is in the roadmap. Institutional rules remain unapproved. Prompt 00 is a reviewable planning deliverable; owner architecture review is the next gate before Prompt 01.
+
+Local branches: `feature/erp-blueprint` targets `integration/erp`; both originate at verified `develop` commit `675a4343c004103d3d7f17a71128eb17e932593d`. Neither branch is published. The existing collaboration documentation commits remain on their own branch awaiting reviewed integration; they were not silently merged into the ERP baseline.

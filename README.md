@@ -6,6 +6,8 @@ Public institutional website and secured website editorial studio, built with Ne
 
 The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. `/portal` is an informational development-status page; the future College Management ERP is a separate planned system and is not implemented here. Real intake and institutional/legal approvals retain their existing gates.
 
+20 October 2026: separate local ERP discovery is now authorized. The [ERP architecture review package](docs/erp/README.md) records source requirements, proposed `apps/erp` boundaries and phased backlog. No ERP application is implemented in Prompt 00; architecture review precedes the local foundation. Website commands and functionality are preserved. No deployment, real import or external messaging is authorized.
+
 ## Stack and prerequisites
 
 Versions come from the current manifests and lockfile:
