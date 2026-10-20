@@ -136,6 +136,7 @@ export async function authorize(
       'attendance.correct.review',
       'attendance.employee.verify',
       'attendance.policy',
+      'learning.policy',
       'leave.review',
     ].includes(action) &&
     a.privileged &&

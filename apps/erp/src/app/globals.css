@@ -338,3 +338,46 @@ section + section {
   border-top: 1px solid var(--border);
   padding-top: 24px;
 }
+.learning-list {
+  display: grid;
+  gap: 24px;
+  margin: 24px 0;
+}
+.learning-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.learning-summary {
+  background: #f2f6fa;
+  border-left: 4px solid #176b9d;
+  padding: 20px;
+  margin: 24px 0;
+}
+.learning-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+}
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.private-files {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+}
+.private-files li {
+  margin: 16px 0;
+}
+.submission {
+  background: #f7f9fb;
+  padding: 20px;
+}
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}

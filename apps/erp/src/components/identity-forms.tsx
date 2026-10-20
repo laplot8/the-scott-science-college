@@ -209,6 +209,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         <Link href="/registry">Academic registry</Link>
         <Link href="/timetable">Class timetable</Link>
         <Link href="/attendance">Attendance & leave</Link>
+        <Link href="/learning">Diary & homework</Link>
         {me.actions.includes('identity.manage') && (
           <Link href="/accounts">Manage demo accounts</Link>
         )}

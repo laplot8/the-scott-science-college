@@ -28,6 +28,14 @@ Principal's explicit scheduling grants enable Class timetable editing; Clerk get
 
 Setup/migrations3–4 add new module grants only to previously full-default synthetic assignments, revoke affected sessions and preserve restricted assignments. Sign in again after first migration. Existing credentials and academic data are never overwritten. New records/default policies are for synthetic demonstration; no live calendar, delegation, qualification, consent, absence or retention approval follows. Attendance/learning/assessment/finance modules remain later phases. See [scheduling design](../../docs/erp/scheduling-design.md) and per-phase reports for implemented boundaries, limits and tests.
 
+## Attendance and learning operation
+
+Migration5 adds controlled attendance/leave/employee verification/corrections; migration6 adds diary/homework/materials/submissions and versioned synthetic policies. Existing default assignments gain only the relevant module grants once; restricted grants stay restricted, credentials are preserved and old affected sessions are revoked. Sign in again if needed. Read [attendance](../../docs/erp/attendance-implementation.md) and [learning](../../docs/erp/learning-implementation.md) for actual boundaries. Earlier statements above deferring these modules are historical.
+
+Open Attendance & leave for assigned dated roster preview, explicit confirmation/lock, own leave and independently reviewed corrections/employee entry. Open Diary & homework for assigned Teacher Draft create/edit, private files and explicit Publish; Students see published records for enrolled academic dates and can create/submit/revise only their own work. Assigned Teachers record qualitative feedback only. Dashboard summaries use actual authorized publications/deadlines. Principal versions the labelled synthetic policies; no live college rule follows.
+
+Private uploads accept only UTF-8 .txt/.md <=64KiB with content starting `Synthetic `; scan explicitly before publishing/submitting. Pending/unavailable/rejected attachments never download. Retry scan after outage or unlink rejected attachments; retained bytes/history still count toward50 files /1MiB. Only this narrow local text adapter is supported; it is not production antivirus. Files stay under apps/erp/.local/private-files/learning and require authenticated parent authorization for download. Back up these private objects with ERP metadata; no automatic deletion/retention policy is configured.
+
 ## Checks
 
 Root commands: `pnpm erp:typecheck`, `pnpm erp:lint`, `pnpm erp:test`, `pnpm erp:test:integration`, `pnpm erp:build`, `pnpm erp:test:e2e`. Integration fixtures use scott_erp_test_identity; E2E uses scott_erp_test_e2e/TLS3444/internal3101. Never point tests at demo or website databases. Readiness `/api/health` returns only a safe ready/unavailable result after credentials, replica-set, migration and rolled-back transaction check.

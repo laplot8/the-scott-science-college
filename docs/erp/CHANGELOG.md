@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 21 October2026 — Prompt06
+
+- Added diary/homework/material draft/edit/history/publish/archive, enrolled audience, explicit own submission attempts and assigned qualitative feedback, versioned synthetic late/cutoff policy, recorded diary/deadline widgets and responsive working forms.
+- Migration6 adds indexed bounded collections/grants. Private text adapter provides quarantined uploads, explicit scan/outage retry/rejection, retained unlink, byte quotas and authenticated integrity-checked downloads; unsupported formats stay blocked. Publication-only events remain internal.
+- Passed37unit/86DB/29browser, strict types/lint/build; website104unit/type/isolated build. Runtime audit0; one unchanged previously approved development exception. Exact evidence/fixes/limits: prompt-06-validation.md, learning-implementation.md and phase-06-files.md.
+- No website source, real import, external delivery, deployment or remote/integration/stable mutation. Authorized05/06 batch complete;07 requires separate authorization.
+
 ## 20 October2026 — Prompt05
 
 - Owner continuation with05/06 authorized the sequential batch. Added roster-bound preview/confirm/lock, approved leave semantics, personal attendance, employee independent verification, reviewed student/employee corrections, versioned synthetic policy and blocked/internal absence events.

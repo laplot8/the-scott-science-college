@@ -50,6 +50,22 @@ try {
     previewAdmin = await makeIdentity('Principal', { mfa: true });
   const scheduling = await schedulingFixture(registryAdmin.context, registry);
   const attendance = await attendanceFixture(registryAdmin.context, scheduling);
+  const learningOutsider = await makeIdentity('Student');
+  const { createRecord } = await import('../src/server/registry/service');
+  await createRecord(
+    registryAdmin.context,
+    {
+      data: {
+        kind: 'Student',
+        source: 'SyntheticLocal',
+        code: `DEMO-LEARNING-${attendance.prefix}`,
+        name: 'Synthetic Learning Unenrolled Student',
+        userId: learningOutsider.id,
+      },
+      reason: 'Synthetic isolated learning permission fixture',
+    },
+    randomUUID(),
+  );
   const attendanceReviewer = await makeIdentity('Principal', { mfa: true }),
     attendanceClerk = await makeIdentity('Clerk', { mfa: true });
   const scheduler = await makeIdentity('Principal', { mfa: true }),
@@ -74,6 +90,7 @@ try {
         reviewer: attendanceReviewer,
         clerk: attendanceClerk,
       },
+      learning: { outsider: learningOutsider },
       scheduling: {
         ...scheduling,
         admin: scheduler,

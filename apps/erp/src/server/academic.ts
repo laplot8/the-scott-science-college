@@ -11,13 +11,14 @@ import {
 import { reference, type Store, type Tx } from './registry/store';
 import { contains, type Enrollment, type RegistryRecord } from './registry/schema';
 import type { Occurrence, Timetable, TeachingAssignment, Setting } from './scheduling/schema';
-export async function liveLesson(db: Store, id: string, tx?: Tx) {
+export async function liveLesson(db: Store, id: string, tx?: Tx, historical = false) {
   idSchema.parse(id);
   const o = await db
     .collection<Occurrence>('scheduleOccurrences')
     .findOne({ _id: id, schoolId: SCHOOL }, { session: tx });
   if (!o) throw new AppError('NOT_FOUND', 404);
   if (
+    !historical &&
     !(await db
       .collection<Timetable>('timetableVersions')
       .findOne({ _id: o.versionId, schoolId: SCHOOL, state: 'Published' }, { session: tx }))
