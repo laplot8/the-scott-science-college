@@ -4,6 +4,11 @@ export const roleNames = ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'] a
 export type RoleName = (typeof roleNames)[number];
 export type Scope = 'own' | 'assigned' | 'office' | 'school';
 export const actions = [
+  'assessment.read',
+  'assessment.write',
+  'assessment.review',
+  'assessment.monitor',
+  'assessment.policy',
   'learning.read',
   'learning.write',
   'learning.submit',

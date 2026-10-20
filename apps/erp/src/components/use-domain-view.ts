@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { domainApi } from './domain-forms';
-export function useDomainView<T>(area: string, path: string) {
+export function useDomainView<T>(area: string, path: string, enabled = true) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(''),
     [epoch, setEpoch] = useState(0),
     [loaded, setLoaded] = useState('');
   const key = `${area}:${path}:${epoch}`;
   useEffect(() => {
+    if (!enabled) return;
     let current = true;
     domainApi<T>(area, path)
       .then((v) => {
@@ -27,7 +28,7 @@ export function useDomainView<T>(area: string, path: string) {
     return () => {
       current = false;
     };
-  }, [area, path, key]);
+  }, [area, path, key, enabled]);
   const reload = useCallback(() => setEpoch((n) => n + 1), []);
-  return { data, error, loading: loaded !== key, reload };
+  return { data, error, loading: enabled && loaded !== key, reload };
 }

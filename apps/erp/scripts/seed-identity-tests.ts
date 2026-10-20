@@ -9,6 +9,7 @@ const { makeIdentity, protectedFile, scopeFor, signedIdentity } = await import('
 const { academicFixture } = await import('../tests/registry-fixtures');
 const { schedulingFixture } = await import('../tests/scheduling-fixtures');
 const { attendanceFixture } = await import('../tests/attendance-fixtures');
+const { assessmentFixture } = await import('../tests/assessment-fixtures');
 try {
   if (config().ERP_MODE !== 'LOCAL_TEST' || config().ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
     throw new Error('E2E_ONLY');
@@ -50,6 +51,9 @@ try {
     previewAdmin = await makeIdentity('Principal', { mfa: true });
   const scheduling = await schedulingFixture(registryAdmin.context, registry);
   const attendance = await attendanceFixture(registryAdmin.context, scheduling);
+  const assessments = await assessmentFixture(registryAdmin.context, attendance),
+    assessmentReviewer = await makeIdentity('Principal', { mfa: true }),
+    correctionReviewer = await makeIdentity('Principal', { mfa: true });
   const learningOutsider = await makeIdentity('Student');
   const { createRecord } = await import('../src/server/registry/service');
   await createRecord(
@@ -91,6 +95,13 @@ try {
         clerk: attendanceClerk,
       },
       learning: { outsider: learningOutsider },
+      assessments: {
+        ...assessments,
+        reviewer: assessmentReviewer,
+        correctionReviewer,
+        studentLogin: registryA,
+        otherStudentLogin: registryB,
+      },
       scheduling: {
         ...scheduling,
         admin: scheduler,

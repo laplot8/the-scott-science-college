@@ -1,5 +1,7 @@
 # ERP architecture and local phase reports
 
+Current07/08 batch,21 October2026: owner supplied both files and requested continuation. [Assessment07 report](prompt-07-validation.md) and [implemented boundaries](assessment-implementation.md) record the first validated checkpoint; proceed to authorized08 after its commit. No09 or institutional/live/production approval follows. Older phase stop pointers are historical.
+
 Latest completion,21 October2026:05 committed fdf3815;06 implementation and actual acceptance evidence are in [Prompt06 report](prompt-06-validation.md), [learning design](learning-implementation.md) and [changed files](phase-06-files.md). Both authorized phases pass locally on stacked ERP feature branches. No07, integration/remote publication, live institutional approval or production work follows. Older progress/stop pointers below are historical.
 
 Latest05/06 batch: owner supplied both prompts and asked to continue. [Prompt05 attendance report](prompt-05-validation.md) and [implemented boundaries](attendance-implementation.md) record actual completion; proceed to authorized06 after scoped commit. No07, live-policy or production approval follows. Earlier completed03/04 stop pointers below are historical.

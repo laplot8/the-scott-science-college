@@ -67,4 +67,6 @@ export async function readiness() {
     throw new Error('ERP_ATTENDANCE_MIGRATION_REQUIRED');
   if (!(await db.collection('migrations').findOne({ version: 6 })))
     throw new Error('ERP_LEARNING_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 7 })))
+    throw new Error('ERP_ASSESSMENT_MIGRATION_REQUIRED');
 }

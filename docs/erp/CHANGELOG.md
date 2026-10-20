@@ -1,5 +1,11 @@
 # ERP incremental changelog
 
+## 21 October2026 — Prompt07
+
+- Added tests/exams, exact source points and missing/absent/exempt distinctions, independent Principal review, immutable synthetic schemes/publications, protected corrections, own reproducible result history/sheets and identity-free permitted aggregates.
+- Migration7/indexes and find-insert-only publication/scheme privileges; dated term/assignment/enrollment and current grants fenced with optimistic versions/idempotency. Default missing publication blocked. No unapproved import, invented grade bands or external result delivery.
+- Passed40unit/96DB/32browser/type/lint/build; dedicated10/3 reruns cover current-only totals after history selection. Source/CI/dependency/secret checks in prompt-07-validation.md. Optional spreadsheet import excluded; live academic policy and scale/UAT gates remain. Proceed to authorized08 after commit, not09.
+
 ## 21 October2026 — Prompt06
 
 - Added diary/homework/material draft/edit/history/publish/archive, enrolled audience, explicit own submission attempts and assigned qualitative feedback, versioned synthetic late/cutoff policy, recorded diary/deadline widgets and responsive working forms.
