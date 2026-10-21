@@ -190,6 +190,8 @@ export async function previewAttendance(context: Context, raw: unknown, key: str
         id,
         version: s.version,
         sessionId: s._id,
+        sourceHash: row.fingerprint,
+        policyId: p._id,
         rows: row.rows.map(({ ownerId, ...r }) => {
           void ownerId;
           return r;

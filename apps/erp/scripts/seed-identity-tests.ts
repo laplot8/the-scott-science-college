@@ -82,7 +82,46 @@ try {
     replacementVerifier = await makeIdentity('Principal', { mfa: true }),
     expenseClerk = await makeIdentity('Clerk', { mfa: true }),
     expenseReviewer = await makeIdentity('Principal', { mfa: true });
-  const { createRecord } = await import('../src/server/registry/service');
+  const { createRecord, enroll } = await import('../src/server/registry/service');
+  // One published school timetable per interval: reuse its other assigned lesson.
+  // A separate one-day roster leaves the historical June/July registry assertions intact.
+  const actionStudent = await makeIdentity('Student');
+  const actionPerson = await createRecord(
+    registryAdmin.context,
+    {
+      data: {
+        kind: 'Student',
+        code: `DEMO-ACT-${registry.prefix}`,
+        name: 'Synthetic Action Attendance Student',
+        source: 'SyntheticLocal',
+        userId: actionStudent.id,
+      },
+      reason: 'Synthetic guarded-action roster isolation',
+    },
+    randomUUID(),
+  );
+  await enroll(
+    registryAdmin.context,
+    {
+      studentId: actionPerson.id,
+      sectionId: registry.sectionA,
+      start: '2026-10-19',
+      end: '2026-10-20',
+      reason: 'Synthetic one-day isolated action roster',
+    },
+    randomUUID(),
+  );
+  const actionLesson = await db
+    .collection<{ _id: string }>('scheduleOccurrences')
+    .findOne({ versionId: scheduling.headId, assignmentId: registry.allocationId });
+  if (!actionLesson) throw Error('ACTION_LESSON_MISSING');
+  const actionSources = {
+    lessonId: actionLesson._id,
+    studentBCode: `DEMO-ACT-${registry.prefix}`,
+    teacher: registryTeacher,
+    staffLogin: attendance.staffLogin,
+    staffId: attendance.staffId,
+  };
   await createRecord(
     registryAdmin.context,
     {
@@ -139,6 +178,7 @@ try {
     output,
     JSON.stringify({
       a,
+      actions: actionSources,
       dashboard,
       assistant: { ...assistant, studentId: assistantProfile.id },
       b,

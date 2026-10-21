@@ -92,6 +92,9 @@ export function AssistantWorkspace({ csrf }: { csrf: string }) {
         Urdu guided reads. External AI processing and training are disabled. This assistant cannot
         change or approve records.
       </p>
+      <p>
+        <Link href="/assistant/actions">Prepare a guarded action with explicit confirmation</Link>
+      </p>
       {view.loading && <p role="status">Loading your available read tools…</p>}
       {(view.error || error) && <p role="alert">{view.error || error}</p>}
       {view.data?.adapter === 'disabled' && (

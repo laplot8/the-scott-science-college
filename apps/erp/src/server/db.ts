@@ -1,5 +1,6 @@
 import 'server-only';
 import mongoose from 'mongoose';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { config } from './config';
 const globalState = globalThis as typeof globalThis & {
   erpConnection?: Promise<mongoose.Connection>;
@@ -30,15 +31,42 @@ export async function database() {
 export async function transaction<T>(
   work: (db: mongoose.mongo.Db, session: mongoose.mongo.ClientSession) => Promise<T>,
 ): Promise<T> {
+  const current = composedTransaction.getStore();
+  if (current) return work(current.db, current.session);
   const c = await connection();
   const session = await c.startSession();
   try {
-    return await session.withTransaction(async () => work(c.db!, session), {
+    return await session.withTransaction(
+      async () => composedTransaction.run({ db: c.db!, session }, () => work(c.db!, session)),
+      {
+        readConcern: { level: 'snapshot' },
+        writeConcern: { w: 'majority' },
+        maxCommitTimeMS: 5000,
+      },
+    );
+  } finally {
+    await session.endSession();
+  }
+}
+// Server-only composition: canonical domain writers keep their existing guards and receipts.
+const composedTransaction = new AsyncLocalStorage<{
+  db: mongoose.mongo.Db;
+  session: mongoose.mongo.ClientSession;
+}>();
+export async function previewTransaction<T>(
+  work: (db: mongoose.mongo.Db, session: mongoose.mongo.ClientSession) => Promise<T>,
+): Promise<T> {
+  if (composedTransaction.getStore()) throw new Error('NESTED_PREVIEW_REFUSED');
+  const c = await connection(),
+    session = await c.startSession();
+  try {
+    session.startTransaction({
       readConcern: { level: 'snapshot' },
       writeConcern: { w: 'majority' },
-      maxCommitTimeMS: 5000,
     });
+    return await composedTransaction.run({ db: c.db!, session }, () => work(c.db!, session));
   } finally {
+    if (session.inTransaction()) await session.abortTransaction();
     await session.endSession();
   }
 }
@@ -75,4 +103,8 @@ export async function readiness() {
     throw new Error('ERP_FEES_MIGRATION_REQUIRED');
   if (!(await db.collection('migrations').findOne({ version: 10 })))
     throw new Error('ERP_PAYROLL_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 11 })))
+    throw new Error('ERP_AI_READ_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 12 })))
+    throw new Error('ERP_AI_ACTION_MIGRATION_REQUIRED');
 }

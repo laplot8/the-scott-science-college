@@ -1,5 +1,11 @@
 # ERP incremental changelog
 
+## 21 October 2026 — Prompt13
+
+- Added private structured action preparation, exact preview, explicit confirmation/cancellation and immutable receipt through existing domain services. Attendance, own leave, diary/notice drafts, office requests and independent governed fee/leave decisions retain current policies and grants.
+- Added server-only transaction composition and always-aborted preview transactions, encrypted/HMAC-bound session proposals, five-minute one-time confirmation, source/policy/authority revalidation and atomic domain/outbox/receipt/audit rollback.
+- Additive migration12 only; no new business grants, external processing/messages or live-policy approval. Evidence: [Phase13 report](prompt-13-validation.md), [implementation](guarded-actions.md).
+
 ## 21 October 2026 — Prompt 12
 
 - Added private ERP-session read assistant with typed allowlisted tools, explicit deterministic/no-provider states, English/Urdu/Roman Urdu guidance, local date clarification, authorized portal citations and minimized before/after-guarded source retrieval.
