@@ -11,6 +11,7 @@ const configSchema = z.object({
   ERP_MAIL_PORT: z.coerce.number().refine((v) => v === 1035),
   ERP_EXTERNAL_SENDS_ENABLED: z.literal('false'),
   ERP_AI_PROVIDER: z.literal('disabled'),
+  ERP_AI_LOCAL_ADAPTER: z.enum(['disabled', 'deterministic']).default('disabled'),
 });
 export function validateConfig(input: NodeJS.ProcessEnv) {
   const parsed = configSchema.safeParse(input);

@@ -166,7 +166,8 @@ test('Principal setting editor saves real calendar data and replacement lookup e
   await page.goto('/timetable');
   const used = new Set(
     (
-      (await (await page.request.get('/api/scheduling/settings')).json()).data as {
+      (await (await page.request.get('/api/scheduling/settings?kind=SchoolDayCalendar')).json())
+        .data.rows as {
         data: { kind: string; date?: string };
       }[]
     )

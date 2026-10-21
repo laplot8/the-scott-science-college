@@ -20,9 +20,13 @@ import { pkr } from '../finance/money';
 import { audit } from '../platform';
 import { schedule } from '../scheduling/service';
 import { learningView } from '../learning/service';
-import { communicationView, inbox } from '../communications/service';
+import { communicationCounts, inbox } from '../communications/service';
 import { dashboardQuery, journeys } from './schema';
-export async function dashboardView(context: Context, raw: unknown = {}) {
+export async function dashboardView(
+  context: Context,
+  raw: unknown = {},
+  options: { includeCommunications?: boolean; includeLearning?: boolean; queueOnly?: boolean } = {},
+) {
   const q = dashboardQuery.parse(raw),
     db = await database(),
     a = await actor(context, db);
@@ -51,9 +55,13 @@ export async function dashboardView(context: Context, raw: unknown = {}) {
     .sort({ _id: 1 })
     .toArray();
   const scopeFingerprint = JSON.stringify(scopes);
+  const included = (action: Action) =>
+    !options.queueOnly ||
+    ['fees.read', 'payroll.office', 'expense.read', 'communication.dispatch'].includes(action);
   const has = (action: Action, field: Classification = 'basic') =>
-    grants.some((g) => g.action === action && g.fields.includes(field));
+    included(action) && grants.some((g) => g.action === action && g.fields.includes(field));
   const wide = (action: Action, field: Classification = 'basic') =>
+    included(action) &&
     grants.some(
       (g) =>
         g.action === action && ['school', 'office'].includes(g.scope) && g.fields.includes(field),
@@ -112,7 +120,7 @@ export async function dashboardView(context: Context, raw: unknown = {}) {
     if (!enrollment) throw new AppError('FORBIDDEN', 403);
   }
   const section: Record<string, string> = q.sectionId ? { sectionId: q.sectionId } : {};
-  if (has('notification.manage')) {
+  if (has('notification.manage') && options.includeCommunications !== false) {
     const messages = await inbox(context);
     add(
       'Unread internal notifications',
@@ -121,11 +129,11 @@ export async function dashboardView(context: Context, raw: unknown = {}) {
       'Current authorized inbox',
     );
   }
-  if (has('notice.read')) {
-    const communications = await communicationView(context);
+  if (has('notice.read') && options.includeCommunications !== false) {
+    const communications = await communicationCounts(context);
     add(
       'Visible notices',
-      communications.notices.length,
+      communications.noticeTotal,
       '/communications',
       'Current authorized source list; independent of academic date/section filters',
     );
@@ -136,7 +144,7 @@ export async function dashboardView(context: Context, raw: unknown = {}) {
       'Current authorized source list; independent of academic date/section filters',
     );
   }
-  if (has('learning.read') || has('learning.monitor')) {
+  if ((has('learning.read') || has('learning.monitor')) && options.includeLearning !== false) {
     try {
       const learning = await learningView(context, { from, to, ...section });
       add(

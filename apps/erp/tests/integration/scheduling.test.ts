@@ -8,6 +8,7 @@ import { csrf, login } from '@/server/identity/auth';
 import {
   saveSetting,
   settings,
+  choices,
   createDraft,
   publishDraft,
   editDraft,
@@ -438,8 +439,54 @@ it('retained settings history cannot silently hide core period selectors after t
       updatedAt: new Date(),
     }));
   if (missing.length) await db.collection<Setting>('scheduleSettings').insertMany(missing);
-  const rows = await settings(admin.context);
-  expect(rows.length).toBeGreaterThan(200);
-  expect(rows.find((s) => s._id === f.period1)?.data.kind).toBe('Period');
-  expect(rows.find((s) => s._id === f.period2)?.data.kind).toBe('Period');
+  const periods = await settings(admin.context, { kind: 'Period' });
+  expect(periods.rows.find((s) => s._id === f.period1)?.data.kind).toBe('Period');
+  expect(periods.rows.find((s) => s._id === f.period2)?.data.kind).toBe('Period');
+  const first = await settings(admin.context, { kind: 'Room', search: 'PICKER-HISTORY' });
+  expect(first.total).toBe(203);
+  expect(first.rows).toHaveLength(100);
+  expect(first.nextCursor).toBeTruthy();
+  const second = await settings(admin.context, {
+    kind: 'Room',
+    search: 'PICKER-HISTORY',
+    after: first.nextCursor!,
+  });
+  expect(new Set([...first.rows, ...second.rows].map((r) => r._id)).size).toBe(200);
+  const last = await settings(admin.context, {
+    kind: 'Room',
+    search: 'PICKER-HISTORY',
+    after: second.nextCursor!,
+  });
+  expect(last.rows).toHaveLength(3);
+  expect(last.nextCursor).toBeNull();
+});
+it('paginates all retained scheduler relations without losing the active year or duplicating choices', async () => {
+  let after: string | null = null,
+    total = 0;
+  const ids = new Set<string>();
+  do {
+    const page: Awaited<ReturnType<typeof choices>> = await choices(admin.context, {
+      part: 'records',
+      ...(after ? { after } : {}),
+    });
+    total = page.total;
+    expect(page.records.length).toBeLessThanOrEqual(100);
+    for (const row of page.records) {
+      expect(ids.has(row.id)).toBe(false);
+      ids.add(row.id);
+    }
+    after = page.nextCursor;
+    if (ids.size > 10000) throw Error('Unexpected synthetic catalog scale');
+  } while (after);
+  expect(ids.size).toBe(total);
+  expect(ids.has(f.yearId)).toBe(true);
+  expect(ids.has(f.teacherId)).toBe(true);
+  expect(
+    (await choices(admin.context, { part: 'records', kind: 'AcademicYear' })).records.some(
+      (r) => r.id === f.yearId,
+    ),
+  ).toBe(true);
+  expect(
+    (await choices(admin.context, { part: 'records', search: '[not-a-regex' })).records,
+  ).toEqual([]);
 });

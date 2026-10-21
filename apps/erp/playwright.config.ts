@@ -21,6 +21,6 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     reuseExistingServer: false,
     timeout: 180000,
-    env: { ERP_ENV_FILE: '.env.e2e.local' },
+    env: { ERP_ENV_FILE: '.env.e2e.local', ERP_AI_LOCAL_ADAPTER: 'deterministic' },
   },
 });

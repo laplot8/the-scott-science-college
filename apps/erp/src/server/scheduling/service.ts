@@ -17,6 +17,7 @@ import {
 } from '../registry/schema';
 import {
   settingSchema,
+  settingKinds,
   draftSchema,
   editDraftSchema,
   decisionSchema,
@@ -176,55 +177,133 @@ export async function saveSetting(context: Context, raw: unknown, key: string, i
     },
   );
 }
-export async function settings(context: Context) {
-  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
-  const rows = await (
-    await database()
-  )
-    .collection<Setting>('scheduleSettings')
-    .find({ schoolId: SCHOOL })
-    .sort({ updatedAt: -1 })
-    .limit(2001)
-    .toArray();
-  if (rows.length > 2000)
-    conflict(
-      'Scheduling settings exceed the local2000-record catalog limit. Refine academic scope before larger use.',
-    );
-  return rows;
-}
-export async function choices(context: Context) {
-  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
-  const db = await database();
-  const records = await db
-    .collection<RegistryRecord>('registryRecords')
-    .find({
-      schoolId: SCHOOL,
-      active: true,
-      'data.kind': {
-        $in: ['AcademicYear', 'GradeSection', 'Subject', 'Teacher', 'ClassSubjectOffering'],
-      },
+export async function settings(context: Context, raw: unknown = {}) {
+  const q = z
+    .object({
+      after: idSchema.optional(),
+      kind: z.enum(settingKinds).optional(),
+      search: z.string().trim().max(80).default(''),
     })
-    .sort({ createdAt: -1 })
-    .limit(501)
+    .strict()
+    .parse(raw);
+  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
+  const db = await database(),
+    literal = q.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const filter = {
+    schoolId: SCHOOL,
+    ...(q.kind ? { 'data.kind': q.kind } : {}),
+    ...(literal
+      ? {
+          $or: [
+            { 'data.code': { $regex: literal, $options: 'i' } },
+            { 'data.name': { $regex: literal, $options: 'i' } },
+          ],
+        }
+      : {}),
+  };
+  const rows = await db
+    .collection<Setting>('scheduleSettings')
+    .find({ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) })
+    .sort({ _id: 1 })
+    .limit(101)
     .toArray();
-  if (records.length > 500)
-    conflict(
-      'Scheduler relation choices exceed the local500-record limit; narrow the academic scope before live use.',
-    );
-  const allocations = await db
-    .collection<TeachingAssignment>('scopeAssignments')
-    .find({ schoolId: SCHOOL, revoked: false, teacherId: { $exists: true } })
-    .sort({ validFrom: -1 })
-    .limit(1001)
-    .toArray();
-  if (allocations.length > 1000)
-    conflict(
-      'Teaching assignment choices exceed the local1000-record catalog limit. Refine academic scope before larger use.',
-    );
+  const total = await db.collection<Setting>('scheduleSettings').countDocuments(filter),
+    page = rows.slice(0, 100);
+  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
+  return { rows: page, total, nextCursor: rows.length > 100 ? page.at(-1)!._id : null };
+}
+export async function choices(context: Context, raw: unknown = {}) {
+  const q = z
+    .object({
+      part: z.enum(['records', 'allocations']).default('records'),
+      after: idSchema.optional(),
+      kind: z
+        .enum(['AcademicYear', 'GradeSection', 'Subject', 'Teacher', 'ClassSubjectOffering'])
+        .optional(),
+      search: z.string().trim().max(80).default(''),
+    })
+    .strict()
+    .parse(raw);
+  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
+  const db = await database(),
+    literal = q.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const recordFilter = {
+    schoolId: SCHOOL,
+    active: true,
+    'data.kind': q.kind ?? {
+      $in: ['AcademicYear', 'GradeSection', 'Subject', 'Teacher', 'ClassSubjectOffering'],
+    },
+    ...(literal
+      ? {
+          $or: [
+            { 'data.code': { $regex: literal, $options: 'i' } },
+            { 'data.name': { $regex: literal, $options: 'i' } },
+          ],
+        }
+      : {}),
+  };
+  type Relation = {
+    _id: string;
+    data: {
+      kind: string;
+      code: string;
+      name: string;
+      state?: string;
+      start?: string;
+      end?: string;
+    };
+  };
+  let records: Relation[] = [],
+    allocations: TeachingAssignment[] = [],
+    nextCursor: string | null = null,
+    total = 0;
+  if (q.part === 'records') {
+    const page = await db
+      .collection<RegistryRecord>('registryRecords')
+      .find({ ...recordFilter, ...(q.after ? { _id: { $gt: q.after } } : {}) })
+      .project<Relation>({
+        _id: 1,
+        'data.kind': 1,
+        'data.code': 1,
+        'data.name': 1,
+        'data.state': 1,
+        'data.start': 1,
+        'data.end': 1,
+      })
+      .sort({ _id: 1 })
+      .limit(101)
+      .toArray();
+    records = page.slice(0, 100);
+    nextCursor = page.length > 100 ? records.at(-1)!._id : null;
+    total = await db.collection<RegistryRecord>('registryRecords').countDocuments(recordFilter);
+  } else {
+    const filter = { schoolId: SCHOOL, revoked: false, teacherId: { $exists: true } };
+    const page = await db
+      .collection<TeachingAssignment>('scopeAssignments')
+      .find({ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) })
+      .sort({ _id: 1 })
+      .limit(101)
+      .toArray();
+    allocations = page.slice(0, 100);
+    nextCursor = page.length > 100 ? allocations.at(-1)!._id : null;
+    total = await db.collection<TeachingAssignment>('scopeAssignments').countDocuments(filter);
+    records = await db
+      .collection<RegistryRecord>('registryRecords')
+      .find({
+        schoolId: SCHOOL,
+        _id: { $in: allocations.flatMap((a) => [a.teacherId, a.sectionId, a.subjectId]) },
+      })
+      .project<Relation>({ _id: 1, 'data.name': 1 })
+      .toArray();
+  }
+  await authorize(context, 'schedule.manage', { _id: SCHOOL, schoolId: SCHOOL });
   const label = (id: string) =>
     records.find((r) => r._id === id)?.data.name ?? 'Historical reference';
   return {
-    records: records.map((r) => ({
+    nextCursor,
+    total,
+    part: q.part,
+    records: (q.part === 'records' ? records : []).map((r) => ({
       id: r._id,
       kind: r.data.kind,
       code: r.data.code,

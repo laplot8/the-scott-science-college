@@ -207,6 +207,7 @@ export function SessionNavigation({ me }: { me: Me }) {
       <nav className="actions" aria-label="ERP account navigation">
         <Link href="/dashboard">Workspace</Link>
         <Link href="/account">Account & security</Link>
+        {!me.needsMfa && <Link href="/assistant">Private assistant</Link>}
         {me.actions.some((a) =>
           ['profile.read', 'registry.manage', 'registry.roster'].includes(a),
         ) && <Link href="/registry">Academic registry</Link>}

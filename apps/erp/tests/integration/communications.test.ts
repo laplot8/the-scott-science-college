@@ -1,5 +1,6 @@
 import { beforeAll, afterAll, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { communicationCounts } from '@/server/communications/service';
 import { NextRequest } from 'next/server';
 import { GET, POST } from '@/app/api/communications/[...segments]/route';
 import { database, connection } from '@/server/db';
@@ -701,4 +702,13 @@ it('runtime credentials cannot rewrite support thread evidence or published reci
   await expect(
     db.collection<Recipient>('noticeRecipients').deleteOne({ _id: recipient!._id }),
   ).rejects.toThrow();
+});
+it('count-only communication summaries match live record scopes without exposing private threads', async () => {
+  const view = await communicationView(clerk.context),
+    counts = await communicationCounts(clerk.context);
+  expect(counts.ticketTotal).toBe(view.ticketTotal);
+  expect(counts.noticeTotal).toBe(view.notices.length);
+  const restricted = await signedIdentity('Clerk', { actions: ['notice.read', 'ticket.read'] });
+  expect((await communicationCounts(restricted.context)).ticketTotal).toBe(0);
+  expect(Object.keys(counts).sort()).toEqual(['noticeTotal', 'ticketTotal']);
 });

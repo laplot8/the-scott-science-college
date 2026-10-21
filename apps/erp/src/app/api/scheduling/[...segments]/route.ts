@@ -30,8 +30,10 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
       requireOrigin(req);
       checkCsrf(context, req.headers.get('x-csrf-token'));
     }
-    if (path === 'settings' && req.method === 'GET') return ok(await settings(context));
-    if (path === 'choices' && req.method === 'GET') return ok(await choices(context));
+    if (path === 'settings' && req.method === 'GET')
+      return ok(await settings(context, Object.fromEntries(req.nextUrl.searchParams)));
+    if (path === 'choices' && req.method === 'GET')
+      return ok(await choices(context, Object.fromEntries(req.nextUrl.searchParams)));
     if (path === 'settings' && req.method === 'POST')
       return ok(await saveSetting(context, await jsonInput(req), key), 201);
     if (parts[0] === 'settings' && parts.length === 2 && req.method === 'PATCH')

@@ -37,3 +37,7 @@ Source: F pp1/7–8, R p3, A pp1–3, pack shared contract. All entries are **Pe
 Decision record fields: ID, question, proposed value, scope, approving person/authority, dated evidence reference, policyVersion, effective dates, superseded version, demo/live applicability and dependent tests. Do not embed real identities or confidential evidence in source; store controlled reference only. Changes cannot retroactively rewrite published grades, attendance or financial records.
 
 Not in scope: parent portal, transport, biometrics, library, online payments, public AI chatbot and production deployment. Optional email beyond local reset sink and SMS need separate approval. No existing website legal/intake/content/media approval is expanded by ERP kickoff.
+
+## Phase12 local assistant checkpoint
+
+External model/provider, institutional privacy assessment, training/data-processing terms and metadata/audit retention remain unapproved. Only the explicit deterministic synthetic adapter is enabled locally. Raw conversation retention/training/export is disabled; operational metadata contains no prompts, answers or source IDs, is owner-scoped and runtime append-only. No automatic cleanup policy or live staff/student AI processing is inferred. A future external adapter requires separate owner/privacy approval and token/cost controls; Phase13 write actions require separate prompt/authorization.

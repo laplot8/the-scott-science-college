@@ -15,6 +15,14 @@ try {
   if (config().ERP_MODE !== 'LOCAL_TEST' || config().ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
     throw new Error('E2E_ONLY');
   const db = await database();
+  // Repeat-safe even after interrupted runs; this exact isolated test DB guard is above.
+  // Retain all domain, financial, thread, file and audit history. Demo identities are untouched.
+  await db
+    .collection('users')
+    .updateMany(
+      { schoolId: 'scott-local-demo', enabled: true },
+      { $set: { enabled: false }, $inc: { authorizationVersion: 1, fence: 1 } },
+    );
   await db.collection('rateLimits').deleteMany({});
   const a = await makeIdentity('Student'),
     b = await makeIdentity('Student'),
@@ -103,11 +111,36 @@ try {
     Principal: await makeIdentity('Principal', { mfa: true }),
     Staff: await makeIdentity('Staff'),
   };
+  const assistant = {
+    student: await makeIdentity('Student'),
+    teacher: attendance.attendanceTeacher,
+    clerk: await makeIdentity('Clerk', { mfa: true }),
+    principal: await makeIdentity('Principal', { mfa: true }),
+    staff: await makeIdentity('Staff'),
+    sectionId: registry.sectionB,
+    subjectId: registry.subjectId,
+    unassignedSectionId: registry.sectionA,
+  };
+  const assistantProfile = await createRecord(
+    registryAdmin.context,
+    {
+      data: {
+        kind: 'Student',
+        code: `DEMO-AI-${registry.prefix}`,
+        name: 'Synthetic Assistant Student',
+        source: 'SyntheticLocal',
+        userId: assistant.student.id,
+      },
+      reason: 'Synthetic private assistant browser fixture',
+    },
+    randomUUID(),
+  );
   await writeFile(
     output,
     JSON.stringify({
       a,
       dashboard,
+      assistant: { ...assistant, studentId: assistantProfile.id },
       b,
       teacher,
       clerk,

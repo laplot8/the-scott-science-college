@@ -206,3 +206,7 @@ Subsequent direct owner revision,15 October2026: replace the prior compact/natur
 ## 21 October 2026 — ERP role composition and private assistant batch
 
 Owner supplied11/12 and authorized sequential local continuation. Phase11 uses current grants/domain sources with no new delegation or schema, role choice is a navigation preference, and retained support history is paginated rather than deleted. Phase12 must use an explicitly labelled deterministic local adapter; external provider processing remains disabled pending separate owner/privacy approval. No13 or remote/production action follows. See docs/erp/phase-11-12-plan.md.
+
+## ERP12 — minimized private reads and retained-source pagination
+
+Phase11 checkpoint bfebad7 precedes feature/erp-ai-read. Provider configuration remains disabled; only an explicit local deterministic adapter is allowed. Typed session-derived read tools authorize before/after retrieval and minimize fields/citations. Additive migration11 introduces metadata-only runtime-immutable query logs without rewriting prior migrations or adding business authority. Real cursor pages replace scheduling catalog caps; retained source history is preserved. Read-only count plans never grant sensitive support fields. All external processing, retention, live policy and production gates remain pending. Actual evidence and query-plan limits are in docs/erp/prompt-12-validation.md and private-assistant.md.

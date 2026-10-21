@@ -29,6 +29,13 @@
   font-size: 1rem;
   margin-top: 0;
 }
+.assistant-records table {
+  min-width: 520px;
+}
+.assistant-records td,
+.assistant-records th {
+  min-width: 100px;
+}
 * {
   box-sizing: border-box;
 }

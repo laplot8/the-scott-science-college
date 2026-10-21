@@ -502,13 +502,52 @@ export async function learningView(context: Context, query: Record<string, strin
     },
     { db },
   );
+  const memberships =
+    !teacher && !monitor && student
+      ? await db
+          .collection<import('../registry/schema').Enrollment>('enrollments')
+          .find({ schoolId: SCHOOL, studentId: student._id })
+          .limit(501)
+          .toArray()
+      : [];
+  if (memberships.length > 500)
+    conflict('Narrow retained enrollment history before exceeding500 source memberships.');
+  const literal = q.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const candidates = await db
     .collection<Item>('learningItems')
     .find({
       schoolId: SCHOOL,
+      ...(q.sectionId ? { sectionId: q.sectionId } : {}),
+      ...(q.kind !== 'All' ? { kind: q.kind } : {}),
+      ...(q.from || q.to
+        ? { date: { ...(q.from ? { $gte: q.from } : {}), ...(q.to ? { $lte: q.to } : {}) } }
+        : {}),
+      ...(q.date ? { date: q.date } : {}),
+      ...(literal
+        ? {
+            $or: [
+              { title: { $regex: literal, $options: 'i' } },
+              { body: { $regex: literal, $options: 'i' } },
+            ],
+          }
+        : {}),
       ...(teacher && !monitor ? { teacherUserId: a.user._id } : {}),
       ...(!teacher && !monitor
         ? { state: 'Published' as const, publishAt: { $lte: new Date() } }
+        : {}),
+      ...(!teacher && !monitor
+        ? {
+            $and: [
+              {
+                $or: memberships.length
+                  ? memberships.map((e) => ({
+                      sectionId: e.sectionId,
+                      date: { $gte: e.start, $lt: e.end },
+                    }))
+                  : [{ sectionId: 'unenrolled' }],
+              },
+            ],
+          }
         : {}),
     })
     .sort({ date: q.sort === 'newest' ? -1 : 1, _id: 1 })

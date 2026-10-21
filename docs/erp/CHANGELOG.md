@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 21 October 2026 — Prompt 12
+
+- Added private ERP-session read assistant with typed allowlisted tools, explicit deterministic/no-provider states, English/Urdu/Roman Urdu guidance, local date clarification, authorized portal citations and minimized before/after-guarded source retrieval.
+- Added rate/row/byte/deadline/cancellation controls, private ten-turn visible conversations and append-only metadata logs (additive migration11; no prompts/transcripts/training). External provider remains disabled.
+- Minimized office query plans and added permission-scoped communication counts, prefiltered learning candidates and real cursor pages for retained scheduling settings/relations. Isolated E2E identity setup is repeat-safe after interrupted runs; no domain history was reset.
+- Evidence, actual failed/rerun checks and limitations: [Phase12 report](prompt-12-validation.md), [private assistant](private-assistant.md). Stop before13; no deployment, real imports, external sends or remote publication.
+
 ## 21 October 2026 — Prompt 11
 
 - Replaced historical dashboard placeholder with five live role journeys, permission-scoped dated source summaries, real exception search/pages and explicit missing configuration.

@@ -1012,6 +1012,86 @@ export async function ticketDto(
     files: r.participant ? await fileDtos(db, id, r.handler) : [],
   };
 }
+export async function communicationCounts(context: Context) {
+  const db = await database(),
+    who = await actor(context, db),
+    resource = { _id: SCHOOL, schoolId: SCHOOL, ownerId: who.user._id };
+  await authorize(context, 'notice.read', resource, { db });
+  const recipients = await db
+    .collection<Recipient>('noticeRecipients')
+    .distinct('noticeId', { schoolId: SCHOOL, userId: who.user._id });
+  const notices = await db
+    .collection<Notice>('erpNotices')
+    .find({
+      schoolId: SCHOOL,
+      $or: [
+        { authorId: who.user._id },
+        ...(has(who, 'notice.review') ? [{ state: 'InReview' as const }] : []),
+        {
+          state: 'Published',
+          _id: { $in: recipients },
+          start: { $lte: localDate() },
+          end: { $gt: localDate() },
+        },
+      ],
+    })
+    .project<{ _id: string }>({ _id: 1 })
+    .limit(501)
+    .toArray();
+  if (notices.length > 500) conflict('Local notice count scope limit500.');
+  let noticeTotal = 0;
+  for (const n of notices) {
+    try {
+      await noticeAccess(context, n._id, db);
+      noticeTotal++;
+    } catch (e) {
+      if (!(e instanceof AppError && [403, 404, 409].includes(e.status))) throw e;
+    }
+  }
+  // Generic triage counts have an explicit school/office basic-field grant and a fixed
+  // non-sensitive category predicate. No ticket bodies, identities, threads or files are read.
+  const wideTriage = who.assignments.some((r) =>
+    r.grants.some(
+      (g) =>
+        g.action === 'ticket.triage' &&
+        ['school', 'office'].includes(g.scope) &&
+        g.fields.includes('basic'),
+    ),
+  );
+  let ticketTotal = 0;
+  if (wideTriage) {
+    await authorize(context, 'ticket.triage', { _id: SCHOOL, schoolId: SCHOOL }, { db });
+    ticketTotal = await db.collection<Ticket>('supportTickets').countDocuments({
+      schoolId: SCHOOL,
+      category: { $in: ['General', 'Technical'] },
+      reporterId: { $ne: who.user._id },
+      assigneeIds: { $ne: who.user._id },
+    });
+  }
+  const ownCases = await db
+    .collection<Ticket>('supportTickets')
+    .find({ schoolId: SCHOOL, $or: [{ reporterId: who.user._id }, { assigneeIds: who.user._id }] })
+    .project<{ _id: string }>({ _id: 1 })
+    .limit(10001)
+    .toArray();
+  if (ownCases.length > 10000)
+    conflict('Narrow participant support history before exceeding10000 sources.');
+  for (const t of ownCases) {
+    try {
+      await ticketAccess(context, t._id, db);
+      ticketTotal++;
+    } catch (e) {
+      if (!(e instanceof AppError && [403, 404].includes(e.status))) throw e;
+    }
+  }
+  if (wideTriage)
+    await authorize(context, 'ticket.triage', { _id: SCHOOL, schoolId: SCHOOL }, { db });
+  await authorize(context, 'notice.read', resource, { db });
+  const current = await actor(context, db);
+  if (JSON.stringify(current.assignments) !== JSON.stringify(who.assignments))
+    throw new AppError('AUTHORIZATION_CHANGED', 409);
+  return { noticeTotal, ticketTotal };
+}
 export async function communicationView(context: Context, focus?: string, raw: unknown = {}) {
   const { ticketPage } = z
     .object({ ticketPage: z.coerce.number().int().min(1).max(10000).default(1) })
@@ -1056,6 +1136,20 @@ export async function communicationView(context: Context, focus?: string, raw: u
       if (!(e instanceof AppError && [403, 404, 409].includes(e.status))) throw e;
     }
   const tickets = [];
+  type CaseReference = Pick<
+    Ticket,
+    '_id' | 'reporterId' | 'assigneeIds' | 'category' | 'updatedAt'
+  >;
+  const wideTriage = who.assignments.some((r) =>
+    r.grants.some(
+      (g) =>
+        g.action === 'ticket.triage' &&
+        ['school', 'office'].includes(g.scope) &&
+        g.fields.includes('basic'),
+    ),
+  );
+  if (wideTriage)
+    await authorize(context, 'ticket.triage', { _id: SCHOOL, schoolId: SCHOOL }, { db });
   const cases = await db
     .collection<Ticket>('supportTickets')
     .find({
@@ -1068,13 +1162,23 @@ export async function communicationView(context: Context, focus?: string, raw: u
           : []),
       ],
     })
+    .project<CaseReference>({ _id: 1, reporterId: 1, assigneeIds: 1, category: 1, updatedAt: 1 })
     .sort({ updatedAt: -1, _id: 1 })
     .limit(10001)
     .toArray();
   if (cases.length > 10000)
     conflict('Narrow support history before exceeding the local 10000-source authorization scan.');
-  const permittedCases: Ticket[] = [];
+  const permittedCases: CaseReference[] = [];
   for (const t of cases) {
+    if (
+      wideTriage &&
+      !sensitive(t.category) &&
+      t.reporterId !== who.user._id &&
+      !t.assigneeIds.includes(who.user._id)
+    ) {
+      permittedCases.push(t);
+      continue;
+    }
     try {
       await ticketAccess(context, t._id, db);
       permittedCases.push(t);
@@ -1102,6 +1206,14 @@ export async function communicationView(context: Context, focus?: string, raw: u
     }
   if (focus && !notices.some((n) => n._id === focus) && !tickets.some((t) => t._id === focus))
     return absent();
+  if (wideTriage)
+    await authorize(context, 'ticket.triage', { _id: SCHOOL, schoolId: SCHOOL }, { db });
+  await authorize(
+    context,
+    'notice.read',
+    { _id: SCHOOL, schoolId: SCHOOL, ownerId: who.user._id },
+    { db },
+  );
   const assignments = [];
   if (has(who, 'notice.write'))
     for (const a of await db

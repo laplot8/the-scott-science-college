@@ -75,6 +75,7 @@ export function SchedulingWorkspace({
     [resources, setResources] = useState<Setting[]>([]),
     [publications, setPublications] = useState<Timetable[]>([]),
     [kind, setKind] = useState<SettingInput['kind']>('Period'),
+    [resourcePage, setResourcePage] = useState(1),
     [editSetting, setEditSetting] = useState<Setting | null>(null),
     [draftId, setDraftId] = useState(''),
     [slots, setSlots] = useState<LessonSlot[]>([]),
@@ -115,11 +116,52 @@ export function SchedulingWorkspace({
   useEffect(() => {
     if (!manage) return;
     let current = true;
-    Promise.all([
-      domainApi<Choices>('scheduling', 'choices'),
-      domainApi<Setting[]>('scheduling', 'settings'),
-      domainApi<Timetable[]>('scheduling', 'versions'),
-    ])
+    async function loadChoices() {
+      const catalog: Choices = { records: [], allocations: [] };
+      for (const part of ['records', 'allocations'] as const) {
+        let after: string | null = null;
+        do {
+          if (!current) return catalog;
+          const page: Choices & { nextCursor: string | null } = await domainApi<
+            Choices & { nextCursor: string | null }
+          >(
+            'scheduling',
+            `choices?part=${part}${after ? '&after=' + encodeURIComponent(after) : ''}`,
+          );
+          if (part === 'records') catalog.records.push(...page.records);
+          else catalog.allocations.push(...page.allocations);
+          after = page.nextCursor;
+          if (catalog[part].length > 10000 || (after && catalog[part].length >= 10000))
+            throw new Error(
+              'Narrow scheduler relations before loading more than10000 choices per source.',
+            );
+        } while (after);
+      }
+      return catalog;
+    }
+    async function loadResources() {
+      const rows: Setting[] = [];
+      let after: string | null = null;
+      do {
+        if (!current) return [];
+        const page: { rows: Setting[]; nextCursor: string | null } = await domainApi<{
+          rows: Setting[];
+          nextCursor: string | null;
+        }>('scheduling', `settings${after ? '?after=' + encodeURIComponent(after) : ''}`);
+        rows.push(...page.rows);
+        after = page.nextCursor;
+        if (rows.length > 10000 || (after && rows.length >= 10000))
+          throw new Error(
+            'Narrow the scheduling catalog before loading more than 10000 references.',
+          );
+      } while (after);
+      return rows.sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime() ||
+          a._id.localeCompare(b._id),
+      );
+    }
+    Promise.all([loadChoices(), loadResources(), domainApi<Timetable[]>('scheduling', 'versions')])
       .then(([c, s, v]) => {
         if (current) {
           setCatalog(c);
@@ -224,6 +266,7 @@ export function SchedulingWorkspace({
       )
     ) {
       setEditSetting(null);
+      setResourcePage(1);
       await refresh();
     }
   }
@@ -418,6 +461,7 @@ export function SchedulingWorkspace({
                 value={kind}
                 onChange={(e) => {
                   setKind(e.target.value as SettingInput['kind']);
+                  setResourcePage(1);
                   setEditSetting(null);
                 }}
               >
@@ -569,6 +613,21 @@ export function SchedulingWorkspace({
                 </button>
               )}
             </form>
+            <p>
+              {resources.filter((r) => r.data.kind === kind).length} settings of this type · page{' '}
+              {resourcePage}
+            </p>
+            <div className="actions">
+              <button disabled={resourcePage <= 1} onClick={() => setResourcePage((p) => p - 1)}>
+                Previous settings
+              </button>
+              <button
+                disabled={resourcePage * 25 >= resources.filter((r) => r.data.kind === kind).length}
+                onClick={() => setResourcePage((p) => p + 1)}
+              >
+                Next settings
+              </button>
+            </div>
             <div className="table-wrap">
               <table className="registry-table">
                 <caption>Scheduling settings</caption>
@@ -582,6 +641,7 @@ export function SchedulingWorkspace({
                 <tbody>
                   {resources
                     .filter((r) => r.data.kind === kind)
+                    .slice((resourcePage - 1) * 25, resourcePage * 25)
                     .map((r) => (
                       <tr key={r._id}>
                         <td>

@@ -254,6 +254,9 @@ test('sensitive academic case stays hidden from generic Principal until explicit
     .getByLabel('Synthetic problem details', { exact: true })
     .fill('Synthetic confidential academic problem details');
   await page.getByRole('button', { name: 'Create private support ticket', exact: true }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Private support case recorded.' }),
+  ).toBeVisible();
   const view = (await (await page.request.get('/api/communications/view')).json()).data,
     t = view.tickets.find((t: { title: string }) => t.title === title);
   expect(t.routing).toBe('PolicyPending');
