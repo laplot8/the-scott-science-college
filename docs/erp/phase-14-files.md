@@ -1,0 +1,53 @@
+# Phase14 exact changed files
+
+Total: 49 version-controlled files relative to1964806. Private env/credentials, synthetic identities, generated PDF/ZIP, screenshots, runtime evidence and MEMORY/MASTER remain ignored.
+
+- `AGENTS.md`
+- `apps/erp/assets/reports/college-logo.png`
+- `apps/erp/assets/reports/manifest.json`
+- `apps/erp/assets/reports/notonaskharabic-OFL.txt`
+- `apps/erp/assets/reports/NotoNaskhArabic.ttf`
+- `apps/erp/assets/reports/notosans-OFL.txt`
+- `apps/erp/assets/reports/NotoSans.ttf`
+- `apps/erp/next.config.ts`
+- `apps/erp/package.json`
+- `apps/erp/README.md`
+- `apps/erp/scripts/infra.mjs`
+- `apps/erp/scripts/migrate.mjs`
+- `apps/erp/scripts/reports-schema.mjs`
+- `apps/erp/scripts/seed-identity-tests.ts`
+- `apps/erp/scripts/test-browser.mjs`
+- `apps/erp/scripts/worker.ts`
+- `apps/erp/src/app/api/reports/[[...segments]]/route.ts`
+- `apps/erp/src/app/reports/page.tsx`
+- `apps/erp/src/components/action-workspace.tsx`
+- `apps/erp/src/components/identity-forms.tsx`
+- `apps/erp/src/components/report-workspace.tsx`
+- `apps/erp/src/server/ai/actions-schema.ts`
+- `apps/erp/src/server/ai/actions.ts`
+- `apps/erp/src/server/db.ts`
+- `apps/erp/src/server/identity/policy.ts`
+- `apps/erp/src/server/identity/types.ts`
+- `apps/erp/src/server/reports/analytics.ts`
+- `apps/erp/src/server/reports/files.ts`
+- `apps/erp/src/server/reports/render.ts`
+- `apps/erp/src/server/reports/schema.ts`
+- `apps/erp/src/server/reports/service.ts`
+- `apps/erp/src/server/reports/snapshot.ts`
+- `apps/erp/src/server/reports/worker.ts`
+- `apps/erp/tests/e2e/reports.spec.ts`
+- `apps/erp/tests/integration/reports.test.ts`
+- `apps/erp/tests/report-fixtures.ts`
+- `CONTINUATION_RULES.md`
+- `docs/DECISIONS.md`
+- `docs/erp/adr/0003-private-versioned-report-artifacts.md`
+- `docs/erp/CHANGELOG.md`
+- `docs/erp/guarded-actions.md`
+- `docs/erp/open-policy-decisions.md`
+- `docs/erp/phase-14-files.md`
+- `docs/erp/prompt-14-validation.md`
+- `docs/erp/README.md`
+- `docs/erp/reporting-implementation.md`
+- `docs/erp/roadmap.md`
+- `docs/erp/role-permission-matrix.md`
+- `pnpm-lock.yaml`

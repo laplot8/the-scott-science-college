@@ -30,6 +30,8 @@ import {
 import { schedule } from '../scheduling/service';
 import { dateSchema } from '../registry/schema';
 import { z } from 'zod';
+import { requestReport } from '../reports/service';
+import { reportScope, buildSnapshot } from '../reports/snapshot';
 export interface ActionProposal {
   _id: string;
   schoolId: string;
@@ -108,6 +110,19 @@ async function scope(context: Context, v: ActionInput, db: Store, tx: Tx) {
   const who = await actor(context, db, tx);
   let permission: Action, resource: Resource, target: unknown;
   switch (v.tool) {
+    case 'requestScopedReport': {
+      const report = await reportScope(context, v.input, 'report.generate', db, tx),
+        data = await buildSnapshot(context, v.input, db, tx);
+      permission = 'report.generate';
+      resource = report.resource;
+      target = {
+        snapshotHash: digest(JSON.stringify(data)),
+        eligibleStudents: data.students.length,
+        section: data.section,
+        subject: data.subject,
+      };
+      break;
+    }
     case 'recordAttendance':
     case 'createDiaryDraft':
       permission = v.tool === 'recordAttendance' ? 'attendance.take' : 'learning.write';
@@ -199,6 +214,8 @@ async function scope(context: Context, v: ActionInput, db: Store, tx: Tx) {
 }
 async function execute(context: Context, v: ActionInput, key: string, previewKey: string) {
   switch (v.tool) {
+    case 'requestScopedReport':
+      return requestReport(context, v.input, key);
     case 'recordAttendance': {
       const p = await previewAttendance(context, v.input, previewKey);
       const result = await confirmAttendance(
@@ -463,6 +480,7 @@ export async function actionsView(context: Context, raw: unknown = {}) {
     );
   const allowed: ActionInput['tool'][] = [];
   if (has('attendance.take')) allowed.push('recordAttendance');
+  if (has('report.generate')) allowed.push('requestScopedReport');
   if (has('leave.request')) allowed.push('requestOwnLeave');
   if (has('learning.write')) allowed.push('createDiaryDraft');
   if (has('notice.write') || has('notice.manage')) allowed.push('draftNotice');

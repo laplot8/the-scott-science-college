@@ -40,4 +40,10 @@ Not in scope: parent portal, transport, biometrics, library, online payments, pu
 
 ## Phase12 local assistant checkpoint
 
+Historical checkpoint; subsequent13/14 authorization is recorded below, not live-policy approval.
+
 External model/provider, institutional privacy assessment, training/data-processing terms and metadata/audit retention remain unapproved. Only the explicit deterministic synthetic adapter is enabled locally. Raw conversation retention/training/export is disabled; operational metadata contains no prompts, answers or source IDs, is owner-scoped and runtime append-only. No automatic cleanup policy or live staff/student AI processing is inferred. A future external adapter requires separate owner/privacy approval and token/cost controls; Phase13 write actions require separate prompt/authorization.
+
+## Phase14 local reporting checkpoint
+
+Owner separately authorized13/14, completing that previous phase gate only. P12 full-class delegation, institutional PTM/student release authority, official report format/language/UAT, retention/backup/restore and production browser/storage operation remain pending. The versioned SyntheticDemoOnly report policy enables only synthetic local generation, independent own-student release and30-minute deletion of generated UUID PDF/ZIP objects. Source snapshots, academic records, audit and artifact metadata are retained. This is not live institutional retention/deletion authorization. No report formula, salary/guardian field disclosure, real-data export or external provider is approved. Conflicting retained attendance sources block reports pending correction; no automatic precedence policy is invented.

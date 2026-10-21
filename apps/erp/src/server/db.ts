@@ -107,4 +107,8 @@ export async function readiness() {
     throw new Error('ERP_AI_READ_MIGRATION_REQUIRED');
   if (!(await db.collection('migrations').findOne({ version: 12 })))
     throw new Error('ERP_AI_ACTION_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 13 })))
+    throw new Error('ERP_REPORT_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 14 })))
+    throw new Error('ERP_REPORT_INDEX_MIGRATION_REQUIRED');
 }

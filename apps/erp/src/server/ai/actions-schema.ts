@@ -3,9 +3,11 @@ import { previewInput, leaveInput, reviewInput } from '../attendance/schema';
 import { itemInput } from '../learning/schema';
 import { noticeInput, ticketInput } from '../communications/schema';
 import { reviewInput as feeReview } from '../fees/schema';
+import { reportRequest } from '../reports/schema';
 const envelope = <const N extends string, T extends z.ZodType>(tool: N, input: T) =>
   z.object({ tool: z.literal(tool), input, conversationId: z.uuid().optional() }).strict();
 export const actionInput = z.discriminatedUnion('tool', [
+  envelope('requestScopedReport', reportRequest),
   envelope('recordAttendance', previewInput),
   envelope('requestOwnLeave', leaveInput),
   envelope(

@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 dotenv.config({ path: '.env.e2e.local', quiet: true, override: true });
@@ -174,11 +174,48 @@ try {
     },
     randomUUID(),
   );
+  // Reuse the one published timetable and an isolated one-day Class A roster.
+  // This preserves historical registry assertions and the Class B module fixtures.
+  await enroll(
+    registryAdmin.context,
+    {
+      studentId: assistantProfile.id,
+      sectionId: registry.sectionA,
+      start: '2026-10-19',
+      end: '2026-10-20',
+      reason: 'Synthetic report browser enrollment',
+    },
+    randomUUID(),
+  );
+  const { login: reportLogin } = await import('../src/server/identity/auth'),
+    { publishReportMarks } = await import('../tests/report-fixtures'),
+    reportTeacherSession = await reportLogin(
+      registryTeacher.email,
+      registryTeacher.password,
+      randomUUID(),
+    );
+  await publishReportMarks(registryAdmin.context, reportTeacherSession.context, {
+    assignmentId: registry.allocationId,
+    termId: assessments.termId,
+    studentId: assistantProfile.id,
+  });
+  const reportSources = {
+    teacher: registryTeacher,
+    reviewer: await makeIdentity('Principal', { mfa: true }),
+    clerk: await makeIdentity('Clerk', { mfa: true }),
+    student: assistant.student,
+    peer: learningOutsider,
+    studentId: assistantProfile.id,
+    sectionId: registry.sectionA,
+    subjectId: registry.subjectId,
+    prefix: registry.prefix,
+  };
   await writeFile(
     output,
     JSON.stringify({
       a,
       actions: actionSources,
+      reports: reportSources,
       dashboard,
       assistant: { ...assistant, studentId: assistantProfile.id },
       b,
@@ -255,6 +292,13 @@ try {
     }),
     { mode: 0o600 },
   );
+  // Authenticated fixture construction is a separate batch from browser acceptance.
+  // Start browser tests with their own global window; per-account lockouts/limits remain.
+  // The exact LOCAL_TEST/e2e database guard above excludes demo and website databases.
+  const browserLoginWindow = createHash('sha256')
+    .update(`login:global:${Math.floor(Date.now() / 900000)}`)
+    .digest('hex');
+  await db.collection<{ _id: string }>('rateLimits').deleteOne({ _id: browserLoginWindow });
   console.log('Isolated synthetic identity E2E fixtures prepared; no credentials printed.');
 } finally {
   await (await connection()).close();

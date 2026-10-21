@@ -6,6 +6,7 @@ import type { ActionInput } from '@/server/ai/actions-schema';
 import { useDomainView } from './use-domain-view';
 import { domainApi, Field, Save, safeForm, useHydrated } from './domain-forms';
 const labels: Record<ActionInput['tool'], string> = {
+  requestScopedReport: 'Request a scoped academic report',
   recordAttendance: 'Record assigned lesson attendance',
   requestOwnLeave: 'Request my own leave',
   createDiaryDraft: 'Create assigned class diary draft',
@@ -88,6 +89,16 @@ export function ActionWorkspace({ csrf }: { csrf: string }) {
           .split(/[\s,]+/)
           .filter(Boolean),
         reason: f.reason,
+      };
+    if (selected === 'requestScopedReport')
+      input = {
+        kind: f.reportKind,
+        sectionId: f.reportSection,
+        from: f.reportFrom,
+        to: f.reportTo,
+        language: 'bilingual',
+        ...(f.reportSubject ? { subjectId: f.reportSubject } : {}),
+        ...(f.reportStudent ? { studentId: f.reportStudent } : {}),
       };
     if (selected === 'requestOwnLeave')
       input = { personId: f.personId, start: f.start, end: f.end, reason: f.reason, evidence: '' };
@@ -241,6 +252,36 @@ export function ActionWorkspace({ csrf }: { csrf: string }) {
             void prepare(e.currentTarget);
           }}
         >
+          {selected === 'requestScopedReport' && (
+            <>
+              <p>
+                Use the <Link href="/reports">secure reporting workspace</Link> to find authorized
+                section, subject and stable Student IDs. Student ID applies only to an individual
+                PTM report.
+              </p>
+              <Field name="reportKind" label="Report output">
+                <select name="reportKind">
+                  <option value="StudentPTM">Individual Student PTM PDF</option>
+                  <option value="ClassSummary">Class summary PDF</option>
+                  <option value="CombinedPDF">Consolidated class PDF</option>
+                  <option value="ZIP">ZIP of individual PDFs</option>
+                </select>
+              </Field>
+              <Field name="reportSection" label="Authorized section ID" required />
+              <Field
+                name="reportSubject"
+                label="Authorized subject ID (required for assigned Teacher scope)"
+              />
+              <Field name="reportStudent" label="Student ID for individual PTM only" />
+              <Field name="reportFrom" label="Report from local date" type="date" required />
+              <Field
+                name="reportTo"
+                label="Report through local date (inclusive)"
+                type="date"
+                required
+              />
+            </>
+          )}
           {['recordAttendance', 'createDiaryDraft', 'draftNotice'].includes(selected) && (
             <Field name="occurrenceId" label="My assigned dated lesson">
               <select name="occurrenceId" required={selected !== 'draftNotice'}>
@@ -318,7 +359,7 @@ export function ActionWorkspace({ csrf }: { csrf: string }) {
               </Field>
             </>
           )}
-          {selected !== 'prepareOfficeRequest' && (
+          {!['prepareOfficeRequest', 'requestScopedReport'].includes(selected) && (
             <Field name="reason" label="Action reason" required maxLength={300} />
           )}
           <Save busy={busy || view.loading || view.data?.adapter === 'disabled'}>

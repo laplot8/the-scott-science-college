@@ -3,6 +3,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingExcludes: { '/*': ['./.env*', './.local/**/*', '../../.local/**/*'] },
+  outputFileTracingIncludes: { '/api/reports/*': ['./assets/reports/**/*'] },
   async headers() {
     return [
       {

@@ -208,6 +208,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         <Link href="/dashboard">Workspace</Link>
         <Link href="/account">Account & security</Link>
         {!me.needsMfa && <Link href="/assistant">Private assistant</Link>}
+        {me.actions.includes('report.read') && <Link href="/reports">Reports & PTM</Link>}
         {me.actions.some((a) =>
           ['profile.read', 'registry.manage', 'registry.roster'].includes(a),
         ) && <Link href="/registry">Academic registry</Link>}

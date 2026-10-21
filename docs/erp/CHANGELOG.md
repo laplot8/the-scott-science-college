@@ -95,3 +95,9 @@
 - Created local integration/erp and feature/erp-blueprint from develop; preserved website and collaboration histories; no publication or merge.
 - Documented proposed architecture/ADR, entity/index/transaction boundaries, exact money journal, scoped role/field policy, workflow states, institutional decisions and sequential source-linked backlog.
 - No ERP runtime/domain code, dependencies, website functionality, database mutation or production configuration added. Owner architecture review precedes Prompt 01.
+
+## 22 October2026 — Prompt14
+
+- Added real private versioned academic snapshots, leased report jobs, per-student/class-summary/combined PDFs and collision-safe ZIP, progress/partial failure/safe retries and generated-object expiry.
+- Added current-scope one-minute session-bound single-use downloads, independent Principal release of own-student PDFs, actual source-backed Principal analytics and the guarded assistant's real report request.
+- Additive report collection/grant migration13 and separate query-index migration14; approved logo and pinned OFL fonts are packaged for offline sandboxed printing. Website source is unchanged; no real data, external processing/send, live policy or production approval follows. Evidence: prompt-14-validation.md, reporting-implementation.md and phase-14-files.md. Stop before15.

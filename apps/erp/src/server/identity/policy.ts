@@ -147,6 +147,7 @@ export async function authorize(
       'assessment.review',
       'assessment.policy',
       'leave.review',
+      'report.release',
     ].includes(action) &&
     a.privileged &&
     (!a.session.mfaVerifiedAt || Date.now() - a.session.mfaVerifiedAt.getTime() > 5 * 60 * 1000)

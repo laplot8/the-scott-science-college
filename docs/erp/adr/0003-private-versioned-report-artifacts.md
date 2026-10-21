@@ -1,0 +1,11 @@
+# ADR0003 — Immutable private academic report artifacts
+
+Accepted for authorized synthetic local Phase14,21–22 October2026. Live publication, delegation, retention, production hosting and real records are not approved.
+
+Use the existing independent ERP MongoDB/session boundary. Fenced canonical requests capture encrypted immutable versioned academic snapshots; a single leased worker creates private PDFs/bundles. Keep generated files outside public/build assets with separate database/job/artifact UUID paths. Revalidate current authority during generation, publication and download. Student publication requires a different named Principal with fresh MFA; own PDF only. One-minute session-bound single-use header grants, integrity checks and audited30-minute generated-object expiry are local defaults.
+
+Choose packaged offline Chromium HTML printing for actual bilingual layout, repeated tables and source escaping within strict TypeScript. Reuse the existing Playwright driver version with playwright-core and add exact fflate for ZIP. Packaged licensed fonts/approved logo eliminate generation-time network dependencies. Python/Poppler remain verification-only. This requires a locally installed compatible sandboxed browser and bounded jobs; missing browser is a real failed state. Do not silently fall back to a cosmetic mock document. Future container/browser packaging or external object storage requires its own approved deployment decision.
+
+Alternatives: synchronous route printing risks timeouts and repeat mutations; public URLs break current-scope authorization; render-time live queries break reproducibility; remote PDF providers disclose private records; raw chat-driven DB writes bypass canonical domain services. These do not meet this local contract.
+
+Consequences: metadata and source snapshots persist for audit/backup even after generated files expire. Source cleanup is a separate unapproved policy. Retries regenerate all eligible outputs from the same snapshot and supersede active IDs, preserving prior artifact metadata. Default Teacher reports are subject-scoped; full class exports require both explicit generation/read office/school grants. Reproduction preserves academic content and source hash, not byte-for-byte Chromium binary identity across browser upgrades. No policy formula, parent comment or missing score is invented.
