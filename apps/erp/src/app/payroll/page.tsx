@@ -1,8 +1,8 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { SessionNavigation } from '@/components/identity-forms';
 import { PayrollWorkspace } from '@/components/payroll-workspace';
 export default async function Payroll() {
-  const me = await pageSession();
+  const me = await moduleSession(['payroll.office', 'payroll.read']);
   return (
     <section className="panel wide">
       <p className="eyebrow">SYNTHETIC LOCAL HR & FINANCE</p>

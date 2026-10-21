@@ -4,6 +4,12 @@ import { redirect } from 'next/navigation';
 import { cookieName } from './cookies';
 import { contextFromToken, sessionView } from './auth';
 import { AppError } from '../http';
+import type { Action } from './types';
+export async function moduleSession(actions: Action[]) {
+  const me = await pageSession();
+  if (!actions.some((action) => me.actions.includes(action))) redirect('/forbidden');
+  return me;
+}
 export async function pageSession(full = true) {
   let result;
   try {

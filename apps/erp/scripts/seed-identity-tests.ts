@@ -96,10 +96,18 @@ try {
     candidateAdmin = await makeIdentity('Principal', { mfa: true }),
     scheduleClerk = await makeIdentity('Clerk', { mfa: true });
   await mkdir(resolve(output, '..'), { recursive: true });
+  const dashboard = {
+    Student: await makeIdentity('Student'),
+    Teacher: await makeIdentity('Teacher'),
+    Clerk: await makeIdentity('Clerk', { mfa: true }),
+    Principal: await makeIdentity('Principal', { mfa: true }),
+    Staff: await makeIdentity('Staff'),
+  };
   await writeFile(
     output,
     JSON.stringify({
       a,
+      dashboard,
       b,
       teacher,
       clerk,

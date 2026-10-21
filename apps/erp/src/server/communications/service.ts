@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomUUID, randomBytes } from 'node:crypto';
+import { z } from 'zod';
 import { database, write, change, reference, type Store, type Tx } from '../registry/store';
 import { actor, authorize, idSchema, localDate } from '../identity/policy';
 import {
@@ -1011,7 +1012,11 @@ export async function ticketDto(
     files: r.participant ? await fileDtos(db, id, r.handler) : [],
   };
 }
-export async function communicationView(context: Context, focus?: string) {
+export async function communicationView(context: Context, focus?: string, raw: unknown = {}) {
+  const { ticketPage } = z
+    .object({ ticketPage: z.coerce.number().int().min(1).max(10000).default(1) })
+    .strict()
+    .parse(raw);
   const db = await database(),
     who = await actor(context, db);
   await authorize(
@@ -1063,10 +1068,20 @@ export async function communicationView(context: Context, focus?: string) {
           : []),
       ],
     })
-    .sort({ updatedAt: -1 })
-    .limit(201)
+    .sort({ updatedAt: -1, _id: 1 })
+    .limit(10001)
     .toArray();
-  if (cases.length > 200) conflict('Local ticket list limit200.');
+  if (cases.length > 10000)
+    conflict('Narrow support history before exceeding the local 10000-source authorization scan.');
+  const permittedCases: Ticket[] = [];
+  for (const t of cases) {
+    try {
+      await ticketAccess(context, t._id, db);
+      permittedCases.push(t);
+    } catch (e) {
+      if (!(e instanceof AppError && [403, 404].includes(e.status))) throw e;
+    }
+  }
   const generalHandlers = cases.length ? (await handlerUsers(db)).map((h) => h.user._id) : [];
   // Request-local routing display cache never authorizes a record: ticketAccess
   // still rechecks current actor, grants and participation for every DTO.
@@ -1076,7 +1091,10 @@ export async function communicationView(context: Context, focus?: string) {
     Academic: cases.some((t) => t.category === 'Academic') ? await designated(db, 'Academic') : [],
     Payroll: cases.some((t) => t.category === 'Payroll') ? await designated(db, 'Payroll') : [],
   };
-  for (const t of cases)
+  const pageCases = permittedCases.slice((ticketPage - 1) * 50, ticketPage * 50);
+  const focused = focus && permittedCases.find((t) => t._id === focus);
+  if (focused && !pageCases.some((t) => t._id === focus)) pageCases.push(focused);
+  for (const t of pageCases)
     try {
       tickets.push(await ticketDto(context, t._id, routingHandlers));
     } catch (e) {
@@ -1163,6 +1181,9 @@ export async function communicationView(context: Context, focus?: string) {
   return {
     notices,
     tickets,
+    ticketPage,
+    ticketTotal: permittedCases.length,
+    ticketHasNext: ticketPage * 50 < permittedCases.length,
     assignments,
     individuals: individuals.flatMap((p) =>
       p.data.kind === 'Student' && p.data.userId

@@ -1,3 +1,5 @@
+21 October 2026 ERP11/12 batch authorized: owner supplied both prompts and requested continuation. Execute verified Phase 11 on feature/erp-dashboards, commit before Phase 12 on a new stacked ERP feature. Read docs/erp/phase-11-12-plan.md, dashboard-implementation.md and prompt-11-validation.md. Historical stop-before-11 pointers are superseded for this batch only. No13, push/PR/merge, production, real imports, external AI processing/messages or stable/integration/website branch edits. Synthetic local settings do not approve institutional policies.
+
 # ERP architecture and local phase reports
 
 Latest09/10 completion,21 October2026: fee09 checkpoint2ce5004 and payroll/replacement/Khata10 are implemented and verified on separate stacked local branches. [Phase09 report](prompt-09-validation.md), [Phase10 report](prompt-10-validation.md) and their exact file inventories are authoritative;46unit/148DB/39browser plus final focused chronology checks pass. Live financial/HR rules, scanner/provider, scale/UAT and production remain gated. Stop before11; no push/PR/merge or website/stable/integration edits. Older pending/in-progress statements are historical.

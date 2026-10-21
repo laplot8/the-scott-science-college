@@ -44,10 +44,12 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
     }
     if (req.method === 'GET') {
       if (path === 'view') {
-        if ([...req.nextUrl.searchParams.keys()].some((k) => k !== 'record'))
+        if ([...req.nextUrl.searchParams.keys()].some((k) => !['record', 'ticketPage'].includes(k)))
           throw new AppError('INVALID_INPUT', 400);
         return ok(
-          await communicationView(context, req.nextUrl.searchParams.get('record') ?? undefined),
+          await communicationView(context, req.nextUrl.searchParams.get('record') ?? undefined, {
+            ticketPage: req.nextUrl.searchParams.get('ticketPage') ?? '1',
+          }),
         );
       }
       if (path === 'inbox') return ok(await inbox(context));

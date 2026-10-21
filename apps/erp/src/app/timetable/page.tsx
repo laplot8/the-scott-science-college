@@ -1,9 +1,9 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { localDate } from '@/server/identity/policy';
 import { SessionNavigation } from '@/components/identity-forms';
 import { SchedulingWorkspace } from '@/components/scheduling-workspace';
 export default async function Timetable() {
-  const me = await pageSession();
+  const me = await moduleSession(['schedule.read']);
   return (
     <section className="panel wide">
       <p className="eyebrow no-print">SYNTHETIC LOCAL SCHEDULING</p>

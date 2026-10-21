@@ -1,8 +1,8 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { SessionNavigation } from '@/components/identity-forms';
 import { AssessmentWorkspace } from '@/components/assessment-workspace';
 export default async function Assessments() {
-  const me = await pageSession();
+  const me = await moduleSession(['assessment.read', 'assessment.monitor']);
   return (
     <section className="panel wide">
       <p className="eyebrow">SYNTHETIC LOCAL ASSESSMENTS</p>

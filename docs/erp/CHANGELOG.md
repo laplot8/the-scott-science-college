@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 21 October 2026 — Prompt 11
+
+- Replaced historical dashboard placeholder with five live role journeys, permission-scoped dated source summaries, real exception search/pages and explicit missing configuration.
+- Added server module page guards and grant-based navigation; preserved all API/record/field checks.
+- Replaced the old support 200-case cutoff with authorized 50-row pages, exact totals and focused deep links; retained synthetic regression preserves all case history.
+- Evidence and source bounds: [Phase 11 report](prompt-11-validation.md), [dashboard design](dashboard-implementation.md). Local only; no external or production changes.
+
 ## 21 October2026 — Prompt10
 
 - Added approved effective salary contracts/period adjustments, verified-attendance source snapshots and PolicyPending previews, independent payroll review, immutable lines/bonus claims/liabilities and protected own Paid/Unpaid payslips.

@@ -10,6 +10,25 @@
   color: var(--ink);
   background: var(--paper);
 }
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.dashboard-grid article {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.dashboard-grid strong {
+  font-size: 1.6rem;
+}
+.dashboard-grid h3 {
+  font-size: 1rem;
+  margin-top: 0;
+}
 * {
   box-sizing: border-box;
 }

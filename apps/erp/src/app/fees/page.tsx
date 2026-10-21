@@ -1,8 +1,8 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { SessionNavigation } from '@/components/identity-forms';
 import { FeeWorkspace } from '@/components/fee-workspace';
 export default async function Fees() {
-  const me = await pageSession();
+  const me = await moduleSession(['fees.read']);
   return (
     <section className="panel wide">
       <p className="eyebrow">SYNTHETIC LOCAL FINANCE</p>

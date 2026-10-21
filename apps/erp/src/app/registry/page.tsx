@@ -1,8 +1,8 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { SessionNavigation } from '@/components/identity-forms';
 import { RegistryWorkspace } from '@/components/registry-workspace';
 export default async function Registry() {
-  const me = await pageSession();
+  const me = await moduleSession(['profile.read', 'registry.manage', 'registry.roster']);
   return (
     <section className="panel wide">
       <p className="eyebrow">SYNTHETIC LOCAL REGISTRY</p>

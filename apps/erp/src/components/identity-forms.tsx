@@ -207,12 +207,22 @@ export function SessionNavigation({ me }: { me: Me }) {
       <nav className="actions" aria-label="ERP account navigation">
         <Link href="/dashboard">Workspace</Link>
         <Link href="/account">Account & security</Link>
-        <Link href="/registry">Academic registry</Link>
-        <Link href="/timetable">Class timetable</Link>
-        <Link href="/attendance">Attendance & leave</Link>
-        <Link href="/learning">Diary & homework</Link>
-        <Link href="/assessments">Assessments & results</Link>
-        <Link href="/communications">Private communications</Link>
+        {me.actions.some((a) =>
+          ['profile.read', 'registry.manage', 'registry.roster'].includes(a),
+        ) && <Link href="/registry">Academic registry</Link>}
+        {me.actions.includes('schedule.read') && <Link href="/timetable">Class timetable</Link>}
+        {me.actions.includes('attendance.read') && (
+          <Link href="/attendance">Attendance & leave</Link>
+        )}
+        {me.actions.some((a) => ['learning.read', 'learning.monitor'].includes(a)) && (
+          <Link href="/learning">Diary & homework</Link>
+        )}
+        {me.actions.some((a) => ['assessment.read', 'assessment.monitor'].includes(a)) && (
+          <Link href="/assessments">Assessments & results</Link>
+        )}
+        {me.actions.includes('notice.read') && (
+          <Link href="/communications">Private communications</Link>
+        )}
         {me.actions.includes('fees.read') && <Link href="/fees">Fees & receipts</Link>}
         {(me.actions.includes('payroll.office') || me.actions.includes('payroll.read')) && (
           <Link href="/payroll">Salary & Khata</Link>

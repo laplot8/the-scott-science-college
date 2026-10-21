@@ -1,8 +1,8 @@
-import { pageSession } from '@/server/identity/page-guard';
+import { moduleSession } from '@/server/identity/page-guard';
 import { SessionNavigation } from '@/components/identity-forms';
 import { CommunicationWorkspace } from '@/components/communication-workspace';
 export default async function Communications() {
-  const me = await pageSession();
+  const me = await moduleSession(['notice.read']);
   return (
     <section className="panel wide">
       <p className="eyebrow">SYNTHETIC PRIVATE COMMUNICATIONS</p>

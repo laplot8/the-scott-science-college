@@ -7,6 +7,7 @@ import { SCHOOL, type Context, type Action } from '../identity/types';
 import { liveLesson, ownPerson, enrolled } from '../academic';
 import { addDays, type Occurrence } from '../scheduling/schema';
 import { AppError } from '../http';
+import { dateSchema } from '../registry/schema';
 import {
   itemInput,
   editInput,
@@ -469,6 +470,9 @@ export async function fileParent(
 export async function learningView(context: Context, query: Record<string, string> = {}) {
   const q = z
     .object({
+      from: dateSchema.optional(),
+      to: dateSchema.optional(),
+      sectionId: idSchema.optional(),
       date: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -479,6 +483,7 @@ export async function learningView(context: Context, query: Record<string, strin
       search: z.string().trim().max(80).default(''),
     })
     .strict()
+    .refine((v) => !v.from || !v.to || v.from <= v.to, 'Invalid date range.')
     .parse(query);
   const db = await database(),
     a = await actor(context, db),
@@ -524,6 +529,9 @@ export async function learningView(context: Context, query: Record<string, strin
   }
   const filtered = allowed.filter(
       (i) =>
+        (!q.from || i.date >= q.from) &&
+        (!q.to || i.date <= q.to) &&
+        (!q.sectionId || i.sectionId === q.sectionId) &&
         (!q.date || i.date === q.date) &&
         (q.kind === 'All' || i.kind === q.kind) &&
         (!q.search || `${i.title} ${i.body}`.toLowerCase().includes(q.search.toLowerCase())),

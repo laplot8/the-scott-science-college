@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import type { communicationView } from '@/server/communications/service';
 import { roleNames } from '@/server/identity/types';
 import { categories, transitions } from '@/server/communications/schema';
@@ -20,10 +20,11 @@ export function CommunicationWorkspace({
   userId: string;
 }) {
   const search = useSearchParams(),
+    router = useRouter(),
     focus = search.get('record') ?? '',
     view = useDomainView<View>(
       'communications',
-      `view${focus ? '?record=' + encodeURIComponent(focus) : ''}`,
+      `view?ticketPage=${encodeURIComponent(search.get('ticketPage') ?? '1')}${focus ? '&record=' + encodeURIComponent(focus) : ''}`,
     ),
     action = useDomainAction('communications', csrf),
     d = view.data,
@@ -231,6 +232,28 @@ export function CommunicationWorkspace({
       </section>
       <section>
         <h2>Permitted ticket tracking and triage</h2>
+        <p>
+          {d.ticketTotal} authorized cases · page {d.ticketPage}. A directly linked case can also
+          appear below.
+        </p>
+        <div className="actions">
+          <button
+            disabled={busy || d.ticketPage <= 1}
+            onClick={() =>
+              router.replace(`/communications?ticketPage=${d.ticketPage - 1}`, { scroll: false })
+            }
+          >
+            Previous cases
+          </button>
+          <button
+            disabled={busy || !d.ticketHasNext}
+            onClick={() =>
+              router.replace(`/communications?ticketPage=${d.ticketPage + 1}`, { scroll: false })
+            }
+          >
+            Next cases
+          </button>
+        </div>
         {!d.tickets.length && <p>No permitted support tickets.</p>}
         {d.tickets.map((t) => (
           <article
