@@ -73,4 +73,6 @@ export async function readiness() {
     throw new Error('ERP_COMMUNICATION_MIGRATION_REQUIRED');
   if (!(await db.collection('migrations').findOne({ version: 9 })))
     throw new Error('ERP_FEES_MIGRATION_REQUIRED');
+  if (!(await db.collection('migrations').findOne({ version: 10 })))
+    throw new Error('ERP_PAYROLL_MIGRATION_REQUIRED');
 }

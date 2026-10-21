@@ -214,6 +214,9 @@ export function SessionNavigation({ me }: { me: Me }) {
         <Link href="/assessments">Assessments & results</Link>
         <Link href="/communications">Private communications</Link>
         {me.actions.includes('fees.read') && <Link href="/fees">Fees & receipts</Link>}
+        {(me.actions.includes('payroll.office') || me.actions.includes('payroll.read')) && (
+          <Link href="/payroll">Salary & Khata</Link>
+        )}
         {!me.needsMfa && me.actions.includes('notification.manage') && (
           <NotificationBell csrf={me.csrf} />
         )}

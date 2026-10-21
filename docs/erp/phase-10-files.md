@@ -1,0 +1,44 @@
+# Phase10 exact changed files
+
+Total: 40 version-controlled files. CONTINUATION_RULES.md is an existing tracked portable continuation file; private MEMORY.md/MASTER_CHAT_HANDOFF.md, credentials, fixtures, screenshots and test evidence remain ignored.
+
+- AGENTS.md
+- apps/erp/README.md
+- apps/erp/scripts/infra.mjs
+- apps/erp/scripts/migrate.mjs
+- apps/erp/scripts/payroll-schema.mjs
+- apps/erp/scripts/seed-identity-tests.ts
+- apps/erp/src/app/api/payroll/[...segments]/route.ts
+- apps/erp/src/app/payroll/page.tsx
+- apps/erp/src/components/identity-forms.tsx
+- apps/erp/src/components/payroll-workspace.tsx
+- apps/erp/src/components/private-attachments.tsx
+- apps/erp/src/server/communications/delivery.ts
+- apps/erp/src/server/communications/schema.ts
+- apps/erp/src/server/communications/service.ts
+- apps/erp/src/server/db.ts
+- apps/erp/src/server/finance/money.ts
+- apps/erp/src/server/identity/policy.ts
+- apps/erp/src/server/identity/types.ts
+- apps/erp/src/server/payroll/expenses.ts
+- apps/erp/src/server/payroll/files.ts
+- apps/erp/src/server/payroll/replacements.ts
+- apps/erp/src/server/payroll/schema.ts
+- apps/erp/src/server/payroll/service.ts
+- apps/erp/tests/e2e/payroll.spec.ts
+- apps/erp/tests/fixtures.ts
+- apps/erp/tests/integration/communications.test.ts
+- apps/erp/tests/integration/fees.test.ts
+- apps/erp/tests/integration/payroll.test.ts
+- apps/erp/tests/payroll-fixtures.ts
+- apps/erp/tests/unit/money.test.ts
+- apps/erp/tests/unit/payroll-policy.test.ts
+- CONTINUATION_RULES.md
+- docs/DECISIONS.md
+- docs/erp/CHANGELOG.md
+- docs/erp/open-policy-decisions.md
+- docs/erp/payroll-accounting.md
+- docs/erp/phase-10-files.md
+- docs/erp/prompt-10-validation.md
+- docs/erp/README.md
+- PROJECT_BRIEF.md

@@ -24,6 +24,7 @@ import {
   communicationView,
   inbox,
   markRead,
+  activeAccounts,
 } from '@/server/communications/service';
 import { dispatchJob, internalAdapter } from '@/server/communications/delivery';
 import { uploadFile, scanFile, downloadFile } from '@/server/communications/files';
@@ -53,6 +54,28 @@ let admin: Signed,
   reportFile: string;
 const key = () => randomUUID(),
   reason = 'Synthetic communication integration';
+it('discovers all retained enabled role-bearing accounts in batches and scopes direct lookups to the requested identity', async () => {
+  const db = await database(),
+    accounts = await activeAccounts(db),
+    who = await actor(admin.context),
+    own = await activeAccounts(db, undefined, [who.user._id]);
+  expect(own.map((a) => a.user._id)).toEqual([who.user._id]);
+  expect(new Set(accounts.map((a) => a.user._id)).size).toBe(accounts.length);
+  expect(accounts.some((a) => a.user._id === who.user._id)).toBe(true);
+  const expected = await db.collection<{ _id: string; enabled: boolean }>('users').countDocuments({
+    schoolId: 'scott-local-demo',
+    enabled: true,
+    _id: {
+      $in: await db.collection('roleAssignments').distinct('userId', {
+        schoolId: 'scott-local-demo',
+        enabled: true,
+        validFrom: { $lte: new Date() },
+        validUntil: { $gt: new Date() },
+      }),
+    },
+  });
+  expect(accounts.length).toBe(expected);
+});
 const input = () => ({
   title: `Synthetic private notice ${f.prefix}`,
   body: 'Synthetic assigned subject notice content',

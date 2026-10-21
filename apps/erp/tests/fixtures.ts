@@ -1,5 +1,5 @@
 import 'server-only';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { database } from '@/server/db';
@@ -28,6 +28,17 @@ export async function guardTestDatabase() {
   const c = config();
   if (c.ERP_MODE !== 'LOCAL_TEST' || !/^scott_erp_test_(identity|e2e)$/.test(c.ERP_DATABASE_NAME))
     throw new Error('TEST_DATABASE_REQUIRED');
+}
+// Independent synthetic integration batches share retained domain data, but not a global
+// transient sign-in budget. Per-account attempts/lockouts and all real auth checks remain.
+export async function beginIdentityFixtureBatch() {
+  await guardTestDatabase();
+  const c = config();
+  if (c.ERP_DATABASE_NAME !== 'scott_erp_test_identity')
+    throw Error('INTEGRATION_DATABASE_REQUIRED');
+  const window = Math.floor(Date.now() / 900000),
+    id = createHash('sha256').update(`login:global:${window}`).digest('hex');
+  await (await database()).collection<{ _id: string }>('rateLimits').deleteOne({ _id: id });
 }
 export async function makeIdentity(
   role: RoleName,

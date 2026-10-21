@@ -144,7 +144,7 @@ export interface Notification {
   version: number;
   recipientId: string;
   sourceEventId: string;
-  kind: 'Notice' | 'Ticket';
+  kind: 'Notice' | 'Ticket' | 'Replacement';
   resourceId: string;
   createdAt: Date;
   readAt?: Date;

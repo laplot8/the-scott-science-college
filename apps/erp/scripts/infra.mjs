@@ -15,6 +15,7 @@ import { learningMigration, learningPrivileges } from './learning-schema.mjs';
 import { assessmentMigration, assessmentPrivileges } from './assessment-schema.mjs';
 import { communicationMigration, communicationPrivileges } from './communications-schema.mjs';
 import { feeMigration, feePrivileges } from './fees-schema.mjs';
+import { payrollMigration, payrollPrivileges } from './payroll-schema.mjs';
 const { MongoClient } = mongoose.mongo;
 const secret = () => randomBytes(32).toString('hex');
 await mkdir(local, { recursive: true });
@@ -117,30 +118,45 @@ try {
   await admin.db('admin').command({ ping: 1 });
 } catch {
   await admin?.close();
-  const unauth = await waitFor(() =>
-    new MongoClient('mongodb://127.0.0.1:27028/?directConnection=true', {
-      serverSelectionTimeoutMS: 1000,
-    }).connect(),
-  );
-  try {
-    try {
-      await unauth.db('admin').command({
-        replSetInitiate: { _id: 'scottErpLocal', members: [{ _id: 0, host: '127.0.0.1:27028' }] },
-      });
-    } catch (e) {
-      if (e.code !== 23) throw e;
-    }
-    await waitFor(async () => {
-      if (!(await unauth.db('admin').command({ hello: 1 })).isWritablePrimary)
-        throw new Error('WAIT_PRIMARY');
+  if (existed) {
+    // A retained authenticated replica set can be recovering after a restart.
+    // Never fall back to unauthenticated initiation/user creation on existing data.
+    admin = await waitFor(async () => {
+      const client = await new MongoClient(adminUri, { serverSelectionTimeoutMS: 1500 }).connect();
+      try {
+        await client.db('admin').command({ ping: 1 });
+        return client;
+      } catch (error) {
+        await client.close();
+        throw error;
+      }
     });
-    await unauth
-      .db('admin')
-      .command({ createUser: s.admin.username, pwd: s.admin.password, roles: ['root'] });
-  } finally {
-    await unauth.close();
+  } else {
+    const unauth = await waitFor(() =>
+      new MongoClient('mongodb://127.0.0.1:27028/?directConnection=true', {
+        serverSelectionTimeoutMS: 1000,
+      }).connect(),
+    );
+    try {
+      try {
+        await unauth.db('admin').command({
+          replSetInitiate: { _id: 'scottErpLocal', members: [{ _id: 0, host: '127.0.0.1:27028' }] },
+        });
+      } catch (e) {
+        if (e.code !== 23) throw e;
+      }
+      await waitFor(async () => {
+        if (!(await unauth.db('admin').command({ hello: 1 })).isWritablePrimary)
+          throw new Error('WAIT_PRIMARY');
+      });
+      await unauth
+        .db('admin')
+        .command({ createUser: s.admin.username, pwd: s.admin.password, roles: ['root'] });
+    } finally {
+      await unauth.close();
+    }
+    admin = await new MongoClient(adminUri, { serverSelectionTimeoutMS: 3000 }).connect();
   }
-  admin = await new MongoClient(adminUri, { serverSelectionTimeoutMS: 3000 }).connect();
 }
 try {
   const hello = await admin.db('admin').command({ hello: 1 });
@@ -156,6 +172,7 @@ try {
       ...assessmentPrivileges(name),
       ...communicationPrivileges(name),
       ...feePrivileges(name),
+      ...payrollPrivileges(name),
     ];
     const roles = await db.command({ rolesInfo: { role: 'erpRuntime', db: name } });
     await db.command({
@@ -186,6 +203,7 @@ try {
     await assessmentMigration(db);
     await communicationMigration(db);
     await feeMigration(db);
+    await payrollMigration(db);
     const env = `ERP_MODE=${name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST'}\nERP_APP_ORIGIN=https://127.0.0.2:${name === 'scott_erp_test_e2e' ? '3444' : '3443'}\nERP_DATABASE_NAME=${name}\nERP_MONGODB_URI=${uri(s, name)}\nERP_SESSION_SECRET=${s.sessionSecret}\nERP_FILE_ROOT=.local/private-files\nERP_MAIL_HOST=127.0.0.2\nERP_MAIL_PORT=1035\nERP_EXTERNAL_SENDS_ENABLED=false\nERP_AI_PROVIDER=disabled\n`;
     const target = resolve(
       app,

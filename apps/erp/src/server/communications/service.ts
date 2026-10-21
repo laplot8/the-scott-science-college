@@ -44,7 +44,12 @@ const absent = (): never => {
 };
 const has = (a: Awaited<ReturnType<typeof actor>>, action: Action) =>
   a.assignments.some((r) => r.grants.some((g) => g.action === action));
-export async function activeAccounts(db: Store, tx?: Tx) {
+export async function activeAccounts(
+  db: Store,
+  tx?: Tx,
+  userIds?: string[],
+  roleIds?: Notice['audience']['roles'],
+) {
   const definitions = await db
       .collection<RoleDefinition>('roles')
       .find({ enabled: true }, { session: tx })
@@ -55,7 +60,10 @@ export async function activeAccounts(db: Store, tx?: Tx) {
         {
           schoolId: SCHOOL,
           enabled: true,
-          roleId: { $in: definitions.map((r) => r._id) },
+          ...(userIds ? { userId: { $in: userIds } } : {}),
+          roleId: {
+            $in: definitions.filter((r) => !roleIds || roleIds.includes(r._id)).map((r) => r._id),
+          },
           validFrom: { $lte: new Date() },
           validUntil: { $gt: new Date() },
         },
@@ -64,16 +72,24 @@ export async function activeAccounts(db: Store, tx?: Tx) {
       .limit(10001)
       .toArray();
   if (assignments.length > 10000) conflict('Local audience-role limit10000.');
-  const users = await db
+  const users: User[] = [];
+  const cursor = db
     .collection<User>('users')
     .find(
       { schoolId: SCHOOL, enabled: true, _id: { $in: assignments.map((a) => a.userId) } },
       { session: tx },
     )
-    .limit(2001)
-    .toArray();
-  if (users.length > 2000)
-    conflict('Local audience-account limit2000; refine institutional scale before larger use.');
+    .sort({ _id: 1 })
+    .batchSize(250);
+  try {
+    for await (const user of cursor) {
+      users.push(user);
+      if (users.length > 10000)
+        conflict('Audience discovery exceeds the explicit10000-role/account bound.');
+    }
+  } finally {
+    await cursor.close();
+  }
   const rolesByUser = new Map<string, RoleAssignment[]>();
   for (const assignment of assignments)
     rolesByUser.set(assignment.userId, [...(rolesByUser.get(assignment.userId) ?? []), assignment]);
@@ -152,13 +168,20 @@ async function validateAudience(db: Store, audience: Notice['audience'], tx?: Tx
   }
   if (
     audience.kind === 'Individual' &&
-    !(await activeAccounts(db, tx)).some((a) => a.user._id === audience.referenceId)
+    !(await activeAccounts(db, tx, [audience.referenceId!])).some(
+      (a) => a.user._id === audience.referenceId,
+    )
   )
     conflict('Individual target must be an enabled school account with a current role.');
 }
 export async function targets(db: Store, audience: Notice['audience'], tx?: Tx) {
   await validateAudience(db, audience, tx);
-  const accounts = await activeAccounts(db, tx),
+  const accounts = await activeAccounts(
+      db,
+      tx,
+      audience.kind === 'Individual' ? [audience.referenceId!] : undefined,
+      audience.roles,
+    ),
     today = localDate();
   const bound = audience.assignmentId
     ? await assignmentContext(db, audience.assignmentId, today, tx)
@@ -539,7 +562,9 @@ export async function reviewNotice(context: Context, id: string, raw: unknown, k
   });
 }
 export async function validateAuthor(db: Store, n: Notice, tx?: Tx) {
-  const account = (await activeAccounts(db, tx)).find((a) => a.user._id === n.authorId);
+  const account = (await activeAccounts(db, tx, [n.authorId])).find(
+    (a) => a.user._id === n.authorId,
+  );
   if (!account) throw new AppError('AUTHOR_REVOKED', 403);
   if (
     account.roles.some((r) =>
@@ -932,7 +957,11 @@ async function fileDtos(db: Store, parentId: string, internal = true) {
     ownerId: f.ownerId,
   }));
 }
-export async function ticketDto(context: Context, id: string) {
+export async function ticketDto(
+  context: Context,
+  id: string,
+  routingHandlers?: Record<Ticket['category'], string[]>,
+) {
   const db = await database(),
     r = await ticketAccess(context, id, db),
     messages = await db
@@ -946,9 +975,11 @@ export async function ticketDto(context: Context, id: string) {
       .limit(201)
       .toArray();
   if (messages.length > 200) conflict('Local thread limit200.');
-  const liveHandlers = sensitive(r.t.category)
-    ? await designated(db, r.t.category)
-    : (await handlerUsers(db)).map((h) => h.user._id);
+  const liveHandlers =
+    routingHandlers?.[r.t.category] ??
+    (sensitive(r.t.category)
+      ? await designated(db, r.t.category)
+      : (await handlerUsers(db)).map((h) => h.user._id));
   const routing: Ticket['routing'] = r.t.assigneeIds.some((id) => liveHandlers.includes(id))
     ? 'Assigned'
     : sensitive(r.t.category)
@@ -991,13 +1022,23 @@ export async function communicationView(context: Context, focus?: string) {
   );
   if (focus) idSchema.parse(focus);
   const notices = [];
+  const recipientNoticeIds = await db
+    .collection<Recipient>('noticeRecipients')
+    .distinct('noticeId', { schoolId: SCHOOL, userId: who.user._id });
   const candidates = await db
     .collection<Notice>('erpNotices')
     .find({
       schoolId: SCHOOL,
-      ...(!has(who, 'notice.review')
-        ? { $or: [{ authorId: who.user._id }, { state: 'Published' as const }] }
-        : {}),
+      $or: [
+        { authorId: who.user._id },
+        ...(has(who, 'notice.review') ? [{ state: 'InReview' as const }] : []),
+        {
+          state: 'Published' as const,
+          _id: { $in: recipientNoticeIds },
+          start: { $lte: localDate() },
+          end: { $gt: localDate() },
+        },
+      ],
     })
     .sort({ updatedAt: -1 })
     .limit(501)
@@ -1026,9 +1067,18 @@ export async function communicationView(context: Context, focus?: string) {
     .limit(201)
     .toArray();
   if (cases.length > 200) conflict('Local ticket list limit200.');
+  const generalHandlers = cases.length ? (await handlerUsers(db)).map((h) => h.user._id) : [];
+  // Request-local routing display cache never authorizes a record: ticketAccess
+  // still rechecks current actor, grants and participation for every DTO.
+  const routingHandlers: Record<Ticket['category'], string[]> = {
+    General: generalHandlers,
+    Technical: generalHandlers,
+    Academic: cases.some((t) => t.category === 'Academic') ? await designated(db, 'Academic') : [],
+    Payroll: cases.some((t) => t.category === 'Payroll') ? await designated(db, 'Payroll') : [],
+  };
   for (const t of cases)
     try {
-      tickets.push(await ticketDto(context, t._id));
+      tickets.push(await ticketDto(context, t._id, routingHandlers));
     } catch (e) {
       if (!(e instanceof AppError && [403, 404].includes(e.status))) throw e;
     }
@@ -1168,11 +1218,37 @@ export async function inbox(context: Context) {
       if (n.kind === 'Notice') {
         const r = await noticeAccess(context, n.resourceId, db);
         title = r.n.title;
-      } else {
+      } else if (n.kind === 'Ticket') {
         const r = await ticketAccess(context, n.resourceId, db, undefined, true);
         title = r.t.reference + ' · ' + r.t.title;
+      } else {
+        const replacement = await db
+          .collection<{
+            _id: string;
+            schoolId: string;
+            ownerId: string;
+            state: string;
+            date: string;
+          }>('extraLectureAssignments')
+          .findOne({
+            _id: n.resourceId,
+            schoolId: SCHOOL,
+            ownerId: who.user._id,
+            state: { $ne: 'Cancelled' },
+          });
+        if (!replacement) throw new AppError('NOT_FOUND', 404);
+        await authorize(
+          context,
+          'replacement.read',
+          { _id: replacement._id, schoolId: SCHOOL, ownerId: replacement.ownerId },
+          { db },
+        );
+        title = `Replacement teaching · ${replacement.date}`;
       }
-      href = `/communications?record=${n.resourceId}`;
+      href =
+        n.kind === 'Replacement'
+          ? `/payroll#replacement-${n.resourceId}`
+          : `/communications?record=${n.resourceId}`;
     } catch (e) {
       if (!(e instanceof AppError && [403, 404, 409].includes(e.status))) throw e;
     }

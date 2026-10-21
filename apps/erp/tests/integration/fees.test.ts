@@ -17,7 +17,12 @@ import {
   feeReceipt,
 } from '@/server/fees/service';
 import type { Entry, Proposal } from '@/server/fees/schema';
-import { signedIdentity, guardTestDatabase, makeIdentity } from '../fixtures';
+import {
+  signedIdentity,
+  guardTestDatabase,
+  makeIdentity,
+  beginIdentityFixtureBatch,
+} from '../fixtures';
 import { academicFixture } from '../registry-fixtures';
 import { login } from '@/server/identity/auth';
 import { transitionEnrollment } from '@/server/registry/service';
@@ -50,6 +55,7 @@ const plan = (code = `DEMO-FEE-${prefix}`) => ({
 });
 beforeAll(async () => {
   await guardTestDatabase();
+  await beginIdentityFixtureBatch();
   clerk = await signedIdentity('Clerk');
   admin = await signedIdentity('Principal');
   other = await signedIdentity('Student');

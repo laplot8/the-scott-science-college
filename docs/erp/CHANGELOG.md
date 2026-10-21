@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 21 October2026 — Prompt10
+
+- Added approved effective salary contracts/period adjustments, verified-attendance source snapshots and PolicyPending previews, independent payroll review, immutable lines/bonus claims/liabilities and protected own Paid/Unpaid payslips.
+- Added verified-absence replacement selection, current eligible/free/leave-conflict checks, actual private bell notification, Teacher delivery claim and different Principal verification before any unique bonus eligibility.
+- Added operational expense commitments/payment/independent linked reversal, private quarantined synthetic receipts, and snapshot-consistent cash/accrual/receivable/payable reconciliation. No real funds or external messages sent.
+- Added searchable50-row employee pages after retained history exceeded the initial selector cap; exact test-only transient global login budget isolation; authenticated retained-infrastructure recovery retry without fallback initialization. Actual evidence and limits: [Prompt10 report](prompt-10-validation.md), [accounting](payroll-accounting.md).
+
 ## 21 October2026 — Prompt09
 
 - Added exact paisa/balanced-journal kernel, effective approved fee plans, immutable student charges/payments/allocations/receipts and independently approved concessions/scholarships/adjustments/full reversals.

@@ -8,6 +8,7 @@ import { learningMigration } from './learning-schema.mjs';
 import { assessmentMigration } from './assessment-schema.mjs';
 import { communicationMigration } from './communications-schema.mjs';
 import { feeMigration } from './fees-schema.mjs';
+import { payrollMigration } from './payroll-schema.mjs';
 const name = process.env.ERP_DATABASE_NAME ?? 'scott_erp_demo';
 assertTarget(name, name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST');
 const client = await new mongoose.mongo.MongoClient(uri(state(), name, 'migrator')).connect();
@@ -21,6 +22,7 @@ try {
   await assessmentMigration(client.db(name));
   await communicationMigration(client.db(name));
   await feeMigration(client.db(name));
+  await payrollMigration(client.db(name));
   console.log('ERP additive platform migration complete.');
 } finally {
   await client.close();

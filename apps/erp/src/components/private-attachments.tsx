@@ -21,7 +21,7 @@ export function PrivateAttachments({
   visibility = false,
   internal = false,
 }: {
-  area: 'learning' | 'communications';
+  area: 'learning' | 'communications' | 'payroll';
   uploadPath: string;
   files: AttachmentRow[];
   editable: boolean;

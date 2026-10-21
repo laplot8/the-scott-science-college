@@ -15,7 +15,7 @@ export const internalAdapter = {
   },
 };
 async function validTicketUser(db: Store, t: Ticket, id: string, tx: Tx) {
-  const account = (await activeAccounts(db, tx)).find((a) => a.user._id === id);
+  const account = (await activeAccounts(db, tx, [id])).find((a) => a.user._id === id);
   if (!account) return false;
   if (t.reporterId === id)
     return account.roles.some((r) =>
