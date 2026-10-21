@@ -74,6 +74,10 @@ export const filters = z
     studentId: z.uuid().optional(),
     from: dateSchema.optional(),
     to: dateSchema.optional(),
+    studentSearch: z.string().trim().max(80).default(''),
+    studentPage: z.coerce.number().int().min(1).max(10000).default(1),
+    planPage: z.coerce.number().int().min(1).max(10000).default(1),
+    approvalPage: z.coerce.number().int().min(1).max(10000).default(1),
   })
   .strict()
   .refine((v) => !v.from || !v.to || v.from <= v.to, 'Invalid due-date range.');

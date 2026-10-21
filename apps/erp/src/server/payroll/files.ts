@@ -9,6 +9,7 @@ import { rateLimit } from '../platform';
 import { privateLearningStore, localTextScanner, validateFile } from '../learning/files';
 import { expenseRecord } from './expenses';
 import { conflict } from './service';
+import { finishPrivateRead } from '../private-read';
 export { fileBytes } from '../learning/files';
 interface ExpenseFile {
   _id: string;
@@ -198,6 +199,8 @@ export async function downloadExpenseFile(context: Context, id: string) {
   await actor(context, db);
   await parent(context, f.expenseId, db);
   const bytes = await privateLearningStore.read(f.objectKey);
-  if (hash(bytes) !== f.digest) throw new AppError('FILE_INTEGRITY', 503);
+  await finishPrivateRead(context, db, 'expenseFiles', f, bytes, { expenseId: f.expenseId }, () =>
+    parent(context, f.expenseId, db),
+  );
   return { bytes, name: f.name, mime: f.mime };
 }

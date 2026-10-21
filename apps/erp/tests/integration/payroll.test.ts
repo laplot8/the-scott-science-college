@@ -755,3 +755,42 @@ it('paginates retained employee choices and searches UUIDs and literal text with
   expect(none.lines).toHaveLength(1);
   expect(first.runs.some((r) => r._id === runId)).toBe(true);
 });
+
+it('withholds receipt bytes if the expense attachment is unlinked during storage read', async () => {
+  const { privateLearningStore } = await import('@/server/learning/files'),
+    { vi } = await import('vitest'),
+    q = await proposeExpense(
+      clerk.context,
+      {
+        amount: '100',
+        category: 'Synthetic Race Expense',
+        vendor: 'Synthetic Vendor',
+        date: '2026-10-19',
+        syntheticOnly: true,
+        reason,
+      },
+      key(),
+    ),
+    file = await uploadExpenseFile(
+      clerk.context,
+      q.id,
+      'raced.txt',
+      'text/plain',
+      Buffer.from('Synthetic receipt read race'),
+      key(),
+    );
+  await scanExpenseFile(clerk.context, file.id, { version: 1 }, key());
+  const read = privateLearningStore.read.bind(privateLearningStore);
+  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
+    const bytes = await read(objectKey);
+    await scanExpenseFile(clerk.context, file.id, { version: 2 }, key(), true);
+    return bytes;
+  });
+  try {
+    await expect(downloadExpenseFile(admin.context, file.id)).rejects.toMatchObject({
+      status: 404,
+    });
+  } finally {
+    vi.restoreAllMocks();
+  }
+});

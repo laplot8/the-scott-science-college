@@ -44,6 +44,22 @@ async function cutoff(db: Store, date: string, tx?: Tx) {
       `Synthetic edit cutoff is ${p.editDays} days. Request institutional policy review for older records.`,
     );
 }
+type ItemReference = Pick<
+  Item,
+  'assignmentId' | 'teacherUserId' | 'sectionId' | 'subjectId' | 'yearId' | 'date' | 'offeringId'
+>;
+function assertItemReferences(item: ItemReference, lesson: Awaited<ReturnType<typeof liveLesson>>) {
+  if (
+    item.assignmentId !== lesson.a._id ||
+    item.teacherUserId !== lesson.o.teacherUserId ||
+    item.sectionId !== lesson.o.sectionId ||
+    item.subjectId !== lesson.o.subjectId ||
+    item.yearId !== lesson.o.yearId ||
+    item.date !== lesson.o.date ||
+    item.offeringId !== lesson.a.offeringId
+  )
+    conflict('Academic references changed.');
+}
 export async function itemAccess(
   context: Context,
   id: string,
@@ -59,16 +75,7 @@ export async function itemAccess(
   if (!item) throw new AppError('NOT_FOUND', 404);
   const lesson = await liveLesson(store, item.occurrenceId, tx, true);
   // Stored references are server derived; fail closed if any relationship changed.
-  if (
-    item.assignmentId !== lesson.a._id ||
-    item.teacherUserId !== lesson.o.teacherUserId ||
-    item.sectionId !== lesson.o.sectionId ||
-    item.subjectId !== lesson.o.subjectId ||
-    item.yearId !== lesson.o.yearId ||
-    item.date !== lesson.o.date ||
-    item.offeringId !== lesson.a.offeringId
-  )
-    conflict('Academic references changed.');
+  assertItemReferences(item, lesson);
   const own = await ownPerson(store, context, tx),
     a = own.actor;
   let action: Action;
@@ -721,4 +728,87 @@ export async function learningView(context: Context, query: Record<string, strin
     today,
     tomorrow,
   };
+}
+
+// Aggregate-only school/office monitor path: no bodies, files or student work.
+// Reuse the same source-reference and current lesson/authorization contracts as
+// itemAccess, once per distinct lesson rather than once per retained item.
+export async function monitoredLearningCount(context: Context, raw: unknown) {
+  const q = z
+      .object({ from: dateSchema, to: dateSchema, sectionId: z.uuid().optional() })
+      .strict()
+      .parse(raw),
+    db = await database(),
+    before = await actor(context, db),
+    resource = { _id: SCHOOL, schoolId: SCHOOL };
+  if (
+    !before.assignments.some((r) =>
+      r.grants.some(
+        (g) =>
+          g.action === 'learning.monitor' &&
+          ['school', 'office'].includes(g.scope) &&
+          g.fields.includes('basic'),
+      ),
+    )
+  )
+    throw new AppError('FORBIDDEN', 403);
+  await authorize(context, 'learning.monitor', resource, { db });
+  const rows = await db
+    .collection<Item>('learningItems')
+    .find({
+      schoolId: SCHOOL,
+      date: { $gte: q.from, $lte: q.to },
+      ...(q.sectionId ? { sectionId: q.sectionId } : {}),
+    })
+    .project<ItemReference & Pick<Item, '_id' | 'occurrenceId'>>({
+      _id: 1,
+      occurrenceId: 1,
+      assignmentId: 1,
+      teacherUserId: 1,
+      sectionId: 1,
+      subjectId: 1,
+      yearId: 1,
+      date: 1,
+      offeringId: 1,
+    })
+    .limit(2001)
+    .toArray();
+  if (rows.length > 2000)
+    conflict('Narrow the local learning source range before exceeding2000 records.');
+  const valid = new Map<
+    string,
+    { lesson: Awaited<ReturnType<typeof liveLesson>>; action: Action }
+  >();
+  for (const id of new Set(rows.map((r) => r.occurrenceId))) {
+    try {
+      const lesson = await liveLesson(db, id, undefined, true),
+        action = lesson.o.teacherUserId === before.user._id ? 'learning.write' : 'learning.monitor';
+      await authorize(context, action, lesson.resource, { db });
+      valid.set(id, { lesson, action });
+    } catch (e) {
+      if (!(e instanceof AppError && [403, 409].includes(e.status))) throw e;
+    }
+  }
+  let total = 0;
+  for (const row of rows) {
+    const found = valid.get(row.occurrenceId);
+    if (!found) continue;
+    try {
+      assertItemReferences(row, found.lesson);
+      total++;
+    } catch (e) {
+      if (!(e instanceof AppError && e.status === 409)) throw e;
+    }
+  }
+  for (const [id, grant] of valid) {
+    const current = await liveLesson(db, id, undefined, true);
+    if (JSON.stringify(current) !== JSON.stringify(grant.lesson))
+      throw new AppError('SOURCE_CHANGED', 409);
+    await authorize(context, grant.action, current.resource, { db });
+  }
+  const after = await actor(context, db);
+  if (JSON.stringify(after.assignments) !== JSON.stringify(before.assignments))
+    throw new AppError('AUTHORIZATION_CHANGED', 409);
+  await authorize(context, 'learning.monitor', resource, { db });
+  return total;
 }

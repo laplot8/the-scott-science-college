@@ -1,5 +1,13 @@
 # ERP incremental changelog
 
+## 22 October 2026 — Prompt15
+
+- Recheck private attachment integrity, canonical binding and current parent/actor permissions after storage I/O; retry private-root initialization after failure; explicitly mark errors private/no-store.
+- Support bounded200row Unicode marks/100slot timetable drafts; batch fenced academic writes/references and canonical dashboard monitoring without changing grants, money, publication or audit.
+- Add literal searchable50row fee Student/plan/approval pages and explicit page/account totals, retaining Student own-only ledgers and all history.
+- Add route/query/job/tool/threat review, real performance/fault/authorization regressions, all-five-role accessibility/device captures, operator uniqueness/exact journals, encrypted backup and independent non-destructive restore. CI installs Chromium before real PDF tests and checks restore/integrity/inventory drift.
+- Prepare16designer handoff; ERP integration promotion remains an owner checkpoint. No17, remote publication, live policies/data/provider/send or production changes.
+
 ## 21 October 2026 — Prompt13
 
 - Added private structured action preparation, exact preview, explicit confirmation/cancellation and immutable receipt through existing domain services. Attendance, own leave, diary/notice drafts, office requests and independent governed fee/leave decisions retain current policies and grants.

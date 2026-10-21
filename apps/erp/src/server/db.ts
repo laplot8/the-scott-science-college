@@ -15,6 +15,7 @@ export async function connection() {
       autoIndex: false,
       autoCreate: false,
       bufferCommands: false,
+      monitorCommands: c.ERP_MODE === 'LOCAL_TEST' && process.env.ERP_QUERY_BASELINE === '1',
     })
     .asPromise()
     .catch(() => {

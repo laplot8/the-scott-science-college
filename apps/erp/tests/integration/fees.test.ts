@@ -427,6 +427,36 @@ it('rolls back a simulated failure after posting without retaining a financial e
   ).rejects.toThrow('Synthetic failure');
   expect(await (await database()).collection<Entry>('feeEntries').findOne({ _id: id })).toBeNull();
 });
+it('pages retained office catalogues, treats search literally and preserves own-account isolation', async () => {
+  const db = await database(),
+    before = await db
+      .collection('registryRecords')
+      .countDocuments({ schoolId: SCHOOL, 'data.kind': 'Student' }),
+    first = await feeView(clerk.context),
+    second = await feeView(clerk.context, { studentPage: 2 }),
+    focused = await feeView(clerk.context, { studentId: f.studentA }),
+    searched = await feeView(clerk.context, { studentSearch: f.studentA }),
+    literal = await feeView(clerk.context, { studentSearch: '.*' }),
+    own = await feeView(student.context, { studentSearch: '.*', studentPage: 9999 });
+  expect(first.catalog?.students.total).toBe(before);
+  expect(first.students.length).toBeLessThanOrEqual(50);
+  expect(second.students.length).toBeLessThanOrEqual(50);
+  expect(second.students.every((p) => !first.students.some((q) => q.id === p.id))).toBe(true);
+  expect(focused.accounts.map((p) => p.studentId)).toEqual([f.studentA]);
+  expect(searched.students.map((p) => p.id)).toEqual([f.studentA]);
+  expect(literal.students).toEqual([]);
+  expect(own.catalog).toBeNull();
+  expect(own.students).toEqual([]);
+  expect(own.accounts.map((p) => p.studentId)).toEqual([f.studentA]);
+  await expect(feeView(student.context, { studentId: f.studentB })).rejects.toMatchObject({
+    status: 404,
+  });
+  expect(
+    await db
+      .collection('registryRecords')
+      .countDocuments({ schoolId: SCHOOL, 'data.kind': 'Student' }),
+  ).toBe(before);
+});
 it('validates invalid dates, origins, CSRF and anonymous API reads', async () => {
   async function api(path: string, body?: unknown, valid = true) {
     return (body ? POST : GET)(

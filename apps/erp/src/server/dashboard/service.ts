@@ -19,7 +19,7 @@ import { financialSummary } from '../payroll/expenses';
 import { pkr } from '../finance/money';
 import { audit } from '../platform';
 import { schedule } from '../scheduling/service';
-import { learningView } from '../learning/service';
+import { learningView, monitoredLearningCount } from '../learning/service';
 import { communicationCounts, inbox } from '../communications/service';
 import { dashboardQuery, journeys } from './schema';
 export async function dashboardView(
@@ -146,10 +146,12 @@ export async function dashboardView(
   }
   if ((has('learning.read') || has('learning.monitor')) && options.includeLearning !== false) {
     try {
-      const learning = await learningView(context, { from, to, ...section });
+      const learningTotal = wide('learning.monitor')
+        ? await monitoredLearningCount(context, { from, to, ...section })
+        : (await learningView(context, { from, to, ...section })).total;
       add(
         'Visible learning items',
-        learning.total,
+        learningTotal,
         '/learning',
         'Authorized source count within selected date/section filters',
       );
@@ -301,14 +303,23 @@ export async function dashboardView(
         .find({ schoolId: SCHOOL, state: 'Published' })
         .project({ _id: 1 })
         .toArray();
+      const covered = await db
+          .collection('scheduleOccurrences')
+          .aggregate<{ _id: string }>([
+            {
+              $match: {
+                schoolId: SCHOOL,
+                versionId: { $in: versions.map((v) => v._id) },
+                assignmentId: { $in: allocations.map((s) => s._id) },
+                date: range,
+              },
+            },
+            { $group: { _id: '$assignmentId' } },
+          ])
+          .toArray(),
+        coveredIds = new Set(covered.map((r) => r._id));
       for (const s of allocations) {
-        const found = await db.collection('scheduleOccurrences').findOne({
-          schoolId: SCHOOL,
-          versionId: { $in: versions.map((v) => v._id) },
-          assignmentId: s._id,
-          date: range,
-        });
-        if (!found)
+        if (!coveredIds.has(s._id))
           exceptions.push({
             id: s._id,
             label: 'Allocation has no published lesson in this range',

@@ -11,6 +11,7 @@ import { AppError } from '../http';
 import { rateLimit } from '../platform';
 import { fileParent, conflict } from './service';
 import { fileActionInput, type LearningFile } from './schema';
+import { finishPrivateRead } from '../private-read';
 const run = promisify(execFile);
 const MAX_BYTES = 65536,
   MAX_QUOTA = 1048576;
@@ -33,7 +34,10 @@ async function root() {
       ]);
     }
     return realpath(/* turbopackIgnore: true */ folder);
-  })());
+  })().catch((error) => {
+    rootPromise = undefined;
+    throw error;
+  }));
 }
 async function objectPath(key: string) {
   if (!/^[a-f0-9]{64}$/.test(key)) throw new AppError('PRIVATE_STORE_UNAVAILABLE', 503);
@@ -259,7 +263,15 @@ export async function downloadFile(context: Context, id: string) {
   if (!file) throw new AppError('NOT_FOUND', 404);
   await fileParent(context, file.parentId, file.parentKind, db);
   const bytes = await privateLearningStore.read(file.objectKey);
-  if (hash(bytes) !== file.digest) throw new AppError('FILE_INTEGRITY', 503);
+  await finishPrivateRead(
+    context,
+    db,
+    'learningFiles',
+    file,
+    bytes,
+    { parentId: file.parentId, parentKind: file.parentKind },
+    () => fileParent(context, file.parentId, file.parentKind, db),
+  );
   return { bytes, name: file.name.replace(/[^a-zA-Z0-9._ -]/g, '_'), mime: file.mime };
 }
 export async function fileBytes(request: Request) {

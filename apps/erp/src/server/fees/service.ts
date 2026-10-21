@@ -391,25 +391,71 @@ export async function feeView(context: Context, raw: unknown = {}) {
     resource(studentId ?? SCHOOL, studentId ? await studentOwner(db, studentId) : undefined),
   );
   const plans = office
-    ? await db.collection<Plan>('feePlans').find({ schoolId: SCHOOL }).limit(501).toArray()
+    ? await db
+        .collection<Plan>('feePlans')
+        .find({ schoolId: SCHOOL })
+        .sort({ createdAt: -1, _id: 1 })
+        .skip((v.planPage - 1) * 50)
+        .limit(50)
+        .toArray()
     : [];
   const approvals = office
     ? await db
         .collection<Proposal>('financeApprovals')
         .find({ schoolId: SCHOOL })
         .sort({ createdAt: -1 })
-        .limit(501)
+        .skip((v.approvalPage - 1) * 50)
+        .limit(50)
         .toArray()
     : [];
+  const literal = v.studentSearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    peopleFilter = {
+      schoolId: SCHOOL,
+      'data.kind': 'Student',
+      ...(literal
+        ? {
+            $or: [
+              { _id: { $regex: literal, $options: 'i' } },
+              { 'data.code': { $regex: literal, $options: 'i' } },
+              { 'data.name': { $regex: literal, $options: 'i' } },
+            ],
+          }
+        : {}),
+    };
   const people = office
     ? await db
         .collection<RegistryRecord>('registryRecords')
-        .find({ schoolId: SCHOOL, 'data.kind': 'Student' })
-        .limit(1001)
+        .find(peopleFilter)
+        .sort({ 'data.code': 1, _id: 1 })
+        .skip((v.studentPage - 1) * 50)
+        .limit(50)
         .toArray()
     : [];
-  if (plans.length > 500 || approvals.length > 500 || people.length > 1000)
-    fail('Office catalog needs filtered pagination before use.');
+  const catalog = office
+    ? {
+        students: {
+          page: v.studentPage,
+          total: await db
+            .collection<RegistryRecord>('registryRecords')
+            .countDocuments(peopleFilter),
+        },
+        plans: {
+          page: v.planPage,
+          total: await db.collection('feePlans').countDocuments({ schoolId: SCHOOL }),
+        },
+        approvals: {
+          page: v.approvalPage,
+          total: await db.collection('financeApprovals').countDocuments({ schoolId: SCHOOL }),
+        },
+      }
+    : null;
+  if (office && studentId && !people.some((p) => p._id === studentId)) {
+    const chosen = await db
+      .collection<RegistryRecord>('registryRecords')
+      .findOne({ _id: studentId, schoolId: SCHOOL, 'data.kind': 'Student' });
+    if (!chosen) throw notFound();
+    people.push(chosen);
+  }
   const ids = studentId ? [studentId] : people.map((p) => p._id),
     accounts: {
       studentId: string;
@@ -538,13 +584,17 @@ export async function feeView(context: Context, raw: unknown = {}) {
   return {
     syntheticOnly: true,
     office,
+    catalog,
     plans,
     approvals,
     students: people.map((p) => ({ id: p._id, name: p.data.name })),
     accounts,
     totals,
     basis:
-      'Due-date charge cohort; collected/refunded are lifetime allocations to this cohort. Gross billed and gross cash are shown separately. No opening balances or unallocated credit.',
+      'Due-date charge cohort; collected/refunded are lifetime allocations to this cohort. Gross billed and gross cash are shown separately. No opening balances or unallocated credit.' +
+      (office
+        ? ' Totals cover only the selected account or displayed student page, not school-wide totals. Search or use the account pages; Principal Khata remains the school-wide financial summary.'
+        : ''),
   };
 }
 export async function feeReceipt(context: Context, id: string) {

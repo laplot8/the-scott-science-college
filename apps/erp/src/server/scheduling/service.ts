@@ -385,36 +385,129 @@ async function expand(db: Store, t: Timetable, tx: Tx) {
   if (year.data.kind !== 'AcademicYear' || t.start < year.data.start || t.end > year.data.end)
     conflict('Timetable must fit its active academic year.');
   if (!t.slots.length) conflict('A timetable requires at least one lesson before publishing.');
+  // All reads stay in the same fenced transaction. Fetch relationships once per
+  // publication instead of repeating user/role/registry/calendar queries per slot.
+  const assignments = await db
+      .collection<TeachingAssignment>('scopeAssignments')
+      .find(
+        {
+          schoolId: SCHOOL,
+          _id: { $in: [...new Set(t.slots.map((s) => s.assignmentId))] },
+          revoked: false,
+        },
+        { session: tx },
+      )
+      .toArray(),
+    userIds = [...new Set(assignments.map((a) => a.userId))],
+    teacherIds = [...new Set(assignments.map((a) => a.teacherId))],
+    dates = [...new Set(t.slots.map((s) => s.date))],
+    references = await db
+      .collection<RegistryRecord>('registryRecords')
+      .find(
+        {
+          schoolId: SCHOOL,
+          active: true,
+          _id: {
+            $in: [
+              ...new Set(
+                assignments.flatMap((a) => [a.offeringId, a.teacherId, a.sectionId, a.subjectId]),
+              ),
+            ],
+          },
+        },
+        { session: tx },
+      )
+      .toArray(),
+    settingRows = await db
+      .collection<Setting>('scheduleSettings')
+      .find(
+        {
+          schoolId: SCHOOL,
+          active: true,
+          $or: [
+            {
+              _id: {
+                $in: [
+                  ...new Set([
+                    ...t.slots.flatMap((s) => (s.roomId ? [s.periodId, s.roomId] : [s.periodId])),
+                    ...assignments.flatMap((a) => (a.eligibilityId ? [a.eligibilityId] : [])),
+                  ]),
+                ],
+              },
+            },
+            {
+              'data.kind': 'SchoolDayCalendar',
+              'data.yearId': t.yearId,
+              'data.date': { $in: dates },
+            },
+            {
+              'data.kind': 'TeacherDayAvailability',
+              'data.teacherId': { $in: teacherIds },
+              'data.date': { $in: dates },
+              'data.status': { $in: ['Absent', 'Unavailable'] },
+            },
+          ],
+        },
+        { session: tx },
+      )
+      .limit(5001)
+      .toArray(),
+    users = await db
+      .collection<User>('users')
+      .find({ schoolId: SCHOOL, _id: { $in: userIds }, enabled: true }, { session: tx })
+      .toArray(),
+    roles = await db
+      .collection<RoleAssignment>('roleAssignments')
+      .find(
+        {
+          schoolId: SCHOOL,
+          userId: { $in: userIds },
+          roleId: 'Teacher',
+          enabled: true,
+          validFrom: { $lte: new Date() },
+          validUntil: { $gt: new Date() },
+        },
+        { session: tx },
+      )
+      .toArray(),
+    fenced = new Set<string>();
+  if (settingRows.length > 5000)
+    conflict('Narrow publication scope; related settings exceed the local safety bound.');
+  function ref(id: string, kind: RegistryRecord['data']['kind']) {
+    const r = references.find((r) => r._id === id && r.data.kind === kind);
+    if (!r) conflict(`An active ${kind} reference is required.`);
+    return r;
+  }
+  function localSetting(id: string, kind: SettingInput['kind']) {
+    const r = settingRows.find((r) => r._id === id && r.data.kind === kind);
+    if (!r) conflict(`An active ${kind} reference is required.`);
+    return r;
+  }
   const rows: Occurrence[] = [];
   for (const slot of t.slots) {
     if (!contains(t.start, t.end, slot.date))
       conflict('Lesson date is outside the timetable window.');
-    const day = await db.collection<Setting>('scheduleSettings').findOne(
-      {
-        schoolId: SCHOOL,
-        active: true,
-        'data.kind': 'SchoolDayCalendar',
-        'data.yearId': t.yearId,
-        'data.date': slot.date,
-      },
-      { session: tx },
+    const day = settingRows.find(
+      (r) =>
+        r.data.kind === 'SchoolDayCalendar' &&
+        r.data.yearId === t.yearId &&
+        r.data.date === slot.date,
     );
     if (day?.data.kind !== 'SchoolDayCalendar' || day.data.status !== 'TeachingDay')
       conflict(
         'Every lesson requires an explicit TeachingDay; holidays and unrecorded days cannot be published.',
       );
-    const p = await setting(db, slot.periodId, 'Period', tx);
+    const p = localSetting(slot.periodId, 'Period');
     if (p.data.kind !== 'Period' || p.data.yearId !== t.yearId)
       conflict('Period belongs to another academic year.');
-    const a = await db
-      .collection<TeachingAssignment>('scopeAssignments')
-      .findOne({ _id: slot.assignmentId, schoolId: SCHOOL, revoked: false }, { session: tx });
+    const { startMinute, endMinute } = p.data;
+    const a = assignments.find((a) => a._id === slot.assignmentId);
     if (!a?.eligibilityId || !contains(a.validFrom, a.validUntil, slot.date))
       conflict('Lesson needs an effective, verified TeachingAssignment.');
-    const offering = await reference(db, a.offeringId, 'ClassSubjectOffering', tx),
-      teacher = await reference(db, a.teacherId, 'Teacher', tx),
-      section = await reference(db, a.sectionId, 'GradeSection', tx),
-      subject = await reference(db, a.subjectId, 'Subject', tx);
+    const offering = ref(a.offeringId, 'ClassSubjectOffering'),
+      teacher = ref(a.teacherId, 'Teacher'),
+      section = ref(a.sectionId, 'GradeSection'),
+      subject = ref(a.subjectId, 'Subject');
     if (
       offering.data.kind !== 'ClassSubjectOffering' ||
       offering.data.sectionId !== a.sectionId ||
@@ -431,34 +524,25 @@ async function expand(db: Store, t: Timetable, tx: Tx) {
       teacher.data.userId !== a.userId
     )
       conflict('Verified teacher eligibility is missing.');
-    const enabled = await db
-        .collection<User>('users')
-        .findOne({ _id: a.userId, schoolId: SCHOOL, enabled: true }, { session: tx }),
-      role = await db.collection<RoleAssignment>('roleAssignments').findOne(
+    const enabled = users.find((u) => u._id === a.userId),
+      role = roles.find((r) => r.userId === a.userId);
+    if (!enabled || !role) conflict('Teacher account or role is inactive.');
+    if (!fenced.has(a.userId)) {
+      const teacherFence = await db.collection<User>('users').updateOne(
         {
-          userId: a.userId,
+          _id: a.userId,
           schoolId: SCHOOL,
-          roleId: 'Teacher',
           enabled: true,
-          validFrom: { $lte: new Date() },
-          validUntil: { $gt: new Date() },
+          authorizationVersion: enabled.authorizationVersion,
         },
+        { $inc: { fence: 1 } },
         { session: tx },
       );
-    if (!enabled || !role) conflict('Teacher account or role is inactive.');
-    const teacherFence = await db.collection<User>('users').updateOne(
-      {
-        _id: a.userId,
-        schoolId: SCHOOL,
-        enabled: true,
-        authorizationVersion: enabled.authorizationVersion,
-      },
-      { $inc: { fence: 1 } },
-      { session: tx },
-    );
-    if (teacherFence.modifiedCount !== 1)
-      conflict('Teacher authorization changed during publication.');
-    const eligibility = await setting(db, a.eligibilityId, 'TeacherEligibility', tx);
+      if (teacherFence.modifiedCount !== 1)
+        conflict('Teacher authorization changed during publication.');
+      fenced.add(a.userId);
+    }
+    const eligibility = localSetting(a.eligibilityId, 'TeacherEligibility');
     if (
       eligibility.data.kind !== 'TeacherEligibility' ||
       !eligibility.data.verified ||
@@ -467,21 +551,17 @@ async function expand(db: Store, t: Timetable, tx: Tx) {
       !contains(eligibility.data.start, eligibility.data.end, slot.date)
     )
       conflict('Dated subject eligibility does not cover this lesson.');
-    const unavailable = await db.collection<Setting>('scheduleSettings').findOne(
-      {
-        schoolId: SCHOOL,
-        active: true,
-        'data.kind': 'TeacherDayAvailability',
-        'data.teacherId': a.teacherId,
-        'data.date': slot.date,
-        'data.status': { $in: ['Absent', 'Unavailable'] },
-        'data.startMinute': { $lt: p.data.endMinute },
-        'data.endMinute': { $gt: p.data.startMinute },
-      },
-      { session: tx },
+    const unavailable = settingRows.find(
+      (r) =>
+        r.data.kind === 'TeacherDayAvailability' &&
+        r.data.teacherId === a.teacherId &&
+        r.data.date === slot.date &&
+        ['Absent', 'Unavailable'].includes(r.data.status) &&
+        r.data.startMinute < endMinute &&
+        r.data.endMinute > startMinute,
     );
     if (unavailable) conflict('Teacher has an overlapping absence or unavailability declaration.');
-    const room = slot.roomId ? await setting(db, slot.roomId, 'Room', tx) : undefined;
+    const room = slot.roomId ? localSetting(slot.roomId, 'Room') : undefined;
     rows.push({
       _id: randomUUID(),
       schoolId: SCHOOL,

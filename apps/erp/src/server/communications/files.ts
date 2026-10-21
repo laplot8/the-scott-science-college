@@ -8,6 +8,7 @@ import { rateLimit } from '../platform';
 import { privateLearningStore, localTextScanner, validateFile, fileBytes } from '../learning/files';
 import { fileParent, conflict } from './service';
 import { fileInput, type CommFile } from './schema';
+import { finishPrivateRead } from '../private-read';
 export { fileBytes };
 const hash = (v: Uint8Array | string) => createHash('sha256').update(v).digest('hex');
 export async function uploadFile(
@@ -157,6 +158,14 @@ export async function downloadFile(context: Context, id: string) {
   await actor(context, db);
   await fileParent(context, f.parentKind, f.parentId, db, undefined, false, f.visibility);
   const bytes = await privateLearningStore.read(f.objectKey);
-  if (hash(bytes) !== f.digest) throw new AppError('FILE_INTEGRITY', 503);
+  await finishPrivateRead(
+    context,
+    db,
+    'communicationFiles',
+    f,
+    bytes,
+    { parentId: f.parentId, parentKind: f.parentKind, visibility: f.visibility },
+    () => fileParent(context, f.parentKind, f.parentId, db, undefined, false, f.visibility),
+  );
   return { bytes, name: f.name, mime: f.mime };
 }

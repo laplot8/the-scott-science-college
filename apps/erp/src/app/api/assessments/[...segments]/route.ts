@@ -54,7 +54,8 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
         );
     }
     if (req.method === 'POST') {
-      const input = await jsonInput(req);
+      //200 schema-bounded marks with300 Unicode remark characters can exceed16KiB.
+      const input = await jsonInput(req, p.length === 2 && p[1] === 'marks' ? 327680 : 16384);
       if (path === 'create') return ok(await createAssessment(context, input, key));
       if (path === 'schemes') return ok(await createScheme(context, input, key));
       if (path === 'policy') return ok(await updatePolicy(context, input, key));

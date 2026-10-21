@@ -31,7 +31,7 @@ export function errorResponse(error: unknown, id: string) {
       },
       requestId: id,
     },
-    { status },
+    { status, headers: { 'Cache-Control': 'private, no-store' } },
   );
 }
 export function requireOrigin(request: Request) {
@@ -41,7 +41,7 @@ export function requireOrigin(request: Request) {
   )
     throw new AppError('ORIGIN_DENIED', 403);
 }
-export async function jsonInput(request: Request) {
+export async function jsonInput(request: Request, maxBytes: 16384 | 32768 | 327680 = 16384) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     throw new AppError('JSON_REQUIRED', 415);
   const reader = request.body?.getReader();
@@ -52,7 +52,7 @@ export async function jsonInput(request: Request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 16384) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new AppError('BODY_TOO_LARGE', 413);
     }

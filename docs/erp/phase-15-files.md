@@ -1,0 +1,49 @@
+# Phase15 exact changed files
+
+Total: 45 version-controlled files relative to110247b. Private env/credentials, synthetic records, backup archives/keys/restored files, screenshots, runtime evidence and MEMORY/MASTER remain ignored. No apps/web source, migration or dependency lockfile changes.
+
+- `.github/workflows/erp.yml`
+- `AGENTS.md`
+- `apps/erp/package.json`
+- `apps/erp/README.md`
+- `apps/erp/scripts/restore-backup.mjs`
+- `apps/erp/scripts/restore-drill.mjs`
+- `apps/erp/scripts/security-inventory.mjs`
+- `apps/erp/scripts/verify-integrity.mjs`
+- `apps/erp/src/app/api/assessments/[...segments]/route.ts`
+- `apps/erp/src/app/api/scheduling/[...segments]/route.ts`
+- `apps/erp/src/components/fee-workspace.tsx`
+- `apps/erp/src/server/assessments/service.ts`
+- `apps/erp/src/server/communications/files.ts`
+- `apps/erp/src/server/dashboard/service.ts`
+- `apps/erp/src/server/db.ts`
+- `apps/erp/src/server/fees/schema.ts`
+- `apps/erp/src/server/fees/service.ts`
+- `apps/erp/src/server/http.ts`
+- `apps/erp/src/server/learning/files.ts`
+- `apps/erp/src/server/learning/service.ts`
+- `apps/erp/src/server/payroll/files.ts`
+- `apps/erp/src/server/private-read.ts`
+- `apps/erp/src/server/scheduling/service.ts`
+- `apps/erp/tests/e2e/dashboard.spec.ts`
+- `apps/erp/tests/e2e/fees.spec.ts`
+- `apps/erp/tests/integration/communications.test.ts`
+- `apps/erp/tests/integration/fees.test.ts`
+- `apps/erp/tests/integration/learning.test.ts`
+- `apps/erp/tests/integration/payroll.test.ts`
+- `apps/erp/tests/integration/quality-baseline.test.ts`
+- `apps/erp/tests/integration/security-faults.test.ts`
+- `CONTINUATION_RULES.md`
+- `docs/DECISIONS.md`
+- `docs/erp/backup-restore-runbook.md`
+- `docs/erp/CHANGELOG.md`
+- `docs/erp/designer-handoff.md`
+- `docs/erp/performance-baseline.md`
+- `docs/erp/phase-15-16-plan.md`
+- `docs/erp/phase-15-files.md`
+- `docs/erp/prompt-15-validation.md`
+- `docs/erp/README.md`
+- `docs/erp/roadmap.md`
+- `docs/erp/security-audit.md`
+- `docs/erp/security-defects.md`
+- `docs/erp/security-surface.json`

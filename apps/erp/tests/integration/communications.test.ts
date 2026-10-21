@@ -712,3 +712,38 @@ it('count-only communication summaries match live record scopes without exposing
   expect((await communicationCounts(restricted.context)).ticketTotal).toBe(0);
   expect(Object.keys(counts).sort()).toEqual(['noticeTotal', 'ticketTotal']);
 });
+
+it('withholds ticket attachment bytes if visibility or attachment state changes during storage read', async () => {
+  const { privateLearningStore } = await import('@/server/learning/files'),
+    created = await createTicket(
+      student.context,
+      {
+        category: 'Technical',
+        title: 'Synthetic raced attachment',
+        body: 'Synthetic private fixture',
+      },
+      key(),
+    ),
+    uploaded = await uploadFile(
+      student.context,
+      'Ticket',
+      created.id,
+      'Public',
+      'raced.txt',
+      'text/plain',
+      Buffer.from('Synthetic participant evidence'),
+      key(),
+    );
+  await scanFile(student.context, uploaded.id, { version: 1 }, key());
+  const read = privateLearningStore.read.bind(privateLearningStore);
+  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
+    const bytes = await read(objectKey);
+    await scanFile(student.context, uploaded.id, { version: 2 }, key(), true);
+    return bytes;
+  });
+  try {
+    await expect(downloadFile(student.context, uploaded.id)).rejects.toMatchObject({ status: 404 });
+  } finally {
+    vi.restoreAllMocks();
+  }
+});

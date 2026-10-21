@@ -42,9 +42,9 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
       return ok(await bindAssignment(context, await jsonInput(req), key));
     if (path === 'versions' && req.method === 'GET') return ok(await versions(context));
     if (path === 'versions' && req.method === 'POST')
-      return ok(await createDraft(context, await jsonInput(req), key), 201);
+      return ok(await createDraft(context, await jsonInput(req, 32768), key), 201);
     if (parts[0] === 'versions' && parts.length === 2 && req.method === 'PATCH')
-      return ok(await editDraft(context, parts[1], await jsonInput(req), key));
+      return ok(await editDraft(context, parts[1], await jsonInput(req, 32768), key));
     if (
       parts[0] === 'versions' &&
       parts.length === 3 &&

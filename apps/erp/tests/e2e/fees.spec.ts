@@ -20,6 +20,8 @@ test('Clerk prepares, Principal approves, exact partial payment produces an own-
   ).fees;
   await signInDemo(page, f.clerk);
   await page.getByRole('link', { name: 'Fees & receipts', exact: true }).click();
+  await page.getByLabel('Search fee student name, code or ID', { exact: true }).fill(f.prefix);
+  await page.getByRole('button', { name: 'Apply due filters', exact: true }).click();
   await page.getByText('Prepare a versioned synthetic fee plan', { exact: true }).click();
   await page.getByLabel('Fee plan DEMO code', { exact: true }).fill(`DEMO-BROWSER-${f.prefix}`);
   await page

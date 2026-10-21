@@ -22,6 +22,7 @@ import {
   downloadFile,
   localTextScanner,
   validateFile,
+  privateLearningStore,
 } from '@/server/learning/files';
 import type { LearningFile, Item, Submission } from '@/server/learning/schema';
 import { makeIdentity, signedIdentity, guardTestDatabase } from '../fixtures';
@@ -600,4 +601,89 @@ it('combined Principal and Teacher roles do not expose unrelated student submiss
       key(),
     ),
   ).rejects.toMatchObject({ status: 403 });
+});
+
+it('rechecks attachment state and dated Teacher authority after private file I/O and audits only successful reads', async () => {
+  const created = await createItem(
+      teacher.context,
+      { ...itemData('Material'), title: `Synthetic race ${key()}` },
+      key(),
+    ),
+    uploaded = await uploadFile(
+      teacher.context,
+      created.id,
+      'Item',
+      'race.txt',
+      'text/plain',
+      Buffer.from('Synthetic private read race'),
+      key(),
+    );
+  await scanFile(teacher.context, uploaded.id, { version: 1 }, key());
+  const originalRead = privateLearningStore.read.bind(privateLearningStore),
+    db = await database();
+  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
+    const bytes = await originalRead(objectKey);
+    await db
+      .collection<{ _id: string }>('scopeAssignments')
+      .updateOne({ _id: f.assignmentB }, { $set: { revoked: true } });
+    return bytes;
+  });
+  try {
+    await expect(downloadFile(teacher.context, uploaded.id)).rejects.toMatchObject({ status: 403 });
+  } finally {
+    vi.restoreAllMocks();
+    await db
+      .collection<{ _id: string }>('scopeAssignments')
+      .updateOne({ _id: f.assignmentB }, { $set: { revoked: false } });
+  }
+  expect((await downloadFile(teacher.context, uploaded.id)).bytes.toString()).toContain(
+    'Synthetic private read race',
+  );
+  expect(
+    await db
+      .collection('auditEvents')
+      .countDocuments({ action: 'private.attachment.read', resourceId: uploaded.id }),
+  ).toBe(1);
+  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
+    const bytes = await originalRead(objectKey);
+    await scanFile(teacher.context, uploaded.id, { version: 2 }, key(), true);
+    return bytes;
+  });
+  try {
+    await expect(downloadFile(teacher.context, uploaded.id)).rejects.toMatchObject({ status: 404 });
+  } finally {
+    vi.restoreAllMocks();
+  }
+  expect(
+    await db
+      .collection('auditEvents')
+      .countDocuments({ action: 'private.attachment.read', resourceId: uploaded.id }),
+  ).toBe(1);
+});
+
+it('aggregate learning monitoring matches canonical visible counts without widening role, source or subject authority', async () => {
+  const { monitoredLearningCount } = await import('@/server/learning/service'),
+    query = { from: '2026-10-19', to: '2026-10-19', sectionId: f.sectionB };
+  expect(await monitoredLearningCount(admin.context, query)).toBe(
+    (await learningView(admin.context, query)).total,
+  );
+  await expect(monitoredLearningCount(student.context, query)).rejects.toMatchObject({
+    status: 403,
+  });
+  await expect(monitoredLearningCount(teacher.context, query)).rejects.toMatchObject({
+    status: 403,
+  });
+  const db = await database();
+  await db
+    .collection<{ _id: string }>('scopeAssignments')
+    .updateOne({ _id: f.assignmentB }, { $set: { revoked: true } });
+  try {
+    expect(await monitoredLearningCount(admin.context, query)).toBe(
+      (await learningView(admin.context, query)).total,
+    );
+  } finally {
+    await db
+      .collection<{ _id: string }>('scopeAssignments')
+      .updateOne({ _id: f.assignmentB }, { $set: { revoked: false } });
+  }
 });

@@ -57,9 +57,13 @@ jobs:
       - run: pnpm erp:typecheck
       - run: pnpm erp:lint
       - run: pnpm erp:test
-      - run: pnpm erp:test:integration
-      - run: pnpm erp:build
       - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
+      - run: pnpm erp:test:integration
+      - run: pnpm --filter @scott/erp verify:integrity
+      - run: pnpm --filter @scott/erp backup:drill
+      - run: pnpm --filter @scott/erp security:inventory
+      - run: git diff --exit-code -- docs/erp/security-surface.json
+      - run: pnpm erp:build
       - run: pnpm erp:test:e2e
         env:
           ERP_E2E_BUILD: '1'

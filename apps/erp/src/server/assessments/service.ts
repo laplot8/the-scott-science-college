@@ -13,7 +13,13 @@ import {
 import { ownPerson, enrolled } from '../academic';
 import { digest } from '../identity/crypto';
 import { AppError } from '../http';
-import { contains, dateSchema, type RegistryRecord, type Enrollment } from '../registry/schema';
+import {
+  contains,
+  dateSchema,
+  type RegistryRecord,
+  type Enrollment,
+  type Revision,
+} from '../registry/schema';
 import { addDays, type TeachingAssignment, type Setting } from '../scheduling/schema';
 import {
   assessmentInput,
@@ -296,6 +302,10 @@ export async function saveMarks(context: Context, id: string, raw: unknown, key:
       if (new Set(v.marks.map((m) => m.studentId)).size !== v.marks.length)
         conflict('Duplicate stable student ID.');
       const marks = await currentMarks(db, a, tx);
+      const replacements: {
+          replaceOne: { filter: { _id: string; version: number }; replacement: Mark };
+        }[] = [],
+        revisions: Revision[] = [];
       for (const m of v.marks) {
         const old = marks.find((r) => r.studentId === m.studentId);
         if (!old) conflict('Student ID is outside the dated roster.');
@@ -311,11 +321,26 @@ export async function saveMarks(context: Context, id: string, raw: unknown, key:
         };
         delete next.scoreUnits;
         if (m.score !== undefined) next.scoreUnits = m.score;
-        await db
-          .collection<Mark>('assessmentMarks')
-          .replaceOne({ _id: old._id, version: old.version }, next, { session: tx });
-        await change(db, tx, by, old._id, v.reason, old, next);
+        replacements.push({
+          replaceOne: { filter: { _id: old._id, version: old.version }, replacement: next },
+        });
+        revisions.push({
+          _id: randomUUID(),
+          schoolId: SCHOOL,
+          resourceId: old._id,
+          actorId: by,
+          reason: v.reason,
+          before: old,
+          after: next,
+          at: new Date(),
+        });
       }
+      const changed = await db
+        .collection<Mark>('assessmentMarks')
+        .bulkWrite(replacements, { session: tx, ordered: true });
+      if (changed.matchedCount !== replacements.length)
+        conflict('Marks changed during this operation. Reload.');
+      await db.collection<Revision>('registryRevisions').insertMany(revisions, { session: tx });
       await db
         .collection<Assessment>('assessments')
         .updateOne(

@@ -19,6 +19,38 @@ export function FeeWorkspace({
     action = useDomainAction('fees', csrf);
   const prepare = actions.includes('finance.prepare'),
     review = actions.includes('finance.approve');
+  function catalogPage(field: 'studentPage' | 'planPage' | 'approvalPage', page: number) {
+    const next = new URLSearchParams(query.replace(/^\?/, ''));
+    next.set(field, String(page));
+    setQuery(`?${next}`);
+  }
+  function pager(
+    label: string,
+    field: 'studentPage' | 'planPage' | 'approvalPage',
+    value: { page: number; total: number },
+  ) {
+    return (
+      <div className="actions" aria-label={`${label} pages`}>
+        <button
+          type="button"
+          disabled={view.loading || value.page <= 1}
+          onClick={() => catalogPage(field, value.page - 1)}
+        >
+          Previous {label} page
+        </button>
+        <span>
+          Page {value.page} · {value.total} permitted matches
+        </span>
+        <button
+          type="button"
+          disabled={view.loading || value.page * 50 >= value.total}
+          onClick={() => catalogPage(field, value.page + 1)}
+        >
+          Next {label} page
+        </button>
+      </div>
+    );
+  }
   async function send(path: string, data: unknown) {
     const result = await action.run(path, data);
     if (result) view.reload();
@@ -35,15 +67,19 @@ export function FeeWorkspace({
           e.preventDefault();
           const d = new FormData(e.currentTarget),
             q = new URLSearchParams();
-          for (const k of ['studentId', 'from', 'to']) if (d.get(k)) q.set(k, String(d.get(k)));
+          for (const k of ['studentId', 'studentSearch', 'from', 'to'])
+            if (d.get(k)) q.set(k, String(d.get(k)));
           setQuery(`?${q}`);
         }}
       >
         <h2>Outstanding and due-period view</h2>
+        {view.data?.office && (
+          <Field name="studentSearch" label="Search fee student name, code or ID" maxLength={80} />
+        )}
         {prepare && (
           <Field name="studentId" label="Fee account filter">
             <select name="studentId">
-              <option value="">All permitted accounts</option>
+              <option value="">Displayed office account page</option>
               {view.data?.students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -60,6 +96,7 @@ export function FeeWorkspace({
       {view.data && (
         <>
           <p>{view.data.basis}</p>
+          {view.data.catalog && pager('student', 'studentPage', view.data.catalog.students)}
           <dl className="summary-grid">
             {Object.entries(view.data.totals).map(([key, value]) => (
               <div key={key}>
@@ -149,6 +186,7 @@ export function FeeWorkspace({
                       ))}
                     </select>
                   </Field>
+                  {view.data.catalog && pager('plan', 'planPage', view.data.catalog.plans)}
                   <Field name="date" label="Charge date" type="date" required />
                   <Field name="due" label="Charge due date" type="date" required />
                   <Field name="period" label="Billing period identity date" type="date" required />
@@ -161,6 +199,7 @@ export function FeeWorkspace({
           {view.data.office && (
             <>
               <h2>Proposed adjustments and plan approvals</h2>
+              {view.data.catalog && pager('approval', 'approvalPage', view.data.catalog.approvals)}
               {!view.data.approvals.length && <p>No financial proposals recorded.</p>}
               {view.data.approvals.map((q) => (
                 <article key={q._id} aria-label={`Fee proposal ${q._id}`}>

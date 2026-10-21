@@ -50,28 +50,33 @@ for (const role of ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'])
       await expect(
         page.getByRole('heading', { name: 'Student overview', exact: true }),
       ).toBeVisible();
-      for (const width of [360, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-          true,
-        );
-        mkdirSync('../../docs/evidence/erp/phase11', { recursive: true });
-        await page.screenshot({
-          path: `../../docs/evidence/erp/phase11/student-${width}.png`,
-          fullPage: true,
-        });
-      }
-      const require = createRequire(import.meta.url);
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-      const serious = await page.evaluate(async () => {
-        const result = await (
-          window as unknown as { axe: { run: () => Promise<{ violations: { impact: string }[] }> } }
-        ).axe.run();
-        return result.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
-      });
-      expect(serious).toEqual([]);
-      await page.getByLabel('Search exception label or source ID').focus();
-      await page.keyboard.type('Synthetic');
-      await expect(page.getByLabel('Search exception label or source ID')).toBeFocused();
     }
+    await page.goto('/dashboard');
+    await expect(
+      page.getByRole('heading', { name: `${role} overview`, exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText('Loading authorized sources…', { exact: true })).not.toBeVisible();
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      mkdirSync('../../docs/evidence/erp/phase15', { recursive: true });
+      await page.screenshot({
+        path: `../../docs/evidence/erp/phase15/${role.toLowerCase()}-${width}.png`,
+        fullPage: true,
+      });
+    }
+    const require = createRequire(import.meta.url);
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const serious = await page.evaluate(async () => {
+      const result = await (
+        window as unknown as { axe: { run: () => Promise<{ violations: { impact: string }[] }> } }
+      ).axe.run();
+      return result.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+    });
+    expect(serious).toEqual([]);
+    await page.getByLabel('Search exception label or source ID').focus();
+    await page.keyboard.type('Synthetic');
+    await expect(page.getByLabel('Search exception label or source ID')).toBeFocused();
   });

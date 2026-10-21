@@ -17,7 +17,11 @@
     "db:check": "node --conditions=react-server --import tsx scripts/db-check.ts",
     "reset": "node scripts/reset.mjs",
     "bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap.ts",
-    "worker": "node --conditions=react-server --import tsx scripts/worker.ts"
+    "worker": "node --conditions=react-server --import tsx scripts/worker.ts",
+    "security:inventory": "node scripts/security-inventory.mjs",
+    "verify:integrity": "node scripts/verify-integrity.mjs",
+    "backup:drill": "node scripts/restore-drill.mjs",
+    "backup:restore": "node scripts/restore-backup.mjs"
   },
   "dependencies": {
     "fflate": "0.8.3",
