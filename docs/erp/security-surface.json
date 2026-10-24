@@ -5541,7 +5541,7 @@
           ]
         },
         {
-          "line": 90,
+          "line": 91,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('extraLectureAssignments').countDocuments",
@@ -5550,7 +5550,7 @@
           ]
         },
         {
-          "line": 108,
+          "line": 109,
           "function": "dashboardView",
           "operation": "findOne",
           "expression": "db\n      .collection('registryRecords')\n      .findOne",
@@ -5559,7 +5559,7 @@
           ]
         },
         {
-          "line": 113,
+          "line": 114,
           "function": "dashboardView",
           "operation": "findOne",
           "expression": "db.collection('enrollments').findOne",
@@ -5568,7 +5568,7 @@
           ]
         },
         {
-          "line": 167,
+          "line": 168,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('payrollLines')\n        .countDocuments",
@@ -5577,7 +5577,7 @@
           ]
         },
         {
-          "line": 176,
+          "line": 177,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection('attendanceSessions')\n      .find",
@@ -5586,7 +5586,7 @@
           ]
         },
         {
-          "line": 209,
+          "line": 210,
           "function": "dashboardView",
           "operation": "aggregate",
           "expression": "db\n      .collection('studentAttendance')\n      .aggregate",
@@ -5595,7 +5595,7 @@
           ]
         },
         {
-          "line": 224,
+          "line": 225,
           "function": "dashboardView",
           "operation": "aggregate",
           "expression": "db\n        .collection('employeeAttendance')\n        .aggregate",
@@ -5604,7 +5604,7 @@
           ]
         },
         {
-          "line": 244,
+          "line": 245,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('leaveRequests')\n        .countDocuments",
@@ -5613,34 +5613,25 @@
           ]
         },
         {
-          "line": 287,
+          "line": 302,
           "function": "dashboardView",
-          "operation": "find",
-          "expression": "db\n        .collection<ScopeAssignment>('scopeAssignments')\n        .find",
+          "operation": "countDocuments",
+          "expression": "db.collection('scopeAssignments').countDocuments",
           "arguments": [
-            "{\n          schoolId: SCHOOL,\n          revoked: false,\n          validFrom: { $lte: to },\n          validUntil: { $gt: from },\n          ...section,\n          ...(!wide('schedule.manage') ? { userId: a.user._id } : {}),\n        }"
+            "allocationMatch"
           ]
         },
         {
-          "line": 301,
-          "function": "dashboardView",
-          "operation": "find",
-          "expression": "db\n        .collection('timetableVersions')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }"
-          ]
-        },
-        {
-          "line": 306,
+          "line": 303,
           "function": "dashboardView",
           "operation": "aggregate",
-          "expression": "db\n          .collection('scheduleOccurrences')\n          .aggregate",
+          "expression": "db\n          .collection('scopeAssignments')\n          .aggregate",
           "arguments": [
-            "[\n            {\n              $match: {\n                schoolId: SCHOOL,\n                versionId: { $in: versions.map((v) => v._id) },\n                assignmentId: { $in: allocations.map((s) => s._id) },\n                date: range,\n              },\n            },\n            { $group: { _id: '$assignmentId' } },\n          ]"
+            "[\n            { $match: allocationMatch },\n            { $project: { _id: 1 } },\n            {\n              $lookup: {\n                from: 'scheduleOccurrences',\n                let: { assignment: '$_id' },\n                pipeline: [\n                  {\n                    $match: {\n                      schoolId: SCHOOL,\n                      date: range,\n                      $expr: { $eq: ['$assignmentId', '$$assignment'] },\n                    },\n                  },\n                  {\n                    $lookup: {\n                      from: 'timetableVersions',\n                      localField: 'versionId',\n                      foreignField: '_id',\n                      pipeline: [\n                        { $match: { schoolId: SCHOOL, state: 'Published' } },\n                        { $project: { _id: 1 } },\n                      ],\n                      as: 'published',\n                    },\n                  },\n                  { $match: { 'published.0': { $exists: true } } },\n                  { $limit: 1 },\n                  { $project: { _id: 1 } },\n                ],\n                as: 'covered',\n              },\n            },\n            {\n              $match: {\n                'covered.0': { $exists: false },\n                $expr: {\n                  $regexMatch: {\n                    input: { $concat: [allocationLabel, ' ', '$_id'] },\n                    regex: literalSearch,\n                    options: 'i',\n                  },\n                },\n              },\n            },\n            {\n              $facet: {\n                rows: [{ $sort: { _id: 1 } }, { $limit: q.page * 25 }, { $project: { _id: 1 } }],\n                count: [{ $count: 'total' }],\n              },\n            },\n          ]"
           ]
         },
         {
-          "line": 341,
+          "line": 384,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection('assessments')\n      .find",
@@ -5649,7 +5640,7 @@
           ]
         },
         {
-          "line": 387,
+          "line": 430,
           "function": "pending",
           "operation": "find",
           "expression": "db\n      .collection(collection)\n      .find",
@@ -5658,7 +5649,7 @@
           ]
         },
         {
-          "line": 439,
+          "line": 482,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('auditEvents').countDocuments",
@@ -5667,7 +5658,7 @@
           ]
         },
         {
-          "line": 463,
+          "line": 506,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection<ScopeAssignment>('scopeAssignments')\n      .find",

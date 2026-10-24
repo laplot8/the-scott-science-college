@@ -2,7 +2,7 @@ import { beforeAll, afterAll, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { database, connection } from '@/server/db';
-import { SCHOOL } from '@/server/identity/types';
+import { SCHOOL, type ScopeAssignment } from '@/server/identity/types';
 import { dashboardView } from '@/server/dashboard/service';
 import { GET } from '@/app/api/dashboard/route';
 import { communicationView } from '@/server/communications/service';
@@ -28,6 +28,46 @@ afterAll(async () => {
   await (await connection()).close();
 });
 const dates = { from: '2026-10-01', to: '2026-10-21' };
+it('counts over1000 retained allocations exactly and pages/searches gaps without widening Teacher scope', async () => {
+  const monitor = await signedIdentity('Principal', {
+      actions: ['schedule.read', 'schedule.manage'],
+    }),
+    assigned = await signedIdentity('Teacher', { actions: ['schedule.read'] }),
+    otherUser = randomUUID(),
+    sectionId = randomUUID(),
+    subjectId = randomUUID(),
+    db = await database(),
+    rows: ScopeAssignment[] = Array.from({ length: 1006 }, (_, i) => ({
+      _id: randomUUID(),
+      schoolId: SCHOOL,
+      userId: i === 0 ? assigned.id : otherUser,
+      sectionId,
+      subjectId,
+      validFrom: '2026-11-01',
+      validUntil: '2026-11-02',
+      revoked: false,
+    }));
+  await db.collection<ScopeAssignment>('scopeAssignments').insertMany(rows);
+  const range = { from: '2026-11-01', to: '2026-11-01', sectionId },
+    first = await dashboardView(monitor.context, range),
+    second = await dashboardView(monitor.context, { ...range, page: 2 });
+  expect(first.cards.find((c) => c.label === 'Effective teaching allocations')?.value).toBe('1006');
+  expect(first.total).toBe(1006);
+  expect(first.exceptions).toHaveLength(25);
+  expect(first.hasNext).toBe(true);
+  expect(second.exceptions).toHaveLength(25);
+  expect(second.exceptions.some((e) => first.exceptions.some((f) => f.id === e.id))).toBe(false);
+  const exact = await dashboardView(monitor.context, { ...range, search: rows[1005]._id });
+  expect(exact.total).toBe(1);
+  expect(exact.exceptions.map((e) => e.id)).toEqual([rows[1005]._id]);
+  expect((await dashboardView(monitor.context, { ...range, search: '.*' })).total).toBe(0);
+  const own = await dashboardView(assigned.context, range);
+  expect(own.cards.find((c) => c.label === 'Effective teaching allocations')?.value).toBe('1');
+  expect(own.exceptions.map((e) => e.id)).toEqual([rows[0]._id]);
+  const denied = await dashboardView(limited.context, { from: range.from, to: range.to });
+  expect(denied.cards).toEqual([]);
+  expect(denied.exceptions).toEqual([]);
+});
 it('rejects anonymous API, unassigned role, modelled actor fields and oversized date ranges', async () => {
   expect((await GET(new NextRequest('https://127.0.0.2:3443/api/dashboard'))).status).toBe(401);
   await expect(

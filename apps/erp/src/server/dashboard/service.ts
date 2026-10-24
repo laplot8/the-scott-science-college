@@ -75,6 +75,7 @@ export async function dashboardView(
     );
   const cards: { label: string; value: string; href: string; basis: string }[] = [];
   const exceptions: { id: string; label: string; href: string }[] = [];
+  let omittedExceptions = 0;
   const add = (
     label: string,
     value: number | string,
@@ -284,51 +285,93 @@ export async function dashboardView(
         'No staff shift scheduling policy is configured',
       );
     if (role === 'Teacher' || wide('schedule.manage')) {
-      const allocations = await db
-        .collection<ScopeAssignment>('scopeAssignments')
-        .find({
+      const allocationMatch = {
           schoolId: SCHOOL,
           revoked: false,
           validFrom: { $lte: to },
           validUntil: { $gt: from },
           ...section,
           ...(!wide('schedule.manage') ? { userId: a.user._id } : {}),
-        })
-        .sort({ _id: 1 })
-        .limit(1001)
-        .toArray();
-      if (allocations.length > 1000) throw new AppError('NARROW_FILTERS', 409);
-      const versions = await db
-        .collection('timetableVersions')
-        .find({ schoolId: SCHOOL, state: 'Published' })
-        .project({ _id: 1 })
-        .toArray();
-      const covered = await db
-          .collection('scheduleOccurrences')
-          .aggregate<{ _id: string }>([
+        },
+        allocationLabel = 'Allocation has no published lesson in this range',
+        search = q.search.toLowerCase(),
+        literalSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Match authority before joins. Return only a bounded sorted prefix: that
+      // prefix contains every candidate needed for the final merged page.
+      const [allocationCount, gaps] = await Promise.all([
+        db.collection('scopeAssignments').countDocuments(allocationMatch),
+        db
+          .collection('scopeAssignments')
+          .aggregate<{
+            rows: { _id: string }[];
+            count: { total: number }[];
+          }>([
+            { $match: allocationMatch },
+            { $project: { _id: 1 } },
             {
-              $match: {
-                schoolId: SCHOOL,
-                versionId: { $in: versions.map((v) => v._id) },
-                assignmentId: { $in: allocations.map((s) => s._id) },
-                date: range,
+              $lookup: {
+                from: 'scheduleOccurrences',
+                let: { assignment: '$_id' },
+                pipeline: [
+                  {
+                    $match: {
+                      schoolId: SCHOOL,
+                      date: range,
+                      $expr: { $eq: ['$assignmentId', '$$assignment'] },
+                    },
+                  },
+                  {
+                    $lookup: {
+                      from: 'timetableVersions',
+                      localField: 'versionId',
+                      foreignField: '_id',
+                      pipeline: [
+                        { $match: { schoolId: SCHOOL, state: 'Published' } },
+                        { $project: { _id: 1 } },
+                      ],
+                      as: 'published',
+                    },
+                  },
+                  { $match: { 'published.0': { $exists: true } } },
+                  { $limit: 1 },
+                  { $project: { _id: 1 } },
+                ],
+                as: 'covered',
               },
             },
-            { $group: { _id: '$assignmentId' } },
+            {
+              $match: {
+                'covered.0': { $exists: false },
+                $expr: {
+                  $regexMatch: {
+                    input: { $concat: [allocationLabel, ' ', '$_id'] },
+                    regex: literalSearch,
+                    options: 'i',
+                  },
+                },
+              },
+            },
+            {
+              $facet: {
+                rows: [{ $sort: { _id: 1 } }, { $limit: q.page * 25 }, { $project: { _id: 1 } }],
+                count: [{ $count: 'total' }],
+              },
+            },
           ])
           .toArray(),
-        coveredIds = new Set(covered.map((r) => r._id));
-      for (const s of allocations) {
-        if (!coveredIds.has(s._id))
-          exceptions.push({
-            id: s._id,
-            label: 'Allocation has no published lesson in this range',
-            href: '/timetable',
-          });
-      }
+      ]);
+      const gap = gaps[0];
+      omittedExceptions += (gap?.count[0]?.total ?? 0) - (gap?.rows.length ?? 0);
+      exceptions.push(
+        ...(gap?.rows ?? []).map((s) => ({
+          id: s._id,
+          label: allocationLabel,
+          href: '/timetable',
+        })),
+      );
       add(
         'Effective teaching allocations',
-        allocations.length,
+        allocationCount,
         '/timetable',
         'Assignments overlapping selected dates; gaps refer only to this range',
       );
@@ -489,10 +532,10 @@ export async function dashboardView(
     sectionId: q.sectionId ?? '',
     search: q.search,
     page: q.page,
-    total: filtered.length,
+    total: filtered.length + omittedExceptions,
     cards,
     exceptions: filtered.slice((q.page - 1) * 25, q.page * 25),
-    hasNext: q.page * 25 < filtered.length,
+    hasNext: q.page * 25 < filtered.length + omittedExceptions,
     journeys: journeys.filter((j) => j.roles.includes(role) && has(j.action)),
     timezone: 'Asia/Karachi',
     syntheticOnly: true,
