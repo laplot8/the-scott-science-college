@@ -21,7 +21,9 @@
     "security:inventory": "node scripts/security-inventory.mjs",
     "verify:integrity": "node scripts/verify-integrity.mjs",
     "backup:drill": "node scripts/restore-drill.mjs",
-    "backup:restore": "node scripts/restore-backup.mjs"
+    "backup:restore": "node scripts/restore-backup.mjs",
+    "demo:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts --synthetic-demo-only",
+    "demo:test": "playwright test --config playwright.demo.config.ts"
   },
   "dependencies": {
     "fflate": "0.8.3",
