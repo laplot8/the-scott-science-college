@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import type { sessionView } from '@/server/identity/auth';
+import { SessionNavigation } from './workspace-navigation';
+export function WorkspaceShell({
+  me,
+  title,
+  eyebrow = 'PRIVATE COLLEGE WORKSPACE',
+  children,
+}: {
+  me: Awaited<ReturnType<typeof sessionView>>;
+  title: string;
+  eyebrow?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="workspace-layout">
+      <SessionNavigation me={me} />
+      <section className="workspace-content panel wide">
+        <div className="workspace-heading">
+          <nav className="breadcrumbs no-print" aria-label="Workspace breadcrumb">
+            <Link href="/dashboard">College workspace</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{title}</span>
+          </nav>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1>{title}</h1>
+        </div>
+        <div className="workspace-body">{children}</div>
+      </section>
+    </div>
+  );
+}

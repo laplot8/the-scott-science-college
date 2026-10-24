@@ -1,5 +1,7 @@
 # ERP designer handoff — Phase 16 preparation
 
+24–25October2026 implementation update: owner continuation after the specific promotion question authorized local integration/erp fast-forward to verified15e5bb73b, then feature/erp-uiux created from that commit. Original preparation below is retained as the contract/history; its statement that integration is website-only is superseded by this actual checkpoint. [Implemented component contract](ui-refinement.md), [Phase16 evidence](prompt-16-validation.md) and [16/17sequence](phase-16-17-plan.md) govern continuation. UI feature is not merged/pushed; integration remains at reviewed15baseline, main/develop/website unchanged. No production or live institutional approval follows.
+
 22 October2026. The owner supplied Prompt16 and requested continuation after security Phase15. This handoff is preparation, **not a claim that UI refinement or reviewed integration has completed**. Current branch `feature/erp-hardening` descends from the implemented ERP14baseline110247b. `integration/erp`, main, develop and feature/website-uiux still point to675a434, which has no functional ERP. See [phase-15-16-plan.md](phase-15-16-plan.md), [security review](security-audit.md), [validation](prompt-15-validation.md).
 
 ## Exact branch prerequisite

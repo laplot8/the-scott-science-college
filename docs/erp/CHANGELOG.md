@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 24–25 October2026 — Prompt16
+
+- Owner continuation approved the requested local integration/erp675a434→verified15e5bb73b fast-forward, then feature/erp-uiux creation. Main/develop/website/collaboration histories unchanged; no remote promotion.
+- Added guarded shared workspace shell, grouped responsive navigation, current-page/breadcrumb semantics, unchanged approved logo, common operational tokens/forms/tables/badges/progress and native accessible financial review dialogs.
+- Added non-secret URL/history filters, debounced literal search and cancellable superseded reads, preserving domain contracts/idempotency. Explicit confirmation/cancellation, keyboard focus, role flows and screenshot regressions use real services.
+- Fresh security audit blocked9new findings; exact Next/eslint16.4.3, Nodemailer10.1.4 and narrow jsdom>Undici8.12.3 patches restore full/runtime audits to0findings. Website dependency manifests only; no website product code changes. Actual checks/failures are in prompt-16-validation.md and exact inventory. Institutional, remote/production, provider and17completion claims remain separate.
+
 ## 22 October 2026 — Prompt15
 
 - Recheck private attachment integrity, canonical binding and current parent/actor permissions after storage I/O; retry private-root initialization after failure; explicitly mark errors private/no-store.

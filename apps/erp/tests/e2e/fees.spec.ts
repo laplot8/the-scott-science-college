@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { signInDemo, type DemoLogin } from './helpers';
+import { signInDemo, confirmReview, type DemoLogin } from './helpers';
 test('Clerk prepares, Principal approves, exact partial payment produces an own-only receipt and responsive ledger', async ({
   page,
   browser,
@@ -59,6 +59,7 @@ test('Clerk prepares, Principal approves, exact partial payment produces an own-
     .getByLabel(`Fee review reason ${proposal._id}`, { exact: true })
     .fill('Synthetic independent fee authorization');
   await review.getByRole('button', { name: 'Record fee review', exact: true }).click();
+  await confirmReview(reviewer, 'Record fee review');
   await expect(review.getByRole('heading')).toContainText('Approved');
   await reviewer.close();
   await page.getByRole('button', { name: 'Refresh fee account', exact: true }).click();
@@ -74,6 +75,39 @@ test('Clerk prepares, Principal approves, exact partial payment produces an own-
     .getByLabel('Charge posting reason', { exact: true })
     .fill('Synthetic browser fee billing');
   await page.getByRole('button', { name: 'Post approved charge', exact: true }).click();
+  const chargeDialog = page.getByRole('dialog', {
+    name: 'Review Post approved charge',
+    exact: true,
+  });
+  await expect(chargeDialog).toBeVisible();
+  await expect(
+    chargeDialog.getByRole('button', { name: 'Keep editing', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(
+    chargeDialog.getByRole('button', { name: 'Confirm Post approved charge', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    chargeDialog.getByRole('button', { name: 'Keep editing', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(chargeDialog).not.toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Post approved charge', exact: true }),
+  ).toBeFocused();
+  expect(
+    (await (await page.request.get(`/api/fees/view?studentId=${f.studentId}`)).json()).data
+      .accounts[0].charges,
+  ).toHaveLength(0);
+  await page.getByRole('button', { name: 'Post approved charge', exact: true }).click();
+  await chargeDialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
+  expect(
+    (await (await page.request.get(`/api/fees/view?studentId=${f.studentId}`)).json()).data
+      .accounts[0].charges,
+  ).toHaveLength(0);
+  await page.getByRole('button', { name: 'Post approved charge', exact: true }).press('Enter');
+  await confirmReview(page, 'Post approved charge');
   const ledger = page.getByRole('article', { name: `Fee ledger ${f.studentId}`, exact: true });
   await expect(ledger).toContainText('PKR 1100.03');
   const account = (await (await page.request.get(`/api/fees/view?studentId=${f.studentId}`)).json())
@@ -91,6 +125,8 @@ test('Clerk prepares, Principal approves, exact partial payment produces an own-
     .getByLabel(`Payment reason ${f.studentId}`, { exact: true })
     .fill('Synthetic receipt collection');
   await ledger.getByRole('button', { name: 'Record payment and receipt', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('400.01');
+  await confirmReview(page, 'Record payment and receipt');
   await expect(ledger).toContainText('Outstanding PKR 700.02');
   const href = await ledger.getByRole('link', { name: /Download DEMO-R-/ }).getAttribute('href');
   const own = await browser.newPage({ baseURL: 'https://127.0.0.2:3444', ignoreHTTPSErrors: true });

@@ -9,6 +9,8 @@ import { pkr, toMinor } from '@/server/finance/money';
 import { Field, Save, Feedback, safeForm, useDomainAction } from './domain-forms';
 import { useDomainView } from './use-domain-view';
 import { PrivateAttachments } from './private-attachments';
+import { SearchField, useWorkspaceFilters } from './workspace-filters';
+import { StatusBadge } from './status-badge';
 type Send = (path: string, input: unknown) => Promise<unknown>;
 function Form({
   children,
@@ -40,7 +42,9 @@ function Form({
       }}
     >
       {children}
-      <Save busy={busy}>{button}</Save>
+      <Save busy={busy} confirm={/\/(?:pay|review|verify)$/.test(path) ? button : undefined}>
+        {button}
+      </Save>
     </form>
   );
 }
@@ -81,8 +85,12 @@ export function PayrollWorkspace({
     canExpense = actions.includes('expense.read'),
     canReplacement = actions.includes('replacement.read'),
     canSummary = actions.includes('finance.summary');
-  const [employeeSearch, setEmployeeSearch] = useState(''),
-    [employeePage, setEmployeePage] = useState(1);
+  const { values: employeeFilters, update: updateEmployee } = useWorkspaceFilters([
+      'employeeSearch',
+      'employeePage',
+    ]),
+    employeeSearch = employeeFilters.get('employeeSearch') ?? '',
+    employeePage = Number(employeeFilters.get('employeePage') ?? 1);
   const pay = useDomainView<Awaited<ReturnType<typeof payrollView>>>(
       'payroll',
       `view?${new URLSearchParams({ employeeSearch, employeePage: String(employeePage) })}`,
@@ -150,15 +158,18 @@ export function PayrollWorkspace({
             {...safeForm}
             onSubmit={(e) => {
               e.preventDefault();
-              setEmployeeSearch(String(new FormData(e.currentTarget).get('employeeSearch') ?? ''));
-              setEmployeePage(1);
+              updateEmployee({
+                employeeSearch: String(new FormData(e.currentTarget).get('employeeSearch') ?? ''),
+                employeePage: 1,
+              });
             }}
           >
             <h2>Select employees</h2>
-            <Field
+            <SearchField
               name="employeeSearch"
               label="Employee search (name, DEMO code or UUID)"
-              defaultValue={employeeSearch}
+              value={employeeSearch}
+              onValue={(value) => updateEmployee({ employeeSearch: value, employeePage: 1 })}
             />
             <Save busy={pay.loading}>Find payroll employees</Save>
           </form>
@@ -170,14 +181,14 @@ export function PayrollWorkspace({
             <button
               type="button"
               disabled={pay.loading || employeePage <= 1}
-              onClick={() => setEmployeePage((p) => p - 1)}
+              onClick={() => updateEmployee({ employeePage: employeePage - 1 })}
             >
               Previous employee page
             </button>
             <button
               type="button"
               disabled={pay.loading || !pay.data.peopleHasNext}
-              onClick={() => setEmployeePage((p) => p + 1)}
+              onClick={() => updateEmployee({ employeePage: employeePage + 1 })}
             >
               Next employee page
             </button>
@@ -337,7 +348,7 @@ export function PayrollWorkspace({
           {pay.data.proposals.map((q) => (
             <article key={q._id} aria-label={`Salary proposal ${q._id}`}>
               <h3>
-                {q.kind} · {q.state}
+                {q.kind} · <StatusBadge value={q.state} />
               </h3>
               <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 {JSON.stringify(q.payload, null, 2)}
@@ -375,7 +386,7 @@ export function PayrollWorkspace({
           {pay.data.runs.map((r) => (
             <article key={r._id} aria-label={`Payroll run ${r._id}`}>
               <h3>
-                {r.start}–{r.end} · {r.state}
+                {r.start}–{r.end} · <StatusBadge value={r.state} />
               </h3>
               <p>
                 Run {r._id} · v{r.version}
@@ -529,7 +540,7 @@ export function PayrollWorkspace({
           {rep.data.assignments.map((r) => (
             <article key={r.id} id={`replacement-${r.id}`} aria-label={`Replacement ${r.id}`}>
               <h3>
-                {r.date} · {r.state}
+                {r.date} · <StatusBadge value={r.state} />
               </h3>
               <p>
                 Teacher {r.teacherId} · lesson {r.occurrenceId}
@@ -609,7 +620,7 @@ export function PayrollWorkspace({
           {expense.data.rows.map((e) => (
             <article key={e._id} aria-label={`Expense ${e._id}`}>
               <h3>
-                {e.category} · {e.state}
+                {e.category} · <StatusBadge value={e.state} />
               </h3>
               <p>
                 {e.vendor} · {e.date} · {pkr(e.amount)}

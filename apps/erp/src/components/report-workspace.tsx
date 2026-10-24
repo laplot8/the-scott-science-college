@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { reportView, reportCatalog, reportRoster } from '@/server/reports/service';
 import type { reportAnalytics } from '@/server/reports/analytics';
 import { useDomainView } from './use-domain-view';
+import { StatusBadge } from './status-badge';
 import { Field, Save, Feedback, safeForm, useDomainAction, domainApi } from './domain-forms';
 type Catalog = Awaited<ReturnType<typeof reportCatalog>> | Awaited<ReturnType<typeof reportRoster>>;
 const local = (iso: string) =>
@@ -169,7 +169,7 @@ export function ReportWorkspace({ csrf }: { csrf: string }) {
     else q.delete('sectionId');
     if (subject) q.set('subjectId', subject);
     else q.delete('subjectId');
-    router.replace(`/reports?${q}`);
+    router.push(`/reports?${q}`, { scroll: false });
   }
   async function request() {
     const result = await action.run<{ id: string }>(
@@ -226,9 +226,6 @@ export function ReportWorkspace({ csrf }: { csrf: string }) {
   const rosterReady = !!section && !!from && !!to && (!!subject || !!view.data?.fullClassAllowed);
   return (
     <>
-      <nav aria-label="Breadcrumb">
-        <Link href="/dashboard">Workspace</Link> / Reports & PTM
-      </nav>
       <p>
         Private synthetic local reporting. Institutional report/delegation/retention policies are
         not approved. Published source marks and recorded states are preserved; missing data is
@@ -371,13 +368,20 @@ export function ReportWorkspace({ csrf }: { csrf: string }) {
               {j.kind} · {j.section}
             </h3>
             <p>
-              {j.subject} · {j.from} through {j.to} · {j.state}
+              {j.subject} · {j.from} through {j.to} · <StatusBadge value={j.state} />
               {j.failures.length ? ' with recorded failures' : ''}
             </p>
             <p>
               {j.progress} / {j.total} students attempted · attempt {j.attempt} / 3. Artifacts
               become available only after the validated job commit.
             </p>
+            {j.total > 0 && (
+              <progress
+                value={j.progress}
+                max={j.total}
+                aria-label={`Report job ${j.id} progress`}
+              />
+            )}
             <p>
               Created {local(j.createdAt)} · expires {local(j.expiresAt)}
             </p>

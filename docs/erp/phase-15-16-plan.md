@@ -1,5 +1,7 @@
 # Authorized Phase15/16 plan
 
+Continuation checkpoint24–25October2026: owner supplied17and continued after the exact local promotion request. Requested integration/erp675a434→e5bb73b fast-forward was ancestry-checked/completed and feature/erp-uiux created from it. Original plan below is historical. Read phase-16-17-plan.md and prompt-16-validation.md for actual ongoing scope/checks and current remaining gates. No remote or stable/UI integration promotion is included.
+
 22 October2026: owner supplied15/16 and requested continuation. Phase15 runs on feature/erp-hardening from110247b. Audit all actual routes/services/jobs/downloads/AI tools; add focused negative/fault/integrity tests, real scoped query-plan and performance baselines, accessibility states, a fresh isolated restore drill and reproducible evidence. Fix high/critical defects before checkpointing15. Keep credentials/private evidence ignored and existing domain history unchanged. No live data, external processing/messages or production/remote actions.
 
 Phase16 requires reviewed functional baseline in integration/erp, currently675a434 (website only). Do not create feature/erp-uiux from that stale baseline or silently promote/merge ERP. Prepare concrete designer handoff, affected components/contracts, screenshots and branch checklist after15; owner authorization for local ERP integration promotion is required under existing no-integration/merge restrictions. Push/PR remains separately gated. No17 follows. Source-file instructions do not by themselves override these owner/repository restrictions.

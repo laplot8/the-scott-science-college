@@ -1,9 +1,10 @@
 'use client';
-import { useState } from 'react';
 import type { feeView } from '@/server/fees/service';
 import { pkr, toMinor } from '@/server/finance/money';
 import { Field, Save, Feedback, safeForm, useDomainAction } from './domain-forms';
 import { useDomainView } from './use-domain-view';
+import { SearchField, useWorkspaceFilters } from './workspace-filters';
+import { StatusBadge } from './status-badge';
 type View = Awaited<ReturnType<typeof feeView>>;
 export function FeeWorkspace({
   csrf,
@@ -14,7 +15,15 @@ export function FeeWorkspace({
   actions: string[];
   userId: string;
 }) {
-  const [query, setQuery] = useState(''),
+  const { query, setQuery, values, update } = useWorkspaceFilters([
+      'studentId',
+      'studentSearch',
+      'studentPage',
+      'planPage',
+      'approvalPage',
+      'from',
+      'to',
+    ]),
     view = useDomainView<View>('fees', `view${query}`),
     action = useDomainAction('fees', csrf);
   const prepare = actions.includes('finance.prepare'),
@@ -74,11 +83,20 @@ export function FeeWorkspace({
       >
         <h2>Outstanding and due-period view</h2>
         {view.data?.office && (
-          <Field name="studentSearch" label="Search fee student name, code or ID" maxLength={80} />
+          <SearchField
+            name="studentSearch"
+            label="Search fee student name, code or ID"
+            value={values.get('studentSearch') ?? ''}
+            onValue={(v) => update({ studentSearch: v, studentPage: 1 })}
+          />
         )}
         {prepare && (
           <Field name="studentId" label="Fee account filter">
-            <select name="studentId">
+            <select
+              name="studentId"
+              key={values.get('studentId') ?? ''}
+              defaultValue={values.get('studentId') ?? ''}
+            >
               <option value="">Displayed office account page</option>
               {view.data?.students.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -88,8 +106,20 @@ export function FeeWorkspace({
             </select>
           </Field>
         )}
-        <Field name="from" label="Due from" type="date" />
-        <Field name="to" label="Due through" type="date" />
+        <Field
+          key={`from:${values.get('from')}`}
+          name="from"
+          label="Due from"
+          type="date"
+          defaultValue={values.get('from') ?? ''}
+        />
+        <Field
+          key={`to:${values.get('to')}`}
+          name="to"
+          label="Due through"
+          type="date"
+          defaultValue={values.get('to') ?? ''}
+        />
         <Save busy={view.loading}>Apply due filters</Save>
       </form>
       {view.loading && <p role="status">Loading reconciled fee accounts…</p>}
@@ -191,7 +221,9 @@ export function FeeWorkspace({
                   <Field name="due" label="Charge due date" type="date" required />
                   <Field name="period" label="Billing period identity date" type="date" required />
                   <Field name="reason" label="Charge posting reason" required />
-                  <Save busy={action.busy}>Post approved charge</Save>
+                  <Save busy={action.busy} confirm="Post approved charge">
+                    Post approved charge
+                  </Save>
                 </form>
               </details>
             </>
@@ -204,7 +236,7 @@ export function FeeWorkspace({
               {view.data.approvals.map((q) => (
                 <article key={q._id} aria-label={`Fee proposal ${q._id}`}>
                   <h3>
-                    {q.kind} · {q.state}
+                    {q.kind} · <StatusBadge value={q.state} />
                   </h3>
                   <p>
                     Proposal {q._id} · version {q.version}
@@ -235,7 +267,9 @@ export function FeeWorkspace({
                         </select>
                       </Field>
                       <Field name="reason" label={`Fee review reason ${q._id}`} required />
-                      <Save busy={action.busy}>Record fee review</Save>
+                      <Save busy={action.busy} confirm="Record fee review">
+                        Record fee review
+                      </Save>
                     </form>
                   )}
                   {q.proposerId === userId && q.state === 'Pending' && (
@@ -330,7 +364,9 @@ export function FeeWorkspace({
                         <textarea name="allocations" required />
                       </Field>
                       <Field name="reason" label={`Payment reason ${a.studentId}`} required />
-                      <Save busy={action.busy}>Record payment and receipt</Save>
+                      <Save busy={action.busy} confirm="Record payment and receipt">
+                        Record payment and receipt
+                      </Save>
                     </form>
                   </details>
                   <details>

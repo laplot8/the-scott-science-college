@@ -1,0 +1,55 @@
+# Phase16 exact changed files
+
+Total: 51 version-controlled files relative to e5bb73b. Shared UI/page presentation, tests, evidence docs, exact compatible security manifest/lockfile patches and generated source inventory only. No ERP service/API/schema/migration or website product source changes. Private credentials, screenshots, raw evidence/backups and local continuation memory remain ignored.
+
+- `AGENTS.md`
+- `apps/erp/package.json`
+- `apps/erp/README.md`
+- `apps/erp/src/app/account/page.tsx`
+- `apps/erp/src/app/accounts/page.tsx`
+- `apps/erp/src/app/assessments/page.tsx`
+- `apps/erp/src/app/assistant/actions/page.tsx`
+- `apps/erp/src/app/assistant/page.tsx`
+- `apps/erp/src/app/attendance/page.tsx`
+- `apps/erp/src/app/communications/page.tsx`
+- `apps/erp/src/app/dashboard/page.tsx`
+- `apps/erp/src/app/fees/page.tsx`
+- `apps/erp/src/app/globals.css`
+- `apps/erp/src/app/layout.tsx`
+- `apps/erp/src/app/learning/page.tsx`
+- `apps/erp/src/app/payroll/page.tsx`
+- `apps/erp/src/app/registry/page.tsx`
+- `apps/erp/src/app/reports/page.tsx`
+- `apps/erp/src/app/timetable/page.tsx`
+- `apps/erp/src/components/dashboard-workspace.tsx`
+- `apps/erp/src/components/domain-forms.tsx`
+- `apps/erp/src/components/fee-workspace.tsx`
+- `apps/erp/src/components/identity-forms.tsx`
+- `apps/erp/src/components/payroll-workspace.tsx`
+- `apps/erp/src/components/registry-workspace.tsx`
+- `apps/erp/src/components/report-workspace.tsx`
+- `apps/erp/src/components/status-badge.tsx`
+- `apps/erp/src/components/use-domain-view.ts`
+- `apps/erp/src/components/workspace-filters.tsx`
+- `apps/erp/src/components/workspace-navigation.tsx`
+- `apps/erp/src/components/workspace-shell.tsx`
+- `apps/erp/tests/e2e/dashboard.spec.ts`
+- `apps/erp/tests/e2e/fees.spec.ts`
+- `apps/erp/tests/e2e/helpers.ts`
+- `apps/erp/tests/e2e/payroll.spec.ts`
+- `apps/erp/tests/e2e/uiux.spec.ts`
+- `apps/web/package.json`
+- `CONTINUATION_RULES.md`
+- `docs/DECISIONS.md`
+- `docs/erp/CHANGELOG.md`
+- `docs/erp/designer-handoff.md`
+- `docs/erp/phase-15-16-plan.md`
+- `docs/erp/phase-16-17-plan.md`
+- `docs/erp/phase-16-dependency-remediation.md`
+- `docs/erp/phase-16-files.md`
+- `docs/erp/prompt-16-validation.md`
+- `docs/erp/README.md`
+- `docs/erp/security-surface.json`
+- `docs/erp/ui-refinement.md`
+- `pnpm-lock.yaml`
+- `pnpm-workspace.yaml`

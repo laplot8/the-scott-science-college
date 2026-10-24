@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { NotificationBell } from './notification-bell';
+import { WorkspaceShell } from './workspace-shell';
 import type { sessionView } from '@/server/identity/auth';
 type Me = Awaited<ReturnType<typeof sessionView>>;
 let resetToken = '';
@@ -187,79 +187,6 @@ export function ResetForm({ complete = false }: { complete?: boolean }) {
     </form>
   );
 }
-export function SessionNavigation({ me }: { me: Me }) {
-  const hydrated = useHydrated();
-  const router = useRouter();
-  const [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(
-      () => {
-        router.replace('/sign-in?reason=expired');
-        router.refresh();
-      },
-      Math.max(0, new Date(me.expiresAt).getTime() - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [me.expiresAt, router]);
-  return (
-    <>
-      <nav className="actions" aria-label="ERP account navigation">
-        <Link href="/dashboard">Workspace</Link>
-        <Link href="/account">Account & security</Link>
-        {!me.needsMfa && <Link href="/assistant">Private assistant</Link>}
-        {me.actions.includes('report.read') && <Link href="/reports">Reports & PTM</Link>}
-        {me.actions.some((a) =>
-          ['profile.read', 'registry.manage', 'registry.roster'].includes(a),
-        ) && <Link href="/registry">Academic registry</Link>}
-        {me.actions.includes('schedule.read') && <Link href="/timetable">Class timetable</Link>}
-        {me.actions.includes('attendance.read') && (
-          <Link href="/attendance">Attendance & leave</Link>
-        )}
-        {me.actions.some((a) => ['learning.read', 'learning.monitor'].includes(a)) && (
-          <Link href="/learning">Diary & homework</Link>
-        )}
-        {me.actions.some((a) => ['assessment.read', 'assessment.monitor'].includes(a)) && (
-          <Link href="/assessments">Assessments & results</Link>
-        )}
-        {me.actions.includes('notice.read') && (
-          <Link href="/communications">Private communications</Link>
-        )}
-        {me.actions.includes('fees.read') && <Link href="/fees">Fees & receipts</Link>}
-        {(me.actions.includes('payroll.office') || me.actions.includes('payroll.read')) && (
-          <Link href="/payroll">Salary & Khata</Link>
-        )}
-        {!me.needsMfa && me.actions.includes('notification.manage') && (
-          <NotificationBell csrf={me.csrf} />
-        )}
-        {me.actions.includes('identity.manage') && (
-          <Link href="/accounts">Manage demo accounts</Link>
-        )}
-        <button
-          disabled={!hydrated || busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await api('logout', {}, me.csrf);
-              router.replace('/sign-in');
-              router.refresh();
-            } catch (e) {
-              setError((e as Error).message);
-              setBusy(false);
-            }
-          }}
-        >
-          Sign out
-        </button>
-      </nav>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-    </>
-  );
-}
 export function AccountSecurity({ initial }: { initial: Me }) {
   const hydrated = useHydrated();
   const [me, setMe] = useState(initial),
@@ -296,8 +223,7 @@ export function AccountSecurity({ initial }: { initial: Me }) {
     }
   }
   return (
-    <>
-      <SessionNavigation me={me} />
+    <WorkspaceShell me={me} title="Account & security" eyebrow="PRIVATE ACCOUNT">
       <h2>{me.displayName}</h2>
       <p>
         {me.email} · {me.roles.join(', ')}
@@ -456,7 +382,7 @@ export function AccountSecurity({ initial }: { initial: Me }) {
           </form>
         </section>
       )}
-    </>
+    </WorkspaceShell>
   );
 }
 const roles = ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'] as const;
@@ -518,8 +444,7 @@ export function AccountManager({ me }: { me: Me }) {
     }
   }
   return (
-    <>
-      <SessionNavigation me={me} />
+    <WorkspaceShell me={me} title="Manage synthetic accounts" eyebrow="PRIVATE ACCOUNT">
       <Feedback error={error} message={message} />
       <p>
         Local synthetic identities only. No student academic or financial records are created here.
@@ -657,6 +582,6 @@ export function AccountManager({ me }: { me: Me }) {
         </fieldset>
         <button disabled={!hydrated || busy}>Save roles</button>
       </form>
-    </>
+    </WorkspaceShell>
   );
 }

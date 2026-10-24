@@ -3162,23 +3162,23 @@
         },
         {
           "name": "useDomainAction",
-          "line": 43
+          "line": 46
         },
         {
           "name": "Feedback",
-          "line": 74
+          "line": 77
         },
         {
           "name": "Field",
-          "line": 90
+          "line": 93
         },
         {
           "name": "Save",
-          "line": 121
+          "line": 124
         },
         {
           "name": "safeForm",
-          "line": 125
+          "line": 250
         }
       ],
       "branches": [],
@@ -3186,12 +3186,12 @@
       "calls": [],
       "network": [
         {
-          "line": 27,
+          "line": 28,
           "function": "domainApi",
           "callee": "fetch",
           "arguments": [
             "`/api/${area}/${path}`",
-            "{\n    method,\n    credentials: 'same-origin',\n    signal: AbortSignal.timeout(20000),\n    headers: {\n      ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),\n      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),\n      ...(key ? { 'Idempotency-Key': key } : {}),\n    },\n    ...(input === undefined ? {} : { body: JSON.stringify(input) }),\n  }"
+            "{\n    method,\n    credentials: 'same-origin',\n    signal: signal\n      ? AbortSignal.any([signal, AbortSignal.timeout(20000)])\n      : AbortSignal.timeout(20000),\n    headers: {\n      ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),\n      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),\n      ...(key ? { 'Idempotency-Key': key } : {}),\n    },\n    ...(input === undefined ? {} : { body: JSON.stringify(input) }),\n  }"
           ]
         }
       ]
@@ -3208,16 +3208,12 @@
           "line": 121
         },
         {
-          "name": "SessionNavigation",
+          "name": "AccountSecurity",
           "line": 190
         },
         {
-          "name": "AccountSecurity",
-          "line": 263
-        },
-        {
           "name": "AccountManager",
-          "line": 470
+          "line": 396
         }
       ],
       "branches": [],

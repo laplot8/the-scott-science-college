@@ -1,15 +1,12 @@
 import { moduleSession } from '@/server/identity/page-guard';
 import { localDate } from '@/server/identity/policy';
-import { SessionNavigation } from '@/components/identity-forms';
+import { WorkspaceShell } from '@/components/workspace-shell';
 import { SchedulingWorkspace } from '@/components/scheduling-workspace';
 export default async function Timetable() {
   const me = await moduleSession(['schedule.read']);
   return (
-    <section className="panel wide">
-      <p className="eyebrow no-print">SYNTHETIC LOCAL SCHEDULING</p>
-      <h1>Class timetable</h1>
+    <WorkspaceShell me={me} title="Class timetable" eyebrow="SYNTHETIC LOCAL SCHEDULING">
       <div className="no-print">
-        <SessionNavigation me={me} />
         <p>
           Explicit local calendar and synthetic eligibility only. Published lessons preserve
           history; no live college policy is implied.
@@ -22,6 +19,6 @@ export default async function Timetable() {
         availability={me.actions.includes('schedule.availability')}
         today={localDate()}
       />
-    </section>
+    </WorkspaceShell>
   );
 }

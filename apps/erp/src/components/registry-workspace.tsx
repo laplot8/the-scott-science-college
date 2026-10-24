@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { kinds, type Kind } from '@/server/registry/schema';
 import { domainApi, useDomainAction, Feedback, Field, Save, safeForm } from './domain-forms';
+import { SearchField, useWorkspaceFilters } from './workspace-filters';
+import { useDomainView } from './use-domain-view';
 type Row = {
   id: string;
   kind: Kind;
@@ -79,13 +81,18 @@ export function RegistryWorkspace({
   guardian: boolean;
   rosterAllowed: boolean;
 }) {
-  const [kind, setKind] = useState<Kind>('Student'),
-    [q, setQ] = useState(''),
-    [page, setPage] = useState(1),
-    [active, setActive] = useState('true'),
-    [list, setList] = useState<List>({ rows: [], total: 0, page: 1, limit: 20 }),
-    [loading, setLoading] = useState(true),
-    [readError, setReadError] = useState('');
+  const { values: filters, update: filter } = useWorkspaceFilters(['kind', 'q', 'page', 'active']),
+    kind = kinds.includes(filters.get('kind') as Kind) ? (filters.get('kind') as Kind) : 'Student',
+    q = filters.get('q') ?? '',
+    page = Number(filters.get('page') ?? 1),
+    active = filters.get('active') ?? 'true',
+    records = useDomainView<List>(
+      'registry',
+      'records?' + new URLSearchParams({ kind, q, page: String(page), active }),
+    ),
+    list = records.data ?? { rows: [], total: 0, page, limit: 20 },
+    loading = records.loading;
+  const [readError, setReadError] = useState('');
   const [catalog, setCatalog] = useState<Partial<Record<Kind, Row[]>>>({}),
     [accounts, setAccounts] = useState<AccountChoice[]>([]),
     [edit, setEdit] = useState<Row | null>(null),
@@ -107,22 +114,8 @@ export function RegistryWorkspace({
     >([]),
     [allocated, setAllocated] = useState<AllocationRow[]>([]);
   const action = useDomainAction('registry', csrf);
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setReadError('');
-    try {
-      setList(
-        await domainApi<List>(
-          'registry',
-          `records?${new URLSearchParams({ kind, q, page: String(page), active })}`,
-        ),
-      );
-    } catch (e) {
-      setReadError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [kind, q, page, active]);
+  const { reload: reloadRecords } = records;
+  const refresh = useCallback(async () => reloadRecords(), [reloadRecords]);
   const loadCatalog = useCallback(async () => {
     if (!manage) return;
     try {
@@ -145,29 +138,6 @@ export function RegistryWorkspace({
       setReadError((e as Error).message);
     }
   }, []);
-  useEffect(() => {
-    let current = true;
-    domainApi<List>(
-      'registry',
-      `records?${new URLSearchParams({ kind, q, page: String(page), active })}`,
-    )
-      .then((result) => {
-        if (current) {
-          setList(result);
-          setReadError('');
-          setLoading(false);
-        }
-      })
-      .catch((e) => {
-        if (current) {
-          setReadError((e as Error).message);
-          setLoading(false);
-        }
-      });
-    return () => {
-      current = false;
-    };
-  }, [kind, q, page, active]);
   useEffect(() => {
     if (!manage) return;
     let current = true;
@@ -275,7 +245,7 @@ export function RegistryWorkspace({
   }
   return (
     <>
-      <Feedback error={action.error || readError} message={action.message} />
+      <Feedback error={action.error || readError || records.error} message={action.message} />
       <section aria-labelledby="records-title">
         <h2 id="records-title">{manage ? 'Registry records' : 'My registry profile'}</h2>
         <form
@@ -283,8 +253,7 @@ export function RegistryWorkspace({
           onSubmit={(e) => {
             e.preventDefault();
             const v = values(e.currentTarget);
-            setQ(String(v.search ?? ''));
-            setPage(1);
+            filter({ q: String(v.search ?? ''), page: 1 });
           }}
           className="filter-form"
         >
@@ -292,8 +261,7 @@ export function RegistryWorkspace({
             <select
               value={kind}
               onChange={(e) => {
-                setKind(e.target.value as Kind);
-                setPage(1);
+                filter({ kind: e.target.value, page: 1 });
                 setEdit(null);
               }}
             >
@@ -304,13 +272,17 @@ export function RegistryWorkspace({
               ))}
             </select>
           </Field>
-          <Field name="search" label="Search name or identifier" maxLength={80} />
+          <SearchField
+            name="search"
+            label="Search name or identifier"
+            value={q}
+            onValue={(value) => filter({ q: value, page: 1 })}
+          />
           <Field name="active" label="Record status">
             <select
               value={active}
               onChange={(e) => {
-                setActive(e.target.value);
-                setPage(1);
+                filter({ active: e.target.value, page: 1 });
               }}
             >
               <option value="true">Active</option>
@@ -386,12 +358,12 @@ export function RegistryWorkspace({
               <p>No authorized records match. No data has been invented.</p>
             )}
             <div className="actions">
-              <button disabled={page === 1 || loading} onClick={() => setPage((p) => p - 1)}>
+              <button disabled={page === 1 || loading} onClick={() => filter({ page: page - 1 })}>
                 Previous page
               </button>
               <button
                 disabled={page * list.limit >= list.total || loading}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => filter({ page: page + 1 })}
               >
                 Next page
               </button>

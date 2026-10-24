@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { signInDemo, type DemoLogin } from './helpers';
+import { confirmReview, signInDemo, type DemoLogin } from './helpers';
 type F = {
   clerk: DemoLogin;
   reviewer: DemoLogin;
@@ -69,6 +69,7 @@ test('approved contract and verified attendance drive payroll, independent appro
   await proposal
     .getByRole('button', { name: 'Record salary proposal review', exact: true })
     .click();
+  await confirmReview(reviewer, 'Record salary proposal review');
   await expect(proposal.getByRole('heading')).toContainText('Approved');
   await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
   await page.getByText('Prepare verified monthly payroll', { exact: true }).click();
@@ -101,6 +102,7 @@ test('approved contract and verified attendance drive payroll, independent appro
     .getByLabel(`Payroll review reason ${r._id}`, { exact: true })
     .fill('Synthetic independent payroll source verification');
   await review.getByRole('button', { name: 'Record payroll review', exact: true }).click();
+  await confirmReview(reviewer, 'Record payroll review');
   await expect(review.getByRole('heading', { level: 3 })).toContainText('Approved');
   await reviewer.close();
   await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
@@ -119,6 +121,7 @@ test('approved contract and verified attendance drive payroll, independent appro
     .getByLabel(`Payroll payment reason ${r._id}`, { exact: true })
     .fill('Synthetic local salary payment recorded');
   await run.getByRole('button', { name: 'Record approved payroll paid', exact: true }).click();
+  await confirmReview(page, 'Record approved payroll paid');
   await expect(run.getByRole('heading', { level: 3 })).toContainText('Paid');
   const line = (await view(page)).lines.find((l) => l.personId === f.staffId)!;
   const own = await browser.newPage({ baseURL: 'https://127.0.0.2:3444', ignoreHTTPSErrors: true });
@@ -220,6 +223,7 @@ test('Principal assigns a free eligible replacement, teacher claims delivery, di
     .getByLabel(`Replacement verification reason ${id}`, { exact: true })
     .fill('Synthetic independent delivered-lecture verification');
   await item.getByRole('button', { name: 'Verify delivered replacement', exact: true }).click();
+  await confirmReview(verifier, 'Verify delivered replacement');
   await expect(item.getByRole('heading')).toContainText('Verified');
   await verifier.close();
 });
@@ -281,6 +285,7 @@ test('private expense receipt is scanned, expense approved and paid, then return
     .getByLabel(`Expense review reason ${id}`, { exact: true })
     .fill('Synthetic reviewed private receipt and commitment');
   await approval.getByRole('button', { name: 'Record expense review', exact: true }).click();
+  await confirmReview(reviewer, 'Record expense review');
   await expect(approval.getByRole('heading', { level: 3 })).toContainText('Approved');
   await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
   await item.getByLabel(`Expense payment date ${id}`, { exact: true }).fill('2026-10-20');
@@ -291,6 +296,7 @@ test('private expense receipt is scanned, expense approved and paid, then return
     .getByLabel(`Expense payment reason ${id}`, { exact: true })
     .fill('Synthetic local expense payment');
   await item.getByRole('button', { name: 'Record approved expense paid', exact: true }).click();
+  await confirmReview(page, 'Record approved expense paid');
   await expect(item.getByRole('heading', { level: 3 })).toContainText('Paid');
   await item.getByText('Propose linked expense reversal', { exact: true }).click();
   await item
@@ -326,6 +332,7 @@ test('private expense receipt is scanned, expense approved and paid, then return
     .getByLabel(`Expense review reason ${reversal}`, { exact: true })
     .fill('Synthetic independently verified returned funds');
   await reverse.getByRole('button', { name: 'Record expense review', exact: true }).click();
+  await confirmReview(reviewer, 'Record expense review');
   await expect(approval.getByRole('heading', { level: 3 })).toContainText('Reversed');
   const s = (await (await reviewer.request.get('/api/payroll/summary')).json()).data as {
     cashOpening: string;

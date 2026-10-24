@@ -61,9 +61,9 @@ for (const role of ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      mkdirSync('../../docs/evidence/erp/phase15', { recursive: true });
+      mkdirSync('../../docs/evidence/erp/phase16', { recursive: true });
       await page.screenshot({
-        path: `../../docs/evidence/erp/phase15/${role.toLowerCase()}-${width}.png`,
+        path: `../../docs/evidence/erp/phase16/${role.toLowerCase()}-${width}.png`,
         fullPage: true,
       });
     }

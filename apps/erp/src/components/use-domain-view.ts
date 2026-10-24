@@ -10,7 +10,8 @@ export function useDomainView<T>(area: string, path: string, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let current = true;
-    domainApi<T>(area, path)
+    const controller = new AbortController();
+    domainApi<T>(area, path, undefined, undefined, 'GET', undefined, controller.signal)
       .then((v) => {
         if (current) {
           setData(v);
@@ -27,6 +28,7 @@ export function useDomainView<T>(area: string, path: string, enabled = true) {
       });
     return () => {
       current = false;
+      controller.abort();
     };
   }, [area, path, key, enabled]);
   const reload = useCallback(() => setEpoch((n) => n + 1), []);

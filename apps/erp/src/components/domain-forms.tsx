@@ -23,11 +23,14 @@ export async function domainApi<T>(
   csrf?: string,
   method = input === undefined ? 'GET' : 'POST',
   key?: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch(`/api/${area}/${path}`, {
     method,
     credentials: 'same-origin',
-    signal: AbortSignal.timeout(20000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
+      : AbortSignal.timeout(20000),
     headers: {
       ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
@@ -118,8 +121,130 @@ export function Field({
     </div>
   );
 }
-export function Save({ busy, children }: { busy: boolean; children: ReactNode }) {
-  const hydrated = useHydrated();
-  return <button disabled={!hydrated || busy}>{busy ? 'Working…' : children}</button>;
+export function Save({
+  busy,
+  children,
+  confirm,
+}: {
+  busy: boolean;
+  children: ReactNode;
+  confirm?: string;
+}) {
+  const hydrated = useHydrated(),
+    id = useId(),
+    button = useRef<HTMLButtonElement>(null),
+    dialog = useRef<HTMLDialogElement>(null),
+    form = useRef<HTMLFormElement | null>(null),
+    [preview, setPreview] = useState<{ label: string; value: string }[]>([]);
+  return (
+    <>
+      <button
+        ref={button}
+        disabled={!hydrated || busy}
+        onClick={(e) => {
+          if (!confirm) return;
+          e.preventDefault();
+          const f = e.currentTarget.form;
+          if (!f?.reportValidity()) return;
+          form.current = f;
+          const rows: { label: string; value: string }[] = [];
+          for (const [name, value] of new FormData(f)) {
+            if (
+              typeof value !== 'string' ||
+              !value ||
+              ![
+                'studentId',
+                'personId',
+                'planId',
+                'date',
+                'due',
+                'period',
+                'periodId',
+                'amount',
+                'decision',
+                'reason',
+                'reference',
+              ].includes(name)
+            )
+              continue;
+            const el = f.elements.namedItem(name);
+            const label =
+              el instanceof HTMLElement && 'labels' in el
+                ? (el as HTMLInputElement).labels?.[0]?.textContent
+                : name;
+            const displayed =
+              el instanceof HTMLSelectElement
+                ? (el.selectedOptions[0]?.textContent ?? value)
+                : value;
+            rows.push({ label: label ?? name, value: displayed.slice(0, 300) });
+          }
+          setPreview(rows);
+          dialog.current?.showModal();
+        }}
+      >
+        {busy ? 'Working…' : children}
+      </button>
+      {confirm && (
+        <dialog
+          ref={dialog}
+          className="confirmation-dialog"
+          aria-labelledby={id}
+          aria-describedby={`${id}-description`}
+          onClose={() => button.current?.focus()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Tab') return;
+            const controls =
+                e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+              first = controls[0],
+              last = controls[controls.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last?.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first?.focus();
+            }
+          }}
+        >
+          <p className="eyebrow">REVIEW BEFORE RECORDING</p>
+          <h2 id={id}>Review {confirm}</h2>
+          <p id={`${id}-description`}>
+            Check the selected record, dates and amounts. The server will recheck your current
+            permission and the approved source before recording this action with audit history.
+          </p>
+          <dl className="confirmation-summary">
+            {preview.map((r, i) => (
+              <div key={i}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="actions">
+            <button
+              type="button"
+              className="secondary"
+              autoFocus
+              onClick={() => dialog.current?.close()}
+            >
+              Keep editing
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                const f = form.current;
+                if (!f?.reportValidity()) return;
+                dialog.current?.close();
+                f.requestSubmit();
+              }}
+            >
+              Confirm {confirm}
+            </button>
+          </div>
+        </dialog>
+      )}
+    </>
+  );
 }
 export const safeForm = { method: 'post', action: '/api/identity/form-unavailable' } as const;

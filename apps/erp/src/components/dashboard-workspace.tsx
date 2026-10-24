@@ -1,34 +1,32 @@
 'use client';
-import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import type { dashboardView } from '@/server/dashboard/service';
 import { useDomainView } from './use-domain-view';
+import { SearchField } from './workspace-filters';
+import { Field } from './domain-forms';
 type View = Awaited<ReturnType<typeof dashboardView>>;
 export function DashboardWorkspace({ roles, today }: { roles: string[]; today: string }) {
   const params = useSearchParams(),
     router = useRouter(),
     pathname = usePathname();
-  const [search, setSearch] = useState(params.get('search') ?? '');
   const { data, error, loading, reload } = useDomainView<View>(
     'dashboard',
     `?${params.toString()}`,
   );
   function update(values: Record<string, string>) {
     const next = new URLSearchParams(params);
-    next.delete('page');
+    if (!('page' in values)) next.delete('page');
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    router.replace(`${pathname}?${next}`, { scroll: false });
+    router.push(`${pathname}?${next}`, { scroll: false });
   }
   return (
     <>
-      <nav aria-label="Breadcrumb">
-        <Link href="/dashboard">Workspace</Link> / Role overview
-      </nav>
       <form
+        className="overview-filters"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -40,39 +38,46 @@ export function DashboardWorkspace({ roles, today }: { roles: string[]; today: s
           });
         }}
       >
-        <label htmlFor="dashboard-role">Assigned role view</label>
-        <select
-          key={params.get('role')}
-          id="dashboard-role"
-          name="role"
-          defaultValue={params.get('role') ?? roles[0]}
-        >
-          {roles.map((r) => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
-        <label htmlFor="dashboard-from">From local date</label>
-        <input
-          id="dashboard-from"
-          type="date"
-          name="from"
-          defaultValue={params.get('from') ?? today}
-          required
-        />
-        <label htmlFor="dashboard-to">Through local date</label>
-        <input
-          id="dashboard-to"
-          type="date"
-          name="to"
-          defaultValue={params.get('to') ?? today}
-          required
-        />
-        <label htmlFor="dashboard-section">Section ID (optional)</label>
-        <input
-          id="dashboard-section"
-          name="sectionId"
-          defaultValue={params.get('sectionId') ?? ''}
-        />
+        <Field name="role" label="Assigned role view">
+          <select
+            key={params.get('role')}
+            id="dashboard-role"
+            name="role"
+            defaultValue={params.get('role') ?? roles[0]}
+          >
+            {roles.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </Field>
+        <Field name="from" label="From local date">
+          <input
+            key={`from:${params.get('from')}`}
+            id="dashboard-from"
+            type="date"
+            name="from"
+            defaultValue={params.get('from') ?? today}
+            required
+          />
+        </Field>
+        <Field name="to" label="Through local date">
+          <input
+            key={`to:${params.get('to')}`}
+            id="dashboard-to"
+            type="date"
+            name="to"
+            defaultValue={params.get('to') ?? today}
+            required
+          />
+        </Field>
+        <Field name="sectionId" label="Section ID (optional)">
+          <input
+            key={`section:${params.get('sectionId')}`}
+            id="dashboard-section"
+            name="sectionId"
+            defaultValue={params.get('sectionId') ?? ''}
+          />
+        </Field>
         <button>Apply overview filters</button>
       </form>
       {error && (
@@ -81,15 +86,11 @@ export function DashboardWorkspace({ roles, today }: { roles: string[]; today: s
         </p>
       )}
       {loading && <p role="status">Loading authorized sources…</p>}
-      <label htmlFor="exception-search">Search exception label or source ID</label>
-      <input
-        id="exception-search"
-        value={search}
-        maxLength={80}
-        onChange={(e) => {
-          setSearch(e.target.value);
-          update({ search: e.target.value });
-        }}
+      <SearchField
+        name="search"
+        label="Search exception label or source ID"
+        value={params.get('search') ?? ''}
+        onValue={(value) => update({ search: value })}
       />
       {!loading && data && (
         <>

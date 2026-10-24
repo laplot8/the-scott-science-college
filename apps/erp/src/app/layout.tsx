@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import collegeLogo from '../../assets/reports/college-logo.png';
 import './globals.css';
 export const metadata: Metadata = {
   title: { default: 'Scott ERP · Local development', template: '%s · Scott ERP' },
@@ -16,7 +18,10 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
         </a>
         <header>
           <Link href="/" className="brand">
-            SCOTT <span>College management</span>
+            <Image src={collegeLogo} alt="" width={40} height={52} priority />
+            <span className="brand-copy">
+              SCOTT <span>Science College · Private ERP</span>
+            </span>
           </Link>
           <span className="badge">Local synthetic demonstration</span>
         </header>
