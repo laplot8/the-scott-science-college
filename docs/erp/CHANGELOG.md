@@ -1,5 +1,12 @@
 # ERP incremental changelog
 
+## 25 October2026 — Prompt17
+
+- Added guarded additive deterministic synthetic dataset, eight locally generated private role logins, no password/history reset and no automatic financial approval. Credentials/MFA secrets stay ignored and owner-restricted.
+- Added real eight-role journeys, denial checks and current-session private report generation/download/release-denial acceptance, mobile/desktop evidence, clean-clone/fresh-namespace verification and independent encrypted recovery.
+- Final retained-history regression exposed the1000allocation dashboard ceiling; replaced it with exact scoped count/gap aggregation and literal-search pagination, with1006row own/denied/page regressions. No domain history or policy was changed to hide failure.
+- Source acceptance matrix separates tested bounded features from policy blockers and missing code. Added reproducible demo/runbook/live-approval gates and exact report/inventory. Final52unit/213DB/57built-browser pass; clean clone and9demo journeys pass. No integration promotion, remote publication/tag, real import, provider/send or production follows.
+
 ## 24–25 October2026 — Prompt16
 
 - Owner continuation approved the requested local integration/erp675a434→verified15e5bb73b fast-forward, then feature/erp-uiux creation. Main/develop/website/collaboration histories unchanged; no remote promotion.

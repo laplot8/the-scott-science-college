@@ -26,15 +26,17 @@ Restore decrypts/authenticates before insertion, revalidates schema/source/objec
 
 ## Executed evidence
 
-| Drill | Archive / run UUID | Verified result |
-| --- | --- | --- |
-| Demo snapshot+fresh restore | 2209ba34-7233-4287-902f-a04397bafebd |73collections,29documents,91indexes,0referenced files; tamper rejected; runtime cross-DB access denied; zero overwrites/deletions. Demo is sparse, not presented as populated academic evidence. |
-| Populated test snapshot+fresh restore | f40d4866-1ee7-413b-a76c-7b792f97124a |73collections,89335documents,91indexes,957files/32161052bytes;76expired generated objects excluded, metadata retained;14039152byte encrypted archive; full hashes, tamper and runtime denial passed. |
-| Independent restore of that existing archive | 6d771854-d607-4a11-8dda-89e3b696ae98 |73collections/89335documents/91indexes/957files, identical32161052file bytes; sourceDatabaseRead=false; zero overwrites/deletions. |
+| Drill                                        | Archive / run UUID                   | Verified result                                                                                                                                                                                      |
+| -------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Demo snapshot+fresh restore                  | 2209ba34-7233-4287-902f-a04397bafebd | 73collections,29documents,91indexes,0referenced files; tamper rejected; runtime cross-DB access denied; zero overwrites/deletions. Demo is sparse, not presented as populated academic evidence.     |
+| Populated test snapshot+fresh restore        | f40d4866-1ee7-413b-a76c-7b792f97124a | 73collections,89335documents,91indexes,957files/32161052bytes;76expired generated objects excluded, metadata retained;14039152byte encrypted archive; full hashes, tamper and runtime denial passed. |
+| Independent restore of that existing archive | 6d771854-d607-4a11-8dda-89e3b696ae98 | 73collections/89335documents/91indexes/957files, identical32161052file bytes; sourceDatabaseRead=false; zero overwrites/deletions.                                                                   |
 
 Private logs: `.local/erp/phase15-restore-history.log`, `phase15-independent-restore.log`; evidence is private, metadata summary above is safe to track. Failed early drills are retained too. They exposed EJSON numeric wrapper comparison, legitimately expired report files and archive bounds; corrected type-safe byte comparison and generated-expiry selection, never discarded ordinary records to make the drill pass. Restore outputs and failed-target databases remain for review; cleanup needs explicit destructive-action authorization.
 
 ## Operational response and live gates
+
+Phase17,25October2026 added a populated demo drill: d39e901d-92be-4778-8d77-cdb2467edbcc,73collections/343documents/91indexes/1generated private file356883bytes. Ciphertext tamper rejected, runtime cross-DB denied, digests verified, zero source overwrites/database deletes. Independent recovery fc7af4f6-b951-4983-a477-37bf162c1139 reads that archive only (sourceDatabaseRead=false) into another fresh target, same counts/files. Both targets/keys/archives retained privately; no reset/cutover. See prompt-17-validation.md. Earlier sparse demo29document evidence remains historical, not current populated proof.
 
 On failure retain the archive/key and metadata; report only sanitized stage/code. Do not retry into a previous target, bypass digest/authentication or widen runtime privileges. Correct the cause and use a new run. Confirm source service health and that the website/ERP normal DB remain selected. Before any actual recovery cutover, an authorized operator must review consistency, exact money, immutable publications/audit, current auth/delegation/session revocation, private attachment ACLs, application schema compatibility and target connection credentials. This drill verifies reconstructed storage, not application UAT on a promoted restore.
 
