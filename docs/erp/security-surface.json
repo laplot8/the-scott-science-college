@@ -1718,9 +1718,7 @@
           "function": "handle",
           "operation": "find",
           "expression": "db\n            .collection('registryRevisions')\n            .find",
-          "arguments": [
-            "{ schoolId: 'scott-local-demo', resourceId: parts[1] }"
-          ]
+          "arguments": ["{ schoolId: 'scott-local-demo', resourceId: parts[1] }"]
         }
       ],
       "calls": [
@@ -3270,10 +3268,7 @@
           "line": 158,
           "function": "ReportWorkspace",
           "callee": "setInterval",
-          "arguments": [
-            "view.reload",
-            "2000"
-          ]
+          "arguments": ["view.reload", "2000"]
         },
         {
           "line": 204,
@@ -3309,10 +3304,7 @@
           "function": "liveLesson",
           "operation": "findOne",
           "expression": "db\n    .collection<Occurrence>('scheduleOccurrences')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 22,
@@ -3450,50 +3442,35 @@
           "function": "scope",
           "operation": "findOne",
           "expression": "db\n        .collection<LeaveRequest>('leaveRequests')\n        .findOne",
-          "arguments": [
-            "{ _id: v.input.id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: v.input.id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 178,
           "function": "scope",
           "operation": "findOne",
           "expression": "db\n        .collection<FeeProposal>('financeApprovals')\n        .findOne",
-          "arguments": [
-            "{ _id: v.input.id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: v.input.id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 200,
           "function": "scope",
           "operation": "find",
           "expression": "db\n        .collection(name)\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 325,
           "function": "proposeAction",
           "operation": "insertOne",
           "expression": "db.collection<ActionProposal>('aiActionProposals').insertOne",
-          "arguments": [
-            "p",
-            "{ session: tx }"
-          ]
+          "arguments": ["p", "{ session: tx }"]
         },
         {
           "line": 356,
           "function": "confirmAction",
           "operation": "findOne",
           "expression": "db\n      .collection<ActionReceipt>('aiActionReceipts')\n      .findOne",
-          "arguments": [
-            "{ proposalId: p._id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ proposalId: p._id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 389,
@@ -3511,10 +3488,7 @@
           "function": "confirmAction",
           "operation": "insertOne",
           "expression": "db.collection<ActionReceipt>('aiActionReceipts').insertOne",
-          "arguments": [
-            "saved",
-            "{ session: tx }"
-          ]
+          "arguments": ["saved", "{ session: tx }"]
         },
         {
           "line": 429,
@@ -3532,9 +3506,7 @@
           "function": "actionHistory",
           "operation": "find",
           "expression": "(\n    await database()\n  )\n    .collection<ActionProposal>('aiActionProposals')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, actorId: a.user._id, tokenHash: context.tokenHash }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, actorId: a.user._id, tokenHash: context.tokenHash }"]
         }
       ],
       "calls": [],
@@ -3559,9 +3531,7 @@
           "function": "assistantView",
           "operation": "find",
           "expression": "(\n    await database()\n  )\n    .collection<QueryLog>('aiQueryLogs')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: a.user._id }"]
         },
         {
           "line": 209,
@@ -3603,27 +3573,21 @@
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection<ScopeAssignment>('scopeAssignments')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, userId: a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, userId: a.user._id }"]
         },
         {
           "line": 79,
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection('registryRecords')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, 'data.userId': a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, 'data.userId': a.user._id }"]
         },
         {
           "line": 87,
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection('enrollments')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, studentId: { $in: people.map((p) => p._id) } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, studentId: { $in: people.map((p) => p._id) } }"]
         },
         {
           "line": 132,
@@ -3666,9 +3630,7 @@
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n          .collection<EmployeeAttendance>('employeeAttendance')\n          .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: a.user._id, date: range }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: a.user._id, date: range }"]
         },
         {
           "line": 335,
@@ -3760,20 +3722,14 @@
           "function": "assessmentPolicy",
           "operation": "findOne",
           "expression": "db\n    .collection<AssessmentPolicy>('assessmentPolicies')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 52,
           "function": "assignmentContext",
           "operation": "findOne",
           "expression": "db\n    .collection<TeachingAssignment>('scopeAssignments')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL, revoked: false }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL, revoked: false }", "{ session: tx }"]
         },
         {
           "line": 67,
@@ -3790,10 +3746,7 @@
           "function": "assignmentContext",
           "operation": "findOne",
           "expression": "db\n      .collection<User>('users')\n      .findOne",
-          "arguments": [
-            "{ _id: a.userId, schoolId: SCHOOL, enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: a.userId, schoolId: SCHOOL, enabled: true }", "{ session: tx }"]
         },
         {
           "line": 90,
@@ -3821,10 +3774,7 @@
           "function": "working",
           "operation": "findOne",
           "expression": "db\n    .collection<Assessment>('assessments')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 148,
@@ -3871,10 +3821,7 @@
           "function": "createAssessment",
           "operation": "insertOne",
           "expression": "db.collection<Assessment>('assessments').insertOne",
-          "arguments": [
-            "a",
-            "{ session: tx }"
-          ]
+          "arguments": ["a", "{ session: tx }"]
         },
         {
           "line": 269,
@@ -3891,20 +3838,14 @@
           "function": "saveMarks",
           "operation": "bulkWrite",
           "expression": "db\n        .collection<Mark>('assessmentMarks')\n        .bulkWrite",
-          "arguments": [
-            "replacements",
-            "{ session: tx, ordered: true }"
-          ]
+          "arguments": ["replacements", "{ session: tx, ordered: true }"]
         },
         {
           "line": 343,
           "function": "saveMarks",
           "operation": "insertMany",
           "expression": "db.collection<Revision>('registryRevisions').insertMany",
-          "arguments": [
-            "revisions",
-            "{ session: tx }"
-          ]
+          "arguments": ["revisions", "{ session: tx }"]
         },
         {
           "line": 344,
@@ -3922,11 +3863,7 @@
           "function": "submitAssessment",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Assessment>('assessments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 420,
@@ -3943,31 +3880,21 @@
           "function": "reviewAssessment",
           "operation": "findOne",
           "expression": "db\n              .collection<Publication>('assessmentPublications')\n              .findOne",
-          "arguments": [
-            "{ _id: a.currentPublicationId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: a.currentPublicationId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 444,
           "function": "reviewAssessment",
           "operation": "insertOne",
           "expression": "db\n          .collection<Publication>('assessmentPublications')\n          .insertOne",
-          "arguments": [
-            "publication",
-            "{ session: tx }"
-          ]
+          "arguments": ["publication", "{ session: tx }"]
         },
         {
           "line": 454,
           "function": "reviewAssessment",
           "operation": "replaceOne",
           "expression": "db\n          .collection<Assessment>('assessments')\n          .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 458,
@@ -3984,21 +3911,14 @@
           "function": "reviewAssessment",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Assessment>('assessments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 503,
           "function": "beginCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<Publication>('assessmentPublications')\n        .findOne",
-          "arguments": [
-            "{ _id: a.currentPublicationId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: a.currentPublicationId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 517,
@@ -4015,21 +3935,14 @@
           "function": "beginCorrection",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Assessment>('assessments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 549,
           "function": "createScheme",
           "operation": "insertOne",
           "expression": "db.collection<GradeScheme>('gradeSchemes').insertOne",
-          "arguments": [
-            "scheme",
-            "{ session: tx }"
-          ]
+          "arguments": ["scheme", "{ session: tx }"]
         },
         {
           "line": 567,
@@ -4047,10 +3960,7 @@
           "function": "updatePolicy",
           "operation": "insertOne",
           "expression": "db.collection<AssessmentPolicy>('assessmentPolicies').insertOne",
-          "arguments": [
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["next", "{ session: tx }"]
         },
         {
           "line": 620,
@@ -4066,9 +3976,7 @@
           "function": "studentResults",
           "operation": "find",
           "expression": "db\n    .collection<Assessment>('assessments')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, _id: { $in: pubs.map((p) => p.assessmentId) } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, _id: { $in: pubs.map((p) => p.assessmentId) } }"]
         },
         {
           "line": 711,
@@ -4084,36 +3992,28 @@
           "function": "assessmentView",
           "operation": "find",
           "expression": "db\n      .collection<TeachingAssignment>('scopeAssignments')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, userId: who.user._id, revoked: false }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, userId: who.user._id, revoked: false }"]
         },
         {
           "line": 764,
           "function": "assessmentView",
           "operation": "find",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true, 'data.kind': 'Term' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true, 'data.kind': 'Term' }"]
         },
         {
           "line": 769,
           "function": "assessmentView",
           "operation": "find",
           "expression": "db\n      .collection<GradeScheme>('gradeSchemes')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, syntheticOnly: true }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, syntheticOnly: true }"]
         },
         {
           "line": 778,
           "function": "assessmentView",
           "operation": "find",
           "expression": "db\n      .collection<Assessment>('assessments')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, currentPublicationId: { $exists: true } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, currentPublicationId: { $exists: true } }"]
         },
         {
           "line": 784,
@@ -4187,10 +4087,7 @@
           "function": "policy",
           "operation": "findOne",
           "expression": "db\n    .collection<AttendancePolicy>('attendancePolicies')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 59,
@@ -4207,10 +4104,7 @@
           "function": "sessionResource",
           "operation": "findOne",
           "expression": "db\n    .collection<AttendanceSession>('attendanceSessions')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 76,
@@ -4237,30 +4131,21 @@
           "function": "previewAttendance",
           "operation": "findOne",
           "expression": "db\n        .collection<AttendanceSession>('attendanceSessions')\n        .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, occurrenceId: o._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, occurrenceId: o._id }", "{ session: tx }"]
         },
         {
           "line": 164,
           "function": "previewAttendance",
           "operation": "insertOne",
           "expression": "db.collection<AttendanceSession>('attendanceSessions').insertOne",
-          "arguments": [
-            "s",
-            "{ session: tx }"
-          ]
+          "arguments": ["s", "{ session: tx }"]
         },
         {
           "line": 188,
           "function": "previewAttendance",
           "operation": "insertOne",
           "expression": "db.collection<Preview>('attendancePreviews').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 215,
@@ -4288,21 +4173,14 @@
           "function": "confirmAttendance",
           "operation": "insertMany",
           "expression": "db\n        .collection<StudentAttendance>('studentAttendance')\n        .insertMany",
-          "arguments": [
-            "records",
-            "{ session: tx }"
-          ]
+          "arguments": ["records", "{ session: tx }"]
         },
         {
           "line": 291,
           "function": "confirmAttendance",
           "operation": "replaceOne",
           "expression": "db\n        .collection<AttendanceSession>('attendanceSessions')\n        .replaceOne",
-          "arguments": [
-            "{ _id: s._id, version: s.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: s._id, version: s.version }", "next", "{ session: tx }"]
         },
         {
           "line": 294,
@@ -4320,10 +4198,7 @@
           "function": "confirmAttendance",
           "operation": "findOne",
           "expression": "db\n        .collection<Preview>('attendancePreviews')\n        .findOne",
-          "arguments": [
-            "{ _id: input.previewId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: input.previewId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 342,
@@ -4340,61 +4215,42 @@
           "function": "requestLeave",
           "operation": "insertOne",
           "expression": "db.collection<LeaveRequest>('leaveRequests').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 389,
           "function": "reviewLeave",
           "operation": "findOne",
           "expression": "db\n        .collection<LeaveRequest>('leaveRequests')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 399,
           "function": "reviewLeave",
           "operation": "findOne",
           "expression": "db\n            .collection<StudentAttendance>('studentAttendance')\n            .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, leaveId: id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, leaveId: id }", "{ session: tx }"]
         },
         {
           "line": 402,
           "function": "reviewLeave",
           "operation": "findOne",
           "expression": "db\n            .collection<EmployeeAttendance>('employeeAttendance')\n            .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, leaveId: id, state: 'Verified' }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, leaveId: id, state: 'Verified' }", "{ session: tx }"]
         },
         {
           "line": 418,
           "function": "reviewLeave",
           "operation": "replaceOne",
           "expression": "db\n        .collection<LeaveRequest>('leaveRequests')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 425,
           "function": "reviewLeave",
           "operation": "findOne",
           "expression": "db\n        .collection<LeaveRequest>('leaveRequests')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 440,
@@ -4411,61 +4267,42 @@
           "function": "recordEmployee",
           "operation": "insertOne",
           "expression": "db.collection<EmployeeAttendance>('employeeAttendance').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 494,
           "function": "verifyEmployee",
           "operation": "findOne",
           "expression": "db\n        .collection<EmployeeAttendance>('employeeAttendance')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 512,
           "function": "verifyEmployee",
           "operation": "replaceOne",
           "expression": "db\n        .collection<EmployeeAttendance>('employeeAttendance')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 568,
           "function": "requestCorrection",
           "operation": "insertOne",
           "expression": "db.collection<Correction>('attendanceCorrections').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 587,
           "function": "reviewCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<Correction>('attendanceCorrections')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 594,
           "function": "reviewCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<AttendanceSession>('attendanceSessions')\n        .findOne",
-          "arguments": [
-            "{ _id: old.sessionId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: old.sessionId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 605,
@@ -4482,11 +4319,7 @@
           "function": "reviewCorrection",
           "operation": "replaceOne",
           "expression": "db\n            .collection<StudentAttendance>('studentAttendance')\n            .replaceOne",
-          "arguments": [
-            "{ _id: before._id, version: before.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: before._id, version: before.version }", "after", "{ session: tx }"]
         },
         {
           "line": 629,
@@ -4504,42 +4337,28 @@
           "function": "reviewCorrection",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Correction>('attendanceCorrections')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 650,
           "function": "updatePolicy",
           "operation": "findOne",
           "expression": "db\n        .collection<AttendancePolicy>('attendancePolicies')\n        .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 666,
           "function": "updatePolicy",
           "operation": "updateOne",
           "expression": "db\n          .collection<AttendancePolicy>('attendancePolicies')\n          .updateOne",
-          "arguments": [
-            "{ _id: old._id }",
-            "{ $set: { active: false } }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: old._id }", "{ $set: { active: false } }", "{ session: tx }"]
         },
         {
           "line": 669,
           "function": "updatePolicy",
           "operation": "insertOne",
           "expression": "db.collection<AttendancePolicy>('attendancePolicies').insertOne",
-          "arguments": [
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["next", "{ session: tx }"]
         },
         {
           "line": 687,
@@ -4564,9 +4383,7 @@
           "function": "attendanceView",
           "operation": "find",
           "expression": "db\n          .collection<StudentAttendance>('studentAttendance')\n          .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, sessionId: { $in: teacherSessions } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, sessionId: { $in: teacherSessions } }"]
         },
         {
           "line": 748,
@@ -4582,27 +4399,21 @@
           "function": "attendanceView",
           "operation": "find",
           "expression": "db\n    .collection<LeaveRequest>('leaveRequests')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ...(full ? {} : { ownerId: a.user._id }) }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ...(full ? {} : { ownerId: a.user._id }) }"]
         },
         {
           "line": 767,
           "function": "attendanceView",
           "operation": "find",
           "expression": "db\n    .collection<Correction>('attendanceCorrections')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ...(full ? {} : { proposerId: a.user._id }) }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ...(full ? {} : { proposerId: a.user._id }) }"]
         },
         {
           "line": 780,
           "function": "attendanceView",
           "operation": "find",
           "expression": "db\n    .collection<Timetable>('timetableVersions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, state: 'Published' }"]
         },
         {
           "line": 784,
@@ -4636,9 +4447,7 @@
           "function": "attendanceView",
           "operation": "findOne",
           "expression": "db\n    .collection<AttendancePolicy>('attendancePolicies')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }"]
         },
         {
           "line": 830,
@@ -4654,62 +4463,42 @@
           "function": "requestEmployeeCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<EmployeeAttendance>('employeeAttendance')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 919,
           "function": "requestEmployeeCorrection",
           "operation": "insertOne",
           "expression": "db\n        .collection<EmployeeCorrection>('employeeCorrections')\n        .insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 944,
           "function": "reviewEmployeeCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<EmployeeCorrection>('employeeCorrections')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 952,
           "function": "reviewEmployeeCorrection",
           "operation": "findOne",
           "expression": "db\n        .collection<EmployeeAttendance>('employeeAttendance')\n        .findOne",
-          "arguments": [
-            "{ _id: c.employeeId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: c.employeeId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 969,
           "function": "reviewEmployeeCorrection",
           "operation": "replaceOne",
           "expression": "db\n          .collection<EmployeeAttendance>('employeeAttendance')\n          .replaceOne",
-          "arguments": [
-            "{ _id: old._id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: old._id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 985,
           "function": "reviewEmployeeCorrection",
           "operation": "replaceOne",
           "expression": "db\n        .collection<EmployeeCorrection>('employeeCorrections')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: c.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: c.version }", "next", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -4762,20 +4551,14 @@
           "function": "processJob",
           "operation": "findOne",
           "expression": "db\n      .collection<Notice>('erpNotices')\n      .findOne",
-          "arguments": [
-            "{ _id: j.resourceId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: j.resourceId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 77,
           "function": "processJob",
           "operation": "findOne",
           "expression": "db\n      .collection<Ticket>('supportTickets')\n      .findOne",
-          "arguments": [
-            "{ _id: j.resourceId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: j.resourceId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 94,
@@ -4793,11 +4576,7 @@
           "function": "processJob",
           "operation": "replaceOne",
           "expression": "jobs.replaceOne",
-          "arguments": [
-            "{ _id: j._id, version: j.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: j._id, version: j.version }", "next", "{ session: tx }"]
         },
         {
           "line": 156,
@@ -4814,11 +4593,7 @@
           "function": "dispatchPendingInternal",
           "operation": "updateOne",
           "expression": "db\n      .collection<{ _id: string; sequence: number }>('registryLocks')\n      .updateOne",
-          "arguments": [
-            "{ _id: SCHOOL }",
-            "{ $inc: { sequence: 1 } }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: SCHOOL }", "{ $inc: { sequence: 1 } }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -4847,38 +4622,28 @@
           "function": "uploadFile",
           "operation": "find",
           "expression": "db\n      .collection<CommFile>('communicationFiles')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: r.actorId }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: r.actorId }"]
         },
         {
           "line": 49,
           "function": "uploadFile",
           "operation": "find",
           "expression": "db\n        .collection<CommFile>('communicationFiles')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: by }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: by }", "{ session: tx }"]
         },
         {
           "line": 73,
           "function": "uploadFile",
           "operation": "insertOne",
           "expression": "db.collection<CommFile>('communicationFiles').insertOne",
-          "arguments": [
-            "f",
-            "{ session: tx }"
-          ]
+          "arguments": ["f", "{ session: tx }"]
         },
         {
           "line": 99,
           "function": "scanFile",
           "operation": "findOne",
           "expression": "db.collection<CommFile>('communicationFiles').findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 118,
@@ -4895,11 +4660,7 @@
           "function": "scanFile",
           "operation": "replaceOne",
           "expression": "db\n        .collection<CommFile>('communicationFiles')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 154,
@@ -5029,10 +4790,7 @@
           "function": "activeAccounts",
           "operation": "find",
           "expression": "db\n      .collection<RoleDefinition>('roles')\n      .find",
-          "arguments": [
-            "{ enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ enabled: true }", "{ session: tx }"]
         },
         {
           "line": 58,
@@ -5139,10 +4897,7 @@
           "function": "noticeRecord",
           "operation": "findOne",
           "expression": "db\n    .collection<Notice>('erpNotices')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 345,
@@ -5159,31 +4914,21 @@
           "function": "enqueue",
           "operation": "insertOne",
           "expression": "db.collection<DeliveryJob>('outboxEvents').insertOne",
-          "arguments": [
-            "j",
-            "{ session: tx }"
-          ]
+          "arguments": ["j", "{ session: tx }"]
         },
         {
           "line": 428,
           "function": "createNotice",
           "operation": "insertOne",
           "expression": "db.collection<Notice>('erpNotices').insertOne",
-          "arguments": [
-            "n",
-            "{ session: tx }"
-          ]
+          "arguments": ["n", "{ session: tx }"]
         },
         {
           "line": 458,
           "function": "editNotice",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Notice>('erpNotices')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 489,
@@ -5200,11 +4945,7 @@
           "function": "transitionNotice",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Notice>('erpNotices')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 535,
@@ -5231,11 +4972,7 @@
           "function": "reviewNotice",
           "operation": "replaceOne",
           "expression": "db\n      .collection<Notice>('erpNotices')\n      .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 616,
@@ -5252,52 +4989,35 @@
           "function": "ticketAccess",
           "operation": "findOne",
           "expression": "store\n      .collection<Ticket>('supportTickets')\n      .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 693,
           "function": "createTicket",
           "operation": "insertOne",
           "expression": "db.collection<Ticket>('supportTickets').insertOne",
-          "arguments": [
-            "t",
-            "{ session: tx }"
-          ]
+          "arguments": ["t", "{ session: tx }"]
         },
         {
           "line": 728,
           "function": "triageTicket",
           "operation": "replaceOne",
           "expression": "db\n      .collection<Ticket>('supportTickets')\n      .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 763,
           "function": "routeTicket",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Ticket>('supportTickets')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 799,
           "function": "replyTicket",
           "operation": "insertOne",
           "expression": "db.collection<Message>('supportMessages').insertOne",
-          "arguments": [
-            "m",
-            "{ session: tx }"
-          ]
+          "arguments": ["m", "{ session: tx }"]
         },
         {
           "line": 800,
@@ -5315,31 +5035,21 @@
           "function": "transitionTicket",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Ticket>('supportTickets')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 874,
           "function": "bindHandler",
           "operation": "insertOne",
           "expression": "db.collection<HandlerBinding>('supportHandlers').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 883,
           "function": "revokeHandler",
           "operation": "findOne",
           "expression": "db\n      .collection<HandlerBinding>('supportHandlers')\n      .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 887,
@@ -5456,27 +5166,21 @@
           "function": "communicationView",
           "operation": "find",
           "expression": "db\n          .collection<HandlerBinding>('supportHandlers')\n          .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }"]
         },
         {
           "line": 1286,
           "function": "communicationView",
           "operation": "find",
           "expression": "db\n          .collection<DeliveryJob>('outboxEvents')\n          .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, kind: { $in: ['notice-notify', 'ticket-notify'] } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, kind: { $in: ['notice-notify', 'ticket-notify'] } }"]
         },
         {
           "line": 1337,
           "function": "inbox",
           "operation": "find",
           "expression": "db\n      .collection<Notification>('erpNotifications')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, recipientId: who.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, recipientId: who.user._id }"]
         },
         {
           "line": 1343,
@@ -5501,10 +5205,7 @@
           "function": "markRead",
           "operation": "findOne",
           "expression": "db\n        .collection<Notification>('erpNotifications')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL, recipientId: by }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL, recipientId: by }", "{ session: tx }"]
         },
         {
           "line": 1412,
@@ -5536,9 +5237,7 @@
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n    .collection<ScopeAssignment>('scopeAssignments')\n    .find",
-          "arguments": [
-            "scopeQuery"
-          ]
+          "arguments": ["scopeQuery"]
         },
         {
           "line": 91,
@@ -5554,9 +5253,7 @@
           "function": "dashboardView",
           "operation": "findOne",
           "expression": "db\n      .collection('registryRecords')\n      .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.userId': a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.userId': a.user._id }"]
         },
         {
           "line": 114,
@@ -5572,9 +5269,7 @@
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('payrollLines')\n        .countDocuments",
-          "arguments": [
-            "{ ...own, start: { $lte: to }, end: { $gt: from } }"
-          ]
+          "arguments": ["{ ...own, start: { $lte: to }, end: { $gt: from } }"]
         },
         {
           "line": 177,
@@ -5608,18 +5303,14 @@
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('leaveRequests')\n        .countDocuments",
-          "arguments": [
-            "{ ...own, state: 'Pending', start: { $lte: to }, end: { $gt: from } }"
-          ]
+          "arguments": ["{ ...own, state: 'Pending', start: { $lte: to }, end: { $gt: from } }"]
         },
         {
           "line": 302,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('scopeAssignments').countDocuments",
-          "arguments": [
-            "allocationMatch"
-          ]
+          "arguments": ["allocationMatch"]
         },
         {
           "line": 303,
@@ -5644,9 +5335,7 @@
           "function": "pending",
           "operation": "find",
           "expression": "db\n      .collection(collection)\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ...extra }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ...extra }"]
         },
         {
           "line": 482,
@@ -5662,9 +5351,7 @@
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection<ScopeAssignment>('scopeAssignments')\n      .find",
-          "arguments": [
-            "scopeQuery"
-          ]
+          "arguments": ["scopeQuery"]
         }
       ],
       "calls": [],
@@ -5701,136 +5388,105 @@
           "function": "readiness",
           "operation": "insertOne",
           "expression": "db.collection('healthProbes').insertOne",
-          "arguments": [
-            "{ at: new Date() }",
-            "{ session }"
-          ]
+          "arguments": ["{ at: new Date() }", "{ session }"]
         },
         {
           "line": 87,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 1 }"
-          ]
+          "arguments": ["{ version: 1 }"]
         },
         {
           "line": 89,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 2 }"
-          ]
+          "arguments": ["{ version: 2 }"]
         },
         {
           "line": 91,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 3 }"
-          ]
+          "arguments": ["{ version: 3 }"]
         },
         {
           "line": 93,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 4 }"
-          ]
+          "arguments": ["{ version: 4 }"]
         },
         {
           "line": 95,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 5 }"
-          ]
+          "arguments": ["{ version: 5 }"]
         },
         {
           "line": 97,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 6 }"
-          ]
+          "arguments": ["{ version: 6 }"]
         },
         {
           "line": 99,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 7 }"
-          ]
+          "arguments": ["{ version: 7 }"]
         },
         {
           "line": 101,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 8 }"
-          ]
+          "arguments": ["{ version: 8 }"]
         },
         {
           "line": 103,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 9 }"
-          ]
+          "arguments": ["{ version: 9 }"]
         },
         {
           "line": 105,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 10 }"
-          ]
+          "arguments": ["{ version: 10 }"]
         },
         {
           "line": 107,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 11 }"
-          ]
+          "arguments": ["{ version: 11 }"]
         },
         {
           "line": 109,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 12 }"
-          ]
+          "arguments": ["{ version: 12 }"]
         },
         {
           "line": 111,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 13 }"
-          ]
+          "arguments": ["{ version: 13 }"]
         },
         {
           "line": 113,
           "function": "readiness",
           "operation": "findOne",
           "expression": "db.collection('migrations').findOne",
-          "arguments": [
-            "{ version: 14 }"
-          ]
+          "arguments": ["{ version: 14 }"]
         }
       ],
       "calls": [],
@@ -5879,30 +5535,21 @@
           "function": "feeData",
           "operation": "find",
           "expression": "db\n    .collection<Entry>('feeEntries')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, studentId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, studentId }", "{ session: tx }"]
         },
         {
           "line": 36,
           "function": "feeData",
           "operation": "find",
           "expression": "db\n    .collection<Allocation>('feeAllocations')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, studentId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, studentId }", "{ session: tx }"]
         },
         {
           "line": 76,
           "function": "posted",
           "operation": "insertOne",
           "expression": "db.collection<Entry>('feeEntries').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 78,
@@ -5939,10 +5586,7 @@
           "function": "proposePlan",
           "operation": "insertOne",
           "expression": "db.collection<Proposal>('financeApprovals').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 133,
@@ -5969,40 +5613,28 @@
           "function": "payStudent",
           "operation": "findOne",
           "expression": "db\n        .collection<Plan>('feePlans')\n        .findOne",
-          "arguments": [
-            "{ _id: charge.planId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: charge.planId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 218,
           "function": "payStudent",
           "operation": "insertOne",
           "expression": "db.collection<Receipt>('feeReceipts').insertOne",
-          "arguments": [
-            "receipt",
-            "{ session: tx }"
-          ]
+          "arguments": ["receipt", "{ session: tx }"]
         },
         {
           "line": 242,
           "function": "proposeAdjustment",
           "operation": "insertOne",
           "expression": "db.collection<Proposal>('financeApprovals').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 282,
           "function": "reviewFee",
           "operation": "findOne",
           "expression": "db\n        .collection<Proposal>('financeApprovals')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 292,
@@ -6019,10 +5651,7 @@
           "function": "reviewFee",
           "operation": "countDocuments",
           "expression": "db\n            .collection<Plan>('feePlans')\n            .countDocuments",
-          "arguments": [
-            "{ schoolId: SCHOOL, code: p.code }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, code: p.code }", "{ session: tx }"]
         },
         {
           "line": 308,
@@ -6050,82 +5679,63 @@
           "function": "reviewFee",
           "operation": "findOne",
           "expression": "db\n        .collection<Proposal>('financeApprovals')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 382,
           "function": "feeView",
           "operation": "findOne",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.userId': a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.userId': a.user._id }"]
         },
         {
           "line": 394,
           "function": "feeView",
           "operation": "find",
           "expression": "db\n        .collection<Plan>('feePlans')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 403,
           "function": "feeView",
           "operation": "find",
           "expression": "db\n        .collection<Proposal>('financeApprovals')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 426,
           "function": "feeView",
           "operation": "find",
           "expression": "db\n        .collection<RegistryRecord>('registryRecords')\n        .find",
-          "arguments": [
-            "peopleFilter"
-          ]
+          "arguments": ["peopleFilter"]
         },
         {
           "line": 438,
           "function": "feeView",
           "operation": "countDocuments",
           "expression": "db\n            .collection<RegistryRecord>('registryRecords')\n            .countDocuments",
-          "arguments": [
-            "peopleFilter"
-          ]
+          "arguments": ["peopleFilter"]
         },
         {
           "line": 444,
           "function": "feeView",
           "operation": "countDocuments",
           "expression": "db.collection('feePlans').countDocuments",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 448,
           "function": "feeView",
           "operation": "countDocuments",
           "expression": "db.collection('financeApprovals').countDocuments",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 453,
           "function": "feeView",
           "operation": "findOne",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .findOne",
-          "arguments": [
-            "{ _id: studentId, schoolId: SCHOOL, 'data.kind': 'Student' }"
-          ]
+          "arguments": ["{ _id: studentId, schoolId: SCHOOL, 'data.kind': 'Student' }"]
         },
         {
           "line": 527,
@@ -6141,9 +5751,7 @@
           "function": "feeReceipt",
           "operation": "findOne",
           "expression": "db.collection<Receipt>('feeReceipts').findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         }
       ],
       "calls": [],
@@ -6192,9 +5800,7 @@
           "function": "assignmentsFor",
           "operation": "find",
           "expression": "db\n    .collection<RoleDefinition>('roles')\n    .find",
-          "arguments": [
-            "{ _id: { $in: roles.map((r) => r.role) }, enabled: true }"
-          ]
+          "arguments": ["{ _id: { $in: roles.map((r) => r.role) }, enabled: true }"]
         },
         {
           "line": 88,
@@ -6211,10 +5817,7 @@
           "function": "createAccount",
           "operation": "insertMany",
           "expression": "store.collection<RoleAssignment>('roleAssignments').insertMany",
-          "arguments": [
-            "roles",
-            "{ session: tx }"
-          ]
+          "arguments": ["roles", "{ session: tx }"]
         },
         {
           "line": 143,
@@ -6243,20 +5846,14 @@
           "function": "updateAccount",
           "operation": "insertMany",
           "expression": "store.collection<RoleAssignment>('roleAssignments').insertMany",
-          "arguments": [
-            "roles",
-            "{ session: tx }"
-          ]
+          "arguments": ["roles", "{ session: tx }"]
         },
         {
           "line": 163,
           "function": "updateAccount",
           "operation": "deleteMany",
           "expression": "store.collection('sessions').deleteMany",
-          "arguments": [
-            "{ userId: id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: id }", "{ session: tx }"]
         },
         {
           "line": 180,
@@ -6283,18 +5880,14 @@
           "function": "readProtected",
           "operation": "findOne",
           "expression": "db\n    .collection<Resource>('protectedResources')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 258,
           "function": "readProtected",
           "operation": "findOne",
           "expression": "db\n    .collection<Resource>('protectedResources')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         }
       ],
       "calls": [],
@@ -6367,19 +5960,14 @@
           "function": "newSession",
           "operation": "insertOne",
           "expression": "db.collection<Session>('sessions').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 91,
           "function": "login",
           "operation": "findOne",
           "expression": "db.collection<User>('users').findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, email }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, email }"]
         },
         {
           "line": 95,
@@ -6418,9 +6006,7 @@
           "function": "logout",
           "operation": "deleteOne",
           "expression": "db.collection<Session>('sessions').deleteOne",
-          "arguments": [
-            "{ _id: context.tokenHash }"
-          ]
+          "arguments": ["{ _id: context.tokenHash }"]
         },
         {
           "line": 166,
@@ -6448,20 +6034,14 @@
           "function": "verifyMfa",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": [
-            "{ userId: a.user._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
           "line": 236,
           "function": "verifyMfa",
           "operation": "deleteOne",
           "expression": "db\n        .collection<Session>('sessions')\n        .deleteOne",
-          "arguments": [
-            "{ _id: context.tokenHash }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: context.tokenHash }", "{ session: tx }"]
         },
         {
           "line": 260,
@@ -6479,10 +6059,7 @@
           "function": "recoverMfa",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": [
-            "{ userId: a.user._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
           "line": 308,
@@ -6500,29 +6077,21 @@
           "function": "changePassword",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": [
-            "{ userId: a.user._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
           "line": 319,
           "function": "changePassword",
           "operation": "deleteMany",
           "expression": "db.collection('passwordResets').deleteMany",
-          "arguments": [
-            "{ userId: a.user._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
           "line": 339,
           "function": "requestReset",
           "operation": "findOne",
           "expression": "db\n    .collection<User>('users')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, email, enabled: true }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, email, enabled: true }"]
         },
         {
           "line": 346,
@@ -6571,10 +6140,7 @@
           "function": "completeReset",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": [
-            "{ userId: reset.userId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: reset.userId }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -6685,10 +6251,7 @@
           "function": "actor",
           "operation": "find",
           "expression": "store\n    .collection<RoleDefinition>('roles')\n    .find",
-          "arguments": [
-            "{ enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ enabled: true }", "{ session: tx }"]
         },
         {
           "line": 62,
@@ -6775,59 +6338,42 @@
           "function": "uploadFile",
           "operation": "find",
           "expression": "db\n    .collection<LearningFile>('learningFiles')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: a.user._id }"]
         },
         {
           "line": 153,
           "function": "uploadFile",
           "operation": "find",
           "expression": "db\n        .collection<LearningFile>('learningFiles')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId: by }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId: by }", "{ session: tx }"]
         },
         {
           "line": 180,
           "function": "uploadFile",
           "operation": "insertOne",
           "expression": "db.collection<LearningFile>('learningFiles').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 200,
           "function": "scanFile",
           "operation": "findOne",
           "expression": "db\n      .collection<LearningFile>('learningFiles')\n      .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 223,
           "function": "scanFile",
           "operation": "findOne",
           "expression": "db\n        .collection<LearningFile>('learningFiles')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 239,
           "function": "scanFile",
           "operation": "replaceOne",
           "expression": "db\n        .collection<LearningFile>('learningFiles')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 260,
@@ -6909,41 +6455,28 @@
           "function": "policy",
           "operation": "findOne",
           "expression": "db\n    .collection<LearningPolicy>('learningPolicies')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
           "line": 72,
           "function": "itemAccess",
           "operation": "findOne",
           "expression": "store\n    .collection<Item>('learningItems')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 147,
           "function": "createItem",
           "operation": "insertOne",
           "expression": "db.collection<Item>('learningItems').insertOne",
-          "arguments": [
-            "item",
-            "{ session: tx }"
-          ]
+          "arguments": ["item", "{ session: tx }"]
         },
         {
           "line": 180,
           "function": "editItem",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Item>('learningItems')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 190,
@@ -6960,11 +6493,7 @@
           "function": "transitionItem",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Item>('learningItems')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 227,
@@ -6981,42 +6510,28 @@
           "function": "createSubmission",
           "operation": "insertOne",
           "expression": "db.collection<Submission>('learningSubmissions').insertOne",
-          "arguments": [
-            "s",
-            "{ session: tx }"
-          ]
+          "arguments": ["s", "{ session: tx }"]
         },
         {
           "line": 308,
           "function": "submissionAccess",
           "operation": "findOne",
           "expression": "db\n    .collection<Submission>('learningSubmissions')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 376,
           "function": "editSubmission",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Submission>('learningSubmissions')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 412,
           "function": "reviewSubmission",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Submission>('learningSubmissions')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: v.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: v.version }", "next", "{ session: tx }"]
         },
         {
           "line": 434,
@@ -7034,29 +6549,21 @@
           "function": "updatePolicy",
           "operation": "insertOne",
           "expression": "db.collection<LearningPolicy>('learningPolicies').insertOne",
-          "arguments": [
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["next", "{ session: tx }"]
         },
         {
           "line": 464,
           "function": "fileParent",
           "operation": "findOne",
           "expression": "db\n      .collection<Submission>('learningSubmissions')\n      .findOne",
-          "arguments": [
-            "{ _id: idSchema.parse(parentId), schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: idSchema.parse(parentId), schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 514,
           "function": "learningView",
           "operation": "find",
           "expression": "db\n          .collection<import('../registry/schema').Enrollment>('enrollments')\n          .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, studentId: student._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, studentId: student._id }"]
         },
         {
           "line": 523,
@@ -7090,9 +6597,7 @@
           "function": "learningView",
           "operation": "find",
           "expression": "db\n      .collection<Occurrence>('scheduleOccurrences')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, teacherUserId: a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, teacherUserId: a.user._id }"]
         },
         {
           "line": 629,
@@ -7155,20 +6660,14 @@
           "function": "expenseRecord",
           "operation": "findOne",
           "expression": "db\n    .collection<Expense>('expenseEntries')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 45,
           "function": "proposeExpense",
           "operation": "insertOne",
           "expression": "db.collection<Expense>('expenseEntries').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 69,
@@ -7185,10 +6684,7 @@
           "function": "proposeExpenseReversal",
           "operation": "insertOne",
           "expression": "db.collection<Expense>('expenseEntries').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 114,
@@ -7216,11 +6712,7 @@
           "function": "reviewExpense",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Expense>('expenseEntries')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: e.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: e.version }", "after", "{ session: tx }"]
         },
         {
           "line": 208,
@@ -7237,40 +6729,28 @@
           "function": "payExpense",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Expense>('expenseEntries')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: e.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: e.version }", "after", "{ session: tx }"]
         },
         {
           "line": 237,
           "function": "expenseView",
           "operation": "find",
           "expression": "db\n      .collection<Expense>('expenseEntries')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 259,
           "function": "financialSummary",
           "operation": "find",
           "expression": "db\n        .collection<Entry>('feeEntries')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 264,
           "function": "financialSummary",
           "operation": "find",
           "expression": "db\n        .collection<PayEvent>('payrollLedger')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -7303,29 +6783,21 @@
           "function": "quota",
           "operation": "find",
           "expression": "db\n    .collection<ExpenseFile>('expenseFiles')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ownerId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ownerId }", "{ session: tx }"]
         },
         {
           "line": 99,
           "function": "uploadExpenseFile",
           "operation": "insertOne",
           "expression": "db.collection<ExpenseFile>('expenseFiles').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 119,
           "function": "scanExpenseFile",
           "operation": "findOne",
           "expression": "db.collection<ExpenseFile>('expenseFiles').findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 138,
@@ -7342,20 +6814,14 @@
           "function": "scanExpenseFile",
           "operation": "replaceOne",
           "expression": "db\n        .collection<ExpenseFile>('expenseFiles')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version }", "after", "{ session: tx }"]
         },
         {
           "line": 176,
           "function": "expenseFileRows",
           "operation": "find",
           "expression": "db\n      .collection<ExpenseFile>('expenseFiles')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, expenseId, attached: true }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, expenseId, attached: true }"]
         },
         {
           "line": 195,
@@ -7403,10 +6869,7 @@
           "function": "eligible",
           "operation": "findOne",
           "expression": "db\n    .collection<User>('users')\n    .findOne",
-          "arguments": [
-            "{ _id: ownerId, schoolId: SCHOOL, enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: ownerId, schoolId: SCHOOL, enabled: true }", "{ session: tx }"]
         },
         {
           "line": 47,
@@ -7423,10 +6886,7 @@
           "function": "eligible",
           "operation": "findOne",
           "expression": "db\n    .collection<{ _id: string; enabled: boolean }>('roles')\n    .findOne",
-          "arguments": [
-            "{ _id: 'Teacher', enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: 'Teacher', enabled: true }", "{ session: tx }"]
         },
         {
           "line": 62,
@@ -7473,10 +6933,7 @@
           "function": "eligible",
           "operation": "find",
           "expression": "db\n    .collection<Timetable>('timetableVersions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, state: 'Published' }", "{ session: tx }"]
         },
         {
           "line": 132,
@@ -7514,9 +6971,7 @@
           "function": "replacementView",
           "operation": "find",
           "expression": "db\n    .collection<ExtraLecture>('extraLectureAssignments')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) }"]
         },
         {
           "line": 188,
@@ -7532,9 +6987,7 @@
           "function": "replacementView",
           "operation": "find",
           "expression": "db\n      .collection<Timetable>('timetableVersions')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, state: 'Published' }"]
         },
         {
           "line": 201,
@@ -7579,10 +7032,7 @@
           "function": "assignReplacement",
           "operation": "insertOne",
           "expression": "db.collection<ExtraLecture>('extraLectureAssignments').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 319,
@@ -7599,10 +7049,7 @@
           "function": "replacementTransition",
           "operation": "findOne",
           "expression": "db\n        .collection<ExtraLecture>('extraLectureAssignments')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 392,
@@ -7619,21 +7066,14 @@
           "function": "replacementTransition",
           "operation": "replaceOne",
           "expression": "db\n        .collection<ExtraLecture>('extraLectureAssignments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: r.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: r.version }", "after", "{ session: tx }"]
         },
         {
           "line": 427,
           "function": "replacementTransition",
           "operation": "findOne",
           "expression": "db\n        .collection<ExtraLecture>('extraLectureAssignments')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -7716,20 +7156,14 @@
           "function": "payEvent",
           "operation": "insertOne",
           "expression": "db.collection<PayEvent>('payrollLedger').insertOne",
-          "arguments": [
-            "e",
-            "{ session: tx }"
-          ]
+          "arguments": ["e", "{ session: tx }"]
         },
         {
           "line": 85,
           "function": "proposeContract",
           "operation": "insertOne",
           "expression": "db.collection<PayrollApproval>('payrollApprovals').insertOne",
-          "arguments": [
-            "q",
-            "{ session: tx }"
-          ]
+          "arguments": ["q", "{ session: tx }"]
         },
         {
           "line": 103,
@@ -7746,20 +7180,14 @@
           "function": "proposeSalaryAdjustment",
           "operation": "insertOne",
           "expression": "db.collection<PayrollApproval>('payrollApprovals').insertOne",
-          "arguments": [
-            "q",
-            "{ session: tx }"
-          ]
+          "arguments": ["q", "{ session: tx }"]
         },
         {
           "line": 144,
           "function": "reviewSalaryProposal",
           "operation": "findOne",
           "expression": "db\n        .collection<PayrollApproval>('payrollApprovals')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 158,
@@ -7776,10 +7204,7 @@
           "function": "reviewSalaryProposal",
           "operation": "countDocuments",
           "expression": "db\n            .collection<Contract>('salaryContracts')\n            .countDocuments",
-          "arguments": [
-            "{ schoolId: SCHOOL, personId: p.personId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, personId: p.personId }", "{ session: tx }"]
         },
         {
           "line": 174,
@@ -7806,11 +7231,7 @@
           "function": "reviewSalaryProposal",
           "operation": "replaceOne",
           "expression": "db\n        .collection<PayrollApproval>('payrollApprovals')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: q.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: q.version }", "after", "{ session: tx }"]
         },
         {
           "line": 229,
@@ -7857,71 +7278,49 @@
           "function": "calculateLine",
           "operation": "find",
           "expression": "db\n    .collection<SalaryAdjustment>('salaryAdjustments')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, personId, periodStart: start }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, personId, periodStart: start }", "{ session: tx }"]
         },
         {
           "line": 359,
           "function": "preparePayroll",
           "operation": "findOne",
           "expression": "db\n        .collection<PayrollPeriod>('payrollPeriods')\n        .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, start: v.start, end: v.end }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, start: v.start, end: v.end }", "{ session: tx }"]
         },
         {
           "line": 370,
           "function": "preparePayroll",
           "operation": "insertOne",
           "expression": "db.collection<PayrollPeriod>('payrollPeriods').insertOne",
-          "arguments": [
-            "p",
-            "{ session: tx }"
-          ]
+          "arguments": ["p", "{ session: tx }"]
         },
         {
           "line": 386,
           "function": "preparePayroll",
           "operation": "insertOne",
           "expression": "db.collection<PayrollRun>('payrollRuns').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 394,
           "function": "run",
           "operation": "findOne",
           "expression": "db\n    .collection<PayrollRun>('payrollRuns')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 441,
           "function": "transitionPayroll",
           "operation": "replaceOne",
           "expression": "db\n        .collection<PayrollRun>('payrollRuns')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: r.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: r.version }", "after", "{ session: tx }"]
         },
         {
           "line": 489,
           "function": "reviewPayroll",
           "operation": "insertOne",
           "expression": "db.collection<PayrollLine>('payrollLines').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 491,
@@ -7948,21 +7347,14 @@
           "function": "reviewPayroll",
           "operation": "replaceOne",
           "expression": "db\n        .collection<PayrollRun>('payrollRuns')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: r.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: r.version }", "after", "{ session: tx }"]
         },
         {
           "line": 556,
           "function": "payPayroll",
           "operation": "find",
           "expression": "db\n        .collection<PayrollLine>('payrollLines')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, runId: id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, runId: id }", "{ session: tx }"]
         },
         {
           "line": 562,
@@ -7979,92 +7371,70 @@
           "function": "payPayroll",
           "operation": "replaceOne",
           "expression": "db\n        .collection<PayrollRun>('payrollRuns')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: r.version }",
-            "after",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: r.version }", "after", "{ session: tx }"]
         },
         {
           "line": 635,
           "function": "payrollView",
           "operation": "countDocuments",
           "expression": "db.collection<RegistryRecord>('registryRecords').countDocuments",
-          "arguments": [
-            "peopleFilter"
-          ]
+          "arguments": ["peopleFilter"]
         },
         {
           "line": 638,
           "function": "payrollView",
           "operation": "find",
           "expression": "db\n        .collection<RegistryRecord>('registryRecords')\n        .find",
-          "arguments": [
-            "peopleFilter"
-          ]
+          "arguments": ["peopleFilter"]
         },
         {
           "line": 647,
           "function": "payrollView",
           "operation": "find",
           "expression": "db\n        .collection<PayrollRun>('payrollRuns')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 655,
           "function": "payrollView",
           "operation": "find",
           "expression": "db\n        .collection<Contract>('salaryContracts')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 662,
           "function": "payrollView",
           "operation": "find",
           "expression": "db\n        .collection<PayrollApproval>('payrollApprovals')\n        .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 669,
           "function": "payrollView",
           "operation": "find",
           "expression": "db\n    .collection<PayrollLine>('payrollLines')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) }"]
         },
         {
           "line": 679,
           "function": "payrollView",
           "operation": "findOne",
           "expression": "db\n      .collection<PayEvent>('payrollLedger')\n      .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' }"]
         },
         {
           "line": 701,
           "function": "payslip",
           "operation": "findOne",
           "expression": "db.collection<PayrollLine>('payrollLines').findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 710,
           "function": "payslip",
           "operation": "findOne",
           "expression": "db\n    .collection<PayEvent>('payrollLedger')\n    .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' }"]
         }
       ],
       "calls": [],
@@ -8114,11 +7484,7 @@
           "function": "rateLimit",
           "operation": "findOneAndUpdate",
           "expression": "db\n      .collection<{ _id: string; count: number }>('rateLimits')\n      .findOneAndUpdate",
-          "arguments": [
-            "{ _id }",
-            "{ $inc: { count: 1 } }",
-            "{ returnDocument: 'after' }"
-          ]
+          "arguments": ["{ _id }", "{ $inc: { count: 1 } }", "{ returnDocument: 'after' }"]
         },
         {
           "line": 61,
@@ -8180,9 +7546,7 @@
           "function": "previewStudents",
           "operation": "findOne",
           "expression": "db\n          .collection<RegistryRecord>('registryRecords')\n          .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.code': code.data }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.code': code.data }"]
         }
       ],
       "calls": [],
@@ -8263,10 +7627,7 @@
           "function": "validate",
           "operation": "countDocuments",
           "expression": "db\n          .collection<RegistryRecord>('registryRecords')\n          .countDocuments",
-          "arguments": [
-            "{ schoolId: SCHOOL, 'data.yearId': existing._id }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, 'data.yearId': existing._id }", "{ session: tx }"]
         },
         {
           "line": 96,
@@ -8303,10 +7664,7 @@
           "function": "validate",
           "operation": "findOne",
           "expression": "db\n      .collection<User>('users')\n      .findOne",
-          "arguments": [
-            "{ _id: data.userId, schoolId: SCHOOL, enabled: true }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: data.userId, schoolId: SCHOOL, enabled: true }", "{ session: tx }"]
         },
         {
           "line": 167,
@@ -8333,20 +7691,14 @@
           "function": "createRecord",
           "operation": "insertOne",
           "expression": "db.collection<RegistryRecord>('registryRecords').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 249,
           "function": "updateRecord",
           "operation": "findOne",
           "expression": "db\n        .collection<RegistryRecord>('registryRecords')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 264,
@@ -8383,30 +7735,21 @@
           "function": "updateRecord",
           "operation": "replaceOne",
           "expression": "db\n        .collection<RegistryRecord>('registryRecords')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 337,
           "function": "listRecords",
           "operation": "countDocuments",
           "expression": "records.countDocuments",
-          "arguments": [
-            "filter",
-            "{ maxTimeMS: 3000 }"
-          ]
+          "arguments": ["filter", "{ maxTimeMS: 3000 }"]
         },
         {
           "line": 349,
           "function": "getRecord",
           "operation": "findOne",
           "expression": "db\n    .collection<RegistryRecord>('registryRecords')\n    .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }"]
         },
         {
           "line": 380,
@@ -8423,41 +7766,28 @@
           "function": "enroll",
           "operation": "insertOne",
           "expression": "db.collection<Enrollment>('enrollments').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 424,
           "function": "transitionEnrollment",
           "operation": "findOne",
           "expression": "db\n        .collection<Enrollment>('enrollments')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 434,
           "function": "transitionEnrollment",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Enrollment>('enrollments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 455,
           "function": "transitionEnrollment",
           "operation": "insertOne",
           "expression": "db.collection<Enrollment>('enrollments').insertOne",
-          "arguments": [
-            "moved",
-            "{ session: tx }"
-          ]
+          "arguments": ["moved", "{ session: tx }"]
         },
         {
           "line": 484,
@@ -8474,10 +7804,7 @@
           "function": "allocate",
           "operation": "insertOne",
           "expression": "db.collection<Allocation>('scopeAssignments').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 510,
@@ -8532,49 +7859,35 @@
           "function": "revisions",
           "operation": "find",
           "expression": "(await database())\n    .collection<Revision>('registryRevisions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, resourceId: id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, resourceId: id }"]
         },
         {
           "line": 617,
           "function": "saveGuardian",
           "operation": "insertOne",
           "expression": "db.collection<Guardian>('guardianContacts').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 630,
           "function": "guardians",
           "operation": "find",
           "expression": "(\n    await database()\n  )\n    .collection<Guardian>('guardianContacts')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, studentId }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, studentId }"]
         },
         {
           "line": 657,
           "function": "updateGuardian",
           "operation": "findOne",
           "expression": "db\n        .collection<Guardian>('guardianContacts')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 671,
           "function": "updateGuardian",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Guardian>('guardianContacts')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 682,
@@ -8609,9 +7922,7 @@
           "function": "allocations",
           "operation": "find",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, _id: { $in: ids } }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, _id: { $in: ids } }"]
         },
         {
           "line": 751,
@@ -8628,11 +7939,7 @@
           "function": "retireAllocation",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Allocation>('scopeAssignments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 761,
@@ -8650,10 +7957,7 @@
           "function": "retireAllocation",
           "operation": "deleteMany",
           "expression": "db.collection('sessions').deleteMany",
-          "arguments": [
-            "{ userId: old.userId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ userId: old.userId }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -8706,31 +8010,21 @@
           "function": "write",
           "operation": "updateOne",
           "expression": "db\n      .collection<{ _id: string; sequence: number }>('registryLocks')\n      .updateOne",
-          "arguments": [
-            "{ _id: SCHOOL }",
-            "{ $inc: { sequence: 1 } }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: SCHOOL }", "{ $inc: { sequence: 1 } }", "{ session: tx }"]
         },
         {
           "line": 83,
           "function": "write",
           "operation": "findOne",
           "expression": "receipts.findOne",
-          "arguments": [
-            "{ _id: receiptId }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: receiptId }", "{ session: tx }"]
         },
         {
           "line": 89,
           "function": "write",
           "operation": "insertOne",
           "expression": "receipts.insertOne",
-          "arguments": [
-            "{ _id: receiptId, payloadHash: hash, result }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: receiptId, payloadHash: hash, result }", "{ session: tx }"]
         }
       ],
       "calls": [],
@@ -8751,9 +8045,7 @@
           "function": "reportAnalytics",
           "operation": "find",
           "expression": "db\n      .collection<AttendanceSession>('attendanceSessions')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, date: dates, ...section }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, date: dates, ...section }"]
         },
         {
           "line": 56,
@@ -8867,20 +8159,14 @@
           "function": "getSnapshot",
           "operation": "findOne",
           "expression": "db\n    .collection<ReportSnapshot>('reportSnapshots')\n    .findOne",
-          "arguments": [
-            "{ _id: job.snapshotId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: job.snapshotId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 45,
           "function": "jobAccess",
           "operation": "findOne",
           "expression": "db\n      .collection<ReportJob>('reportJobs')\n      .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 80,
@@ -8907,10 +8193,7 @@
           "function": "requestReport",
           "operation": "insertOne",
           "expression": "db.collection<ReportJob>('reportJobs').insertOne",
-          "arguments": [
-            "job",
-            "{ session: tx }"
-          ]
+          "arguments": ["job", "{ session: tx }"]
         },
         {
           "line": 155,
@@ -8949,20 +8232,14 @@
           "function": "artifactAccess",
           "operation": "findOne",
           "expression": "db\n      .collection<ReportArtifact>('reportArtifacts')\n      .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 247,
           "function": "artifactAccess",
           "operation": "findOne",
           "expression": "db\n    .collection<ReportJob>('reportJobs')\n    .findOne",
-          "arguments": [
-            "{ _id: artifact.jobId, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: artifact.jobId, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 285,
@@ -8999,36 +8276,28 @@
           "function": "reportRoster",
           "operation": "find",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .find",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 420,
           "function": "reportRoster",
           "operation": "countDocuments",
           "expression": "db.collection<RegistryRecord>('registryRecords').countDocuments",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 471,
           "function": "reportView",
           "operation": "find",
           "expression": "db\n    .collection<ReportJob>('reportJobs')\n    .find",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 484,
           "function": "reportView",
           "operation": "find",
           "expression": "db\n          .collection<ReportArtifact>('reportArtifacts')\n          .find",
-          "arguments": [
-            "{ _id: { $in: j.artifactIds }, jobId: j._id, schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ _id: { $in: j.artifactIds }, jobId: j._id, schoolId: SCHOOL }"]
         },
         {
           "line": 527,
@@ -9044,36 +8313,28 @@
           "function": "reportView",
           "operation": "countDocuments",
           "expression": "db.collection<ReportJob>('reportJobs').countDocuments",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 646,
           "function": "loadScopes",
           "operation": "find",
           "expression": "db\n      .collection<{ _id: string; sectionId: string; subjectId: string }>('scopeAssignments')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, userId: a.user._id, revoked: false }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, userId: a.user._id, revoked: false }"]
         },
         {
           "line": 673,
           "function": "reportCatalog",
           "operation": "find",
           "expression": "db\n    .collection<RegistryRecord>('registryRecords')\n    .find",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 685,
           "function": "reportCatalog",
           "operation": "countDocuments",
           "expression": "db.collection<RegistryRecord>('registryRecords').countDocuments",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         }
       ],
       "calls": [],
@@ -9222,10 +8483,7 @@
           "function": "buildSnapshot",
           "operation": "find",
           "expression": "db\n    .collection<{ _id: string }>('timetableVersions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, state: 'Published' }", "{ session: tx }"]
         },
         {
           "line": 254,
@@ -9289,10 +8547,7 @@
           "function": "expireReports",
           "operation": "updateOne",
           "expression": "db\n      .collection<ReportJob>('reportJobs')\n      .updateOne",
-          "arguments": [
-            "{ _id: j._id }",
-            "{ $set: { cleanedAt: now } }"
-          ]
+          "arguments": ["{ _id: j._id }", "{ $set: { cleanedAt: now } }"]
         },
         {
           "line": 58,
@@ -9379,11 +8634,7 @@
           "function": "dispatchReport",
           "operation": "updateOne",
           "expression": "store\n        .collection<{ _id: string }>('registryLocks')\n        .updateOne",
-          "arguments": [
-            "{ _id: SCHOOL }",
-            "{ $inc: { sequence: 1 } }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: SCHOOL }", "{ $inc: { sequence: 1 } }", "{ session: tx }"]
         },
         {
           "line": 251,
@@ -9401,10 +8652,7 @@
           "function": "dispatchReport",
           "operation": "insertMany",
           "expression": "store\n        .collection<ReportArtifact>('reportArtifacts')\n        .insertMany",
-          "arguments": [
-            "artifacts",
-            "{ session: tx }"
-          ]
+          "arguments": ["artifacts", "{ session: tx }"]
         },
         {
           "line": 297,
@@ -9509,10 +8757,7 @@
           "function": "published",
           "operation": "find",
           "expression": "db\n    .collection<Timetable>('timetableVersions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, state: 'Published' }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, state: 'Published' }", "{ session: tx }"]
         },
         {
           "line": 74,
@@ -9549,85 +8794,63 @@
           "function": "saveSetting",
           "operation": "findOne",
           "expression": "db\n            .collection<Setting>('scheduleSettings')\n            .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 171,
           "function": "saveSetting",
           "operation": "replaceOne",
           "expression": "db\n          .collection<Setting>('scheduleSettings')\n          .replaceOne",
-          "arguments": [
-            "{ _id: row._id, version: old.version }",
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: row._id, version: old.version }", "row", "{ session: tx }"]
         },
         {
           "line": 174,
           "function": "saveSetting",
           "operation": "insertOne",
           "expression": "db.collection<Setting>('scheduleSettings').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 204,
           "function": "settings",
           "operation": "find",
           "expression": "db\n    .collection<Setting>('scheduleSettings')\n    .find",
-          "arguments": [
-            "{ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"
-          ]
+          "arguments": ["{ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"]
         },
         {
           "line": 210,
           "function": "settings",
           "operation": "countDocuments",
           "expression": "db.collection<Setting>('scheduleSettings').countDocuments",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 261,
           "function": "choices",
           "operation": "find",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .find",
-          "arguments": [
-            "{ ...recordFilter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"
-          ]
+          "arguments": ["{ ...recordFilter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"]
         },
         {
           "line": 278,
           "function": "choices",
           "operation": "countDocuments",
           "expression": "db.collection<RegistryRecord>('registryRecords').countDocuments",
-          "arguments": [
-            "recordFilter"
-          ]
+          "arguments": ["recordFilter"]
         },
         {
           "line": 281,
           "function": "choices",
           "operation": "find",
           "expression": "db\n      .collection<TeachingAssignment>('scopeAssignments')\n      .find",
-          "arguments": [
-            "{ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"
-          ]
+          "arguments": ["{ ...filter, ...(q.after ? { _id: { $gt: q.after } } : {}) }"]
         },
         {
           "line": 289,
           "function": "choices",
           "operation": "countDocuments",
           "expression": "db.collection<TeachingAssignment>('scopeAssignments').countDocuments",
-          "arguments": [
-            "filter"
-          ]
+          "arguments": ["filter"]
         },
         {
           "line": 290,
@@ -9653,11 +8876,7 @@
           "function": "bindAssignment",
           "operation": "replaceOne",
           "expression": "db\n        .collection<TeachingAssignment>('scopeAssignments')\n        .replaceOne",
-          "arguments": [
-            "{ _id: a._id, version: a.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: a._id, version: a.version }", "next", "{ session: tx }"]
         },
         {
           "line": 375,
@@ -9736,31 +8955,21 @@
           "function": "createDraft",
           "operation": "insertOne",
           "expression": "db.collection<Timetable>('timetableVersions').insertOne",
-          "arguments": [
-            "row",
-            "{ session: tx }"
-          ]
+          "arguments": ["row", "{ session: tx }"]
         },
         {
           "line": 654,
           "function": "editDraft",
           "operation": "findOne",
           "expression": "db\n        .collection<Timetable>('timetableVersions')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 663,
           "function": "editDraft",
           "operation": "replaceOne",
           "expression": "db\n        .collection<Timetable>('timetableVersions')\n        .replaceOne",
-          "arguments": [
-            "{ _id: id, version: old.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, version: old.version }", "next", "{ session: tx }"]
         },
         {
           "line": 689,
@@ -9777,52 +8986,35 @@
           "function": "publishTx",
           "operation": "replaceOne",
           "expression": "db\n      .collection<Timetable>('timetableVersions')\n      .replaceOne",
-          "arguments": [
-            "{ _id: old._id, version: old.version }",
-            "retired",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: old._id, version: old.version }", "retired", "{ session: tx }"]
         },
         {
           "line": 712,
           "function": "publishTx",
           "operation": "insertMany",
           "expression": "db.collection<Occurrence>('scheduleOccurrences').insertMany",
-          "arguments": [
-            "rows",
-            "{ session: tx }"
-          ]
+          "arguments": ["rows", "{ session: tx }"]
         },
         {
           "line": 719,
           "function": "publishTx",
           "operation": "replaceOne",
           "expression": "db\n    .collection<Timetable>('timetableVersions')\n    .replaceOne",
-          "arguments": [
-            "{ _id: t._id, version: t.version }",
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: t._id, version: t.version }", "next", "{ session: tx }"]
         },
         {
           "line": 734,
           "function": "publishDraft",
           "operation": "findOne",
           "expression": "db\n        .collection<Timetable>('timetableVersions')\n        .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
           "line": 760,
           "function": "restoreVersion",
           "operation": "findOne",
           "expression": "db\n          .collection<Timetable>('timetableVersions')\n          .findOne",
-          "arguments": [
-            "{ _id: id, schoolId: SCHOOL, state: 'Superseded' }",
-            "{ session: tx }"
-          ]
+          "arguments": ["{ _id: id, schoolId: SCHOOL, state: 'Superseded' }", "{ session: tx }"]
         },
         {
           "line": 763,
@@ -9839,28 +9031,21 @@
           "function": "restoreVersion",
           "operation": "insertOne",
           "expression": "db.collection<Timetable>('timetableVersions').insertOne",
-          "arguments": [
-            "next",
-            "{ session: tx }"
-          ]
+          "arguments": ["next", "{ session: tx }"]
         },
         {
           "line": 801,
           "function": "versions",
           "operation": "find",
           "expression": "(await database())\n    .collection<Timetable>('timetableVersions')\n    .find",
-          "arguments": [
-            "{ schoolId: SCHOOL }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL }"]
         },
         {
           "line": 825,
           "function": "schedule",
           "operation": "find",
           "expression": "db\n      .collection<RegistryRecord>('registryRecords')\n      .find",
-          "arguments": [
-            "{ schoolId: SCHOOL, active: true, 'data.userId': a.user._id }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, active: true, 'data.userId': a.user._id }"]
         },
         {
           "line": 835,
@@ -9948,9 +9133,7 @@
           "function": "availableReplacementTeachers",
           "operation": "findOne",
           "expression": "db\n        .collection<User>('users')\n        .findOne",
-          "arguments": [
-            "{ _id: t.data.userId, schoolId: SCHOOL, enabled: true }"
-          ]
+          "arguments": ["{ _id: t.data.userId, schoolId: SCHOOL, enabled: true }"]
         },
         {
           "line": 991,
@@ -9966,9 +9149,7 @@
           "function": "availableReplacementTeachers",
           "operation": "findOne",
           "expression": "db\n      .collection<{\n        schoolId: string;\n        personId: string;\n        date: string;\n        state: string;\n        status: string;\n      }>('employeeAttendance')\n      .findOne",
-          "arguments": [
-            "{ schoolId: SCHOOL, personId: t._id, date, state: 'Verified' }"
-          ]
+          "arguments": ["{ schoolId: SCHOOL, personId: t._id, date, state: 'Verified' }"]
         },
         {
           "line": 1012,

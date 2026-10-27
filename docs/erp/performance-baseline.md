@@ -4,18 +4,18 @@
 
 Timing uses performance.now around canonical services/HTTP handlers; driver command monitoring is enabled only for LOCAL_TEST with ERP_QUERY_BASELINE=1. Query values/user records are not logged. These are sequential, warm local observations, not concurrent capacity, network latency or production SLAs. Three samples for dashboards/search; one bounded bulk/publication/worker operation. The final full212-case DB run writes ignored `.local/erp/phase15-evidence/performance.json` including actual query plans. Source collections were not reset to improve results.
 
-| Workload | Median or single elapsed ms | Driver commands |
-| --- | ---: | ---: |
-| Student dashboard,3samples |123.57|111 each|
-| Teacher dashboard,3samples |122.98|111 each|
-| Clerk dashboard,3samples |88.05|90 each|
-| Principal dashboard,3samples |872.17|1346 each|
-| Literal registry search,198matching synthetic Students,50row page,3samples |18.15|10 each|
-| Actual HTTP save200marks/Unicode remarks |124.16|59|
-| Publish100timetable slots |45.99|26|
-| Read100slot timetable |30.13|14|
-| Individual report enqueue |86.01|89|
-| Actual worker PDF from100lessons |2819.65|180|
+| Workload                                                                   | Median or single elapsed ms | Driver commands |
+| -------------------------------------------------------------------------- | --------------------------: | --------------: |
+| Student dashboard,3samples                                                 |                      123.57 |        111 each |
+| Teacher dashboard,3samples                                                 |                      122.98 |        111 each |
+| Clerk dashboard,3samples                                                   |                       88.05 |         90 each |
+| Principal dashboard,3samples                                               |                      872.17 |       1346 each |
+| Literal registry search,198matching synthetic Students,50row page,3samples |                       18.15 |         10 each |
+| Actual HTTP save200marks/Unicode remarks                                   |                      124.16 |              59 |
+| Publish100timetable slots                                                  |                       45.99 |              26 |
+| Read100slot timetable                                                      |                       30.13 |              14 |
+| Individual report enqueue                                                  |                       86.01 |              89 |
+| Actual worker PDF from100lessons                                           |                     2819.65 |             180 |
 
 First observed Principal baseline before the count-path correction: median8168.59ms/14112commands. A later focused run after the correction observed760.61ms/1224commands; the final larger-history full suite observed the table above. This is evidence of removed repeated work, not a controlled percentage speed-up: data grew between runs and host load differs. Wide-authorized monitoring counts metadata using canonical source-reference checks instead of rendering every diary/submission DTO. Distinct lessons still require current scope/source validation; no school-wide unguarded count replaced them. Existing personal/assigned paths retain canonical field filtering. This does not certify a2000lesson dashboard response budget.
 
@@ -23,12 +23,12 @@ Bulk marks now validate all200rows before ordered bulk persistence and one revis
 
 ## Actual query-plan observations
 
-| Scoped collection/query | Returned | Documents examined | Keys examined | Server ms |
-| --- | ---: | ---: | ---: | ---: |
-| Enrollments, student/effective day |1|1|3|0|
-| Assessment marks, school/assessment/revision |200|200|200|1|
-| Schedule occurrences, school/section/date range |101|1046|1046|8|
-| Report jobs, school/owner |1|1|1|0|
+| Scoped collection/query                         | Returned | Documents examined | Keys examined | Server ms |
+| ----------------------------------------------- | -------: | -----------------: | ------------: | --------: |
+| Enrollments, student/effective day              |        1 |                  1 |             3 |         0 |
+| Assessment marks, school/assessment/revision    |      200 |                200 |           200 |         1 |
+| Schedule occurrences, school/section/date range |      101 |               1046 |          1046 |         8 |
+| Report jobs, school/owner                       |        1 |                  1 |             1 |         0 |
 
 All winning plans use an index and contain no COLLSCAN. Schedule history includes superseded occurrences; canonical service returned100current rows, while the raw range plan sees101historic candidates and1046keys. This is recorded rather than pretending every plan is optimal. No new speculative index/migration was added. Operator verification separately checks11critical compound uniqueness definitions; runtime listIndexes remains correctly denied. Review compound date/current-head indexing against representative tenant history before increasing limits.
 

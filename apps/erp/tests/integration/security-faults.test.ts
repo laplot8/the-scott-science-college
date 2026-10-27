@@ -44,18 +44,16 @@ it('blocks an injected external destination before constructing any network tran
   const db = await database(),
     id = randomUUID(),
     transport = vi.spyOn(nodemailer, 'createTransport');
-  await db
-    .collection('outboxEvents')
-    .insertOne({
-      id,
-      kind: 'password-reset',
-      state: 'Pending',
-      attempt: 0,
-      nextAttemptAt: new Date(0),
-      payloadEncrypted: encrypt(
-        JSON.stringify({ email: 'synthetic@example.com', token: 'a'.repeat(96) }),
-      ),
-    });
+  await db.collection('outboxEvents').insertOne({
+    id,
+    kind: 'password-reset',
+    state: 'Pending',
+    attempt: 0,
+    nextAttemptAt: new Date(0),
+    payloadEncrypted: encrypt(
+      JSON.stringify({ email: 'synthetic@example.com', token: 'a'.repeat(96) }),
+    ),
+  });
   expect(await dispatchResetMail(id)).toBe(false);
   expect(transport).not.toHaveBeenCalled();
   expect(await db.collection('outboxEvents').findOne({ id })).toMatchObject({
