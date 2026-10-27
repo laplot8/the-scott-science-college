@@ -12,7 +12,7 @@ type F = {
     prefix: string;
   };
   scheduling: { teacherLogin: DemoLogin };
-  learning: { outsider: DemoLogin };
+  learning: { outsider: DemoLogin; lessonId: string; day: string; publish: string; due: string };
 };
 const fixture = () => JSON.parse(readFileSync('../../.local/erp/e2e-fixtures.json', 'utf8')) as F;
 const require = createRequire(import.meta.url);
@@ -23,18 +23,24 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
     title = `Synthetic browser homework ${f.attendance.prefix}`;
   await signInDemo(page, f.attendance.attendanceTeacher);
   await page.getByRole('link', { name: 'Diary & homework', exact: true }).click();
-  await page.getByLabel('Learning lesson', { exact: true }).selectOption(f.attendance.lessonId);
+  await page.getByLabel('Learning lesson', { exact: true }).selectOption(f.learning.lessonId);
   await page.getByLabel('Learning type', { exact: true }).selectOption('Assignment');
   await page.getByLabel('Learning title', { exact: true }).fill(title);
   await page
     .getByLabel('Learning content', { exact: true })
     .fill('Synthetic complete local browser homework content');
-  await page.getByLabel('Publish time (Pakistan)', { exact: true }).fill('2026-10-19T08:00');
-  await page.getByLabel('Assignment deadline (Pakistan)', { exact: true }).fill('2026-12-01T18:00');
+  await page.getByLabel('Publish time (Pakistan)', { exact: true }).fill(f.learning.publish);
+  await page.getByLabel('Assignment deadline (Pakistan)', { exact: true }).fill(f.learning.due);
   await page
     .getByLabel('Creation reason', { exact: true })
     .fill('Synthetic browser homework creation');
-  await page.getByRole('button', { name: 'Save learning draft', exact: true }).click();
+  const [created] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/learning/items',
+    ),
+    page.getByRole('button', { name: 'Save learning draft', exact: true }).click(),
+  ]);
+  expect(created.status()).toBe(201);
   const article = page.getByRole('article', { name: title, exact: true });
   await expect(article).toBeVisible();
   await article.getByLabel('Synthetic private text file', { exact: true }).setInputFiles({
@@ -60,11 +66,13 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
     .getByLabel(`Transition reason ${title}`, { exact: true })
     .fill('Synthetic publication after private scan');
   await article.getByRole('button', { name: 'Apply publication transition', exact: true }).click();
-  await expect(article.getByText(/Assignment · 2026-10-19 · Published/)).toBeVisible();
+  await expect(
+    article.getByText(new RegExp(`Assignment · ${f.learning.day} · Published`)),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.attendance.studentLogin);
   await page.goto('/learning');
-  await page.getByLabel('Academic date', { exact: true }).fill('2026-10-19');
+  await page.getByLabel('Academic date', { exact: true }).fill(f.learning.day);
   await page.getByRole('button', { name: 'Apply learning filters', exact: true }).click();
   await expect(
     page.getByRole('complementary', { name: 'Diary grouped by subject', exact: true }),
@@ -163,11 +171,11 @@ test('unsaved edit guard, no-results date filters and rejected private bytes hav
       await page.request.post('/api/learning/items', {
         headers,
         data: {
-          occurrenceId: f.attendance.lessonId,
+          occurrenceId: f.learning.lessonId,
           kind: 'Material',
           title: `Synthetic rejected browser ${f.attendance.prefix}`,
           body: 'Synthetic blocked upload exercise',
-          publishAt: '2026-10-19T08:00:00+05:00',
+          publishAt: `${f.learning.publish}:00+05:00`,
           reason: 'Synthetic rejected attachment test',
         },
       })
@@ -244,7 +252,7 @@ test('other Student direct download and teacher review APIs stay denied', async 
       'idempotency-key': randomUUID(),
     },
     data: {
-      occurrenceId: f.attendance.lessonId,
+      occurrenceId: f.learning.lessonId,
       kind: 'Diary',
       title: 'Synthetic unauthorized author',
       body: 'Synthetic denied body',

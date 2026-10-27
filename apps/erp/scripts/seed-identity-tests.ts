@@ -9,6 +9,7 @@ const { makeIdentity, protectedFile, scopeFor, signedIdentity } = await import('
 const { academicFixture } = await import('../tests/registry-fixtures');
 const { schedulingFixture } = await import('../tests/scheduling-fixtures');
 const { attendanceFixture } = await import('../tests/attendance-fixtures');
+const { browserLearningFixture } = await import('../tests/browser-learning-fixture');
 const { assessmentFixture } = await import('../tests/assessment-fixtures');
 const { payrollFixture } = await import('../tests/payroll-fixtures');
 try {
@@ -210,6 +211,7 @@ try {
     subjectId: registry.subjectId,
     prefix: registry.prefix,
   };
+  const learning = await browserLearningFixture(registryAdmin.context, attendance);
   await writeFile(
     output,
     JSON.stringify({
@@ -249,7 +251,7 @@ try {
         reviewer: attendanceReviewer,
         clerk: attendanceClerk,
       },
-      learning: { outsider: learningOutsider },
+      learning: { ...learning, outsider: learningOutsider },
       communications: {
         ...attendance,
         studentLogin: registryA,
