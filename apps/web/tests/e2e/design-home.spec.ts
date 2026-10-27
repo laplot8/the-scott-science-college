@@ -159,8 +159,12 @@ test('shared dialogs, tabs, tooltip, image retry, notices, toasts and pagination
   await page.getByRole('button', { name: 'Open confirmation' }).click();
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('tab', { name: 'Overview' }).focus();
-  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('alertdialog')).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open confirmation', exact: true })).toBeFocused();
+  const overview = page.getByRole('tab', { name: 'Overview', exact: true });
+  await overview.focus();
+  await expect(overview).toBeFocused();
+  await overview.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toContainText('Details panel');
   await page.locator('.tooltip-wrap').focus();
