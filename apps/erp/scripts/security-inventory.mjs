@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import prettier from 'prettier';
 import { globSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 // Source-derived catalogue, not proof of transitive authorization. Review/tests
@@ -106,16 +107,19 @@ const output = resolve('../../docs/erp/security-surface.json');
 mkdirSync(resolve(output, '..'), { recursive: true });
 writeFileSync(
   output,
-  JSON.stringify(
-    {
-      schemaVersion: 1,
-      sourceBase: 'apps/erp',
-      note: 'Source syntax inventory; authorization evidence is in security-audit.md. No runtime/secret/data values.',
-      records,
-    },
-    null,
-    2,
-  ) + '\n',
+  await prettier.format(
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        sourceBase: 'apps/erp',
+        note: 'Source syntax inventory; authorization evidence is in security-audit.md. No runtime/secret/data values.',
+        records,
+      },
+      null,
+      2,
+    ) + '\n',
+    { ...(await prettier.resolveConfig(output)), filepath: output },
+  ),
 );
 console.log(
   JSON.stringify({
