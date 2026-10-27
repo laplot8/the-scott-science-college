@@ -18,6 +18,11 @@ const methods = [
   'toHaveURL',
   'toBeVisible',
   'click',
+  'toBe',
+  'toEqual',
+  'toMatchObject',
+  'toBeEnabled',
+  'toBeFocused',
 ];
 function sourceLocation(value) {
   if (typeof value !== 'string') return null;
@@ -38,12 +43,44 @@ export function sanitizeReport(report) {
         for (const result of test.results ?? []) {
           if (!['failed', 'timedOut', 'interrupted'].includes(result.status)) continue;
           const errors = (result.errors ?? []).map((error) => {
-            const message = String(error.message ?? '').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
-            const method = methods.find((name) => message.includes(name)) ?? null;
-            const location =
-              sourceLocation(error.stack) ??
-              sourceLocation(error.location?.file) ??
-              sourceLocation(spec.file);
+            const message = String(error.message ?? error.value ?? '').replace(
+              /\x1b\[[0-?]*[ -/]*[@-~]/g,
+              '',
+            );
+            const method =
+              message.match(new RegExp(`\\b(${methods.join('|')})(?:\\(|:)`))?.[1] ?? null;
+            const reported = sourceLocation(error.location?.file);
+            if (reported && Number.isInteger(error.location.line)) {
+              reported.line = error.location.line;
+              if (Number.isInteger(error.location.column)) reported.column = error.location.column;
+            }
+            const stack = sourceLocation(error.stack);
+            const location = stack?.line ? stack : (reported ?? stack ?? sourceLocation(spec.file));
+            const errorType = /TypeError/.test(message)
+              ? 'type-error'
+              : /ZodError|invalid_type|invalid_format/.test(message)
+                ? 'validation-error'
+                : /expect\(|AssertionError/.test(message)
+                  ? 'assertion'
+                  : 'unclassified';
+            // Only a fixed set of HTTP-status numbers may be emitted. Arbitrary
+            // expected/received strings, tokens, PINs and source snippets stay private.
+            const status = (key) => {
+              if (
+                method !== 'toBe' ||
+                !/\.status\(\)/.test(
+                  (message + String(error.snippet ?? '')).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, ''),
+                )
+              )
+                return null;
+              const value = message.match(new RegExp(`${key}:\\s*(\\d+)\\b`));
+              const number = Number(value?.[1]);
+              return [
+                200, 201, 202, 204, 400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503,
+              ].includes(number)
+                ? number
+                : null;
+            };
             const count = (key) => {
               if (!['toHaveCount', 'toHaveLength'].includes(method)) return null;
               const value = message.match(new RegExp(`${key}:\\s*(\\d+)\\b`));
@@ -52,6 +89,9 @@ export function sanitizeReport(report) {
             return {
               location,
               assertion: method,
+              errorType,
+              expectedHttpStatus: status('Expected'),
+              receivedHttpStatus: status('Received'),
               kind: /timeout|timed out/i.test(message) ? 'timeout' : 'assertion-or-test-error',
               publicLabels: labels.filter((label) => message.includes(label)),
               expectedCount: count('Expected'),

@@ -119,3 +119,74 @@ test('probe preserves sandbox/network restrictions and uploads no PDF or source 
   assert.equal(closed, true);
   assert.doesNotMatch(JSON.stringify(result), /unit-data|%PDF|unit-secret/);
 });
+
+test('keeps numeric source metadata and fixed HTTP status evidence without private snippets', () => {
+  const clean = sanitizeReport({
+    suites: [
+      {
+        specs: [
+          {
+            tests: [
+              {
+                results: [
+                  {
+                    status: 'failed',
+                    errors: [
+                      {
+                        message:
+                          'Error: expect(received).toBe(expected)\nExpected: 200\nReceived: 503\nunit-secret',
+                        location: {
+                          file: '/runner/private/apps/web/tests/intake-e2e/intake.spec.ts',
+                          line: 42,
+                          column: 7,
+                        },
+                        snippet: 'expect(response.status()).toBe(200); private-cookie unit-secret',
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  const error = clean.failures[0].errors[0];
+  assert.equal(error.location.line, 42);
+  assert.equal(error.assertion, 'toBe');
+  assert.equal(error.expectedHttpStatus, 200);
+  assert.equal(error.receivedHttpStatus, 503);
+  assert.doesNotMatch(JSON.stringify(clean), /private-cookie|unit-secret|runner\/private|snippet/);
+});
+test('never copies arbitrary numeric secrets as HTTP status evidence', () => {
+  const clean = sanitizeReport({
+    suites: [
+      {
+        specs: [
+          {
+            tests: [
+              {
+                results: [
+                  {
+                    status: 'failed',
+                    errors: [
+                      {
+                        message:
+                          'expect(received).toBe(expected)\nExpected: 123456\nReceived: 654321',
+                        snippet: 'response.status()',
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  assert.equal(clean.failures[0].errors[0].expectedHttpStatus, null);
+  assert.equal(clean.failures[0].errors[0].receivedHttpStatus, null);
+  assert.doesNotMatch(JSON.stringify(clean), /123456|654321/);
+});
