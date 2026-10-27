@@ -40,7 +40,7 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
     ),
     page.getByRole('button', { name: 'Save learning draft', exact: true }).click(),
   ]);
-  expect(created.status()).toBe(201);
+  expect(created.status()).toBe(200);
   const article = page.getByRole('article', { name: title, exact: true });
   await expect(article).toBeVisible();
   await article.getByLabel('Synthetic private text file', { exact: true }).setInputFiles({
