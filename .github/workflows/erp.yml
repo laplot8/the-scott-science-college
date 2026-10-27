@@ -59,6 +59,18 @@ jobs:
       - run: pnpm erp:test
       - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
       - run: pnpm erp:test:integration
+      - name: Capture isolated synthetic renderer diagnostics
+        if: always()
+        working-directory: apps/erp
+        run: node scripts/report-runtime-diagnostics.mjs
+      - name: Retain sanitized renderer diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: erp-renderer-${{ github.run_id }}
+          path: docs/evidence/ci-sanitized/erp-renderer.json
+          retention-days: 1
+          if-no-files-found: warn
       - run: pnpm --filter @scott/erp verify:integrity
       - run: pnpm --filter @scott/erp backup:drill
       - run: pnpm --filter @scott/erp security:inventory

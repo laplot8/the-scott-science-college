@@ -139,6 +139,17 @@ jobs:
       - name: HTTPS metadata, links and accessibility
         if: matrix.suite == 'production'
         run: pnpm test:quality
+      - name: Sanitize browser failure locations and assertion counts
+        if: always()
+        run: node scripts/ci-failure-diagnostics.mjs
+      - name: Retain sanitized browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: website-failures-${{ matrix.suite }}-${{ github.run_id }}
+          path: docs/evidence/ci-sanitized/website-failures.json
+          retention-days: 1
+          if-no-files-found: warn
       - name: Retain public synthetic quality evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
