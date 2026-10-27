@@ -79,10 +79,14 @@ test('disclosure keyboard order, native selectors and browser history remain usa
   await expect(summary).toBeFocused();
   await page.goto('/news?q=unmatched');
   await expect(page.getByRole('searchbox')).toHaveValue('unmatched');
-  await page
-    .getByRole('form', { name: 'Search and filter news' })
+  const clear = page
+    .getByRole('main')
     .getByRole('link', { name: 'Clear filters', exact: true })
-    .click();
+    .and(page.locator('.clear-program-filters'));
+  await expect(clear).toHaveCount(1);
+  await expect(clear).toHaveAttribute('href', '/news');
+  await clear.click();
+  await expect(page).toHaveURL(/\/news$/);
   await expect(page.getByRole('searchbox')).toHaveValue('');
   await page.goBack();
   await expect(page.getByRole('searchbox')).toHaveValue('unmatched');
