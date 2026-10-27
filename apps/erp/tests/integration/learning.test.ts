@@ -654,17 +654,19 @@ it('rechecks attachment state and dated Teacher authority after private file I/O
   await scanFile(teacher.context, uploaded.id, { version: 1 }, key());
   const originalRead = privateLearningStore.read.bind(privateLearningStore),
     db = await database();
-  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
-    const bytes = await originalRead(objectKey);
-    await db
-      .collection<{ _id: string }>('scopeAssignments')
-      .updateOne({ _id: f.assignmentB }, { $set: { revoked: true } });
-    return bytes;
-  });
+  const revokedScopeRead = vi
+    .spyOn(privateLearningStore, 'read')
+    .mockImplementationOnce(async (objectKey) => {
+      const bytes = await originalRead(objectKey);
+      await db
+        .collection<{ _id: string }>('scopeAssignments')
+        .updateOne({ _id: f.assignmentB }, { $set: { revoked: true } });
+      return bytes;
+    });
   try {
     await expect(downloadFile(teacher.context, uploaded.id)).rejects.toMatchObject({ status: 403 });
   } finally {
-    vi.restoreAllMocks();
+    revokedScopeRead.mockRestore();
     await db
       .collection<{ _id: string }>('scopeAssignments')
       .updateOne({ _id: f.assignmentB }, { $set: { revoked: false } });
@@ -677,15 +679,17 @@ it('rechecks attachment state and dated Teacher authority after private file I/O
       .collection('auditEvents')
       .countDocuments({ action: 'private.attachment.read', resourceId: uploaded.id }),
   ).toBe(1);
-  vi.spyOn(privateLearningStore, 'read').mockImplementationOnce(async (objectKey) => {
-    const bytes = await originalRead(objectKey);
-    await scanFile(teacher.context, uploaded.id, { version: 2 }, key(), true);
-    return bytes;
-  });
+  const withdrawnFileRead = vi
+    .spyOn(privateLearningStore, 'read')
+    .mockImplementationOnce(async (objectKey) => {
+      const bytes = await originalRead(objectKey);
+      await scanFile(teacher.context, uploaded.id, { version: 2 }, key(), true);
+      return bytes;
+    });
   try {
     await expect(downloadFile(teacher.context, uploaded.id)).rejects.toMatchObject({ status: 404 });
   } finally {
-    vi.restoreAllMocks();
+    withdrawnFileRead.mockRestore();
   }
   expect(
     await db

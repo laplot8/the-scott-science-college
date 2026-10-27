@@ -217,7 +217,7 @@ it('rolls back domain changes, outbox, nonce consumption and receipt if the fina
     db = await database(),
     p = await proposeAction(teacher.context, input),
     original = platform.audit;
-  vi.spyOn(platform, 'audit').mockImplementation(async (...args) => {
+  const auditSpy = vi.spyOn(platform, 'audit').mockImplementation(async (...args) => {
     if (args[1].action === 'ai.action.confirm') throw new Error('SYNTHETIC_FINAL_AUDIT_FAILURE');
     return original(...args);
   });
@@ -235,7 +235,7 @@ it('rolls back domain changes, outbox, nonce consumption and receipt if the fina
   expect(
     await db.collection<ActionProposal>('aiActionProposals').findOne({ _id: p.id }),
   ).toMatchObject({ state: 'Pending' });
-  vi.restoreAllMocks();
+  auditSpy.mockRestore();
   expect((await confirmAction(teacher.context, confirmation(p))).resourceId).toBeTruthy();
 });
 it('prepares own leave without posting it and submits only Pending leave after explicit confirmation', async () => {

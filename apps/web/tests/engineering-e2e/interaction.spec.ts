@@ -79,7 +79,10 @@ test('disclosure keyboard order, native selectors and browser history remain usa
   await expect(summary).toBeFocused();
   await page.goto('/news?q=unmatched');
   await expect(page.getByRole('searchbox')).toHaveValue('unmatched');
-  await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
+  await page
+    .getByRole('form', { name: 'Search and filter news' })
+    .getByRole('link', { name: 'Clear filters', exact: true })
+    .click();
   await expect(page.getByRole('searchbox')).toHaveValue('');
   await page.goBack();
   await expect(page.getByRole('searchbox')).toHaveValue('unmatched');
