@@ -214,7 +214,7 @@ test.describe.serial('Contact and Academics in an isolated database', () => {
     ).toBe(true);
     await axe(page);
   });
-  test('approved settings, program search, categories, pagination and inquiry links use real data', async ({
+  test('approved settings, single-page programs, API pagination and inquiry links use real data', async ({
     page,
     request,
   }) => {
@@ -251,19 +251,37 @@ test.describe.serial('Contact and Academics in an isolated database', () => {
       );
     const privateRecord = await create(request, 'private-draft');
     expect((await request.get(`/academics/${privateRecord.slug}`)).status()).toBe(404);
-    await page.goto('/academics?limit=2');
-    await expect(page.locator('.academic-card')).toHaveCount(2);
-    await expect(page.getByRole('navigation', { name: 'Pagination' })).toContainText('Page 1 of 3');
-    await page.getByRole('link', { name: 'Next', exact: true }).click();
-    await expect(page).toHaveURL(/page=2/);
+    const first = await json<{
+      items: { slug: string }[];
+      total: number;
+      page: number;
+      pages: number;
+    }>(await request.get('/api/programs?limit=2&page=1'));
+    const second = await json<typeof first>(await request.get('/api/programs?limit=2&page=2'));
+    expect(first).toMatchObject({ total: 5, page: 1, pages: 3 });
+    expect(second).toMatchObject({ total: 5, page: 2, pages: 3 });
+    expect(first.items).toHaveLength(2);
+    expect(second.items).toHaveLength(2);
+    expect(new Set([...first.items, ...second.items].map((item) => item.slug)).size).toBe(4);
+    for (const result of [first, second])
+      expect(result.items.map((item) => item.slug)).not.toContain(privateRecord.slug);
+    await page.goto('/academics?limit=2&page=2');
+    await expect(page.locator('.academic-card')).toHaveCount(5);
+    await expect(page.locator('#program-results-summary')).toHaveText('Showing all 5 programs');
+    await expect(page.getByRole('navigation', { name: 'Pagination' })).toHaveCount(0);
+    await expect(page.locator('.academic-card').filter({ hasText: 'private-draft' })).toHaveCount(
+      0,
+    );
     await page.reload();
-    await expect(page).toHaveURL(/page=2/);
-    await page.goBack();
-    await expect(page).not.toHaveURL(/page=2/);
+    await expect(page.locator('.academic-card')).toHaveCount(5);
     await page
       .getByRole('navigation', { name: 'Program categories' })
       .getByRole('link', { name: 'Undergraduate', exact: true })
       .click();
+    await expect(page.locator('.academic-card')).toHaveCount(1);
+    await page.goBack();
+    await expect(page.locator('.academic-card')).toHaveCount(5);
+    await page.goForward();
     await expect(page.locator('.academic-card')).toHaveCount(1);
     await page.getByLabel('Search programs').fill('no-matching-subject');
 

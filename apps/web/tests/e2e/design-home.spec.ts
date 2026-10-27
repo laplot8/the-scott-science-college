@@ -74,13 +74,33 @@ test('Home calls to action navigate and server HTML contains real main content',
   await expect(page.locator('#intake-title')).toHaveText(
     'Contact admissions to confirm current intake',
   );
-  await expect(page.getByRole('link', { name: 'Apply Online', exact: true })).toHaveAttribute(
-    'href',
-    '/admissions/apply',
+  const actions = page.getByRole('group', { name: 'Admissions actions' });
+  await expect(
+    actions.getByRole('link', { name: 'Get admissions guidance', exact: true }),
+  ).toHaveAttribute('href', '/contact?category=admissions#inquiry');
+  await expect(actions.getByRole('link', { name: 'Apply Online', exact: true })).toHaveCount(0);
+  await expect(
+    actions.getByRole('link', { name: 'Follow up on an application', exact: true }),
+  ).toHaveAttribute('href', '/admissions/track');
+  const availability = actions.getByRole('link', {
+    name: 'Check application availability',
+    exact: true,
+  });
+  await expect(availability).toHaveAttribute('href', '/admissions/apply');
+  await availability.click();
+  await expect(page).toHaveURL(/\/admissions\/apply$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Your application starts with clarity.',
   );
+  await expect(page.getByRole('main')).toContainText(
+    'Online applications are not available on this website.',
+  );
+  await expect(page.getByRole('main').locator('form')).toHaveCount(0);
   const html = await (await request.get('/')).text();
   expect(html).toContain('Your next chapter.');
-  expect(html).toContain('No news published yet.');
+  expect(html).not.toContain('No news published yet.');
+  await page.goto('/');
+  await expect(page.locator('.home-news')).toHaveCount(0);
   expect(html).toContain('Explore Programs');
   expect(html).not.toContain('10+ years');
   expect(html).not.toContain('application/ld+json');
