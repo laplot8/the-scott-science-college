@@ -68,7 +68,17 @@ jobs:
       - run: pnpm erp:lint
       - run: pnpm erp:test
       - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: 3.12.16
+      - name: Install isolated PDF assertion tooling
+        run: |
+          python -m venv "$RUNNER_TEMP/erp-report-qa"
+          "$RUNNER_TEMP/erp-report-qa/bin/python" -m pip install --require-hashes --only-binary=:all: -r apps/erp/tests/report-qa-requirements.txt
+          "$RUNNER_TEMP/erp-report-qa/bin/python" -m pip check
       - run: pnpm erp:test:integration
+        env:
+          ERP_QA_PYTHON: ${{ runner.temp }}/erp-report-qa/bin/python
       - name: Capture isolated synthetic renderer diagnostics
         if: ${{ always() && hashFiles('apps/erp/scripts/report-runtime-diagnostics.mjs') != '' }}
         working-directory: apps/erp

@@ -108,7 +108,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm setup:local
-      - run: pnpm --filter @scott/web exec playwright install --with-deps chromium firefox webkit
+      - name: Install the browsers required by this suite
+        env:
+          SCOTT_BROWSER_SUITE: ${{ matrix.suite }}
+        run: |
+          if [[ "$SCOTT_BROWSER_SUITE" == editorial || "$SCOTT_BROWSER_SUITE" == submissions ]]; then
+            pnpm --filter @scott/web exec playwright install --with-deps chromium
+          else
+            pnpm --filter @scott/web exec playwright install --with-deps chromium firefox webkit
+          fi
       - name: Editorial workflows
         if: matrix.suite == 'editorial'
         run: pnpm test:redesign-workflows
