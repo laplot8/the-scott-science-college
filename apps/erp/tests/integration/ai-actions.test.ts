@@ -16,8 +16,10 @@ import { addDays } from '@/server/scheduling/schema';
 import { proposePlan } from '@/server/fees/service';
 import * as platform from '@/server/platform';
 import { POST, GET } from '@/app/api/assistant/actions/route';
+import { installLearningScenarioClock } from '../learning-scenario-clock';
 import { attendanceFixture } from '../attendance-fixtures';
 import { guardTestDatabase, beginIdentityFixtureBatch, signedIdentity } from '../fixtures';
+installLearningScenarioClock();
 let admin: Awaited<ReturnType<typeof signedIdentity>>, clerk: typeof admin;
 const reason = 'Synthetic guarded action verification';
 beforeAll(async () => {

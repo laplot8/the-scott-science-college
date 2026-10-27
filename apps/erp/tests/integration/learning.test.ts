@@ -2,7 +2,8 @@ import { beforeAll, afterAll, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { GET, POST } from '@/app/api/learning/[...segments]/route';
-import { database, connection } from '@/server/db';
+import { database, connection, previewTransaction } from '@/server/db';
+import { installLearningScenarioClock } from '../learning-scenario-clock';
 import { login, csrf } from '@/server/identity/auth';
 import { cookieName } from '@/server/identity/cookies';
 import {
@@ -29,6 +30,7 @@ import { makeIdentity, signedIdentity, guardTestDatabase } from '../fixtures';
 import { attendanceFixture } from '../attendance-fixtures';
 import { createRecord, enroll } from '@/server/registry/service';
 import { scopeFor } from '../fixtures';
+const learningClock = installLearningScenarioClock();
 type Signed = Pick<Awaited<ReturnType<typeof signedIdentity>>, 'token' | 'context'>;
 let admin: Signed,
   teacher: Signed,
@@ -119,6 +121,37 @@ async function api(
     },
   );
 }
+it('retains the inclusive seven-day boundary and rejects the next civil day without writes', async () => {
+  const db = await database();
+  expect((await policy(db)).editDays).toBe(7);
+  const before = await db.collection('learningItems').countDocuments({ occurrenceId: f.lessonId });
+  learningClock.at('2026-10-26'); // 19 October is exactly seven days earlier.
+  const accepted = await previewTransaction(() =>
+    createItem(
+      teacher.context,
+      { ...itemData('Diary'), title: 'Synthetic cutoff boundary' },
+      key(),
+    ),
+  );
+  expect(accepted.version).toBe(1);
+  expect(await db.collection('learningItems').countDocuments({ occurrenceId: f.lessonId })).toBe(
+    before,
+  );
+  learningClock.at('2026-10-27'); // The same source is now outside the unchanged window.
+  await expect(
+    previewTransaction(() =>
+      createItem(
+        teacher.context,
+        { ...itemData('Diary'), title: 'Synthetic expired boundary' },
+        key(),
+      ),
+    ),
+  ).rejects.toMatchObject({ status: 409, code: 'LEARNING_CONFLICT' });
+  expect(await db.collection('learningItems').countDocuments({ occurrenceId: f.lessonId })).toBe(
+    before,
+  );
+  expect((await policy(db)).editDays).toBe(7);
+});
 it('creates only an assigned Teacher draft; no publication event or Student disclosure', async () => {
   await expect(createItem(otherTeacher.context, itemData(), key())).rejects.toMatchObject({
     status: 403,

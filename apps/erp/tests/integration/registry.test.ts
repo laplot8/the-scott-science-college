@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { GET, POST, PATCH } from '@/app/api/registry/[...segments]/route';
-import { connection, database } from '@/server/db';
+import { connection, database, previewTransaction } from '@/server/db';
 import { csrf, login } from '@/server/identity/auth';
 import { cookieName } from '@/server/identity/cookies';
 import {
@@ -311,37 +311,70 @@ it('API rejects unsafe filters, CSRF, malformed IDs and deep-link impersonation'
   ).toBe(403);
 });
 it('term/year transitions and dependent archival cannot corrupt the registry', async () => {
-  const base = {
-    kind: 'Term',
-    code: `DEMO-T-${f.prefix}`,
-    name: 'Synthetic Test Term',
-    source: 'SyntheticLocal',
-    yearId: f.yearId,
-    start: '2026-01-01',
-    end: '2026-06-01',
-  };
-  if (
-    !(await (
-      await database()
-    )
-      .collection<RegistryRecord>('registryRecords')
-      .findOne({ schoolId: 'scott-local-demo', 'data.kind': 'Term', 'data.yearId': f.yearId }))
-  )
-    await createRecord(
-      clerk.context,
-      { data: base, reason: 'Create synthetic term' },
-      randomUUID(),
-    );
-  await expect(
-    createRecord(
-      clerk.context,
+  const db = await database();
+  const before = await db.collection('registryRecords').countDocuments({});
+  // A fresh Draft year gives this negative case its own guaranteed prerequisites.
+  // The preview transaction rolls every synthetic record back, retaining shared history.
+  await previewTransaction(async () => {
+    const year = await createRecord(
+      principal.context,
       {
-        data: { ...base, code: `DEMO-T2-${f.prefix}`, start: '2026-05-01' },
-        reason: 'Overlap synthetic term',
+        data: {
+          kind: 'AcademicYear',
+          code: `DEMO-TERM-YEAR-${f.prefix}`,
+          name: 'Synthetic term boundary year',
+          source: 'SyntheticLocal',
+          start: '2026-01-01',
+          end: '2027-01-01',
+          state: 'Draft',
+        },
+        reason: 'Synthetic isolated term prerequisites',
       },
       randomUUID(),
-    ),
-  ).rejects.toMatchObject({ status: 409 });
+    );
+    const base = {
+      kind: 'Term',
+      code: `DEMO-T-${f.prefix}`,
+      name: 'Synthetic Test Term',
+      source: 'SyntheticLocal',
+      yearId: year.id,
+      start: '2026-01-01',
+      end: '2026-06-01',
+    };
+    await expect(
+      createRecord(clerk.context, { data: base, reason: 'Create synthetic term' }, randomUUID()),
+    ).resolves.toMatchObject({ version: 1 });
+    await expect(
+      createRecord(
+        clerk.context,
+        {
+          data: {
+            ...base,
+            code: `DEMO-ADJACENT-${f.prefix}`,
+            start: base.end,
+            end: '2027-01-01',
+          },
+          reason: 'Adjacent synthetic term is non-overlapping',
+        },
+        randomUUID(),
+      ),
+    ).resolves.toMatchObject({ version: 1 });
+    await expect(
+      createRecord(
+        clerk.context,
+        {
+          data: {
+            ...base,
+            code: `DEMO-T2-${f.prefix}`,
+            start: '2026-05-01',
+          },
+          reason: 'Overlap synthetic term',
+        },
+        randomUUID(),
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+  expect(await db.collection('registryRecords').countDocuments({})).toBe(before);
   const program = await (
     await database()
   )
