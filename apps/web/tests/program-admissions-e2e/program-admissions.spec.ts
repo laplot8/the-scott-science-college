@@ -173,7 +173,14 @@ test.describe.serial('Individual programs and admissions overview', () => {
       page.getByRole('heading', { name: 'Program details are being confirmed' }),
     ).toBeVisible();
     await expect(page.getByText('Scholarships & support', { exact: true })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Apply Online', exact: true }).click();
+    const actions = page.getByRole('group', { name: 'Admissions actions' });
+    await expect(actions.getByRole('link', { name: 'Apply Online', exact: true })).toHaveCount(0);
+    await expect(
+      actions.getByRole('link', { name: 'Get admissions guidance', exact: true }),
+    ).toHaveAttribute('href', '/contact?category=admissions#inquiry');
+    await actions
+      .getByRole('link', { name: 'Check application availability', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/admissions\/apply$/);
     await expect(
       page.getByText('Online applications are not available on this website.', { exact: true }),
@@ -186,7 +193,7 @@ test.describe.serial('Individual programs and admissions overview', () => {
     await expect(page).toHaveURL(/contact\?category=admissions#inquiry$/);
     await expect(page.getByLabel('Inquiry category')).toHaveValue('admissions');
     await page.goto('/admissions');
-    await page.getByRole('link', { name: 'Track Application', exact: true }).click();
+    await page.getByRole('link', { name: 'Follow up on an application', exact: true }).click();
     await expect(page).toHaveURL(/\/admissions\/track$/);
     await expect(page.getByLabel('Application reference', { exact: true })).toBeEnabled();
     await expect(page.getByLabel('Application email', { exact: true })).toBeVisible();
@@ -196,7 +203,7 @@ test.describe.serial('Individual programs and admissions overview', () => {
     await page.goto('/admissions');
     await page
       .locator('.admissions-main-actions')
-      .getByRole('link', { name: 'Ask a Question', exact: true })
+      .getByRole('link', { name: 'Get admissions guidance', exact: true })
       .click();
     await expect(page.getByLabel('Inquiry category')).toHaveValue('admissions');
     await page.goto('/admissions');
