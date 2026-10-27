@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ReactiveCollection } from '@/components/sections/reactive-collection';
+import { AdmissionsActions } from '@/components/sections/admissions-actions';
 import {
   ArrowUpRight,
   ArrowRight,
@@ -60,9 +61,11 @@ export default async function Admissions({
         <RetryPanel title="Admissions information is temporarily unavailable">
           Please try loading this page again, or send the college a question.
         </RetryPanel>
-        <Button asChild>
-          <Link href={admissionInquiryHref()}>Ask a Question</Link>
-        </Button>
+        <AdmissionsActions
+          inquiryHref={admissionInquiryHref()}
+          applyHref="/admissions/apply"
+          availability="unknown"
+        />
       </div>
     );
   }
@@ -71,6 +74,12 @@ export default async function Admissions({
     typeof query.program === 'string' ? programs.find((v) => v.slug === query.program) : undefined;
   const inquiry = admissionInquiryHref(selected?.slug),
     apply = `/admissions/apply${selected ? `?program=${selected.slug}` : ''}`;
+  // Presentation follows the existing apply route's gates; that route still enforces them.
+  const onlineApplicationsAvailable = Boolean(
+    status === 'open' &&
+    content?.applicationPolicy.enabled &&
+    programs.some((program) => program.intakeStatus === 'open'),
+  );
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -101,20 +110,11 @@ export default async function Admissions({
               <p className="admissions-current-status">
                 Current intake: <a href="#intake-title">{admissionsLabels[status]}</a>
               </p>
-              <div className="admissions-main-actions" aria-label="Admissions actions">
-                <Button asChild>
-                  <Link href={apply}>
-                    Apply Online <ArrowUpRight size={18} aria-hidden />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/admissions/track">Track Application</Link>
-                </Button>
-                <Link className="text-link" href={inquiry}>
-                  Ask a Question <ArrowUpRight size={17} aria-hidden />
-                </Link>
-              </div>
-              <p className="small-copy">Check current intake and application availability below.</p>
+              <AdmissionsActions
+                inquiryHref={inquiry}
+                applyHref={apply}
+                availability={onlineApplicationsAvailable ? 'available' : 'unavailable'}
+              />
             </div>
             <div className="admissions-visual">
               {image ? (
@@ -422,16 +422,17 @@ export default async function Admissions({
             <details>
               <summary>Can I apply online now?</summary>
               <p>
-                Use Apply Online to check current availability. Online intake requires an open
-                approved program and the college’s approved application and consent policy.
+                Check application availability before preparing an online application. Online intake
+                requires an open approved program and the college’s approved application and consent
+                policy.
               </p>
               <Link href={apply}>Check application availability</Link>
             </details>
             <details>
               <summary>How do I follow up on an application?</summary>
               <p>
-                Use your application reference and application email in Track Application. A
-                one-time email code is required before a private status can be shown.
+                Use your application reference and application email to follow up. A one-time email
+                code is required before a private status can be shown.
               </p>
               <Link href="/admissions/track">Application follow-up</Link>
             </details>

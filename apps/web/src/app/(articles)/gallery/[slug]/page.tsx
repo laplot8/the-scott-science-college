@@ -31,7 +31,7 @@ export default async function GalleryAlbumPage({ params, searchParams }: Props) 
   const page = Math.min(query.page, pages);
   const photos = item.photos.slice((page - 1) * query.limit, page * query.limit);
   return (
-    <div className="shell page-content">
+    <div className="shell page-content gallery-album--premium">
       <Breadcrumbs items={[{ label: 'Gallery', href: '/gallery' }, { label: item.title }]} />
       <header className="gallery-album-heading">
         <p className="eyebrow">{galleryCategories[item.category]}</p>

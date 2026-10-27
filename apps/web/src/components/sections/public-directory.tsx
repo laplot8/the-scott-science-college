@@ -238,7 +238,7 @@ export async function PublicDirectory({
               ? 'Ask about teaching, subject choices and academic support as you explore your next step.'
               : 'Ask about the campus and recruitment process where you need clarity. A general inquiry is a question, not a job application. Share documents only through a process confirmed by the college.'}
           </p>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" appearance={faculty ? 'institutional' : undefined}>
             <Link href="/contact?category=general#inquiry">
               Contact the institution <ArrowUpRight size={17} aria-hidden />
             </Link>

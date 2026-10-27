@@ -1,6 +1,8 @@
 import { z } from '@/lib/validation/runtime';
+import { erpPortalOrigins } from '@/lib/portal';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  ERP_PORTAL_ORIGIN: z.enum(erpPortalOrigins).optional(),
   APP_URL: z.url().default('http://localhost:3000'),
   LOCAL_CONTAINER_STAGING: z
     .enum(['true', 'false'])

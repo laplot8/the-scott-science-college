@@ -1,0 +1,323 @@
+/* Modern Scott Premium 3.0: public Home composition, existing source and carousel behavior. */
+main:has(> .home-hero--v3) {
+  --home-content-max: 1360px;
+  --home-gutter: clamp(20px, 4.4vw, 64px);
+  --home-section-space: 64px;
+}
+main:has(> .home-hero--v3) .shell {
+  width: min(var(--home-content-max), calc(100% - 2 * var(--home-gutter)));
+  max-width: none;
+}
+main:has(> .home-hero--v3) > .section {
+  padding-block: var(--home-section-space);
+}
+.home-hero--v3 .hero-grid {
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  align-items: center;
+  gap: 40px;
+  padding-block: 36px 52px;
+}
+.home-hero--v3 .hero-copy,
+.home-hero--v3 .home-hero-stage {
+  min-width: 0;
+}
+.home-hero--v3 .hero-copy {
+  display: block;
+}
+.home-hero--v3 .hero-eyebrow {
+  margin-bottom: 18px;
+}
+.home-hero--v3 h1 {
+  margin: 0;
+  max-width: none;
+  text-wrap: balance;
+}
+.home-hero--v3 h1 span {
+  display: block;
+  margin-top: 12px;
+}
+.home-hero--v3 .home-hero-introduction {
+  margin-top: 24px;
+}
+.home-hero--v3 .home-hero-introduction > p {
+  margin: 0;
+  line-height: 1.7;
+}
+.home-hero--v3 .home-hero-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.home-hero--v3 .campus-carousel {
+  width: 100%;
+  align-self: start;
+  padding-top: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: white;
+}
+.home-hero--v3 .campus-carousel figcaption {
+  padding: 16px 22px 8px;
+  background: white;
+}
+.home-hero--v3 .campus-carousel figcaption h2 {
+  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+}
+.home-hero--v3 .campus-carousel figcaption :is(h2, .carousel-action) {
+  color: var(--navy);
+}
+.home-hero--v3 .campus-carousel figcaption .eyebrow {
+  color: var(--blue);
+}
+.home-hero--v3 .campus-carousel figcaption p {
+  color: var(--muted);
+}
+.home-hero--v3 .campus-carousel,
+.home-hero--v3 .campus-carousel .carousel-action {
+  --focus-ring: 3px solid var(--blue);
+}
+.home-hero--v3 .carousel-controls {
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: white;
+  color: var(--navy);
+}
+.home-hero--v3 .carousel-controls .button {
+  color: var(--navy);
+}
+.home-hero--v3 .carousel-controls .button:hover {
+  background: var(--pale-blue);
+}
+.home-hero--v3 .carousel-dots span {
+  background: var(--border-interactive);
+}
+.home-hero--v3 .carousel-dots [aria-current] span {
+  background: var(--blue);
+}
+.home-hero--v3 .home-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.home-photo-actions > .button {
+  min-height: 52px;
+}
+.home-story .home-story-introduction {
+  display: grid;
+  grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+  gap: 40px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.home-story .home-story-introduction > * {
+  min-width: 0;
+}
+.home-story .home-story-introduction h2 {
+  font-size: var(--type-h2);
+  line-height: 1.15;
+  margin: 0;
+  max-width: 16ch;
+}
+.home-story .home-story-introduction p:not(.eyebrow) {
+  max-width: 62ch;
+  margin-top: 0;
+  line-height: 1.75;
+}
+.home-story .learning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  gap: 40px;
+  align-items: center;
+}
+.home-story .learning-layout:not(:has(.learning-photograph)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-story .learning-photograph {
+  margin: 0;
+  min-width: 0;
+}
+.home-story .learning-photograph .image-wrapper {
+  aspect-ratio: 16 / 9 !important;
+  border-radius: 16px;
+  background: var(--paper);
+}
+.home-story .learning-photograph img {
+  object-fit: contain;
+  object-position: center;
+}
+.home-story .learning-photograph figcaption {
+  margin-top: 12px;
+}
+.home-story .learning-photograph figcaption a {
+  min-height: 44px;
+}
+.home-story .learning-features .feature-card {
+  padding-block: 16px;
+}
+.home-story .learning-features .feature-card p {
+  margin-top: 6px;
+}
+.home-story .learning-copy > .eyebrow {
+  margin-bottom: 12px;
+}
+.home-story .learning-copy > .text-link {
+  min-height: 44px;
+  margin-top: 8px;
+}
+.home-programs .section-heading {
+  align-items: end;
+}
+.home-gallery .gallery-card .card-media {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+}
+.home-gallery .gallery-card .card-media .image-wrapper {
+  height: 100%;
+}
+.home-gallery .gallery-card .card-media img {
+  object-fit: contain;
+}
+.home-admissions .admissions-callout {
+  border-radius: 20px;
+  padding: 36px;
+}
+.home-admissions .admissions-callout h2 {
+  font-size: var(--type-h2);
+}
+.home-faq .faq-layout {
+  grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  main:has(> .home-hero--v3) {
+    --home-gutter: 32px;
+    --home-section-space: 52px;
+  }
+  .home-hero--v3 .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 28px 40px;
+  }
+  .home-hero--v3 .hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+  .home-hero--v3 .home-hero-introduction {
+    margin: 0;
+  }
+  .home-hero--v3 .home-hero-stage {
+    width: 100%;
+    max-width: 840px;
+    margin-inline: auto;
+  }
+  .home-story .home-story-introduction,
+  .home-story .learning-layout,
+  .home-faq .faq-layout {
+    gap: 28px;
+  }
+}
+@media (max-width: 767px) {
+  main:has(> .home-hero--v3) {
+    --home-gutter: 20px;
+    --home-section-space: 40px;
+  }
+  .home-hero--v3 .hero-grid {
+    gap: 12px;
+    padding-block: 18px 32px;
+  }
+  .home-hero--v3 .hero-copy {
+    display: block;
+  }
+  .home-hero--v3 .hero-eyebrow {
+    margin-bottom: 10px;
+  }
+  .home-hero--v3 h1 span {
+    margin-top: 0;
+  }
+  .home-hero--v3 .home-hero-introduction {
+    margin-top: 12px;
+  }
+  .home-hero--v3 .home-hero-introduction > p {
+    line-height: 1.6;
+  }
+  .home-hero--v3 .campus-carousel figcaption {
+    padding: 10px 16px 6px;
+    gap: 4px;
+  }
+  .home-hero--v3 .campus-carousel figcaption h2 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+  .home-hero--v3 .campus-carousel figcaption .eyebrow {
+    margin: 0;
+  }
+  .home-hero--v3 .home-photo-actions {
+    margin-top: 10px;
+  }
+  .home-photo-actions > .button {
+    flex: 1 0 auto;
+    padding-inline: 16px;
+  }
+  .home-story .home-story-introduction,
+  .home-story .learning-layout,
+  .home-faq .faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .home-story .home-story-introduction {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+  }
+  .home-story .home-story-introduction h2 {
+    max-width: none;
+  }
+  .home-admissions .admissions-callout {
+    padding: 24px;
+  }
+}
+
+/* Home-only rotation: stable stacked frames, with the existing manual defaults elsewhere. */
+.home-hero--v3 .campus-carousel[data-autoplay] {
+  position: relative;
+}
+.home-hero--v3 .campus-carousel[data-autoplay] .campus-slide {
+  transition:
+    opacity 600ms ease-in-out,
+    visibility 600ms;
+}
+.home-hero--v3 .campus-carousel[data-autoplay] .carousel-controls {
+  justify-content: center;
+  gap: 2px;
+  padding-inline: 4px;
+}
+.home-hero--v3 .campus-carousel[data-autoplay] .carousel-controls .button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero--v3 .campus-carousel[data-autoplay] .campus-slide,
+  .home-hero--v3 .campus-carousel[data-autoplay] .carousel-dots span {
+    transition: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-hero--v3 .campus-carousel[data-autoplay] .carousel-toggle {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    z-index: 2;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px #15364a14;
+  }
+}

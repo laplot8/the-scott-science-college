@@ -37,9 +37,9 @@ export default async function AboutPage() {
     ...(site.organization ? { mainEntity: { '@type': 'Organization', ...site.organization } } : {}),
   };
   const groups = [
-    { key: 'board', title: 'Board of directors' },
-    { key: 'administration', title: 'Administration' },
-    { key: 'coordination', title: 'Academic coordinators' },
+    { key: 'board', variant: 'director', title: 'Board of directors' },
+    { key: 'administration', variant: 'administration', title: 'Administration' },
+    { key: 'coordination', variant: 'coordinator', title: 'Academic coordinators' },
   ] as const;
   return (
     <>
@@ -222,9 +222,14 @@ export default async function AboutPage() {
               profiles.length > 0 && (
                 <section key={group.key} className="leadership-group" aria-label={group.title}>
                   <h3>{group.title}</h3>
-                  <div className="grid-3">
+                  <div className={`people-grid people-grid--${group.variant}`}>
                     {profiles.map((profile) => (
-                      <LeadershipProfile key={profile.slug} profile={profile} />
+                      <LeadershipProfile
+                        key={profile.slug}
+                        profile={profile}
+                        variant={group.variant}
+                        headingLevel="h4"
+                      />
                     ))}
                   </div>
                 </section>

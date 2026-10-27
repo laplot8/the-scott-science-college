@@ -8,9 +8,11 @@ import { useClientReady } from '@/components/ui/use-client-ready';
 export function ReactiveCollection({
   children,
   summary,
+  paginationFocusTargetId,
 }: {
   children: ReactNode;
   summary: string;
+  paginationFocusTargetId?: string;
 }) {
   const router = useRouter();
   const ready = useClientReady();
@@ -22,6 +24,9 @@ export function ReactiveCollection({
   const composing = useRef(false);
   const restoring = useRef(false);
   const synchronized = useRef(false);
+  const paginationArrival = useRef<{ query: string; pathname: string; target: string } | null>(
+    null,
+  );
   const [pending, startTransition] = useTransition();
   const serialized = params.toString();
 
@@ -31,6 +36,7 @@ export function ReactiveCollection({
       timer.current = null;
       requested.current = null;
       restoring.current = true;
+      paginationArrival.current = null;
     };
     window.addEventListener('popstate', cancel);
     return () => {
@@ -58,7 +64,25 @@ export function ReactiveCollection({
     requested.current = null;
   }, [serialized, params]);
 
-  function navigate(query: URLSearchParams, replace: boolean) {
+  useEffect(() => {
+    const arrival = paginationArrival.current;
+    if (!arrival || pending) return;
+    // Only the exact pagination request may consume this intent after its results commit.
+    // Failed, superseded and history navigations must never move focus later.
+    paginationArrival.current = null;
+    if (
+      arrival.query !== serialized ||
+      arrival.pathname !== pathname ||
+      arrival.target !== paginationFocusTargetId
+    )
+      return;
+    const target = document.getElementById(arrival.target);
+    if (!target || !region.current?.contains(target)) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [serialized, pathname, pending, paginationFocusTargetId]);
+
+  function navigate(query: URLSearchParams, replace: boolean, pagination = false) {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     for (const [key, value] of [...query]) {
@@ -68,6 +92,10 @@ export function ReactiveCollection({
     }
     const next = query.toString();
     const supersedes = requested.current !== null && requested.current !== next;
+    paginationArrival.current =
+      pagination && paginationFocusTargetId && next !== serialized
+        ? { query: next, pathname, target: paginationFocusTargetId }
+        : null;
     if (next === serialized && !supersedes) {
       requested.current = null;
       return;
@@ -81,6 +109,7 @@ export function ReactiveCollection({
   }
 
   function update(form: HTMLFormElement, immediate: boolean) {
+    paginationArrival.current = null;
     if (timer.current) clearTimeout(timer.current);
     const query = new URLSearchParams();
     new FormData(form).forEach((value, key) => {
@@ -109,6 +138,7 @@ export function ReactiveCollection({
       aria-busy={pending}
       onCompositionStart={() => {
         composing.current = true;
+        paginationArrival.current = null;
       }}
       onCompositionEnd={(event) => {
         composing.current = false;
@@ -158,7 +188,7 @@ export function ReactiveCollection({
               )
                 control.value = '';
           });
-        navigate(url.searchParams, false);
+        navigate(url.searchParams, false, !!link.closest('.pagination'));
       }}
     >
       <p className="collection-status" role="status" aria-live="polite" aria-atomic="true">

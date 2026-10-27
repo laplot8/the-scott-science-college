@@ -62,6 +62,7 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
     <Link
       key={href}
       href={href}
+      prefetch={href === '/portal' ? false : undefined}
       aria-current={active(href) ? 'page' : undefined}
       onClick={() => {
         // Keep the clicked link mounted through Next's navigation handler.
@@ -142,14 +143,20 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
           </details>
           {links.slice(2).map(([label, href]) => item(label, href))}
         </nav>
-        <Button asChild size="sm" className="desktop-admission">
-          <Link href="/portal" aria-current={active('/portal') ? 'page' : undefined}>
+        <Button asChild appearance="institutional" size="sm" className="desktop-admission">
+          <Link
+            href="/portal"
+            prefetch={false}
+            aria-current={active('/portal') ? 'page' : undefined}
+          >
             Portal
             <ArrowUpRight size={16} aria-hidden />
           </Link>
         </Button>
         <Button
           ref={toggle}
+          appearance="institutional"
+          size="icon"
           className="menu-trigger"
           variant="outline"
           aria-label="Open menu"
@@ -182,7 +189,13 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
       >
         <div className="drawer-heading">
           <span className="brand-top">Explore Scott</span>
-          <Button variant="text" aria-label="Close menu" onClick={() => drawer.current?.close()}>
+          <Button
+            appearance="institutional"
+            size="icon"
+            variant="text"
+            aria-label="Close menu"
+            onClick={() => drawer.current?.close()}
+          >
             <X aria-hidden />
           </Button>
         </div>

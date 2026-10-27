@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { BookOpen, Search, ArrowUpRight } from 'lucide-react';
+import { Search, ArrowUpRight } from 'lucide-react';
 import { pageMetadata, collectionMetadata } from '@/lib/seo';
 import { env } from '@/lib/env';
-import { Breadcrumbs, EmptyState, Pagination, TextField } from '@/components/ui/primitives';
+import { Breadcrumbs, EmptyState, TextField } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { RetryPanel } from '@/components/ui/site-feedback';
 import { AcademicProgramCard } from '@/components/sections/program-card';
@@ -15,6 +15,8 @@ const baseMetadata = pageMetadata(
   'Explore Scott’s intermediate, associate and undergraduate programs with short subject introductions.',
   '/academics',
 );
+// Match the repository's existing bounded approved catalogue; public API limits stay unchanged.
+const completeListingLimit = 500;
 export default async function Academics({
   searchParams,
 }: {
@@ -22,24 +24,38 @@ export default async function Academics({
 }) {
   const raw = await searchParams,
     parsed = programQuerySchema.safeParse(raw);
-  const query = parsed.success ? parsed.data : programQuerySchema.parse({});
+  // Legacy pagination parameters remain validated, but never divide this single-page directory.
+  const query = {
+    ...programQuerySchema.parse({}),
+    ...(parsed.success ? { q: parsed.data.q, category: parsed.data.category } : {}),
+  };
   let hub: Awaited<ReturnType<typeof getProgramHub>> = {
       items: [],
       categories: [],
       total: 0,
       page: 1,
       pages: 1,
-      limit: query.limit,
+      limit: completeListingLimit,
     },
     scholarship: string | undefined,
     unavailable = false;
   try {
-    hub = await getProgramHub(query);
+    hub = await getProgramHub({ ...query, limit: completeListingLimit });
+    if (hub.items.length !== hub.total) throw new Error('Incomplete bounded program listing.');
     scholarship = (await approvedSetting('academicsContent', academicsSettingSchema))
       ?.scholarshipNote;
   } catch {
     unavailable = true;
   }
+  const summary = !parsed.success
+    ? 'These program filters are not valid.'
+    : unavailable
+      ? 'Program information is temporarily unavailable.'
+      : hub.total === 0
+        ? query.q || query.category
+          ? '0 programs match your search'
+          : 'Current program details are being reviewed.'
+        : `Showing all ${hub.total} ${hub.total === 1 ? 'program' : 'programs'}`;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -57,74 +73,74 @@ export default async function Academics({
           <Breadcrumbs items={[{ label: 'Academics' }]} />
           <p className="eyebrow">Find your direction</p>
           <div className="page-hero-split">
-            <h1>
-              Make room
-              <br />
-              for what’s next.
-            </h1>
-            <p>Explore our programs and the subjects you want to study. Then ask your questions.</p>
-          </div>
-          <div className="academics-hero-line">
-            <BookOpen size={23} strokeWidth={1} aria-hidden />
-            <span>Programs · Subjects · Your next step</span>
-            <Link href="/contact?category=programs">
-              Talk to the college <ArrowUpRight size={18} aria-hidden />
-            </Link>
+            <h1>Academics &amp; programs</h1>
+            <div className="academics-hero-intro">
+              <p>
+                Explore our programs and the subjects you want to study. Then ask your questions.
+              </p>
+              <Button asChild variant="outline" appearance="institutional">
+                <Link href="/contact?category=programs">
+                  Talk to the college <ArrowUpRight size={18} aria-hidden />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
       <section className="shell section academics-hub" aria-labelledby="program-list-title">
-        <ReactiveCollection summary={`${hub.total} programs found`}>
-          <form className="program-search" action="/academics" method="get">
-            <label htmlFor="program-search">Search programs</label>
-            <div>
-              <Search size={20} aria-hidden />
-              <TextField
-                id="program-search"
-                type="search"
-                name="q"
-                maxLength={100}
-                defaultValue={query.q}
-                placeholder="Program name or subject"
-              />
-              <Button nativeSubmit type="submit">
-                Search
-              </Button>
-            </div>
-            {query.category && <input type="hidden" name="category" value={query.category} />}
-            <input type="hidden" name="limit" value={query.limit} />
-          </form>
-          {hub.categories.length > 0 && (
-            <nav className="category-tabs" aria-label="Program categories">
-              <Link
-                href={programHref(query, { category: '', page: 1 })}
-                aria-current={!query.category ? 'page' : undefined}
-              >
-                All programs
-              </Link>
-              {hub.categories.map((v) => (
+        <ReactiveCollection summary={summary}>
+          <div className="academics-finder">
+            <form className="program-search" action="/academics" method="get">
+              <label htmlFor="program-search">Search programs</label>
+              <div>
+                <Search size={20} aria-hidden />
+                <TextField
+                  id="program-search"
+                  type="search"
+                  name="q"
+                  maxLength={100}
+                  defaultValue={query.q}
+                  placeholder="Program name or subject"
+                />
+                <Button nativeSubmit type="submit" appearance="institutional">
+                  Search
+                </Button>
+              </div>
+              {query.category && <input type="hidden" name="category" value={query.category} />}
+            </form>
+            {hub.categories.length > 0 && (
+              <nav className="category-tabs" aria-label="Program categories">
                 <Link
-                  key={v.value}
-                  href={programHref(query, { category: v.value as typeof query.category, page: 1 })}
-                  aria-current={query.category === v.value ? 'page' : undefined}
+                  href={programHref(query, { category: '', page: 1 })}
+                  aria-current={!query.category ? 'page' : undefined}
                 >
-                  {v.label}
+                  All programs
                 </Link>
-              ))}
-            </nav>
-          )}
-          {(query.q || query.category) && (
-            <Link className="text-link clear-program-filters" href="/academics">
-              Clear filters
-            </Link>
-          )}
-          <div className="news-results-heading">
-            <h2 id="program-list-title">A path to explore.</h2>
-            {hub.total > 0 && (
-              <p>
-                {hub.total} {hub.total === 1 ? 'program' : 'programs'}
-              </p>
+                {hub.categories.map((v) => (
+                  <Link
+                    key={v.value}
+                    href={programHref(query, {
+                      category: v.value as typeof query.category,
+                      page: 1,
+                    })}
+                    aria-current={query.category === v.value ? 'page' : undefined}
+                  >
+                    {v.label}
+                  </Link>
+                ))}
+              </nav>
             )}
+            {(query.q || query.category) && (
+              <Link className="text-link clear-program-filters" href="/academics">
+                Clear filters
+              </Link>
+            )}
+            <div className="academics-results-heading">
+              <h2 id="program-list-title" tabIndex={-1} aria-describedby="program-results-summary">
+                Explore programs
+              </h2>
+              <p id="program-results-summary">{summary}</p>
+            </div>
           </div>
           {!parsed.success ? (
             <div role="alert" className="notice">
@@ -134,20 +150,11 @@ export default async function Academics({
           ) : unavailable ? (
             <RetryPanel title="Program information is temporarily unavailable" />
           ) : hub.items.length ? (
-            <>
-              <div className="academic-grid">
-                {hub.items.map((item) => (
-                  <AcademicProgramCard key={item.slug} item={item} />
-                ))}
-              </div>
-              {hub.pages > 1 && (
-                <Pagination
-                  page={hub.page}
-                  pages={hub.pages}
-                  href={(page) => programHref(query, { page })}
-                />
-              )}
-            </>
+            <div className="academic-grid">
+              {hub.items.map((item) => (
+                <AcademicProgramCard key={item.slug} item={item} />
+              ))}
+            </div>
           ) : (
             <EmptyState
               headingLevel={3}
@@ -157,7 +164,7 @@ export default async function Academics({
                   : 'Current program details are being reviewed.'
               }
               action={
-                <Button asChild variant="secondary">
+                <Button asChild variant="secondary" appearance="institutional">
                   <Link
                     href={query.q || query.category ? '/academics' : '/contact?category=programs'}
                   >
@@ -180,17 +187,14 @@ export default async function Academics({
           <div className="program-guidance">
             <div>
               <p className="eyebrow">A considered next step</p>
-              <h2>
-                Questions are
-                <br />a good beginning.
-              </h2>
+              <h2>Ask about your next step.</h2>
             </div>
             <div>
               <p>
                 Confirm your program choice, eligibility and current intake with the college before
                 applying.
               </p>
-              <Button asChild>
+              <Button asChild appearance="institutional">
                 <Link href="/contact?category=admissions">
                   Ask about admissions <ArrowUpRight size={17} aria-hidden />
                 </Link>

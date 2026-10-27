@@ -38,6 +38,7 @@ export default async function Home() {
   if (media.laboratory)
     slides.push({
       image: media.laboratory,
+      fit: 'contain',
       label: 'Academics',
       heading: 'Find your academic direction.',
       href: '/academics',
@@ -75,99 +76,77 @@ export default async function Home() {
           }}
         />
       )}
-      <section className="hero home-hero">
+      <section className="hero home-hero home-hero--premium home-hero--v3">
         <div className="shell">
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow hero-eyebrow">
-                <span aria-hidden />
-                The Scott Science College
-              </p>
-              <h1>
-                Your next chapter.
-                <br />
-                <span>Start with Scott.</span>
-              </h1>
-              <p>
-                Explore your academic interests. Ask the questions that matter. Take a considered
-                step towards what comes next.
-              </p>
-              <div className="button-row">
-                <Button asChild>
+              <div className="home-hero-heading">
+                <p className="eyebrow hero-eyebrow">
+                  <span aria-hidden />
+                  The Scott Science College
+                </p>
+                <h1>
+                  Your next chapter. <span>Start with Scott.</span>
+                </h1>
+              </div>
+              <div className="home-hero-introduction">
+                <p>Explore your academic interests at The Scott Science College in Wahndo.</p>
+              </div>
+            </div>
+            <div className="home-hero-stage">
+              {slides.length ? (
+                <CampusCarousel
+                  slides={slides}
+                  autoplay
+                  imageSizes="(max-width: 767px) calc(100vw - 40px), (max-width: 903px) calc(100vw - 64px), (max-width: 1023px) 840px, (max-width: 1454px) calc(56.544vw - 25px), (max-width: 1487px) calc(62vw - 104px), 818px"
+                />
+              ) : (
+                <AcademicGraphic />
+              )}
+              <div
+                className="button-row home-photo-actions"
+                role="group"
+                aria-label="Explore your next step"
+              >
+                <Button asChild appearance="institutional">
                   <Link href="/academics">
-                    Explore Programs
-                    <ArrowUpRight size={18} aria-hidden />
+                    Explore Programs <ArrowUpRight size={18} aria-hidden />
                   </Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button asChild appearance="institutional" variant="outline">
                   <Link href="/admissions">
-                    Admissions
-                    <ArrowUpRight size={18} aria-hidden />
+                    Admissions <ArrowUpRight size={18} aria-hidden />
                   </Link>
                 </Button>
               </div>
-              <Link className="hero-note text-link" href="#discover-scott">
-                Discover life at Scott <span aria-hidden>↓</span>
-              </Link>
             </div>
-            {slides.length ? <CampusCarousel slides={slides} /> : <AcademicGraphic />}
-          </div>
-          <div className="hero-bottom">
-            <Link href="/academics">
-              <span>
-                <small>01 / Explore</small>Academic pathways
-              </span>
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
-            <Link href="/admissions">
-              <span>
-                <small>02 / Prepare</small>Your admissions guide
-              </span>
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
-            <Link href="/contact">
-              <span>
-                <small>03 / Connect</small>Talk to the college
-              </span>
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
           </div>
         </div>
       </section>
-      <SectionContainer id="discover-scott" className="home-introduction">
-        <div className="intro-grid">
+      <SectionContainer id="discover-scott" className="home-story home-learning surface">
+        <div className="home-story-introduction" data-reveal>
           <div>
-            <p className="eyebrow">Welcome to Scott</p>
-            <p className="intro-aside">
-              Your interests.
-              <br />
-              Your questions.
-              <br />
-              Your next step.
-            </p>
-            <Link className="text-link" href="/about">
-              Get to know the college
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
+            <p className="eyebrow">About Scott</p>
+            <h2>Learning with purpose.</h2>
           </div>
           <div>
-            <h2>
-              A new beginning.
-              <br />A thoughtful choice.
-            </h2>
             <p>
               {data.home?.introduction ??
                 'Choosing a college starts with understanding your options. Discover academic information, follow college updates, and speak with Scott about the questions that shape your decision.'}
             </p>
+            <Link className="text-link" href="/about">
+              Get to know the college <ArrowUpRight size={18} aria-hidden />
+            </Link>
           </div>
         </div>
-      </SectionContainer>
-      {data.home?.features.length ? (
-        <SectionContainer className="home-learning surface">
+        {data.home?.features.length ? (
           <div className="learning-layout">
             {media.laboratory && (
               <figure className="learning-photograph">
-                <ImageWrapper {...media.laboratory} eager sizes="(max-width: 767px) 100vw, 48vw" />
+                <ImageWrapper
+                  {...media.laboratory}
+                  sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(48vw - 46px), (max-width: 1454px) calc(43.776vw - 20px), (max-width: 1503px) calc(48vw - 81px), 634px"
+                />
                 <figcaption>
                   Practical learning at Scott.
                   <Link href="/gallery/scott-learning">
@@ -177,7 +156,7 @@ export default async function Home() {
               </figure>
             )}
             <div className="learning-copy">
-              <SectionHeading eyebrow="Why Scott" title="The details that make a difference." />
+              <p className="eyebrow">Why Scott</p>
               <div className="learning-features">
                 {data.home.features.map((f, i) => (
                   <FeatureCard key={f.title} title={f.title} index={`0${i + 1}`}>
@@ -190,8 +169,8 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-        </SectionContainer>
-      ) : null}
+        ) : null}
+      </SectionContainer>
       <SectionContainer className="home-programs">
         <SectionHeading
           eyebrow="Academics"
@@ -271,27 +250,29 @@ export default async function Home() {
           </div>
         </SectionContainer>
       ) : null}
-      <SectionContainer className="home-news">
-        <SectionHeading
-          eyebrow="News & notices"
-          title="Keep up with Scott."
-          href="/news"
-          linkLabel="All updates"
-        />
-        {data.unavailable ? (
-          <RetryPanel title="Updates are temporarily unavailable" />
-        ) : data.news.length ? (
-          <div className="grid-3">
-            {data.news.slice(0, 3).map((item) => (
-              <NewsCard item={item} key={item.slug} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="No news published yet.">
-            Check back for college announcements and new stories.
-          </EmptyState>
-        )}
-      </SectionContainer>
+      {data.unavailable || data.news.length ? (
+        <SectionContainer className="home-news">
+          <SectionHeading
+            eyebrow="News & notices"
+            title="Keep up with Scott."
+            href="/news"
+            linkLabel="All updates"
+          />
+          {data.unavailable ? (
+            <RetryPanel title="Updates are temporarily unavailable" />
+          ) : data.news.length ? (
+            <div className="grid-3">
+              {data.news.slice(0, 3).map((item) => (
+                <NewsCard item={item} key={item.slug} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="No news published yet.">
+              Check back for college announcements and new stories.
+            </EmptyState>
+          )}
+        </SectionContainer>
+      ) : null}
       <SectionContainer className="home-admissions">
         <div className="admissions-callout">
           <div>
@@ -303,15 +284,12 @@ export default async function Home() {
             </p>
           </div>
           <div className="admissions-callout-actions">
-            <Button asChild>
+            <Button asChild appearance="institutional">
               <Link href="/admissions">
                 Admissions guidance
                 <ArrowUpRight size={18} aria-hidden />
               </Link>
             </Button>
-            <Link href="/contact?category=admissions" className="text-link">
-              Ask your questions <ArrowUpRight size={17} aria-hidden />
-            </Link>
           </div>
         </div>
       </SectionContainer>
@@ -340,7 +318,7 @@ export default async function Home() {
               Program questions, admissions guidance, or planning a visit. Start a conversation.
             </p>
           </div>
-          <Button asChild variant="outline">
+          <Button asChild appearance="institutional" variant="outline">
             <Link href="/contact">
               Contact Scott
               <ArrowUpRight size={18} aria-hidden />

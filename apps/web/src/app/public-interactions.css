@@ -1,0 +1,157 @@
+/* Opt-in public navigation controls; editorial and form buttons keep their existing styles. */
+.button.button-institutional {
+  --action-radius: 16px;
+  --action-duration: 220ms;
+  --action-background: var(--blue);
+  --action-foreground: var(--surface-raised);
+  --action-border: var(--blue);
+  --action-hover-background: var(--navy);
+  --action-hover-foreground: var(--surface-raised);
+  --action-hover-border: var(--navy);
+  --action-shadow: 0 2px 5px #15364a0d;
+  --action-shadow-raised: 0 7px 16px #15364a1f;
+  --action-shadow-pressed: 0 1px 3px #15364a14;
+  min-height: 52px;
+  min-width: 44px;
+  padding: 12px 24px;
+  border-radius: var(--action-radius);
+  background: var(--action-background);
+  color: var(--action-foreground);
+  border-color: var(--action-border);
+  box-shadow: var(--action-shadow);
+  line-height: 1.4;
+  filter: none;
+  transition:
+    background-color var(--action-duration) var(--ease-standard),
+    color var(--action-duration) var(--ease-standard),
+    border-color var(--action-duration) var(--ease-standard),
+    box-shadow var(--action-duration) var(--ease-out),
+    transform var(--action-duration) var(--ease-out);
+}
+.button-institutional.button-outline,
+.button-institutional.button-secondary {
+  --action-background: transparent;
+  --action-foreground: var(--navy);
+  --action-border: var(--border-interactive);
+  --action-hover-background: var(--pale-blue);
+  --action-hover-foreground: var(--navy);
+  --action-hover-border: var(--navy);
+}
+.button-institutional.button-secondary {
+  --action-background: var(--pale-blue);
+  --action-hover-background: var(--paper);
+}
+.button-institutional.button-text {
+  --action-background: transparent;
+  --action-foreground: var(--navy);
+  --action-border: transparent;
+  --action-hover-background: var(--pale-blue);
+  --action-hover-foreground: var(--navy);
+  --action-hover-border: transparent;
+  --action-shadow: none;
+}
+.button.button-institutional.button-sm {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.button.button-institutional.button-icon {
+  --action-radius: 14px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 9px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.home-admissions .button.button-institutional {
+  --action-background: var(--surface-raised);
+  --action-foreground: var(--navy);
+  --action-border: var(--surface-raised);
+  --action-hover-background: var(--paper);
+  --action-hover-foreground: var(--navy);
+  --action-hover-border: var(--paper);
+}
+.carousel-controls .button.button-institutional {
+  --action-foreground: var(--surface-raised);
+  --action-hover-background: #ffffff26;
+  --action-hover-foreground: var(--surface-raised);
+  --action-shadow-raised: none;
+  --action-shadow-pressed: none;
+}
+/* Replace the earlier generic SVG hover movement only inside these opted-in controls. */
+.button.button-institutional svg {
+  flex-shrink: 0;
+  transform: none;
+  transition: transform var(--action-duration) var(--ease-out);
+}
+.button.button-institutional:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .button.button-institutional:not(:disabled, [aria-disabled='true'], [aria-busy='true']):hover {
+    background: var(--action-hover-background);
+    color: var(--action-hover-foreground);
+    border-color: var(--action-hover-border);
+    box-shadow: var(--action-shadow-raised);
+    transform: translateY(-2px);
+  }
+  .button.button-institutional:not(:disabled, [aria-disabled='true'], [aria-busy='true']):hover
+    .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+}
+.button.button-institutional:not(:disabled, [aria-disabled='true'], [aria-busy='true']):active {
+  background: var(--action-hover-background);
+  color: var(--action-hover-foreground);
+  border-color: var(--action-hover-border);
+  box-shadow: var(--action-shadow-pressed);
+  transform: translateY(0);
+  filter: none;
+}
+.button.button-institutional:is(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+  background: var(--action-background);
+  color: var(--action-foreground);
+  border-color: var(--action-border);
+  box-shadow: var(--action-shadow);
+  transform: none;
+}
+.button.button-institutional:is(:disabled, [aria-disabled='true'], [aria-busy='true']) svg {
+  transform: none;
+}
+@media (max-width: 1023px) {
+  .home-hero .hero-copy .button.button-institutional {
+    padding-inline: 16px;
+  }
+}
+/* These articles contain links, but their bodies are not clickable. */
+:is(.home-programs .academic-card, .home-gallery .gallery-card, .home-news .editorial-card) {
+  border-color: var(--border);
+  box-shadow: none;
+}
+:is(.home-gallery .gallery-card, .home-news .editorial-card) .card-media img {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.home-programs .academic-card, .home-gallery .gallery-card, .home-news .editorial-card):has(
+    a:hover
+  ) {
+    border-color: var(--border-interactive);
+    box-shadow: var(--shadow-card);
+  }
+}
+:is(
+  .home-programs .academic-card,
+  .home-gallery .gallery-card,
+  .home-news .editorial-card
+):focus-within {
+  border-color: var(--border-interactive);
+  box-shadow: var(--shadow-card);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button.button-institutional,
+  .button.button-institutional svg {
+    transform: none !important;
+    transition: none !important;
+  }
+}

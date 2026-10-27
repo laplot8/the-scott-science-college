@@ -1,0 +1,24 @@
+{
+  "recordedOn": "2026-10-26",
+  "assets": [
+    {
+      "id": "hantalyze-footer-symbol",
+      "sourceType": "owner-supplied-original",
+      "sourceFilename": "codex-clipboard-6d63d40d-5764-4826-80fc-d4ddfecfe67e.png",
+      "sourceEvidence": "Owner supplied this original symbol directly in response to the approved footer-logo implementation request.",
+      "storage": "apps/web/public/brand/hantalyze-symbol.png",
+      "sha256": "cf3592ca9a954f0695da5328d83e15a40eb7c6e9daad6150e57cf010a40dfd45",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 850172,
+      "format": "png",
+      "hasAlpha": false,
+      "rightsStatus": "owner-authorized-local-footer-and-named-private-repository-use",
+      "approvedUse": "Hantalyze symbol immediately before its name inside the existing footer attribution link only.",
+      "destination": "https://hantalyze.com",
+      "processing": "Original uploaded bytes preserved; CSS frames the padded symbol without distortion and blends the opaque white canvas with the footer surface.",
+      "publication": "Owner explicitly authorized sharing this exact PNG with collaborators in the private umarazamdev/the-scott-science-college repository. No unrelated public-distribution rights are granted; public institutional publication remains separately gated.",
+      "collegeMediaIsolation": "Interface brand asset; does not alter the 34 approved college assets, media records, publication gates or 59 frozen source bindings."
+    }
+  ]
+}

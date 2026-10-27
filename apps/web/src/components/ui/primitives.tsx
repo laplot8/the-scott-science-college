@@ -230,7 +230,7 @@ function EditorialCard({
   kind: 'person' | 'program' | 'news' | 'gallery';
 }) {
   return (
-    <article className={`editorial-card ${kind}-card`}>
+    <article className={`editorial-card editorial-card--linked ${kind}-card`}>
       <CardMedia image={item.image} kind={kind} title={item.title} />
       <div className="card-content">
         {item.category && <p className="eyebrow">{item.category}</p>}
@@ -243,7 +243,7 @@ function EditorialCard({
           </time>
         )}
         <h3>
-          <Link href={href}>
+          <Link className="editorial-card-link" href={href}>
             {item.title}
             <ArrowUpRight size={20} aria-hidden />
           </Link>

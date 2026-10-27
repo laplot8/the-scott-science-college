@@ -1,0 +1,490 @@
+/* Named public components only: studio/editorial interfaces keep their existing system. */
+body:not(:has(.studio-workspace)) {
+  --public-card-radius: 18px;
+  --public-card-border: #d6e0e4;
+  --public-card-shadow: 0 3px 14px #15364a08;
+  --public-card-raised: 0 12px 26px #15364a14;
+  --public-reveal-duration: 360;
+  --public-feedback-duration: 220ms;
+}
+body:not(:has(.studio-workspace))
+  :is(.academic-card, .editorial-card, .vacancy-card, .explore-card) {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--public-card-border);
+  border-radius: var(--public-card-radius);
+  background: var(--surface-raised);
+  box-shadow: var(--public-card-shadow);
+  transform: none;
+  transition:
+    transform var(--public-feedback-duration) var(--ease-out),
+    border-color var(--public-feedback-duration) var(--ease-out),
+    box-shadow var(--public-feedback-duration) var(--ease-out);
+}
+body:not(:has(.studio-workspace)) .academic-card-content {
+  padding: 24px;
+}
+body:not(:has(.studio-workspace)) .academic-card-content > .eyebrow {
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+body:not(:has(.studio-workspace)) .academic-card h3 {
+  line-height: 1.3;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+body:not(:has(.studio-workspace)) .academic-card-content > .text-link {
+  min-height: 44px;
+  padding-block: 16px 0;
+  margin-top: auto;
+}
+body:not(:has(.studio-workspace)) .editorial-card {
+  overflow: visible;
+}
+body:not(:has(.studio-workspace)) .editorial-card > .card-media {
+  overflow: hidden;
+  border-radius: 17px 17px 0 0;
+}
+body:not(:has(.studio-workspace)) .editorial-card .card-content {
+  padding: 24px;
+}
+body:not(:has(.studio-workspace)) .editorial-card .card-content h3 {
+  line-height: 1.3;
+}
+/* Stretch the one real title link, keeping image recovery buttons separate and usable. */
+body:not(:has(.studio-workspace)) .editorial-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--public-card-radius);
+}
+body:not(:has(.studio-workspace)) .editorial-card .image-fallback button {
+  position: relative;
+  z-index: 2;
+}
+body:not(:has(.studio-workspace)) .editorial-card-link:focus-visible {
+  outline: none;
+}
+body:not(:has(.studio-workspace)) .editorial-card-link:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+body:not(:has(.studio-workspace)) .editorial-card .card-media img {
+  transform: none;
+}
+body:not(:has(.studio-workspace))
+  :is(
+    .people-profile,
+    .purpose-grid > div,
+    .about-values .feature-card,
+    .contact-form-panel,
+    .visit-card,
+    .empty-state,
+    .notice,
+    .card
+  ) {
+  border-color: var(--public-card-border);
+  border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .people-profile {
+  box-shadow: var(--public-card-shadow);
+  cursor: auto;
+}
+body:not(:has(.studio-workspace)) .people-profile:hover {
+  box-shadow: var(--public-card-shadow);
+  transform: none;
+}
+body:not(:has(.studio-workspace)) :is(.gallery-grid--premium figure, .gallery-album-link) {
+  border-color: var(--public-card-border);
+  box-shadow: var(--public-card-shadow);
+  transition:
+    transform var(--public-feedback-duration) var(--ease-out),
+    border-color var(--public-feedback-duration) var(--ease-out),
+    box-shadow var(--public-feedback-duration) var(--ease-out);
+}
+body:not(:has(.studio-workspace)) .gallery-grid--premium figure:hover {
+  border-color: var(--public-card-border);
+  box-shadow: var(--public-card-shadow);
+}
+body:not(:has(.studio-workspace))
+  :is(.directory-filters, .program-search, .gallery-filter, .news-search) {
+  border-radius: 16px;
+  border-color: var(--public-card-border);
+}
+body:not(:has(.studio-workspace))
+  :is(.admissions-steps > li, .admissions-checklist, .contact-pending) {
+  border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .accordion {
+  border-color: var(--public-card-border);
+}
+body:not(:has(.studio-workspace)) .accordion summary {
+  padding-block: 20px;
+}
+body:not(:has(.studio-workspace)) .page-content > .empty-state {
+  margin-top: 24px;
+}
+body:not(:has(.studio-workspace)) .section-heading h2 {
+  max-width: 22ch;
+}
+body:not(:has(.studio-workspace)) .section-heading > div > p:not(.eyebrow) {
+  max-width: 58ch;
+}
+body:not(:has(.studio-workspace)) .desktop-admission.button-institutional {
+  --action-background: transparent;
+  --action-foreground: var(--navy);
+  --action-border: var(--border-interactive);
+  --action-hover-background: var(--pale-blue);
+  --action-hover-foreground: var(--navy);
+  --action-hover-border: var(--navy);
+  --action-shadow: none;
+}
+/* Compact footer only: retain 44px targets without stacking the legacy link margins. */
+body:not(:has(.studio-workspace)) .site-footer {
+  padding-block: 32px 20px;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-grid {
+  align-items: start;
+  gap: 28px 32px;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-grid > * {
+  min-width: 0;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-grid :is(nav > a, div > a:not(.brand)) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 8px;
+  font-size: 0.875rem;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-grid nav {
+  gap: 0;
+}
+body:not(:has(.studio-workspace)) .site-footer h2 {
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+body:not(:has(.studio-workspace)) .site-footer .brand {
+  max-width: 100%;
+  align-items: center;
+  gap: 12px;
+}
+body:not(:has(.studio-workspace)) .site-footer .brand-logo {
+  width: 46px;
+  height: 64px;
+  object-fit: contain;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-grid > div:first-child > p {
+  margin: 12px 0 0;
+}
+body:not(:has(.studio-workspace)) .site-footer address {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+body:not(:has(.studio-workspace)) .site-footer nav a > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+body:not(:has(.studio-workspace)) .site-footer .footer-bottom {
+  align-items: center;
+  margin-top: 20px;
+  padding: 12px 56px 0 0;
+  row-gap: 4px;
+}
+.site-footer .developer-credit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 4px;
+}
+.site-footer .developer-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  white-space: nowrap;
+}
+.site-footer .developer-credit-logo {
+  --credit-logo-size: 24px;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 var(--credit-logo-size);
+  width: var(--credit-logo-size);
+  height: var(--credit-logo-size);
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.site-footer .developer-credit-logo img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--credit-logo-size) * 1.66);
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -51%);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  body:not(:has(.studio-workspace)) .site-footer .footer-grid {
+    column-gap: 32px;
+  }
+}
+@media (max-width: 767px) {
+  body:not(:has(.studio-workspace)) .site-footer {
+    padding-block: 28px 16px;
+  }
+  body:not(:has(.studio-workspace)) .site-footer .footer-grid {
+    gap: 24px 20px;
+  }
+  body:not(:has(.studio-workspace)) .site-footer .brand-logo {
+    width: 37px;
+    height: 52px;
+  }
+  .site-footer .developer-credit-logo {
+    --credit-logo-size: 22px;
+  }
+  body:not(:has(.studio-workspace)) .site-footer .footer-bottom {
+    align-items: flex-start;
+    padding: 12px 0 56px;
+  }
+}
+body:not(:has(.studio-workspace))
+  :is(.academic-card, .editorial-card, .vacancy-card, .explore-card):has(a:focus-visible),
+body:not(:has(.studio-workspace))
+  .gallery-grid--premium
+  figure:has(.gallery-open-visual:focus-visible),
+body:not(:has(.studio-workspace)) .gallery-album-link:focus-visible {
+  border-color: var(--blue);
+  box-shadow: var(--public-card-raised);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(:has(.studio-workspace))
+    :is(.academic-card, .editorial-card, .vacancy-card, .explore-card):has(a:hover),
+  body:not(:has(.studio-workspace)) .gallery-grid--premium figure:has(.gallery-open-visual:hover),
+  body:not(:has(.studio-workspace)) .gallery-album-link:hover {
+    border-color: var(--border-interactive);
+    box-shadow: var(--public-card-raised);
+    transform: translateY(-3px);
+  }
+}
+body:not(:has(.studio-workspace)) .editorial-card:has(.editorial-card-link:active),
+body:not(:has(.studio-workspace)) .gallery-album-link:active,
+body:not(:has(.studio-workspace)) .gallery-grid--premium figure:has(.gallery-open-visual:active) {
+  transform: translateY(0);
+  box-shadow: var(--public-card-shadow);
+  border-color: var(--blue);
+}
+@media (max-width: 767px) {
+  body:not(:has(.studio-workspace)) :is(.academic-card-content, .editorial-card .card-content) {
+    padding: 20px;
+  }
+  body:not(:has(.studio-workspace)) .section-heading {
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has(.studio-workspace))
+    :is(
+      .academic-card,
+      .editorial-card,
+      .vacancy-card,
+      .explore-card,
+      .gallery-grid--premium figure,
+      .gallery-album-link
+    ),
+  body:not(:has(.studio-workspace))
+    :is(
+      .academic-card,
+      .editorial-card,
+      .vacancy-card,
+      .explore-card,
+      .gallery-grid--premium figure,
+      .gallery-album-link
+    ):is(:hover, :active, :focus-within) {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* Academics V4: page-owned composition; shared V3 cards and tokens stay intact. */
+body:not(:has(.studio-workspace)) .academics-hero {
+  padding-block: 20px 32px;
+}
+body:not(:has(.studio-workspace)) .academics-hero .breadcrumbs ol {
+  margin-bottom: 12px;
+}
+body:not(:has(.studio-workspace)) .academics-hero .eyebrow {
+  margin-block: 0 12px;
+}
+body:not(:has(.studio-workspace)) .academics-hero .page-hero-split {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 32px;
+  padding-top: 0;
+}
+body:not(:has(.studio-workspace)) .academics-hero h1 {
+  font-size: clamp(2.125rem, 4.3vw, 3.875rem);
+  line-height: 1.1;
+  margin: 0;
+  max-width: 15ch;
+}
+body:not(:has(.studio-workspace)) .academics-hero-intro {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+body:not(:has(.studio-workspace)) .academics-hero-intro p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+body:not(:has(.studio-workspace)) .academics-hero-intro .button {
+  margin-top: 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+body:not(:has(.studio-workspace)) .academics-hub {
+  padding-block: 32px 48px;
+}
+body:not(:has(.studio-workspace)) .academics-finder {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  background: var(--paper);
+  border: 1px solid var(--public-card-border);
+  border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-search {
+  width: 100%;
+  max-width: 46rem;
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-search label {
+  margin: 0;
+  font-size: 0.875rem;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-search .field {
+  min-width: 0;
+  font-size: 1rem;
+}
+body:not(:has(.studio-workspace)) .academics-hub .category-tabs {
+  margin: 0;
+  gap: 8px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .category-tabs a {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .clear-program-filters {
+  min-height: 44px;
+  margin: 0;
+  justify-self: start;
+  font-size: 0.875rem;
+}
+body:not(:has(.studio-workspace)) .academics-results-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--public-card-border);
+}
+body:not(:has(.studio-workspace)) .academics-results-heading h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  line-height: 1.2;
+}
+/* html already provides the shared sticky-header scroll padding. */
+body:not(:has(.studio-workspace)) .academics-hub #program-list-title {
+  scroll-margin-top: 16px;
+}
+body:not(:has(.studio-workspace)) .academics-results-heading p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-card-brief {
+  min-height: 0;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-card-brief::before {
+  margin: 24px 0 0 24px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .academic-card-content > p:not(.eyebrow) {
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-block: 0 20px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .academic-card-content > .text-link {
+  font-size: 0.875rem;
+  min-height: 44px;
+  padding-top: 12px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-guidance {
+  margin-top: 32px;
+  padding: 32px;
+  gap: 24px;
+  border: 1px solid var(--public-card-border);
+  border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-guidance h2 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-guidance > div > p:not(.eyebrow) {
+  margin: 0;
+  font-size: 1rem;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-guidance .button {
+  margin-top: 16px;
+}
+@media (max-width: 767px) {
+  body:not(:has(.studio-workspace)) .academics-hero {
+    padding-block: 16px 16px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hero .breadcrumbs ol {
+    margin-bottom: 8px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hero .eyebrow {
+    margin-bottom: 8px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hero .page-hero-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hub {
+    padding-block: 16px 36px;
+  }
+  body:not(:has(.studio-workspace)) .academics-finder {
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hub .academic-grid {
+    gap: 20px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hub .program-card-brief::before {
+    margin: 20px 0 0 20px;
+  }
+  body:not(:has(.studio-workspace)) .academics-hub .program-guidance {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px;
+    gap: 20px;
+  }
+}

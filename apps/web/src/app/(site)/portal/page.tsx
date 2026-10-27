@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { portalSignInUrl } from '@/lib/portal';
 import { Construction, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { PageIntro } from '@/components/ui/page-intro';
 import { Button } from '@/components/ui/button';
@@ -14,6 +16,8 @@ export const metadata = {
 };
 
 export default function Portal() {
+  const destination = portalSignInUrl(process.env.ERP_PORTAL_ORIGIN);
+  if (destination) redirect(destination);
   return (
     <div className="shell page-content narrow">
       <PageIntro
