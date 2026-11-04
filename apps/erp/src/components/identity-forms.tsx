@@ -235,11 +235,24 @@ export function AccountSecurity({ initial }: { initial: Me }) {
           available.
         </p>
       )}
+      {!me.needsMfa && (
+        <div className="status">
+          <p>
+            Protected access is unlocked. Your assigned pages are available; each action still
+            checks your permissions.
+          </p>
+          <Link className="button" href="/dashboard" prefetch={false}>
+            Continue to Dashboard
+          </Link>
+        </div>
+      )}
       <section aria-labelledby="mfa-title">
         <h2 id="mfa-title">Multi-factor authentication</h2>
         <p>
           {me.mfaEnabled
-            ? 'Authenticator enabled. Codes are single-use. Use a saved recovery code if you lose your device.'
+            ? me.needsMfa
+              ? 'Enter a single-use authenticator code to unlock protected access. Use a saved recovery code if you lose your device.'
+              : 'MFA is verified for this session. Verify again only when a sensitive action requests a fresh code. Codes are single-use.'
             : 'Add a time-based authenticator. Clerk and Principal accounts must enroll before privileged access.'}
         </p>
         {!me.mfaEnabled && !enrollment && (
@@ -302,7 +315,11 @@ export function AccountSecurity({ initial }: { initial: Me }) {
               required
             />
             <button disabled={!hydrated || busy}>
-              {enrollment ? 'Confirm enrollment' : 'Verify authenticator'}
+              {enrollment
+                ? 'Confirm enrollment'
+                : me.needsMfa
+                  ? 'Verify authenticator'
+                  : 'Verify again for a sensitive action'}
             </button>
           </form>
         )}

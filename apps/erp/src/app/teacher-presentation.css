@@ -1,0 +1,395 @@
+/* Existing licensed website fonts, loaded only where the Teacher scope uses them. */
+@font-face {
+  font-family: 'Scott Portal Sans';
+  src: url('../../../web/src/app/fonts/source-sans-3-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Scott Portal Serif';
+  src: url('../../../web/src/app/fonts/source-serif-4-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+.teacher-experience {
+  --teaching-sky: #5b9bd3;
+  font-family: 'Scott Portal Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 16px;
+  min-width: 0;
+}
+.workspace-content:has(.teacher-experience) .workspace-heading h1 {
+  font-family: 'Scott Portal Serif', Georgia, serif;
+  font-weight: 600;
+}
+.teacher-experience :is(input, select, textarea, button) {
+  font-family: inherit;
+  font-size: 15px;
+}
+.teacher-experience :is(h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+.workspace-body .teacher-experience h2 {
+  font-family: 'Scott Portal Serif', Georgia, serif;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin-block: 20px 12px;
+}
+.workspace-body .teacher-experience h3 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+.teacher-experience .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+}
+.teacher-experience :is(.teaching-state, .teaching-empty) {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.teacher-experience .teaching-state p {
+  margin-top: 0;
+}
+.teacher-source-overview {
+  margin-block: 20px 24px;
+}
+.teacher-source-overview .teaching-section-heading .eyebrow {
+  margin: 0;
+}
+.teacher-source-overview .teaching-section-heading h2 {
+  margin: 6px 0;
+}
+.teacher-source-overview .teaching-section-heading p:last-child {
+  font-size: 13px;
+  margin-block: 8px 16px;
+}
+.teacher-source-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.teacher-source-grid > .teacher-source-panel {
+  padding: 16px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+}
+.teacher-source-panel > h3 {
+  margin: 0 0 14px;
+}
+.teacher-context-lessons {
+  display: grid;
+  gap: 12px;
+}
+.teacher-experience .teaching-source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.teacher-experience .teaching-lesson {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--teaching-sky);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.teacher-experience .teaching-lesson-time {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.teacher-experience .teaching-lesson-time span {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-body .teacher-experience .teaching-lesson h3 {
+  font-family: inherit;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.teacher-experience .teaching-section {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.teaching-lesson-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.teaching-lesson-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.teaching-lesson-facts dd {
+  font-size: 14px;
+  margin: 3px 0 0;
+}
+.teacher-experience .teaching-record-summary {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workspace-body .teacher-experience .teaching-record-summary h2 {
+  margin-top: 0;
+}
+.teacher-experience .teaching-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.teaching-counts > div {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.teaching-counts dt {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.teaching-counts dd {
+  margin: 6px 0 0;
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.teaching-deadlines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.teaching-deadlines li {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.teaching-deadlines time {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.teacher-experience.teaching-schedule > .schedule-read > h2 {
+  margin-top: 0;
+}
+.teacher-experience .schedule-read .filter-form {
+  max-width: none;
+}
+.teacher-experience .schedule-read .actions {
+  gap: 10px;
+}
+.teacher-experience .schedule-read .actions button:not(:first-child) {
+  background: white;
+  color: var(--ink);
+  border-color: #a6b6c7;
+}
+.teacher-experience .schedule-read .actions button:not(:first-child):hover {
+  background: var(--surface-soft);
+}
+.teacher-experience .teaching-range {
+  font-size: 13px;
+  margin-block: 16px;
+}
+.teaching-week {
+  display: grid;
+  gap: 12px;
+}
+.teacher-experience .teaching-day {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.teacher-experience .teaching-day.is-empty {
+  background: var(--surface-soft);
+}
+.workspace-body .teacher-experience .teaching-day-label h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+.teaching-day-label > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.teaching-day-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.teaching-day-lessons > p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.teaching-schedule-list table {
+  min-width: 540px;
+}
+.teacher-experience.learning-teacher > .teaching-record-summary {
+  padding: 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-block: 16px;
+}
+.teacher-experience .teacher-record-layout {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  margin-block: 20px;
+}
+.teacher-experience .teacher-record-layout > section {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.teacher-experience .teacher-record-layout > section > h2 {
+  margin-top: 0;
+}
+.teacher-experience .learning-create-panel form {
+  max-width: none;
+}
+.teacher-experience form .field:has([type='datetime-local']) {
+  grid-column: 1 / -1;
+}
+.teacher-experience .learning-filters {
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 10px;
+}
+.teacher-experience .learning-records-panel > form {
+  max-width: none;
+}
+.teacher-experience .learning-list {
+  gap: 18px;
+}
+.teacher-experience .learning-item {
+  padding: 16px;
+  border-radius: 12px;
+  border-top: 3px solid var(--teaching-sky);
+}
+.teacher-experience .learning-item-meta {
+  letter-spacing: 0;
+  line-height: 1.7;
+  font-size: 13px;
+  margin-top: 0;
+}
+.teacher-experience .learning-item h3 {
+  margin-top: 6px;
+}
+.teacher-experience .learning-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+.learning-context dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.learning-context dd {
+  margin: 3px 0 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.teacher-experience .learning-item > .preserve-lines {
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.teacher-experience .private-files {
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.teacher-experience .private-files :is(p, li) {
+  font-size: 13px;
+}
+.teacher-experience .private-files h4 {
+  margin: 0 0 10px;
+}
+.teacher-experience .learning-item .actions {
+  gap: 10px;
+}
+@media (min-width: 1200px) {
+  .teacher-experience .teacher-record-layout {
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
+  }
+  .teacher-experience .learning-create-panel form:has(> .field) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .teacher-source-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .teacher-experience :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  .teacher-experience .schedule-read .filter-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .teacher-experience .teaching-day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+  .teaching-day-label {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .teacher-experience .teaching-counts {
+    gap: 10px;
+  }
+  .teacher-experience .learning-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .teacher-experience .teacher-record-layout > section {
+    padding: 12px;
+  }
+  .teacher-source-grid > .teacher-source-panel {
+    padding: 12px;
+  }
+  .teacher-experience .schedule-read .actions button {
+    flex: 1 1 135px;
+  }
+}
+@media print {
+  .teacher-experience .teaching-day {
+    break-inside: avoid;
+  }
+  .teacher-experience .teacher-record-layout {
+    display: block;
+  }
+}

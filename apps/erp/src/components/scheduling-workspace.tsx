@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, Fragment, type FormEvent } from 'react';
+import { TeachingTimetable } from './teaching-presentation';
 import {
   settingKinds,
   addDays,
@@ -51,12 +52,16 @@ export function SchedulingWorkspace({
   manage,
   publish,
   availability,
+  teaching = false,
+  studying = false,
   today,
 }: {
   csrf: string;
   manage: boolean;
   publish: boolean;
   availability: boolean;
+  teaching?: boolean;
+  studying?: boolean;
   today: string;
 }) {
   const hydrated = useHydrated(),
@@ -276,8 +281,15 @@ export function SchedulingWorkspace({
     localTeachers = Array.from(
       new Map((week?.rows ?? []).map((o) => [o.teacherId, o.teacherName])),
     );
+  const Frame = teaching || studying ? 'div' : Fragment;
   return (
-    <>
+    <Frame
+      {...(teaching || studying
+        ? {
+            className: `teacher-experience teaching-schedule${studying ? ' student-experience' : ''}`,
+          }
+        : {})}
+    >
       <Feedback error={action.error || readError || adminError} message={action.message} />
       {(readError || adminError) && (
         <button className="no-print" disabled={action.busy} onClick={() => setEpoch((n) => n + 1)}>
@@ -378,7 +390,10 @@ export function SchedulingWorkspace({
         {loading ? (
           <p role="status">Loading authorized schedule…</p>
         ) : (
-          week && (
+          week &&
+          (teaching || studying ? (
+            <TeachingTimetable week={week} start={start} mode={mode} />
+          ) : (
             <>
               <p>
                 {week.start} to {week.end} (exclusive) · {week.rows.length} authorized lessons.
@@ -445,7 +460,7 @@ export function SchedulingWorkspace({
                 </div>
               )}
             </>
-          )
+          ))
         )}
       </section>
       {manage && (
@@ -993,6 +1008,6 @@ export function SchedulingWorkspace({
           )}
         </section>
       )}
-    </>
+    </Frame>
   );
 }

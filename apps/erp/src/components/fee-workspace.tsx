@@ -1,4 +1,6 @@
 'use client';
+import { Fragment } from 'react';
+import { ClerkFeeLedger, clerkTotalLabel } from './clerk-records';
 import type { feeView } from '@/server/fees/service';
 import { pkr, toMinor } from '@/server/finance/money';
 import { Field, Save, Feedback, safeForm, useDomainAction } from './domain-forms';
@@ -10,10 +12,12 @@ export function FeeWorkspace({
   csrf,
   actions,
   userId,
+  officePresentation = false,
 }: {
   csrf: string;
   actions: string[];
   userId: string;
+  officePresentation?: boolean;
 }) {
   const { query, setQuery, values, update } = useWorkspaceFilters([
       'studentId',
@@ -28,6 +32,8 @@ export function FeeWorkspace({
     action = useDomainAction('fees', csrf);
   const prepare = actions.includes('finance.prepare'),
     review = actions.includes('finance.approve');
+  const officeView = officePresentation && view.data?.office === true;
+  const Frame = officePresentation ? 'div' : Fragment;
   function catalogPage(field: 'studentPage' | 'planPage' | 'approvalPage', page: number) {
     const next = new URLSearchParams(query.replace(/^\?/, ''));
     next.set(field, String(page));
@@ -65,10 +71,182 @@ export function FeeWorkspace({
     if (result) view.reload();
     return result;
   }
+  function ledgers() {
+    if (!view.data) return null;
+    return (
+      <>
+        <h2>Student ledgers and receipts</h2>
+        {!view.data.accounts.length && <p>No accounts match this view.</p>}
+        {view.data.accounts.map((a) => (
+          <article
+            className={officeView ? 'clerk-ledger' : undefined}
+            key={a.studentId}
+            aria-label={`Fee ledger ${a.studentId}`}
+          >
+            {officeView ? (
+              <ClerkFeeLedger account={a} />
+            ) : (
+              <>
+                <h3>{a.name}</h3>
+                <p>
+                  Outstanding {pkr(a.totals.outstanding)} · overdue {pkr(a.totals.overdue)}
+                </p>
+                {a.charges.map((c) => (
+                  <div key={c.id}>
+                    <p>
+                      Charge {c.id} · billed {pkr(c.amount)} · remaining {pkr(c.outstanding)} · due{' '}
+                      {c.due}
+                      {c.voided ? ' · Voided' : ''}
+                    </p>
+                  </div>
+                ))}
+                {!a.charges.length && <p>No billed charges in the selected due period.</p>}
+                <ul>
+                  {a.entries.map((e) => (
+                    <li key={e.id}>
+                      {e.date} · {e.kind} · {pkr(e.amount)} · {e.id}
+                      {e.originalId ? ` reverses ${e.originalId}` : ''}
+                    </li>
+                  ))}
+                </ul>
+                <ul>
+                  {a.receipts.map((r) => (
+                    <li key={r.id}>
+                      <a href={`/api/fees/${r.id}/receipt`}>Download {r.number}</a>
+                      {r.reversed ? ' · Refunded / reversed' : ''}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {prepare && (
+              <>
+                <details>
+                  <summary>Record payment with exact allocations</summary>
+                  {officeView && (
+                    <p>
+                      For {a.name} · student record ID {a.studentId}. Use the charge IDs shown in
+                      this account. Enter one charge ID and PKR amount per line, separated by |. Use
+                      at most two decimal places; review the allocation amounts and payment total
+                      before confirming.
+                    </p>
+                  )}
+                  <form
+                    {...safeForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const d = new FormData(e.currentTarget);
+                      try {
+                        await send('payments', {
+                          studentId: a.studentId,
+                          date: d.get('date'),
+                          reference: d.get('reference'),
+                          amount: toMinor(String(d.get('amount'))),
+                          allocations: String(d.get('allocations'))
+                            .split('\n')
+                            .filter(Boolean)
+                            .map((line) => {
+                              const [chargeId, amount] = line.split('|');
+                              return {
+                                chargeId: chargeId.trim(),
+                                amount: toMinor(amount?.trim() ?? ''),
+                              };
+                            }),
+                          reason: d.get('reason'),
+                        });
+                      } catch (err) {
+                        action.setError((err as Error).message);
+                      }
+                    }}
+                  >
+                    <Field name="date" label={`Payment date ${a.studentId}`} type="date" required />
+                    <Field
+                      name="reference"
+                      label={`Payment DEMO reference ${a.studentId}`}
+                      required
+                    />
+                    <Field name="amount" label={`Payment PKR ${a.studentId}`} required />
+                    <Field
+                      name="allocations"
+                      label={`Charge UUID | PKR amount per line ${a.studentId}`}
+                    >
+                      <textarea name="allocations" required />
+                    </Field>
+                    <Field name="reason" label={`Payment reason ${a.studentId}`} required />
+                    <Save busy={action.busy} confirm="Record payment and receipt">
+                      Record payment and receipt
+                    </Save>
+                  </form>
+                </details>
+                <details>
+                  <summary>Propose concession, scholarship or linked reversal</summary>
+                  <form
+                    {...safeForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const d = new FormData(e.currentTarget);
+                      try {
+                        await send('adjustments', {
+                          studentId: a.studentId,
+                          kind: d.get('kind'),
+                          ...(d.get('chargeId') ? { chargeId: d.get('chargeId') } : {}),
+                          ...(d.get('originalId') ? { originalId: d.get('originalId') } : {}),
+                          amount: toMinor(String(d.get('amount'))),
+                          reason: d.get('reason'),
+                        });
+                      } catch (err) {
+                        action.setError((err as Error).message);
+                      }
+                    }}
+                  >
+                    <Field name="kind" label={`Adjustment type ${a.studentId}`}>
+                      <select name="kind">
+                        {[
+                          'Concession',
+                          'Scholarship',
+                          'Adjustment',
+                          'Refund',
+                          'VoidCharge',
+                          'ReverseCredit',
+                        ].map((k) => (
+                          <option key={k}>{k}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field name="chargeId" label={`Charge UUID for credit ${a.studentId}`} />
+                    <Field
+                      name="originalId"
+                      label={`Original event UUID for full reversal ${a.studentId}`}
+                    />
+                    <Field name="amount" label={`Adjustment PKR ${a.studentId}`} required />
+                    <Field name="reason" label={`Adjustment reason ${a.studentId}`} required />
+                    <Save busy={action.busy}>Propose fee adjustment</Save>
+                  </form>
+                </details>
+              </>
+            )}
+          </article>
+        ))}
+      </>
+    );
+  }
+  function accountTotals() {
+    if (!view.data) return null;
+    return (
+      <dl className="summary-grid">
+        {Object.entries(view.data.totals).map(([key, value]) => (
+          <div key={key}>
+            <dt>{officeView ? clerkTotalLabel(key) : key}</dt>
+            <dd>{pkr(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
   if (!actions.includes('fees.read'))
     return <p role="status">Fee account permission is required.</p>;
   return (
-    <>
+    <Frame {...(officePresentation ? { className: 'clerk-experience clerk-fees' } : {})}>
       <Feedback error={action.error || view.error} message={action.message} />
       <form
         {...safeForm}
@@ -81,7 +259,13 @@ export function FeeWorkspace({
           setQuery(`?${q}`);
         }}
       >
-        <h2>Outstanding and due-period view</h2>
+        <h2>{officeView ? 'Find student fees and receipts' : 'Outstanding and due-period view'}</h2>
+        {officeView && (
+          <p className="clerk-guide">
+            Find a student by name, code or record ID. Check their record ID before recording money.
+          </p>
+        )}
+
         {view.data?.office && (
           <SearchField
             name="studentSearch"
@@ -100,7 +284,7 @@ export function FeeWorkspace({
               <option value="">Displayed office account page</option>
               {view.data?.students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {officeView ? `${s.name} · ${s.id}` : s.name}
                 </option>
               ))}
             </select>
@@ -123,18 +307,18 @@ export function FeeWorkspace({
         <Save busy={view.loading}>Apply due filters</Save>
       </form>
       {view.loading && <p role="status">Loading reconciled fee accounts…</p>}
-      {view.data && (
+      {view.data && (!officePresentation || (!view.loading && !view.error)) && (
         <>
           <p>{view.data.basis}</p>
           {view.data.catalog && pager('student', 'studentPage', view.data.catalog.students)}
-          <dl className="summary-grid">
-            {Object.entries(view.data.totals).map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{pkr(value)}</dd>
-              </div>
-            ))}
-          </dl>
+          {!officeView && accountTotals()}
+          {officeView && (
+            <>
+              {ledgers()}
+              <h2>Displayed account-page totals</h2>
+              {accountTotals()}
+            </>
+          )}
           {prepare && (
             <>
               <details>
@@ -202,7 +386,7 @@ export function FeeWorkspace({
                     <select name="studentId" required>
                       {view.data.students.map((s) => (
                         <option key={s.id} value={s.id}>
-                          {s.name}
+                          {officeView ? `${s.name} · ${s.id}` : s.name}
                         </option>
                       ))}
                     </select>
@@ -279,150 +463,12 @@ export function FeeWorkspace({
               ))}
             </>
           )}
-          <h2>Student ledgers and receipts</h2>
-          {!view.data.accounts.length && <p>No accounts match this view.</p>}
-          {view.data.accounts.map((a) => (
-            <article key={a.studentId} aria-label={`Fee ledger ${a.studentId}`}>
-              <h3>{a.name}</h3>
-              <p>
-                Outstanding {pkr(a.totals.outstanding)} · overdue {pkr(a.totals.overdue)}
-              </p>
-              {a.charges.map((c) => (
-                <div key={c.id}>
-                  <p>
-                    Charge {c.id} · billed {pkr(c.amount)} · remaining {pkr(c.outstanding)} · due{' '}
-                    {c.due}
-                    {c.voided ? ' · Voided' : ''}
-                  </p>
-                </div>
-              ))}
-              {!a.charges.length && <p>No billed charges in the selected due period.</p>}
-              <ul>
-                {a.entries.map((e) => (
-                  <li key={e.id}>
-                    {e.date} · {e.kind} · {pkr(e.amount)} · {e.id}
-                    {e.originalId ? ` reverses ${e.originalId}` : ''}
-                  </li>
-                ))}
-              </ul>
-              <ul>
-                {a.receipts.map((r) => (
-                  <li key={r.id}>
-                    <a href={`/api/fees/${r.id}/receipt`}>Download {r.number}</a>
-                    {r.reversed ? ' · Refunded / reversed' : ''}
-                  </li>
-                ))}
-              </ul>
-              {prepare && (
-                <>
-                  <details>
-                    <summary>Record payment with exact allocations</summary>
-                    <form
-                      {...safeForm}
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const d = new FormData(e.currentTarget);
-                        try {
-                          await send('payments', {
-                            studentId: a.studentId,
-                            date: d.get('date'),
-                            reference: d.get('reference'),
-                            amount: toMinor(String(d.get('amount'))),
-                            allocations: String(d.get('allocations'))
-                              .split('\n')
-                              .filter(Boolean)
-                              .map((line) => {
-                                const [chargeId, amount] = line.split('|');
-                                return {
-                                  chargeId: chargeId.trim(),
-                                  amount: toMinor(amount?.trim() ?? ''),
-                                };
-                              }),
-                            reason: d.get('reason'),
-                          });
-                        } catch (err) {
-                          action.setError((err as Error).message);
-                        }
-                      }}
-                    >
-                      <Field
-                        name="date"
-                        label={`Payment date ${a.studentId}`}
-                        type="date"
-                        required
-                      />
-                      <Field
-                        name="reference"
-                        label={`Payment DEMO reference ${a.studentId}`}
-                        required
-                      />
-                      <Field name="amount" label={`Payment PKR ${a.studentId}`} required />
-                      <Field
-                        name="allocations"
-                        label={`Charge UUID | PKR amount per line ${a.studentId}`}
-                      >
-                        <textarea name="allocations" required />
-                      </Field>
-                      <Field name="reason" label={`Payment reason ${a.studentId}`} required />
-                      <Save busy={action.busy} confirm="Record payment and receipt">
-                        Record payment and receipt
-                      </Save>
-                    </form>
-                  </details>
-                  <details>
-                    <summary>Propose concession, scholarship or linked reversal</summary>
-                    <form
-                      {...safeForm}
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const d = new FormData(e.currentTarget);
-                        try {
-                          await send('adjustments', {
-                            studentId: a.studentId,
-                            kind: d.get('kind'),
-                            ...(d.get('chargeId') ? { chargeId: d.get('chargeId') } : {}),
-                            ...(d.get('originalId') ? { originalId: d.get('originalId') } : {}),
-                            amount: toMinor(String(d.get('amount'))),
-                            reason: d.get('reason'),
-                          });
-                        } catch (err) {
-                          action.setError((err as Error).message);
-                        }
-                      }}
-                    >
-                      <Field name="kind" label={`Adjustment type ${a.studentId}`}>
-                        <select name="kind">
-                          {[
-                            'Concession',
-                            'Scholarship',
-                            'Adjustment',
-                            'Refund',
-                            'VoidCharge',
-                            'ReverseCredit',
-                          ].map((k) => (
-                            <option key={k}>{k}</option>
-                          ))}
-                        </select>
-                      </Field>
-                      <Field name="chargeId" label={`Charge UUID for credit ${a.studentId}`} />
-                      <Field
-                        name="originalId"
-                        label={`Original event UUID for full reversal ${a.studentId}`}
-                      />
-                      <Field name="amount" label={`Adjustment PKR ${a.studentId}`} required />
-                      <Field name="reason" label={`Adjustment reason ${a.studentId}`} required />
-                      <Save busy={action.busy}>Propose fee adjustment</Save>
-                    </form>
-                  </details>
-                </>
-              )}
-            </article>
-          ))}
+          {!officeView && ledgers()}
         </>
       )}
       <button type="button" disabled={view.loading} onClick={view.reload}>
         Refresh fee account
       </button>
-    </>
+    </Frame>
   );
 }

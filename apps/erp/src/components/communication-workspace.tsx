@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
+import { staffSelfService, staffInstant } from './staff-presentation';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { communicationView } from '@/server/communications/service';
 import { roleNames } from '@/server/identity/types';
@@ -14,10 +15,12 @@ export function CommunicationWorkspace({
   csrf,
   actions,
   userId,
+  staffPresentation = false,
 }: {
   csrf: string;
   actions: string[];
   userId: string;
+  staffPresentation?: boolean;
 }) {
   const search = useSearchParams(),
     router = useRouter(),
@@ -58,10 +61,12 @@ export function CommunicationWorkspace({
         )}
       </>
     );
+  const staffView = staffPresentation && staffSelfService(actions, 'messages');
+  const Frame = staffView ? 'div' : Fragment;
   const manager = actions.includes('notice.manage'),
     author = manager || actions.includes('notice.write');
   return (
-    <>
+    <Frame {...(staffView ? { className: 'staff-experience staff-messages' } : {})}>
       <Feedback error={action.error || view.error} message={action.message} />
       <button disabled={busy} onClick={view.reload}>
         Refresh private communications
@@ -86,6 +91,12 @@ export function CommunicationWorkspace({
             <p>
               {n.state} · {n.start} through {n.end} (end exclusive) · revision {n.version}
             </p>
+            {staffView && n.publishedAt && (
+              <p>
+                Published <time dateTime={n.publishedAt}>{staffInstant(n.publishedAt)}</time> ·
+                Asia/Karachi
+              </p>
+            )}
             <p className="preserve-lines">{n.body}</p>
             {n.recipientCount !== undefined && (n.canTransition || n.canReview) && (
               <p>{n.recipientCount} verified publication recipients; live access is rechecked.</p>
@@ -197,39 +208,41 @@ export function CommunicationWorkspace({
           </article>
         ))}
       </section>
-      <section>
-        <h2>Report a private problem</h2>
-        <p>
-          General/Technical cases are visible to authorized office triage. Use Academic or Payroll
-          for sensitive details; only you and designated assigned handlers can open them. Students
-          cannot submit payroll cases. This form does not connect to public guest reporting.
-        </p>
-        <form
-          {...safeForm}
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const f = values(e.currentTarget);
-            await run(
-              'tickets',
-              { category: f.category, title: f.title, body: f.body },
-              'Private support case recorded. Check its reference and routing state below.',
-            );
-          }}
-        >
-          <Field name="category" label="Problem category">
-            <select name="category">
-              {categories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </Field>
-          <Field name="title" label="Synthetic problem title" required />
-          <Field name="body" label="Synthetic problem details">
-            <textarea name="body" required maxLength={6000} />
-          </Field>
-          <Save busy={busy}>Create private support ticket</Save>
-        </form>
-      </section>
+      {(!staffView || actions.includes('ticket.create')) && (
+        <section>
+          <h2>Report a private problem</h2>
+          <p>
+            General/Technical cases are visible to authorized office triage. Use Academic or Payroll
+            for sensitive details; only you and designated assigned handlers can open them. Students
+            cannot submit payroll cases. This form does not connect to public guest reporting.
+          </p>
+          <form
+            {...safeForm}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const f = values(e.currentTarget);
+              await run(
+                'tickets',
+                { category: f.category, title: f.title, body: f.body },
+                'Private support case recorded. Check its reference and routing state below.',
+              );
+            }}
+          >
+            <Field name="category" label="Problem category">
+              <select name="category">
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+            <Field name="title" label="Synthetic problem title" required />
+            <Field name="body" label="Synthetic problem details">
+              <textarea name="body" required maxLength={6000} />
+            </Field>
+            <Save busy={busy}>Create private support ticket</Save>
+          </form>
+        </section>
+      )}
       <section>
         <h2>Permitted ticket tracking and triage</h2>
         <p>
@@ -269,6 +282,12 @@ export function CommunicationWorkspace({
               {t.category} · {t.state === 'InProgress' ? 'In Progress' : t.state} · {t.routing} ·
               revision {t.version}
             </p>
+            {staffView && (
+              <p>
+                Opened <time dateTime={t.createdAt}>{staffInstant(t.createdAt)}</time> · updated{' '}
+                <time dateTime={t.updatedAt}>{staffInstant(t.updatedAt)}</time> · Asia/Karachi
+              </p>
+            )}
             <p className="preserve-lines">{t.body}</p>
             {t.routing === 'PolicyPending' && (
               <p>
@@ -322,35 +341,42 @@ export function CommunicationWorkspace({
                       ? 'Reporter and assigned handlers'
                       : 'Assigned handlers only'}
                   </strong>
+                  {staffView && (
+                    <p>
+                      <time dateTime={m.createdAt}>{staffInstant(m.createdAt)}</time> · Asia/Karachi
+                    </p>
+                  )}
                   <p className="preserve-lines">{m.text}</p>
                 </li>
               ))}
             </ol>
-            {t.participant && t.state !== 'Closed' && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(
-                    `tickets/${t._id}/reply`,
-                    { version: t.version, text: f.text, visibility: f.visibility },
-                    'Thread update saved with participant visibility.',
-                  );
-                }}
-              >
-                <Field name="text" label={`Synthetic ticket update ${t.reference}`}>
-                  <textarea name="text" required maxLength={6000} />
-                </Field>
-                <Field name="visibility" label={`Thread visibility ${t.reference}`}>
-                  <select name="visibility">
-                    <option value="Public">Reporter and assigned handlers</option>
-                    {t.handler && <option value="Internal">Assigned handlers only</option>}
-                  </select>
-                </Field>
-                <Save busy={busy}>Append private ticket update</Save>
-              </form>
-            )}
+            {t.participant &&
+              t.state !== 'Closed' &&
+              (!staffView || actions.includes('ticket.reply')) && (
+                <form
+                  {...safeForm}
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const f = values(e.currentTarget);
+                    await run(
+                      `tickets/${t._id}/reply`,
+                      { version: t.version, text: f.text, visibility: f.visibility },
+                      'Thread update saved with participant visibility.',
+                    );
+                  }}
+                >
+                  <Field name="text" label={`Synthetic ticket update ${t.reference}`}>
+                    <textarea name="text" required maxLength={6000} />
+                  </Field>
+                  <Field name="visibility" label={`Thread visibility ${t.reference}`}>
+                    <select name="visibility">
+                      <option value="Public">Reporter and assigned handlers</option>
+                      {t.handler && <option value="Internal">Assigned handlers only</option>}
+                    </select>
+                  </Field>
+                  <Save busy={busy}>Append private ticket update</Save>
+                </form>
+              )}
             {t.participant && (
               <PrivateAttachments
                 area="communications"
@@ -488,7 +514,7 @@ export function CommunicationWorkspace({
           </ul>
         </section>
       )}
-    </>
+    </Frame>
   );
 }
 function ReasonForm({

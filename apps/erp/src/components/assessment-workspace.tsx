@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { assessmentView, studentResults } from '@/server/assessments/service';
+import { StudentResults } from './student-results';
 import { points, statuses } from '@/server/assessments/schema';
 import { useDomainView } from './use-domain-view';
 import { Field, Save, Feedback, safeForm, useDomainAction } from './domain-forms';
@@ -51,7 +52,7 @@ export function AssessmentWorkspace({
   if (d.mode === 'Student') {
     const r = results.data ?? d.results;
     return (
-      <>
+      <div className="student-experience student-results">
         <Feedback error={results.error} message="" />
         <h2>Own published result history</h2>
         <p>
@@ -59,6 +60,7 @@ export function AssessmentWorkspace({
           do not change the current published result.
         </p>
         <form
+          className="student-result-filters"
           {...safeForm}
           onSubmit={(e) => {
             e.preventDefault();
@@ -90,72 +92,14 @@ export function AssessmentWorkspace({
           <Save busy={results.loading}>Filter own results</Save>
         </form>
         <button onClick={results.reload}>Refresh own results</button>
-        <p>
-          Scored: {r.summary.recorded} · Not recorded: {r.summary.notRecorded} · Absent:{' '}
-          {r.summary.absent} · Exempt: {r.summary.exempt}
-        </p>
-        <p>
-          Current published total {points(r.summary.totalUnits)} / assessed maximum{' '}
-          {points(r.summary.assessedMaximumUnits)}.{' '}
-          {r.summary.percentageBasisPoints === null
-            ? 'Percentage/grade pending configured scheme and complete sources.'
-            : `${points(r.summary.percentageBasisPoints)}% · ${r.summary.grade}`}
-        </p>
-        {!r.rows.length && <p>No published results match these filters.</p>}
-        <div className="table-wrap" role="region" aria-label="Own published results" tabIndex={0}>
-          <table className="registry-table">
-            <caption>Own published results</caption>
-            <thead>
-              <tr>
-                <th>Assessment / date</th>
-                <th>State</th>
-                <th>Points</th>
-                <th>Grade</th>
-                <th>Teacher remark</th>
-                <th>Publication</th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.rows.map((row) => (
-                <tr key={row.publicationId}>
-                  <td>
-                    {row.title}
-                    <br />
-                    {row.subjectName} · {row.termName}
-                    <br />
-                    {row.date}
-                  </td>
-                  <td>{row.status}</td>
-                  <td>
-                    {row.scoreUnits === null ? 'Not assessed' : points(row.scoreUnits)} /{' '}
-                    {points(row.maximumUnits)}
-                  </td>
-                  <td>
-                    {row.grade ?? 'PolicyPending'}
-                    {row.percentageBasisPoints !== null
-                      ? ` · ${points(row.percentageBasisPoints)}%`
-                      : ''}
-                    <br />
-                    {row.grading
-                      ? `${row.grading.name} v${row.grading.version} (synthetic)`
-                      : 'No configured grading version'}
-                  </td>
-                  <td>{row.remark || 'No recorded remark'}</td>
-                  <td>
-                    v{row.publicationNumber}
-                    <br />
-                    <a
-                      href={`/api/assessments/${row.assessmentId}/sheet?publicationId=${row.publicationId}`}
-                    >
-                      Download own result sheet
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </>
+        {results.loading ? (
+          <p role="status">Loading own published results…</p>
+        ) : results.error ? (
+          <p>Results could not be refreshed. Retry before relying on the displayed history.</p>
+        ) : (
+          <StudentResults results={r} />
+        )}
+      </div>
     );
   }
   return (

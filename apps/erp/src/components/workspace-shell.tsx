@@ -18,11 +18,16 @@ export function WorkspaceShell({
       <SessionNavigation me={me} />
       <section className="workspace-content panel wide">
         <div className="workspace-heading">
-          <nav className="breadcrumbs no-print" aria-label="Workspace breadcrumb">
-            <Link href="/dashboard">College workspace</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{title}</span>
-          </nav>
+          <div className="workspace-topbar">
+            <nav className="breadcrumbs no-print" aria-label="Workspace breadcrumb">
+              <Link href="/dashboard">College workspace</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{title}</span>
+            </nav>
+            <div className="workspace-role" role="group" aria-label="Current assigned roles">
+              {me.roles.join(' · ')}
+            </div>
+          </div>
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
         </div>

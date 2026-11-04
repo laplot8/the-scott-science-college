@@ -1,5 +1,7 @@
 'use client';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, Fragment, type FormEvent } from 'react';
+import { ClerkRecordSummary } from './clerk-records';
+import { StaffProfile } from './staff-presentation';
 import { kinds, type Kind } from '@/server/registry/schema';
 import { domainApi, useDomainAction, Feedback, Field, Save, safeForm } from './domain-forms';
 import { SearchField, useWorkspaceFilters } from './workspace-filters';
@@ -75,14 +77,23 @@ export function RegistryWorkspace({
   manage,
   guardian,
   rosterAllowed,
+  officePresentation = false,
+  staffPresentation = false,
 }: {
   csrf: string;
   manage: boolean;
   guardian: boolean;
   rosterAllowed: boolean;
+  officePresentation?: boolean;
+  staffPresentation?: boolean;
 }) {
+  const staffView = staffPresentation && !manage && !guardian && !rosterAllowed;
   const { values: filters, update: filter } = useWorkspaceFilters(['kind', 'q', 'page', 'active']),
-    kind = kinds.includes(filters.get('kind') as Kind) ? (filters.get('kind') as Kind) : 'Student',
+    kind = kinds.includes(filters.get('kind') as Kind)
+      ? (filters.get('kind') as Kind)
+      : staffView
+        ? 'Staff'
+        : 'Student',
     q = filters.get('q') ?? '',
     page = Number(filters.get('page') ?? 1),
     active = filters.get('active') ?? 'true',
@@ -92,6 +103,8 @@ export function RegistryWorkspace({
     ),
     list = records.data ?? { rows: [], total: 0, page, limit: 20 },
     loading = records.loading;
+  const officeView = officePresentation && (manage || rosterAllowed);
+  const Frame = officeView || staffView ? 'div' : Fragment;
   const [readError, setReadError] = useState('');
   const [catalog, setCatalog] = useState<Partial<Record<Kind, Row[]>>>({}),
     [accounts, setAccounts] = useState<AccountChoice[]>([]),
@@ -113,6 +126,12 @@ export function RegistryWorkspace({
       }[]
     >([]),
     [allocated, setAllocated] = useState<AllocationRow[]>([]);
+  useEffect(() => {
+    if (!officeView || !edit) return;
+    const heading = document.getElementById('editor-title');
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [officeView, edit]);
   const action = useDomainAction('registry', csrf);
   const { reload: reloadRecords } = records;
   const refresh = useCallback(async () => reloadRecords(), [reloadRecords]);
@@ -244,10 +263,30 @@ export function RegistryWorkspace({
     }
   }
   return (
-    <>
+    <Frame
+      {...(officeView
+        ? { className: 'clerk-experience clerk-registry' }
+        : staffView
+          ? { className: 'staff-experience staff-profile' }
+          : {})}
+    >
       <Feedback error={action.error || readError || records.error} message={action.message} />
       <section aria-labelledby="records-title">
-        <h2 id="records-title">{manage ? 'Registry records' : 'My registry profile'}</h2>
+        <h2 id="records-title">
+          {manage
+            ? 'Registry records'
+            : officeView
+              ? 'Authorized registry records'
+              : staffView
+                ? 'Profile details'
+                : 'My registry profile'}
+        </h2>
+        {officeView && (
+          <p className="clerk-guide">
+            Search by name or institutional identifier. Check identifiers when names match.
+          </p>
+        )}
+
         <form
           {...safeForm}
           onSubmit={(e) => {
@@ -292,6 +331,11 @@ export function RegistryWorkspace({
           </Field>
           <Save busy={loading}>Search</Save>
         </form>
+        {officeView && manage && (
+          <p className="clerk-guide">
+            Select Edit to inspect a record. Changes require Save record and a reason.
+          </p>
+        )}
         {loading ? (
           <p role="status">Loading authorized records…</p>
         ) : (
@@ -300,60 +344,114 @@ export function RegistryWorkspace({
               {list.total} matching records. Page {page}.
             </p>
             {list.rows.length ? (
-              <div
-                className="table-wrap"
-                role="region"
-                aria-label="Registry table; scroll horizontally for actions"
-                tabIndex={0}
-              >
-                <table className="registry-table">
-                  <caption>{labels[kind]} records</caption>
-                  <thead>
-                    <tr>
-                      <th>Identifier</th>
-                      <th>Name</th>
-                      <th>Status</th>
-                      {manage && <th>Actions</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.rows.map((r) => (
-                      <tr key={r.id}>
-                        <td>{r.code}</td>
-                        <td>{r.name}</td>
-                        <td>{r.active ? 'Active' : 'Archived'}</td>
+              staffView ? (
+                <div className="staff-profile-list">
+                  {list.rows.map((row) => (
+                    <StaffProfile key={row.id} record={row} />
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`table-wrap${officeView ? ' clerk-record-region' : ''}`}
+                  role="region"
+                  aria-label={
+                    officeView
+                      ? 'Registry search results'
+                      : 'Registry table; scroll horizontally for actions'
+                  }
+                  tabIndex={0}
+                >
+                  <table
+                    className={`registry-table${officeView ? ' clerk-record-table' : ''}`}
+                    role="table"
+                  >
+                    <caption>{labels[kind]} records</caption>
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">
+                          Identifier
+                        </th>
+                        <th scope="col" role="columnheader">
+                          Name
+                        </th>
+                        <th scope="col" role="columnheader">
+                          Status
+                        </th>
                         {manage && (
-                          <td>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEdit(r);
-                                setRevision(null);
-                              }}
-                            >
-                              Edit {r.code}
-                            </button>{' '}
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                try {
-                                  setRevision(
-                                    await domainApi<unknown[]>('registry', `revisions/${r.id}`),
-                                  );
-                                } catch (e) {
-                                  action.setError((e as Error).message);
-                                }
-                              }}
-                            >
-                              History {r.code}
-                            </button>
-                          </td>
+                          <th scope="col" role="columnheader">
+                            Actions
+                          </th>
                         )}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody role="rowgroup">
+                      {list.rows.map((r) => (
+                        <tr role="row" key={r.id}>
+                          <td role="cell">
+                            {officeView && (
+                              <span className="clerk-cell-label" aria-hidden="true">
+                                Identifier
+                              </span>
+                            )}
+                            {r.code}
+                            {officeView && (
+                              <span className="clerk-record-id">Record ID: {r.id}</span>
+                            )}
+                          </td>
+                          <td role="cell">
+                            {officeView && (
+                              <span className="clerk-cell-label" aria-hidden="true">
+                                Name
+                              </span>
+                            )}
+                            {officeView ? <strong>{r.name}</strong> : r.name}
+                          </td>
+                          <td role="cell">
+                            {officeView && (
+                              <span className="clerk-cell-label" aria-hidden="true">
+                                Status
+                              </span>
+                            )}
+                            {r.active ? 'Active' : 'Archived'}
+                          </td>
+                          {manage && (
+                            <td role="cell">
+                              {officeView && (
+                                <span className="clerk-cell-label" aria-hidden="true">
+                                  Actions
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEdit(r);
+                                  setRevision(null);
+                                }}
+                              >
+                                Edit {r.code}
+                              </button>{' '}
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    setRevision(
+                                      await domainApi<unknown[]>('registry', `revisions/${r.id}`),
+                                    );
+                                  } catch (e) {
+                                    action.setError((e as Error).message);
+                                  }
+                                }}
+                              >
+                                History {r.code}
+                              </button>
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
             ) : (
               <p>No authorized records match. No data has been invented.</p>
             )}
@@ -379,7 +477,8 @@ export function RegistryWorkspace({
       </section>
       {manage && (
         <section aria-labelledby="editor-title">
-          <h2 id="editor-title">
+          {officeView && edit && <ClerkRecordSummary record={edit} />}
+          <h2 id="editor-title" tabIndex={officeView ? -1 : undefined}>
             {edit ? `Edit ${edit.code}` : `Create ${labels[kind].toLowerCase()}`}
           </h2>
           <p>
@@ -896,6 +995,6 @@ export function RegistryWorkspace({
           )}
         </section>
       )}
-    </>
+    </Frame>
   );
 }

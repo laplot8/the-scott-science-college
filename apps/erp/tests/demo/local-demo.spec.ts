@@ -65,11 +65,15 @@ for (const [key, role] of roles)
   test(`seeded ${key} has a working private ${role} journey with current record boundaries`, async ({
     page,
   }) => {
+    const heading =
+      role === 'Student'
+        ? 'My student dashboard'
+        : role === 'Clerk'
+          ? 'My office dashboard'
+          : `${role} overview`;
     const csrf = await sign(page, key);
     await page.goto(`/dashboard?role=${role}&from=${manifest.anchor}&to=${manifest.anchor}`);
-    await expect(
-      page.getByRole('heading', { name: `${role} overview`, exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     const ai = await data<{ externalProcessing: boolean; training: boolean }>(
       page,
       '/api/assistant',
@@ -137,9 +141,7 @@ for (const [key, role] of roles)
       expect((await page.request.get('/api/registry/roster')).status()).not.toBe(200);
     }
     await page.goto(`/dashboard?role=${role}&from=${manifest.anchor}&to=${manifest.anchor}`);
-    await expect(
-      page.getByRole('heading', { name: `${role} overview`, exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     mkdirSync('../../docs/evidence/erp/phase17', { recursive: true });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });

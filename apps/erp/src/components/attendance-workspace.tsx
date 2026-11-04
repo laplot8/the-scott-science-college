@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
+import { staffSelfService, staffStatus, StaffEmployeeHistory } from './staff-presentation';
 import type { attendanceView } from '@/server/attendance/service';
 import { attendanceStatuses, statusCounts, type Status } from '@/server/attendance/schema';
 import { Field, Feedback, Save, safeForm, useDomainAction } from './domain-forms';
@@ -18,10 +19,12 @@ export function AttendanceWorkspace({
   csrf,
   actions,
   userId,
+  staffPresentation = false,
 }: {
   csrf: string;
   actions: string[];
   userId: string;
+  staffPresentation?: boolean;
 }) {
   const view = useDomainView<View>('attendance', 'view'),
     action = useDomainAction('attendance', csrf),
@@ -30,6 +33,8 @@ export function AttendanceWorkspace({
   const d = view.data,
     busy = action.busy || view.loading,
     has = (a: string) => actions.includes(a);
+  const staffView = staffPresentation && staffSelfService(actions, 'attendance');
+  const Frame = staffView ? 'div' : Fragment;
   async function run(path: string, input: unknown, message?: string) {
     const result = await action.run(path, input, 'POST', message);
     if (result) view.reload();
@@ -55,8 +60,141 @@ export function AttendanceWorkspace({
       d.employeeChoices.find((p) => p.id === id)?.name ??
       d.people.find((p) => p.id === id)?.name ??
       'Authorized employee';
+  function employeeAttendance() {
+    if (!d) return null;
+    return (
+      <section>
+        <h2
+          id={staffView ? 'staff-attendance-history' : undefined}
+          tabIndex={staffView ? -1 : undefined}
+        >
+          {staffView ? 'My attendance history' : 'Teacher and staff attendance'}
+        </h2>
+        <p>
+          {staffView ? (
+            'These are your recorded employee entries. Status and review are separate. Pending verification is not verified attendance; Not recorded is not Absent.'
+          ) : (
+            <>
+              Teacher and Staff records have separate person/type scopes. An office entry is
+              PendingVerification until another authorized reviewer approves. Employees cannot
+              verify their own attendance.
+            </>
+          )}
+        </p>
+        {has('attendance.employee.record') && (
+          <form
+            {...safeForm}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await run(
+                'employees',
+                values(e.currentTarget),
+                'Employee attendance submitted for independent verification.',
+              );
+            }}
+          >
+            <Field name="personId" label="Employee profile">
+              <select name="personId" required>
+                <option value="">Choose employee</option>
+                {d.employeeChoices.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.kind} · {p.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field name="date" label="Employee attendance date" type="date" required />
+            <Field name="status" label="Employee attendance status">
+              <select name="status">
+                {attendanceStatuses.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </Field>
+            <Field name="reason" label="Employee entry reason" required />
+            <Save busy={busy}>Submit employee attendance</Save>
+          </form>
+        )}
+        {staffView ? (
+          <StaffEmployeeHistory data={d} userId={userId} />
+        ) : (
+          <>
+            {d.employees.length ? (
+              d.employees.map((r) => (
+                <article className="record-block" key={r._id}>
+                  <p>
+                    {employeeName(r.personId)} · {r.kind} · {r.date} · {r.status} · {r.state} · v
+                    {r.version}
+                  </p>
+                  {has('attendance.employee.verify') && r.state === 'PendingVerification' && (
+                    <Review
+                      label="Employee verification"
+                      busy={busy}
+                      onSubmit={(f) =>
+                        run(`employees/${r._id}`, {
+                          expectedVersion: r.version,
+                          decision: f.decision,
+                          reason: f.reason,
+                        })
+                      }
+                    />
+                  )}{' '}
+                  {has('attendance.employee.record') && r.state === 'Verified' && (
+                    <form
+                      {...safeForm}
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const f = values(e.currentTarget);
+                        await run(
+                          `employees/${r._id}/correction`,
+                          { expectedVersion: r.version, status: f.status, reason: f.reason },
+                          'Employee correction requested, without changing the verified record.',
+                        );
+                      }}
+                    >
+                      <Field name="status" label="Requested employee correction status">
+                        <select name="status">
+                          {attendanceStatuses.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field name="reason" label="Employee correction reason" required />
+                      <Save busy={busy}>Request employee correction</Save>
+                    </form>
+                  )}
+                </article>
+              ))
+            ) : (
+              <p>No employee attendance recorded in your scope.</p>
+            )}
+            {d.employeeCorrections.map((c) => (
+              <article key={c._id} className="record-block">
+                <p>
+                  Employee correction · {c.status} · {c.state} · {c.reason}
+                </p>
+                {has('attendance.employee.verify') && c.state === 'Pending' && (
+                  <Review
+                    label="Employee correction"
+                    busy={busy}
+                    onSubmit={(f) =>
+                      run(`employee-corrections/${c._id}`, {
+                        expectedVersion: c.version,
+                        decision: f.decision,
+                        reason: f.reason,
+                      })
+                    }
+                  />
+                )}
+              </article>
+            ))}
+          </>
+        )}
+      </section>
+    );
+  }
   return (
-    <>
+    <Frame {...(staffView ? { className: 'staff-experience staff-attendance' } : {})}>
       <Feedback error={action.error || view.error} message={action.message} />
       <button onClick={view.reload} disabled={busy}>
         Refresh attendance
@@ -179,53 +317,65 @@ export function AttendanceWorkspace({
           )}
         </section>
       )}
-      <section>
-        <h2>Recorded student attendance</h2>
-        {d.studentRows.length ? (
-          <div
-            className="table-wrap"
-            role="region"
-            aria-label="Attendance records; scroll horizontally"
-            tabIndex={0}
-          >
-            <table className="attendance-table">
-              <caption>Authorized attendance records</caption>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Profile</th>
-                  <th>Status</th>
-                  <th>Revision</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.studentRows.map((r) => (
-                  <tr key={r._id}>
-                    <td>
-                      {d.sessions.find((s) => s._id === r.sessionId)?.date ?? 'Historical session'}
-                    </td>
-                    <td>{studentName(r.studentId)}</td>
-                    <td>{r.status}</td>
-                    <td>{r.version}</td>
+      {staffView && (
+        <>
+          <nav className="staff-section-links" aria-label="My attendance and leave sections">
+            <a href="#staff-attendance-history">Attendance history</a>
+            <a href="#staff-leave-requests">Leave requests</a>
+          </nav>
+          {employeeAttendance()}
+        </>
+      )}
+      {(!staffView || d.studentRows.length > 0) && (
+        <section>
+          <h2>Recorded student attendance</h2>
+          {d.studentRows.length ? (
+            <div
+              className="table-wrap"
+              role="region"
+              aria-label="Attendance records; scroll horizontally"
+              tabIndex={0}
+            >
+              <table className="attendance-table">
+                <caption>Authorized attendance records</caption>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Profile</th>
+                    <th>Status</th>
+                    <th>Revision</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p>No attendance recorded in your scope. NotRecorded is not Absent.</p>
-        )}
-        {(has('attendance.monitor') || has('attendance.take')) &&
-          d.sessions.map((s) => {
-            const counts = statusCounts(d.studentRows.filter((r) => r.sessionId === s._id));
-            return (
-              <p key={s._id}>
-                {s.date} · {s.state} · v{s.version} · {counts.total} recorded · {counts.present}{' '}
-                Present · {counts.absent} Absent · {counts.leave} Leave
-              </p>
-            );
-          })}
-      </section>
+                </thead>
+                <tbody>
+                  {d.studentRows.map((r) => (
+                    <tr key={r._id}>
+                      <td>
+                        {d.sessions.find((s) => s._id === r.sessionId)?.date ??
+                          'Historical session'}
+                      </td>
+                      <td>{studentName(r.studentId)}</td>
+                      <td>{r.status}</td>
+                      <td>{r.version}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>No attendance recorded in your scope. NotRecorded is not Absent.</p>
+          )}
+          {(has('attendance.monitor') || has('attendance.take')) &&
+            d.sessions.map((s) => {
+              const counts = statusCounts(d.studentRows.filter((r) => r.sessionId === s._id));
+              return (
+                <p key={s._id}>
+                  {s.date} · {s.state} · v{s.version} · {counts.total} recorded · {counts.present}{' '}
+                  Present · {counts.absent} Absent · {counts.leave} Leave
+                </p>
+              );
+            })}
+        </section>
+      )}
       {has('attendance.correct.request') && (
         <section>
           <h2>Request attendance correction</h2>
@@ -312,12 +462,23 @@ export function AttendanceWorkspace({
         </section>
       )}
       <section>
-        <h2>Leave requests and evidence</h2>
+        <h2
+          id={staffView ? 'staff-leave-requests' : undefined}
+          tabIndex={staffView ? -1 : undefined}
+        >
+          Leave requests and evidence
+        </h2>
+        {staffView && (
+          <p>
+            Review your requests below. Pending is not approved leave. The end date is exclusive: it
+            is not counted as a leave day.
+          </p>
+        )}
         <p>
           Evidence is encrypted synthetic text. Do not enter medical, minor or institutional
           details. File evidence stays unavailable until the protected file workflow is verified.
         </p>
-        {d.people.length > 0 ? (
+        {d.people.length > 0 && (!staffView || has('leave.request')) ? (
           <form
             {...safeForm}
             onSubmit={async (e) => {
@@ -334,6 +495,7 @@ export function AttendanceWorkspace({
                 {d.people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.kind} · {p.name}
+                    {staffView && d.people.length > 1 ? ` · ${p.id}` : ''}
                   </option>
                 ))}
               </select>
@@ -347,13 +509,18 @@ export function AttendanceWorkspace({
             <Save busy={busy}>Request leave</Save>
           </form>
         ) : (
-          <p>No linked Student/Teacher/Staff profile for a personal leave request.</p>
+          <p>
+            {staffView && !has('leave.request')
+              ? 'Leave requests are unavailable with your current permissions.'
+              : 'No linked Student/Teacher/Staff profile for a personal leave request.'}
+          </p>
         )}
         {d.leaves.length ? (
           d.leaves.map((l) => (
             <article className="record-block" key={l._id}>
               <p>
-                {l.personKind} · {l.start} to {l.end} · {l.state}
+                {l.personKind} · {l.start} to {l.end} · {staffView ? staffStatus(l.state) : l.state}
+                {staffView ? ' · end date exclusive' : ''}
               </p>
               <p>{l.reason}</p>
               {l.evidence && (
@@ -375,7 +542,7 @@ export function AttendanceWorkspace({
                   }
                 />
               )}
-              {l.ownerId === userId && (
+              {l.ownerId === userId && (!staffView || has('leave.request')) && (
                 <form
                   {...safeForm}
                   onSubmit={async (e) => {
@@ -399,117 +566,7 @@ export function AttendanceWorkspace({
           <p>No authorized leave requests.</p>
         )}
       </section>
-      <section>
-        <h2>Teacher and staff attendance</h2>
-        <p>
-          Teacher and Staff records have separate person/type scopes. An office entry is
-          PendingVerification until another authorized reviewer approves. Employees cannot verify
-          their own attendance.
-        </p>
-        {has('attendance.employee.record') && (
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              await run(
-                'employees',
-                values(e.currentTarget),
-                'Employee attendance submitted for independent verification.',
-              );
-            }}
-          >
-            <Field name="personId" label="Employee profile">
-              <select name="personId" required>
-                <option value="">Choose employee</option>
-                {d.employeeChoices.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.kind} · {p.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field name="date" label="Employee attendance date" type="date" required />
-            <Field name="status" label="Employee attendance status">
-              <select name="status">
-                {attendanceStatuses.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </Field>
-            <Field name="reason" label="Employee entry reason" required />
-            <Save busy={busy}>Submit employee attendance</Save>
-          </form>
-        )}
-        {d.employees.length ? (
-          d.employees.map((r) => (
-            <article className="record-block" key={r._id}>
-              <p>
-                {employeeName(r.personId)} · {r.kind} · {r.date} · {r.status} · {r.state} · v
-                {r.version}
-              </p>
-              {has('attendance.employee.verify') && r.state === 'PendingVerification' && (
-                <Review
-                  label="Employee verification"
-                  busy={busy}
-                  onSubmit={(f) =>
-                    run(`employees/${r._id}`, {
-                      expectedVersion: r.version,
-                      decision: f.decision,
-                      reason: f.reason,
-                    })
-                  }
-                />
-              )}{' '}
-              {has('attendance.employee.record') && r.state === 'Verified' && (
-                <form
-                  {...safeForm}
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const f = values(e.currentTarget);
-                    await run(
-                      `employees/${r._id}/correction`,
-                      { expectedVersion: r.version, status: f.status, reason: f.reason },
-                      'Employee correction requested, without changing the verified record.',
-                    );
-                  }}
-                >
-                  <Field name="status" label="Requested employee correction status">
-                    <select name="status">
-                      {attendanceStatuses.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field name="reason" label="Employee correction reason" required />
-                  <Save busy={busy}>Request employee correction</Save>
-                </form>
-              )}
-            </article>
-          ))
-        ) : (
-          <p>No employee attendance recorded in your scope.</p>
-        )}
-        {d.employeeCorrections.map((c) => (
-          <article key={c._id} className="record-block">
-            <p>
-              Employee correction · {c.status} · {c.state} · {c.reason}
-            </p>
-            {has('attendance.employee.verify') && c.state === 'Pending' && (
-              <Review
-                label="Employee correction"
-                busy={busy}
-                onSubmit={(f) =>
-                  run(`employee-corrections/${c._id}`, {
-                    expectedVersion: c.version,
-                    decision: f.decision,
-                    reason: f.reason,
-                  })
-                }
-              />
-            )}
-          </article>
-        ))}
-      </section>
+      {!staffView && employeeAttendance()}
       {has('attendance.monitor') && (
         <section>
           <h2>Pending alert and analysis events</h2>
@@ -583,7 +640,7 @@ export function AttendanceWorkspace({
           </form>
         </details>
       )}
-    </>
+    </Frame>
   );
 }
 function Review({

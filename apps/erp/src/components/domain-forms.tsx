@@ -106,9 +106,21 @@ export function Field({
   maxLength?: number;
 }) {
   const id = useId();
+  const required = children
+    ? isValidElement<{ required?: boolean }>(children) && children.props.required === true
+    : props.required === true;
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      {required ? (
+        <div className="field-label">
+          <label htmlFor={id}>{label}</label>
+          <span className="field-required" aria-hidden="true">
+            (required)
+          </span>
+        </div>
+      ) : (
+        <label htmlFor={id}>{label}</label>
+      )}
       {children ? (
         isValidElement<{ id?: string }>(children) ? (
           cloneElement(children, { id })

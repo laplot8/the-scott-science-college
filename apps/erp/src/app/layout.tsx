@@ -3,6 +3,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import collegeLogo from '../../assets/reports/college-logo.png';
 import './globals.css';
+import './teacher-presentation.css';
+import './student-presentation.css';
+import './clerk-presentation.css';
+import './staff-presentation.css';
+import './operational-polish.css';
 export const metadata: Metadata = {
   title: { default: 'Scott ERP · Local development', template: '%s · Scott ERP' },
   description: 'Private local College Management ERP',

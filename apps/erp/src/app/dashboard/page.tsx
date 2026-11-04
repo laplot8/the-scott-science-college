@@ -6,10 +6,14 @@ import { localDate } from '@/server/identity/policy';
 export default async function Dashboard() {
   const me = await pageSession();
   return (
-    <WorkspaceShell me={me} title={`Welcome, ${me.displayName}`} eyebrow="AUTHENTICATED WORKSPACE">
-      <p>Active roles: {me.roles.join(', ')}.</p>
+    <WorkspaceShell me={me} title="Dashboard" eyebrow="YOUR COLLEGE WORKSPACE">
       <Suspense fallback={<p role="status">Loading overview…</p>}>
-        <DashboardWorkspace roles={me.roles} today={localDate()} />
+        <DashboardWorkspace
+          roles={me.roles}
+          actions={me.actions}
+          userId={me.id}
+          today={localDate()}
+        />
       </Suspense>
     </WorkspaceShell>
   );

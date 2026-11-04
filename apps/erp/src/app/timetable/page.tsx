@@ -17,6 +17,12 @@ export default async function Timetable() {
         manage={me.actions.includes('schedule.manage')}
         publish={me.actions.includes('schedule.publish')}
         availability={me.actions.includes('schedule.availability')}
+        teaching={me.actions.includes('learning.write')}
+        studying={
+          me.roles.includes('Student') &&
+          !me.actions.includes('learning.write') &&
+          !me.actions.includes('schedule.manage')
+        }
         today={localDate()}
       />
     </WorkspaceShell>

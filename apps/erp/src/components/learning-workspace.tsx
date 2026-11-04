@@ -1,9 +1,11 @@
 'use client';
-import { useEffect, useState, useId } from 'react';
+import { useEffect, useState, useId, Fragment } from 'react';
 import type { learningView } from '@/server/learning/service';
 import { Field, Feedback, Save, safeForm, useDomainAction, domainApi } from './domain-forms';
 import { useDomainView } from './use-domain-view';
 import { PrivateAttachments } from './private-attachments';
+import { TeachingRecordSummary } from './teaching-presentation';
+import { StatusBadge } from './status-badge';
 type View = Awaited<ReturnType<typeof learningView>>;
 type FileRow = View['files'][number];
 type Run = (path: string, input: unknown, message?: string) => Promise<unknown>;
@@ -79,387 +81,447 @@ export function LearningWorkspace({
         )}
       </>
     );
+  const student =
+    !!d.studentId &&
+    actions.includes('learning.read') &&
+    !teacher &&
+    !actions.includes('learning.monitor');
+  const Frame = teacher || student ? 'div' : Fragment;
+  const RecordLayout = teacher || student ? 'div' : Fragment;
   return (
-    <>
+    <Frame
+      {...(teacher
+        ? { className: 'teacher-experience learning-teacher' }
+        : student
+          ? { className: 'student-experience learning-student' }
+          : {})}
+    >
       <Feedback error={action.error || view.error} message={action.message} />
       <p>
         Synthetic policy v{d.policy.version} · edit cutoff {d.policy.editDays} days · late
         submissions {d.policy.lateMode}. College approval is pending. All times use Asia/Karachi.
       </p>
-      <aside aria-label="Recorded diary and deadlines" className="learning-summary">
-        <h2>Recorded diary and deadlines</h2>
-        <p>
-          Today: {d.widgets.today} published entries · Next day: {d.widgets.tomorrow} published
-          entries.
-        </p>
-        {d.widgets.deadlines.length ? (
-          <ul>
-            {d.widgets.deadlines.map((i) => (
-              <li key={i.id}>
-                {i.title} — {display(i.dueAt)}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No recorded upcoming deadlines in your authorized audience.</p>
-        )}
-      </aside>
-      <button onClick={view.reload} disabled={busy}>
-        Refresh learning records
-      </button>
-      {teacher && (
-        <section>
-          <h2>Create diary, homework or material</h2>
+      {teacher ? (
+        <TeachingRecordSummary widgets={d.widgets} />
+      ) : (
+        <aside aria-label="Recorded diary and deadlines" className="learning-summary">
+          <h2>Recorded diary and deadlines</h2>
           <p>
-            Choose your published lesson. The server derives its subject, offering, section,
-            academic year and enrolled audience.
+            Today: {d.widgets.today} published entries · Next day: {d.widgets.tomorrow} published
+            entries.
           </p>
-          <form
-            {...safeForm}
-            id={draft.id}
-            onChange={draft.onChange}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = values(e.currentTarget);
-              const r = await run(
-                'items',
-                {
-                  occurrenceId: f.occurrenceId,
-                  kind: f.kind,
-                  title: f.title,
-                  body: f.body,
-                  publishAt: instant(String(f.publishAt)),
-                  ...(f.kind === 'Assignment' ? { dueAt: instant(String(f.dueAt)) } : {}),
-                  reason: f.reason,
-                },
-                'Draft saved; not published or notified.',
-              );
-              if (r) draft.saved();
-            }}
-          >
-            <Field name="occurrenceId" label="Learning lesson">
-              <select name="occurrenceId" required>
-                <option value="">Choose an assigned dated lesson</option>
-                {d.lessons.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.date} · {o.sectionName} · {o.subjectName}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field name="kind" label="Learning type">
-              <select name="kind">
-                <option>Diary</option>
-                <option>Assignment</option>
-                <option>Material</option>
-              </select>
-            </Field>
-            <Field name="title" label="Learning title" required maxLength={160} />
-            <Field name="body" label="Learning content">
-              <textarea name="body" required minLength={8} maxLength={6000} />
-            </Field>
-            <Field
-              name="publishAt"
-              label="Publish time (Pakistan)"
-              type="datetime-local"
-              required
-            />
-            <Field name="dueAt" label="Assignment deadline (Pakistan)" type="datetime-local" />
-            <Field name="reason" label="Creation reason" required maxLength={300} />
-            {draft.dirty && <p>Unsaved learning edits.</p>}
-            <Save busy={busy}>Save learning draft</Save>
-          </form>
-        </section>
-      )}
-      <section>
-        <h2>Subject diary and work</h2>
-        <form
-          {...safeForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = values(e.currentTarget),
-              p = new URLSearchParams();
-            for (const [k, v] of Object.entries(f)) if (v) p.set(k, String(v));
-            setQuery(p.toString());
-          }}
-        >
-          <div className="learning-filters">
-            <Field name="date" label="Academic date" type="date" />
-            <Field name="kind" label="Filter learning type">
-              <select name="kind">
-                <option>All</option>
-                <option>Diary</option>
-                <option>Assignment</option>
-                <option>Material</option>
-              </select>
-            </Field>
-            <Field name="sort" label="Date order">
-              <select name="sort">
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-              </select>
-            </Field>
-            <Field name="search" label="Search your learning records" maxLength={80} />
-          </div>
-          <Save busy={busy}>Apply learning filters</Save>
-        </form>
-        <div className="actions">
-          <button
-            disabled={busy}
-            onClick={() => setQuery(new URLSearchParams({ date: d.today }).toString())}
-          >
-            Today’s diary
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => setQuery(new URLSearchParams({ date: d.tomorrow }).toString())}
-          >
-            Next-day diary
-          </button>
-          <button disabled={busy} onClick={() => setQuery('')}>
-            All authorized work
-          </button>
-        </div>
-        <p>
-          {d.total} authorized records · page {d.page}. Student audience is checked against
-          enrollment on the academic date.
-        </p>
-        <aside aria-label="Diary grouped by subject" className="learning-summary">
-          <h3>Subject diary · {d.diaryDate}</h3>
-          {d.diaryGroups.length ? (
+          {d.widgets.deadlines.length ? (
             <ul>
-              {d.diaryGroups.map((g) => (
-                <li key={`${g.sectionName}:${g.subjectName}`}>
-                  <strong>
-                    {g.subjectName} · {g.sectionName}
-                  </strong>
-                  <ul>
-                    {g.entries.map((e) => (
-                      <li key={e.id}>
-                        {e.kind}: {e.title}
-                      </li>
-                    ))}
-                  </ul>
+              {d.widgets.deadlines.map((i) => (
+                <li key={i.id}>
+                  {i.title} — {display(i.dueAt)}
                 </li>
               ))}
             </ul>
           ) : (
-            <p>No published subject diary for this academic date.</p>
+            <p>No recorded upcoming deadlines in your authorized audience.</p>
           )}
         </aside>
-        {d.items.length === 0 && <p>No learning records match these filters.</p>}
-        <div className="learning-list">
-          {d.items.map((i) => (
-            <article className="learning-item" key={i._id} aria-label={i.title}>
-              <p className="eyebrow">
-                {i.kind} · {i.date} · {i.state} · revision {i.version}
-              </p>
-              <h3>{i.title}</h3>
-              <p>
-                {i.sectionName} · {i.subjectName}
-              </p>
-              <p className="preserve-lines">{i.body}</p>
-              <p>
-                Publication: {display(i.publishAt)}
-                {i.dueAt ? ` · Due: ${display(i.dueAt)}` : ''}
-              </p>
-              {teacher && i.teacherUserId === userId && (
-                <>
-                  {i.state === 'Draft' && (
-                    <EditItem key={i.version} item={i} busy={busy} run={run} />
-                  )}
-                  {i.state !== 'Archived' && (
-                    <form
-                      {...safeForm}
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const f = values(e.currentTarget);
-                        await run(
-                          `items/${i._id}/transition`,
-                          { version: i.version, transition: f.transition, reason: f.reason },
-                          'Publication state saved. Notifications remain internal only.',
-                        );
+      )}
+      <button onClick={view.reload} disabled={busy}>
+        Refresh learning records
+      </button>
+      <RecordLayout
+        {...(teacher
+          ? { className: 'teacher-record-layout' }
+          : student
+            ? { className: 'student-record-layout' }
+            : {})}
+      >
+        {teacher && (
+          <section className="learning-create-panel" id="teacher-create-learning">
+            <h2>Create diary, homework or material</h2>
+            <p>
+              Choose your published lesson. The server derives its subject, offering, section,
+              academic year and enrolled audience.
+            </p>
+            <form
+              {...safeForm}
+              id={draft.id}
+              onChange={draft.onChange}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const f = values(e.currentTarget);
+                const r = await run(
+                  'items',
+                  {
+                    occurrenceId: f.occurrenceId,
+                    kind: f.kind,
+                    title: f.title,
+                    body: f.body,
+                    publishAt: instant(String(f.publishAt)),
+                    ...(f.kind === 'Assignment' ? { dueAt: instant(String(f.dueAt)) } : {}),
+                    reason: f.reason,
+                  },
+                  'Draft saved; not published or notified.',
+                );
+                if (r) draft.saved();
+              }}
+            >
+              <Field name="occurrenceId" label="Learning lesson">
+                <select name="occurrenceId" required>
+                  <option value="">Choose an assigned dated lesson</option>
+                  {d.lessons.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.date} · {o.sectionName} · {o.subjectName}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field name="kind" label="Learning type">
+                <select name="kind">
+                  <option>Diary</option>
+                  <option>Assignment</option>
+                  <option>Material</option>
+                </select>
+              </Field>
+              <Field name="title" label="Learning title" required maxLength={160} />
+              <Field name="body" label="Learning content">
+                <textarea name="body" required minLength={8} maxLength={6000} />
+              </Field>
+              <Field
+                name="publishAt"
+                label="Publish time (Pakistan)"
+                type="datetime-local"
+                required
+              />
+              <Field name="dueAt" label="Assignment deadline (Pakistan)" type="datetime-local" />
+              <Field name="reason" label="Creation reason" required maxLength={300} />
+              {draft.dirty && <p>Unsaved learning edits.</p>}
+              <Save busy={busy}>Save learning draft</Save>
+            </form>
+          </section>
+        )}
+        <section className={teacher || student ? 'learning-records-panel' : undefined}>
+          <h2>Subject diary and work</h2>
+          {student && (
+            <p>
+              Read published diary entries and homework below. For assignments, save a draft, then
+              confirm and submit your own work. A draft has not been submitted.
+            </p>
+          )}
+          <form
+            {...safeForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = values(e.currentTarget),
+                p = new URLSearchParams();
+              for (const [k, v] of Object.entries(f)) if (v) p.set(k, String(v));
+              setQuery(p.toString());
+            }}
+          >
+            <div className="learning-filters">
+              <Field name="date" label="Academic date" type="date" />
+              <Field name="kind" label="Filter learning type">
+                <select name="kind">
+                  <option>All</option>
+                  <option>Diary</option>
+                  <option>Assignment</option>
+                  <option>Material</option>
+                </select>
+              </Field>
+              <Field name="sort" label="Date order">
+                <select name="sort">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </Field>
+              <Field name="search" label="Search your learning records" maxLength={80} />
+            </div>
+            <Save busy={busy}>Apply learning filters</Save>
+          </form>
+          <div className="actions">
+            <button
+              disabled={busy}
+              onClick={() => setQuery(new URLSearchParams({ date: d.today }).toString())}
+            >
+              Today’s diary
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => setQuery(new URLSearchParams({ date: d.tomorrow }).toString())}
+            >
+              Next-day diary
+            </button>
+            <button disabled={busy} onClick={() => setQuery('')}>
+              All authorized work
+            </button>
+          </div>
+          <p>
+            {d.total} authorized records · page {d.page}. Student audience is checked against
+            enrollment on the academic date.
+          </p>
+          <aside aria-label="Diary grouped by subject" className="learning-summary">
+            <h3>Subject diary · {d.diaryDate}</h3>
+            {d.diaryGroups.length ? (
+              <ul>
+                {d.diaryGroups.map((g) => (
+                  <li key={`${g.sectionName}:${g.subjectName}`}>
+                    <strong>
+                      {g.subjectName} · {g.sectionName}
+                    </strong>
+                    <ul>
+                      {g.entries.map((e) => (
+                        <li key={e.id}>
+                          {e.kind}: {e.title}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No published subject diary for this academic date.</p>
+            )}
+          </aside>
+          {d.items.length === 0 && <p>No learning records match these filters.</p>}
+          <div className="learning-list">
+            {d.items.map((i) => (
+              <article className="learning-item" key={i._id} aria-label={i.title}>
+                <p className={teacher || student ? 'eyebrow learning-item-meta' : 'eyebrow'}>
+                  {student && i.kind === 'Assignment' ? 'Homework' : i.kind} · {i.date} ·{' '}
+                  {teacher || student ? <StatusBadge value={i.state} /> : i.state} · revision{' '}
+                  {i.version}
+                </p>
+                <h3>{i.title}</h3>
+                {teacher || student ? (
+                  <dl className="learning-context">
+                    <div>
+                      <dt>Class / section</dt>
+                      <dd>{i.sectionName}</dd>
+                    </div>
+                    <div>
+                      <dt>Subject</dt>
+                      <dd>{i.subjectName}</dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <p>
+                    {i.sectionName} · {i.subjectName}
+                  </p>
+                )}
+                <p className="preserve-lines">{i.body}</p>
+                <p>
+                  {student ? 'Published' : 'Publication'}: {display(i.publishAt)}
+                  {i.dueAt
+                    ? ` · ${student ? 'Submission deadline' : 'Due'}: ${display(i.dueAt)}`
+                    : ''}
+                </p>
+                {teacher && i.teacherUserId === userId && (
+                  <>
+                    {i.state === 'Draft' && (
+                      <EditItem key={i.version} item={i} busy={busy} run={run} />
+                    )}
+                    {i.state !== 'Archived' && (
+                      <form
+                        {...safeForm}
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const f = values(e.currentTarget);
+                          await run(
+                            `items/${i._id}/transition`,
+                            { version: i.version, transition: f.transition, reason: f.reason },
+                            'Publication state saved. Notifications remain internal only.',
+                          );
+                        }}
+                      >
+                        <Field name="transition" label={`Transition ${i.title}`}>
+                          <select name="transition">
+                            {i.state === 'Draft' ? (
+                              <option value="Publish">Publish</option>
+                            ) : (
+                              <option value="Revise">Unpublish for correction</option>
+                            )}
+                            <option value="Archive">Archive with history</option>
+                          </select>
+                        </Field>
+                        <Field name="reason" label={`Transition reason ${i.title}`} required />
+                        <Save busy={busy}>Apply publication transition</Save>
+                      </form>
+                    )}
+                    <button
+                      disabled={busy}
+                      onClick={async () => {
+                        try {
+                          const r = await domainApi<
+                            {
+                              reason: string;
+                              at: string;
+                              before?: { title?: string };
+                              after?: { title?: string };
+                            }[]
+                          >('learning', `history/${i._id}`);
+                          setHistory(
+                            r
+                              .map(
+                                (v) =>
+                                  `${display(v.at)} · ${v.reason} · ${v.before?.title ?? 'new'} → ${v.after?.title ?? 'retained'}`,
+                              )
+                              .join('\n'),
+                          );
+                        } catch (e) {
+                          action.setError((e as Error).message);
+                        }
                       }}
                     >
-                      <Field name="transition" label={`Transition ${i.title}`}>
-                        <select name="transition">
-                          {i.state === 'Draft' ? (
-                            <option value="Publish">Publish</option>
-                          ) : (
-                            <option value="Revise">Unpublish for correction</option>
-                          )}
-                          <option value="Archive">Archive with history</option>
-                        </select>
-                      </Field>
-                      <Field name="reason" label={`Transition reason ${i.title}`} required />
-                      <Save busy={busy}>Apply publication transition</Save>
-                    </form>
-                  )}
-                  <button
-                    disabled={busy}
-                    onClick={async () => {
-                      try {
-                        const r = await domainApi<
-                          {
-                            reason: string;
-                            at: string;
-                            before?: { title?: string };
-                            after?: { title?: string };
-                          }[]
-                        >('learning', `history/${i._id}`);
-                        setHistory(
-                          r
-                            .map(
-                              (v) =>
-                                `${display(v.at)} · ${v.reason} · ${v.before?.title ?? 'new'} → ${v.after?.title ?? 'retained'}`,
-                            )
-                            .join('\n'),
-                        );
-                      } catch (e) {
-                        action.setError((e as Error).message);
-                      }
-                    }}
-                  >
-                    View edit history
-                  </button>
-                </>
-              )}
-              <Files
-                parentId={i._id}
-                parentKind="Item"
-                files={d.files.filter((f) => f.parentId === i._id)}
-                editable={teacher && i.teacherUserId === userId && i.state === 'Draft'}
-                csrf={csrf}
-                run={run}
-                reload={view.reload}
-              />
-              {i.kind === 'Assignment' &&
-                d.studentId &&
-                i.state === 'Published' &&
-                !d.submissions.some((s) => s.itemId === i._id && s.ownerId === userId) && (
-                  <TextForm
-                    label="Your submission text"
-                    button="Create own submission draft"
-                    busy={busy}
-                    save={(text) =>
-                      run(
-                        'submissions',
-                        { itemId: i._id, text },
-                        'Own submission draft saved; not submitted.',
-                      )
-                    }
-                  />
+                      View edit history
+                    </button>
+                  </>
                 )}
-              {d.submissions
-                .filter((s) => s.itemId === i._id)
-                .map((s) => (
-                  <section
-                    key={s._id}
-                    className="submission"
-                    aria-label={`Submission ${s.studentCode}`}
-                  >
-                    <h4>
-                      {s.studentCode} · {s.state}
-                    </h4>
-                    <p className="preserve-lines">{s.text}</p>
-                    <p>
-                      Attempt {s.attempt} ·{' '}
-                      {s.submittedAt
-                        ? `Submitted ${display(s.submittedAt)} · ${s.late ? 'Late' : 'On time'}`
-                        : 'Not submitted'}
-                      {s.firstSubmittedAt
-                        ? ` · First submission ${display(s.firstSubmittedAt)}`
-                        : ''}
-                    </p>
-                    {s.feedback && <p className="preserve-lines">Teacher feedback: {s.feedback}</p>}
-                    {s.ownerId === userId && (
-                      <>
+                <Files
+                  parentId={i._id}
+                  parentKind="Item"
+                  files={d.files.filter((f) => f.parentId === i._id)}
+                  editable={teacher && i.teacherUserId === userId && i.state === 'Draft'}
+                  csrf={csrf}
+                  run={run}
+                  reload={view.reload}
+                />
+                {i.kind === 'Assignment' &&
+                  d.studentId &&
+                  i.state === 'Published' &&
+                  !d.submissions.some((s) => s.itemId === i._id && s.ownerId === userId) && (
+                    <TextForm
+                      label="Your submission text"
+                      button="Create own submission draft"
+                      busy={busy}
+                      save={(text) =>
+                        run(
+                          'submissions',
+                          { itemId: i._id, text },
+                          'Own submission draft saved; not submitted.',
+                        )
+                      }
+                    />
+                  )}
+                {d.submissions
+                  .filter((s) => s.itemId === i._id)
+                  .map((s) => (
+                    <section
+                      key={s._id}
+                      className="submission"
+                      aria-label={`Submission ${s.studentCode}`}
+                    >
+                      <h4>
+                        {student ? 'My submission' : s.studentCode} · {s.state}
+                      </h4>
+                      {student && (
+                        <p className="student-reference">
+                          Reference: {s.studentCode}.{' '}
+                          {s.state === 'Draft'
+                            ? 'Draft saved. Confirm and submit when ready.'
+                            : 'Your recorded submission status is shown above.'}
+                        </p>
+                      )}
+                      <p className="preserve-lines">{s.text}</p>
+                      <p>
+                        Attempt {s.attempt} ·{' '}
+                        {s.submittedAt
+                          ? `Submitted ${display(s.submittedAt)} · ${s.late ? 'Late' : 'On time'}`
+                          : 'Not submitted'}
+                        {s.firstSubmittedAt
+                          ? ` · First submission ${display(s.firstSubmittedAt)}`
+                          : ''}
+                      </p>
+                      {s.feedback && (
+                        <p className="preserve-lines">Teacher feedback: {s.feedback}</p>
+                      )}
+                      {s.ownerId === userId && (
+                        <>
+                          <TextForm
+                            key={s.version}
+                            label="Revise own submission"
+                            button={
+                              s.state === 'Draft' ? 'Save submission text' : 'Revise as draft'
+                            }
+                            initial={s.text}
+                            busy={busy}
+                            save={(text) =>
+                              run(
+                                `submissions/${s._id}`,
+                                { version: s.version, text },
+                                'Submission revision retained. Submit explicitly when ready.',
+                              )
+                            }
+                          />
+                          {s.state === 'Draft' && (
+                            <form
+                              {...safeForm}
+                              onSubmit={async (e) => {
+                                e.preventDefault();
+                                await run(
+                                  `submissions/${s._id}/submit`,
+                                  { version: s.version, confirm: true },
+                                  'Submission recorded with actual timestamp and policy.',
+                                );
+                              }}
+                            >
+                              <label className="check">
+                                <input type="checkbox" required />I confirm this submission attempt
+                              </label>
+                              <Save busy={busy}>Submit own work</Save>
+                            </form>
+                          )}
+                        </>
+                      )}
+                      <Files
+                        parentId={s._id}
+                        parentKind="Submission"
+                        files={d.files.filter((f) => f.parentId === s._id)}
+                        editable={s.ownerId === userId && s.state === 'Draft'}
+                        csrf={csrf}
+                        run={run}
+                        reload={view.reload}
+                      />
+                      {teacher && i.teacherUserId === userId && s.state !== 'Draft' && (
                         <TextForm
-                          key={s.version}
-                          label="Revise own submission"
-                          button={s.state === 'Draft' ? 'Save submission text' : 'Revise as draft'}
-                          initial={s.text}
+                          label="Teacher feedback"
+                          button="Record qualitative feedback"
                           busy={busy}
-                          save={(text) =>
+                          initial={s.feedback}
+                          save={(feedback) =>
                             run(
-                              `submissions/${s._id}`,
-                              { version: s.version, text },
-                              'Submission revision retained. Submit explicitly when ready.',
+                              `submissions/${s._id}/review`,
+                              { version: s.version, feedback },
+                              'Qualitative feedback recorded. No academic mark was invented.',
                             )
                           }
                         />
-                        {s.state === 'Draft' && (
-                          <form
-                            {...safeForm}
-                            onSubmit={async (e) => {
-                              e.preventDefault();
-                              await run(
-                                `submissions/${s._id}/submit`,
-                                { version: s.version, confirm: true },
-                                'Submission recorded with actual timestamp and policy.',
-                              );
-                            }}
-                          >
-                            <label className="check">
-                              <input type="checkbox" required />I confirm this submission attempt
-                            </label>
-                            <Save busy={busy}>Submit own work</Save>
-                          </form>
-                        )}
-                      </>
-                    )}
-                    <Files
-                      parentId={s._id}
-                      parentKind="Submission"
-                      files={d.files.filter((f) => f.parentId === s._id)}
-                      editable={s.ownerId === userId && s.state === 'Draft'}
-                      csrf={csrf}
-                      run={run}
-                      reload={view.reload}
-                    />
-                    {teacher && i.teacherUserId === userId && s.state !== 'Draft' && (
-                      <TextForm
-                        label="Teacher feedback"
-                        button="Record qualitative feedback"
-                        busy={busy}
-                        initial={s.feedback}
-                        save={(feedback) =>
-                          run(
-                            `submissions/${s._id}/review`,
-                            { version: s.version, feedback },
-                            'Qualitative feedback recorded. No academic mark was invented.',
-                          )
-                        }
-                      />
-                    )}
-                  </section>
-                ))}
-            </article>
-          ))}
-        </div>
-        <div className="actions">
-          <button
-            disabled={busy || d.page === 1}
-            onClick={() => {
-              const p = new URLSearchParams(query);
-              p.set('page', String(d.page - 1));
-              setQuery(p.toString());
-            }}
-          >
-            Previous learning page
-          </button>
-          <button
-            disabled={busy || d.page * 20 >= d.total}
-            onClick={() => {
-              const p = new URLSearchParams(query);
-              p.set('page', String(d.page + 1));
-              setQuery(p.toString());
-            }}
-          >
-            Next learning page
-          </button>
-        </div>
-      </section>
+                      )}
+                    </section>
+                  ))}
+              </article>
+            ))}
+          </div>
+          <div className="actions">
+            <button
+              disabled={busy || d.page === 1}
+              onClick={() => {
+                const p = new URLSearchParams(query);
+                p.set('page', String(d.page - 1));
+                setQuery(p.toString());
+              }}
+            >
+              Previous learning page
+            </button>
+            <button
+              disabled={busy || d.page * 20 >= d.total}
+              onClick={() => {
+                const p = new URLSearchParams(query);
+                p.set('page', String(d.page + 1));
+                setQuery(p.toString());
+              }}
+            >
+              Next learning page
+            </button>
+          </div>
+        </section>
+      </RecordLayout>
       {history && (
         <section aria-label="Learning edit history">
           <h2>Retained edit history</h2>
@@ -501,7 +563,7 @@ export function LearningWorkspace({
           </form>
         </section>
       )}
-    </>
+    </Frame>
   );
 }
 function EditItem({ item, busy, run }: { item: View['items'][number]; busy: boolean; run: Run }) {

@@ -1,6 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
+import { staffSelfService, StaffPayslip } from './staff-presentation';
 import type { payrollView } from '@/server/payroll/service';
 import type { replacementView } from '@/server/payroll/replacements';
 import type { expenseView, financialSummary } from '@/server/payroll/expenses';
@@ -75,16 +76,21 @@ export function PayrollWorkspace({
   csrf,
   actions,
   userId,
+  staffPresentation = false,
 }: {
   csrf: string;
   actions: string[];
   userId: string;
+  staffPresentation?: boolean;
 }) {
   const office = actions.includes('payroll.office'),
     own = actions.includes('payroll.read'),
     canExpense = actions.includes('expense.read'),
     canReplacement = actions.includes('replacement.read'),
     canSummary = actions.includes('finance.summary');
+  const staffView = staffPresentation && staffSelfService(actions, 'salary');
+  const Frame = staffView ? 'div' : Fragment;
+  const PayslipList = staffView ? 'div' : Fragment;
   const { values: employeeFilters, update: updateEmployee } = useWorkspaceFilters([
       'employeeSearch',
       'employeePage',
@@ -144,7 +150,7 @@ export function PayrollWorkspace({
   if (!office && !own && !canExpense && !canReplacement)
     return <p role="status">Salary and finance permissions are required.</p>;
   return (
-    <>
+    <Frame {...(staffView ? { className: 'staff-experience staff-salary' } : {})}>
       <Feedback
         error={a.error || pay.error || rep.error || expense.error || summary.error}
         message={a.message}
@@ -482,21 +488,40 @@ export function PayrollWorkspace({
           ))}
         </>
       )}
-      {pay.data && (
+      {pay.data && (!staffView || (!pay.loading && !pay.error && !pay.data.office)) && (
         <>
           <h2>Approved salary status and payslips</h2>
-          {!pay.data.lines.length && <p>No approved payslip available.</p>}
-          {pay.data.lines.map((l) => (
-            <article key={l._id} aria-label={`Payslip ${l._id}`}>
-              <h3>
-                {l.name} · {l.start}
-              </h3>
-              <p>
-                {l.paymentStatus} · {pkr(l.total)}
-              </p>
-              <a href={`/api/payroll/payslips/${l._id}`}>Download approved payslip {l._id}</a>
-            </article>
-          ))}
+          {staffView && (
+            <p>
+              These are your approved salary records. Approval is separate from payment: check Paid
+              or Unpaid for each period.
+            </p>
+          )}
+          {!(staffView ? pay.data.lines.filter((l) => l.ownerId === userId) : pay.data.lines)
+            .length && <p>No approved payslip available.</p>}
+          <PayslipList {...(staffView ? { className: 'staff-payslip-list' } : {})}>
+            {(staffView ? pay.data.lines.filter((l) => l.ownerId === userId) : pay.data.lines).map(
+              (l) => (
+                <article key={l._id} aria-label={`Payslip ${l._id}`}>
+                  {staffView ? (
+                    <StaffPayslip line={l} userId={userId} />
+                  ) : (
+                    <>
+                      <h3>
+                        {l.name} · {l.start}
+                      </h3>
+                      <p>
+                        {l.paymentStatus} · {pkr(l.total)}
+                      </p>
+                      <a href={`/api/payroll/payslips/${l._id}`}>
+                        Download approved payslip {l._id}
+                      </a>
+                    </>
+                  )}
+                </article>
+              ),
+            )}{' '}
+          </PayslipList>
         </>
       )}
       {rep.data && (
@@ -756,6 +781,6 @@ export function PayrollWorkspace({
       <button type="button" onClick={reload} disabled={a.busy}>
         Refresh salary and finance
       </button>
-    </>
+    </Frame>
   );
 }

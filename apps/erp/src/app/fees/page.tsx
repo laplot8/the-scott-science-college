@@ -9,7 +9,12 @@ export default async function Fees() {
         Exact PKR accounting with independent approval and retained receipts. Institutional fee
         rules remain PolicyPending; live finance is disabled.
       </p>
-      <FeeWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} />
+      <FeeWorkspace
+        csrf={me.csrf}
+        actions={me.actions}
+        userId={me.id}
+        officePresentation={me.roles.includes('Clerk')}
+      />
     </WorkspaceShell>
   );
 }

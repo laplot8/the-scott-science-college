@@ -46,8 +46,15 @@ export function SearchField({
   onValue: (value: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null),
-    timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
+    requested = useRef(value);
+  function commit(next: string) {
+    if (next === requested.current) return;
+    requested.current = next;
+    onValue(next);
+  }
   useEffect(() => {
+    requested.current = value;
     clearTimeout(timer.current);
     if (input.current && input.current.value !== value) input.current.value = value;
   }, [value]);
@@ -63,10 +70,16 @@ export function SearchField({
         onChange={(e) => {
           const next = e.target.value;
           clearTimeout(timer.current);
-          timer.current = setTimeout(() => onValue(next), 300);
+          timer.current = setTimeout(() => commit(next), 300);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') clearTimeout(timer.current);
+          if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+          clearTimeout(timer.current);
+          // Form-backed consumers submit their current fields through the native form event.
+          if (!e.currentTarget.form) {
+            e.preventDefault();
+            commit(e.currentTarget.value);
+          }
         }}
       />
     </Field>
