@@ -97,35 +97,6 @@ export function LearningWorkspace({
           : {})}
     >
       <Feedback error={action.error || view.error} message={action.message} />
-      <p>
-        Synthetic policy v{d.policy.version} · edit cutoff {d.policy.editDays} days · late
-        submissions {d.policy.lateMode}. College approval is pending. All times use Asia/Karachi.
-      </p>
-      {teacher ? (
-        <TeachingRecordSummary widgets={d.widgets} />
-      ) : (
-        <aside aria-label="Recorded diary and deadlines" className="learning-summary">
-          <h2>Recorded diary and deadlines</h2>
-          <p>
-            Today: {d.widgets.today} published entries · Next day: {d.widgets.tomorrow} published
-            entries.
-          </p>
-          {d.widgets.deadlines.length ? (
-            <ul>
-              {d.widgets.deadlines.map((i) => (
-                <li key={i.id}>
-                  {i.title} — {display(i.dueAt)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No recorded upcoming deadlines in your authorized audience.</p>
-          )}
-        </aside>
-      )}
-      <button onClick={view.reload} disabled={busy}>
-        Refresh learning records
-      </button>
       <RecordLayout
         {...(teacher
           ? { className: 'teacher-record-layout' }
@@ -134,8 +105,8 @@ export function LearningWorkspace({
             : {})}
       >
         {teacher && (
-          <section className="learning-create-panel" id="teacher-create-learning">
-            <h2>Create diary, homework or material</h2>
+          <details className="learning-create-panel academic-task" id="teacher-create-learning">
+            <summary>Create diary, homework or material</summary>
             <p>
               Choose your published lesson. The server derives its subject, offering, section,
               academic year and enrolled audience.
@@ -195,91 +166,81 @@ export function LearningWorkspace({
               {draft.dirty && <p>Unsaved learning edits.</p>}
               <Save busy={busy}>Save learning draft</Save>
             </form>
-          </section>
+          </details>
         )}
-        <section className={teacher || student ? 'learning-records-panel' : undefined}>
-          <h2>Subject diary and work</h2>
+        <section className="learning-records-panel academic-panel">
+          <div className="academic-record-heading">
+            <div>
+              <h2>Subject diary and work</h2>
+              <p>
+                {d.total} authorized records · Page {d.page}
+              </p>
+            </div>
+            <button className="secondary" onClick={view.reload} disabled={busy}>
+              Refresh learning records
+            </button>
+          </div>
           {student && (
             <p>
               Read published diary entries and homework below. For assignments, save a draft, then
               confirm and submit your own work. A draft has not been submitted.
             </p>
           )}
-          <form
-            {...safeForm}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = values(e.currentTarget),
-                p = new URLSearchParams();
-              for (const [k, v] of Object.entries(f)) if (v) p.set(k, String(v));
-              setQuery(p.toString());
-            }}
-          >
-            <div className="learning-filters">
-              <Field name="date" label="Academic date" type="date" />
-              <Field name="kind" label="Filter learning type">
-                <select name="kind">
-                  <option>All</option>
-                  <option>Diary</option>
-                  <option>Assignment</option>
-                  <option>Material</option>
-                </select>
-              </Field>
-              <Field name="sort" label="Date order">
-                <select name="sort">
-                  <option value="newest">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                </select>
-              </Field>
-              <Field name="search" label="Search your learning records" maxLength={80} />
-            </div>
-            <Save busy={busy}>Apply learning filters</Save>
-          </form>
           <div className="actions">
             <button
+              className="secondary"
               disabled={busy}
               onClick={() => setQuery(new URLSearchParams({ date: d.today }).toString())}
             >
               Today’s diary
             </button>
             <button
+              className="secondary"
               disabled={busy}
               onClick={() => setQuery(new URLSearchParams({ date: d.tomorrow }).toString())}
             >
               Next-day diary
             </button>
-            <button disabled={busy} onClick={() => setQuery('')}>
+            <button className="secondary" disabled={busy} onClick={() => setQuery('')}>
               All authorized work
             </button>
           </div>
-          <p>
-            {d.total} authorized records · page {d.page}. Student audience is checked against
-            enrollment on the academic date.
-          </p>
-          <aside aria-label="Diary grouped by subject" className="learning-summary">
-            <h3>Subject diary · {d.diaryDate}</h3>
-            {d.diaryGroups.length ? (
-              <ul>
-                {d.diaryGroups.map((g) => (
-                  <li key={`${g.sectionName}:${g.subjectName}`}>
-                    <strong>
-                      {g.subjectName} · {g.sectionName}
-                    </strong>
-                    <ul>
-                      {g.entries.map((e) => (
-                        <li key={e.id}>
-                          {e.kind}: {e.title}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No published subject diary for this academic date.</p>
-            )}
-          </aside>
-          {d.items.length === 0 && <p>No learning records match these filters.</p>}
+          <details className="academic-task">
+            <summary>Filter and search learning</summary>
+            <form
+              {...safeForm}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = values(e.currentTarget),
+                  p = new URLSearchParams();
+                for (const [k, v] of Object.entries(f)) if (v) p.set(k, String(v));
+                setQuery(p.toString());
+              }}
+            >
+              <div className="learning-filters">
+                <Field name="date" label="Academic date" type="date" />
+                <Field name="kind" label="Filter learning type">
+                  <select name="kind">
+                    <option>All</option>
+                    <option>Diary</option>
+                    <option>Assignment</option>
+                    <option>Material</option>
+                  </select>
+                </Field>
+                <Field name="sort" label="Date order">
+                  <select name="sort">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                  </select>
+                </Field>
+                <Field name="search" label="Search your learning records" maxLength={80} />
+              </div>
+              <Save busy={busy}>Apply learning filters</Save>
+            </form>
+          </details>
+          {d.items.length === 0 && (
+            <p className="academic-empty">No learning records match these filters.</p>
+          )}
           <div className="learning-list">
             {d.items.map((i) => (
               <article className="learning-item" key={i._id} aria-label={i.title}>
@@ -498,6 +459,29 @@ export function LearningWorkspace({
               </article>
             ))}
           </div>
+          <aside aria-label="Diary grouped by subject" className="learning-summary">
+            <h3>Subject diary · {d.diaryDate}</h3>
+            {d.diaryGroups.length ? (
+              <ul>
+                {d.diaryGroups.map((g) => (
+                  <li key={`${g.sectionName}:${g.subjectName}`}>
+                    <strong>
+                      {g.subjectName} · {g.sectionName}
+                    </strong>
+                    <ul>
+                      {g.entries.map((e) => (
+                        <li key={e.id}>
+                          {e.kind}: {e.title}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No published subject diary for this academic date.</p>
+            )}
+          </aside>
           <div className="actions">
             <button
               disabled={busy || d.page === 1}
@@ -522,6 +506,35 @@ export function LearningWorkspace({
           </div>
         </section>
       </RecordLayout>
+      {teacher ? (
+        <TeachingRecordSummary widgets={d.widgets} />
+      ) : (
+        <aside aria-label="Recorded diary and deadlines" className="learning-summary">
+          <h2>Recorded diary and deadlines</h2>
+          <p>
+            Today: {d.widgets.today} published entries · Next day: {d.widgets.tomorrow} published
+            entries.
+          </p>
+          {d.widgets.deadlines.length ? (
+            <ul>
+              {d.widgets.deadlines.map((i) => (
+                <li key={i.id}>
+                  {i.title} — {display(i.dueAt)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No recorded upcoming deadlines in your authorized audience.</p>
+          )}
+        </aside>
+      )}
+      <details className="academic-task">
+        <summary>Learning rules and school time</summary>
+        <p>
+          Synthetic policy v{d.policy.version} · edit cutoff {d.policy.editDays} days · late
+          submissions {d.policy.lateMode}. College approval is pending. All times use Asia/Karachi.
+        </p>
+      </details>
       {history && (
         <section aria-label="Learning edit history">
           <h2>Retained edit history</h2>
@@ -530,8 +543,8 @@ export function LearningWorkspace({
         </section>
       )}
       {actions.includes('learning.policy') && (
-        <section>
-          <h2>Synthetic learning policy</h2>
+        <details className="academic-task">
+          <summary>Synthetic learning policy</summary>
           <form
             {...safeForm}
             onSubmit={async (e) => {
@@ -561,7 +574,7 @@ export function LearningWorkspace({
             <Field name="reason" label="Policy change reason" required />
             <Save busy={busy}>Version synthetic learning policy</Save>
           </form>
-        </section>
+        </details>
       )}
     </Frame>
   );

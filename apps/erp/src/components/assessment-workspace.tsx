@@ -52,46 +52,53 @@ export function AssessmentWorkspace({
   if (d.mode === 'Student') {
     const r = results.data ?? d.results;
     return (
-      <div className="student-experience student-results">
+      <div className="student-experience student-results academic-panel">
         <Feedback error={results.error} message="" />
-        <h2>Own published result history</h2>
+        <div className="academic-record-heading">
+          <h2>Own published result history</h2>
+          <button className="secondary" onClick={results.reload}>
+            Refresh own results
+          </button>
+        </div>
         <p>
           Missing, absent, exempt and a genuine zero have different meanings. Unreviewed corrections
           do not change the current published result.
         </p>
-        <form
-          className="student-result-filters"
-          {...safeForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = values(e.currentTarget),
-              q = new URLSearchParams();
-            for (const [k, v] of Object.entries(f)) if (v) q.set(k, String(v));
-            setQuery(q.toString());
-          }}
-        >
-          <Field name="from" label="Results from" type="date" />
-          <Field name="to" label="Results through" type="date" />
-          <Field name="subjectId" label="Subject filter">
-            <select name="subjectId">
-              <option value="">All recorded subjects</option>
-              {[...new Set(d.results.rows.map((r) => r.subjectId))].map((id) => (
-                <option key={id} value={id}>
-                  {d.results.rows.find((r) => r.subjectId === id)?.subjectName ??
-                    'Recorded subject'}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field name="history" label="Result versions">
-            <select name="history">
-              <option value="false">Current publications</option>
-              <option value="true">All historical publications</option>
-            </select>
-          </Field>
-          <Save busy={results.loading}>Filter own results</Save>
-        </form>
-        <button onClick={results.reload}>Refresh own results</button>
+        <details className="academic-task">
+          <summary>Filter results and versions</summary>
+          <form
+            className="student-result-filters"
+            {...safeForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = values(e.currentTarget),
+                q = new URLSearchParams();
+              for (const [k, v] of Object.entries(f)) if (v) q.set(k, String(v));
+              setQuery(q.toString());
+            }}
+          >
+            <Field name="from" label="Results from" type="date" />
+            <Field name="to" label="Results through" type="date" />
+            <Field name="subjectId" label="Subject filter">
+              <select name="subjectId">
+                <option value="">All recorded subjects</option>
+                {[...new Set(d.results.rows.map((r) => r.subjectId))].map((id) => (
+                  <option key={id} value={id}>
+                    {d.results.rows.find((r) => r.subjectId === id)?.subjectName ??
+                      'Recorded subject'}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field name="history" label="Result versions">
+              <select name="history">
+                <option value="false">Current publications</option>
+                <option value="true">All historical publications</option>
+              </select>
+            </Field>
+            <Save busy={results.loading}>Filter own results</Save>
+          </form>
+        </details>
         {results.loading ? (
           <p role="status">Loading own published results…</p>
         ) : results.error ? (
@@ -105,29 +112,9 @@ export function AssessmentWorkspace({
   return (
     <>
       <Feedback error={action.error || view.error} message={action.message} />
-      <button onClick={view.reload} disabled={busy}>
-        Refresh assessments
-      </button>
-      <p>
-        Synthetic policy v{d.policy?.version} · edit {d.policy?.editDays} days · correction{' '}
-        {d.policy?.correctionDays} days · independent Principal review required. Missing publication{' '}
-        {d.policy?.allowNotRecorded ? 'explicitly allowed for demo' : 'blocked'}. No live grading
-        policy is approved.
-      </p>
-      {d.aggregate && (
-        <aside className="learning-summary">
-          <h2>Permitted published aggregates</h2>
-          <p>
-            {d.aggregate.assessments} assessments · {d.aggregate.scored} Scored ·{' '}
-            {d.aggregate.notRecorded} NotRecorded · {d.aggregate.absent} Absent ·{' '}
-            {d.aggregate.exempt} Exempt. Source score total {points(d.aggregate.totalUnits)}; no
-            rank or institutional average is inferred.
-          </p>
-        </aside>
-      )}
       {actions.includes('assessment.write') && (
-        <section>
-          <h2>Create test or examination</h2>
+        <details className="academic-task">
+          <summary>Create test or examination</summary>
           <form
             {...safeForm}
             onSubmit={async (e) => {
@@ -191,155 +178,210 @@ export function AssessmentWorkspace({
             <Field name="reason" label="Assessment creation reason" required />
             <Save busy={busy}>Create assessment draft</Save>
           </form>
-        </section>
+        </details>
       )}
-      <section>
-        <h2>Assigned work and submitted reviews</h2>
+      <section className="academic-panel">
+        <div className="academic-record-heading">
+          <div>
+            <h2>Assigned work and submitted reviews</h2>
+            <p>
+              {d.assessments.length} shown ·{' '}
+              {d.assessments.filter((assessment) => assessment.state === 'InReview').length} in
+              review
+            </p>
+          </div>
+          <button onClick={view.reload} disabled={busy}>
+            Refresh assessments
+          </button>
+        </div>
         {!d.assessments.length && (
-          <p>No editable assigned assessments or permitted submitted reviews.</p>
+          <p className="academic-empty">
+            No editable assigned assessments or permitted submitted reviews.
+          </p>
         )}
         {d.assessments.map((a) => (
           <article className="learning-item" key={a._id} aria-label={a.title}>
-            <h3>{a.title}</h3>
-            <p>
-              {a.date} · {a.kind} · {a.state} · source revision {a.workRevision} · version{' '}
-              {a.version} · maximum {points(a.maximumUnits)}
-            </p>
-            {a.currentPublicationId && (
-              <p>
-                Existing publication remains available to enrolled Students during a correction.
-              </p>
-            )}
-            <div className="table-wrap" role="region" aria-label={`Marks ${a.title}`} tabIndex={0}>
-              <table className="registry-table">
-                <caption>Source marks for {a.title}</caption>
-                <thead>
-                  <tr>
-                    <th>Student identifier</th>
-                    <th>State / points</th>
-                    <th>Recorded remark</th>
-                    <th>Revision</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {a.marks.map((m) => (
-                    <tr key={m._id}>
-                      <td>
-                        {m.code}
-                        <br />
-                        {m.name}
-                      </td>
-                      <td>
-                        {m.status} ·{' '}
-                        {m.scoreUnits === undefined ? 'Not assessed' : points(m.scoreUnits)}
-                      </td>
-                      <td>{m.remark || 'No recorded remark'}</td>
-                      <td>{m.version}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="academic-record-heading">
+              <h3>{a.title}</h3>
+              <span className="academic-status" data-state={a.state}>
+                {a.state === 'InReview' ? 'In review' : a.state}
+              </span>
             </div>
-            {a.teacherUserId === userId && a.state === 'Draft' && (
-              <>
+            <p>
+              {a.date} · {a.kind} · Maximum {points(a.maximumUnits)} points
+            </p>
+            <details className="academic-task">
+              <summary>
+                {actions.includes('assessment.review') && a.state === 'InReview'
+                  ? 'Review assessment'
+                  : a.teacherUserId === userId && a.state === 'Draft'
+                    ? 'Manage source marks'
+                    : 'View source marks and history'}
+              </summary>
+              <p>
+                Source revision {a.workRevision} · Version {a.version}
+              </p>
+              {a.currentPublicationId && (
+                <p>
+                  Existing publication remains available to enrolled Students during a correction.
+                </p>
+              )}
+              <div
+                className="table-wrap"
+                role="region"
+                aria-label={`Marks ${a.title}`}
+                tabIndex={0}
+              >
+                <table className="registry-table">
+                  <caption>Source marks for {a.title}</caption>
+                  <thead>
+                    <tr>
+                      <th>Student identifier</th>
+                      <th>State / points</th>
+                      <th>Recorded remark</th>
+                      <th>Revision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {a.marks.map((m) => (
+                      <tr key={m._id}>
+                        <td>
+                          {m.code}
+                          <br />
+                          {m.name}
+                        </td>
+                        <td>
+                          {m.status} ·{' '}
+                          {m.scoreUnits === undefined ? 'Not assessed' : points(m.scoreUnits)}
+                        </td>
+                        <td>{m.remark || 'No recorded remark'}</td>
+                        <td>{m.version}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {a.teacherUserId === userId && a.state === 'Draft' && (
+                <>
+                  <form
+                    {...safeForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = values(e.currentTarget);
+                      await run(`${a._id}/marks`, {
+                        version: a.version,
+                        marks: [
+                          {
+                            studentId: f.studentId,
+                            status: f.status,
+                            ...(f.status === 'Scored' ? { score: f.score } : {}),
+                            remark: f.remark,
+                          },
+                        ],
+                        reason: f.reason,
+                      });
+                    }}
+                  >
+                    <Field name="studentId" label={`Student for ${a.title}`}>
+                      <select name="studentId" required>
+                        <option value="">Choose a stable student identifier</option>
+                        {a.marks.map((m) => (
+                          <option key={m.studentId} value={m.studentId}>
+                            {m.code} · {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field name="status" label={`Mark state ${a.title}`}>
+                      <select name="status">
+                        {statuses.map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field name="score" label={`Obtained points ${a.title}`} />
+                    <Field name="remark" label={`Teacher remark ${a.title}`} maxLength={300} />
+                    <Field name="reason" label={`Mark reason ${a.title}`} required />
+                    <Save busy={busy}>Save source mark</Save>
+                  </form>
+                  <Decision
+                    label="Submit for independent review"
+                    busy={busy}
+                    reasonLabel={`Submission reason ${a.title}`}
+                    save={(reason) =>
+                      run(
+                        `${a._id}/submit`,
+                        { version: a.version, reason },
+                        'Submitted for independent review; not visible as a new result.',
+                      )
+                    }
+                  />
+                </>
+              )}
+              {a.teacherUserId === userId && ['Published', 'Corrected'].includes(a.state) && (
+                <Decision
+                  label="Begin audited correction"
+                  busy={busy}
+                  reasonLabel={`Correction reason ${a.title}`}
+                  save={(reason) =>
+                    run(
+                      `${a._id}/correct`,
+                      { version: a.version, reason },
+                      'Separate correction Draft created; published source retained.',
+                    )
+                  }
+                />
+              )}
+              {actions.includes('assessment.review') && a.state === 'InReview' && (
                 <form
                   {...safeForm}
                   onSubmit={async (e) => {
                     e.preventDefault();
                     const f = values(e.currentTarget);
-                    await run(`${a._id}/marks`, {
-                      version: a.version,
-                      marks: [
-                        {
-                          studentId: f.studentId,
-                          status: f.status,
-                          ...(f.status === 'Scored' ? { score: f.score } : {}),
-                          remark: f.remark,
-                        },
-                      ],
-                      reason: f.reason,
-                    });
+                    await run(
+                      `${a._id}/review`,
+                      { version: a.version, decision: f.decision, reason: f.reason },
+                      'Independent review saved with publication/history when approved.',
+                    );
                   }}
                 >
-                  <Field name="studentId" label={`Student for ${a.title}`}>
-                    <select name="studentId" required>
-                      <option value="">Choose a stable student identifier</option>
-                      {a.marks.map((m) => (
-                        <option key={m.studentId} value={m.studentId}>
-                          {m.code} · {m.name}
-                        </option>
-                      ))}
+                  <Field name="decision" label={`Review decision ${a.title}`}>
+                    <select name="decision">
+                      <option value="Return">Return to Teacher</option>
+                      <option value="Publish">Publish reviewed revision</option>
                     </select>
                   </Field>
-                  <Field name="status" label={`Mark state ${a.title}`}>
-                    <select name="status">
-                      {statuses.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field name="score" label={`Obtained points ${a.title}`} />
-                  <Field name="remark" label={`Teacher remark ${a.title}`} maxLength={300} />
-                  <Field name="reason" label={`Mark reason ${a.title}`} required />
-                  <Save busy={busy}>Save source mark</Save>
+                  <Field name="reason" label={`Review reason ${a.title}`} required />
+                  <Save busy={busy}>Record independent review</Save>
                 </form>
-                <Decision
-                  label="Submit for independent review"
-                  busy={busy}
-                  reasonLabel={`Submission reason ${a.title}`}
-                  save={(reason) =>
-                    run(
-                      `${a._id}/submit`,
-                      { version: a.version, reason },
-                      'Submitted for independent review; not visible as a new result.',
-                    )
-                  }
-                />
-              </>
-            )}
-            {a.teacherUserId === userId && ['Published', 'Corrected'].includes(a.state) && (
-              <Decision
-                label="Begin audited correction"
-                busy={busy}
-                reasonLabel={`Correction reason ${a.title}`}
-                save={(reason) =>
-                  run(
-                    `${a._id}/correct`,
-                    { version: a.version, reason },
-                    'Separate correction Draft created; published source retained.',
-                  )
-                }
-              />
-            )}
-            {actions.includes('assessment.review') && a.state === 'InReview' && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(
-                    `${a._id}/review`,
-                    { version: a.version, decision: f.decision, reason: f.reason },
-                    'Independent review saved with publication/history when approved.',
-                  );
-                }}
-              >
-                <Field name="decision" label={`Review decision ${a.title}`}>
-                  <select name="decision">
-                    <option value="Return">Return to Teacher</option>
-                    <option value="Publish">Publish reviewed revision</option>
-                  </select>
-                </Field>
-                <Field name="reason" label={`Review reason ${a.title}`} required />
-                <Save busy={busy}>Record independent review</Save>
-              </form>
-            )}
+              )}
+            </details>
           </article>
         ))}
       </section>
+      {d.aggregate && (
+        <aside className="learning-summary">
+          <h2>Permitted published aggregates</h2>
+          <p>
+            {d.aggregate.assessments} assessments · {d.aggregate.scored} Scored ·{' '}
+            {d.aggregate.notRecorded} NotRecorded · {d.aggregate.absent} Absent ·{' '}
+            {d.aggregate.exempt} Exempt. Source score total {points(d.aggregate.totalUnits)}; no
+            rank or institutional average is inferred.
+          </p>
+        </aside>
+      )}
+      <details className="academic-task">
+        <summary>Assessment rules</summary>
+        <p>
+          Synthetic policy v{d.policy?.version} · edit {d.policy?.editDays} days · correction{' '}
+          {d.policy?.correctionDays} days · independent Principal review required. Missing
+          publication {d.policy?.allowNotRecorded ? 'explicitly allowed for demo' : 'blocked'}. No
+          live grading policy is approved.
+        </p>
+      </details>
       {actions.includes('assessment.policy') && (
-        <section>
-          <h2>Synthetic grading and reviewer policy</h2>
+        <details className="academic-task">
+          <summary>Synthetic grading and reviewer policy</summary>
           <p>
             Scheme versions are immutable. Create a new version record for changed thresholds;
             published snapshots remain reproducible. Live policy approval is pending.
@@ -418,7 +460,7 @@ export function AssessmentWorkspace({
             <Field name="reason" label="Assessment policy reason" required />
             <Save busy={busy}>Version synthetic assessment policy</Save>
           </form>
-        </section>
+        </details>
       )}
     </>
   );

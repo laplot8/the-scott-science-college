@@ -6,7 +6,11 @@ import { SessionNavigation } from '@/components/workspace-navigation';
 import { WorkspaceShell } from '@/components/workspace-shell';
 import { AccountSecurity } from '@/components/identity-forms';
 import { DashboardWorkspace } from '@/components/dashboard-workspace';
-const view = vi.hoisted(() => ({ data: null as unknown, error: '', loading: false }));
+const view = vi.hoisted(() => ({
+  data: null as unknown,
+  error: '',
+  loading: false,
+}));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/dashboard',
   useSearchParams: () => new URLSearchParams(),
@@ -23,7 +27,7 @@ vi.mock('@/components/use-domain-view', () => ({
   useDomainView: () => ({ ...view, reload: vi.fn() }),
 }));
 beforeEach(() => {
-  view.data = syntheticOverview('Principal');
+  view.data = syntheticOverview('Staff');
   view.error = '';
   view.loading = false;
 });
@@ -34,11 +38,11 @@ describe('presentation respects the existing session DTO and current action gran
       expect(html).toContain('aria-label="ERP account navigation"');
       expect(html).toContain('href="/dashboard" aria-current="page"');
       expect(html).toContain('href="/account"');
-      expect(html).toContain('href="/assistant"');
+      expect(html.includes('href="/assistant"')).toBe(role !== 'Principal');
       expect(html).toContain('aria-hidden="true"');
       expect(html.includes('href="/accounts"')).toBe(role === 'Principal');
-      expect(html.includes('href="/fees"')).toBe(['Principal', 'Clerk', 'Student'].includes(role));
-      expect(html.includes('href="/payroll"')).toBe(role !== 'Student');
+      expect(html.includes('href="/fees"')).toBe(['Clerk', 'Student'].includes(role));
+      expect(html.includes('href="/payroll"')).toBe(role !== 'Student' && role !== 'Principal');
       expect(html).not.toContain('href="/notifications"');
     });
   it('does not infer permissions from the displayed Principal role', () => {
@@ -77,44 +81,38 @@ describe('presentation respects the existing session DTO and current action gran
   });
 });
 describe('dashboard presentation preserves source values and real navigation', () => {
-  it('renders source labels, values, basis, destinations and bounded pagination unchanged', () => {
-    const data = syntheticOverview('Principal');
+  it('retains summary values, basis, destinations and source references', () => {
+    const data = syntheticOverview('Staff');
     view.data = data;
-    const html = renderToStaticMarkup(
-      <DashboardWorkspace roles={['Principal']} today="2026-10-28" />,
-    );
+    const html = renderToStaticMarkup(<DashboardWorkspace roles={['Staff']} today="2026-10-28" />);
     for (const card of data.cards) {
-      expect(html).toContain(card.label);
+      expect(html).toContain(card.label === 'Visible notices' ? 'Notices' : card.label);
       expect(html).toContain(`<strong>${card.value}</strong>`);
       expect(html).toContain(card.basis);
       expect(html).toContain(`href="${card.href}"`);
     }
     expect(html).toContain('aria-label="Overview filters"');
-    expect(html).toContain('scope="col"');
-    expect(html).toContain('Search exception label or source ID');
-    expect(html).toContain('each module rechecks your current grants');
-    expect(html.match(/disabled=""/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Follow-up items"');
+    expect(html).toContain('Search tasks');
+    expect(html).toContain('Overview dates and filters');
+    expect(html).not.toContain('Previous items');
+    expect(html).not.toContain('Next items');
     expect(html).toContain('SYNTHETIC-REVIEW-001');
-    expect(html).toContain('aria-describedby="dashboard-table-scroll-hint"');
-    expect(html).toContain('Scroll horizontally when columns extend beyond this panel.');
+    expect(html).toContain('<summary>Source reference</summary>');
   });
   it('withholds stale summaries while an authorized request is loading', () => {
     view.loading = true;
-    const html = renderToStaticMarkup(
-      <DashboardWorkspace roles={['Principal']} today="2026-10-28" />,
-    );
+    const html = renderToStaticMarkup(<DashboardWorkspace roles={['Staff']} today="2026-10-28" />);
     expect(html).toContain('Loading authorized sources…');
     expect(html).not.toContain('<strong>12</strong>');
   });
   it('keeps an honest retry error and does not fabricate empty metrics', () => {
     view.data = null;
     view.error = 'Synthetic source unavailable';
-    const html = renderToStaticMarkup(
-      <DashboardWorkspace roles={['Principal']} today="2026-10-28" />,
-    );
+    const html = renderToStaticMarkup(<DashboardWorkspace roles={['Staff']} today="2026-10-28" />);
     expect(html).toContain('role="alert"');
     expect(html).toContain('Retry overview');
-    expect(html).not.toContain('class="summary"');
+    expect(html).not.toContain('role-dashboard-metric');
   });
   it('preserves empty grant/exception states and account navigation', () => {
     const data = syntheticOverview('Staff');
@@ -124,8 +122,9 @@ describe('dashboard presentation preserves source values and real navigation', (
     data.total = 0;
     view.data = data;
     const html = renderToStaticMarkup(<DashboardWorkspace roles={['Staff']} today="2026-10-28" />);
-    expect(html).toContain('No summary grants configured for this role.');
-    expect(html).toContain('No visible matching exceptions.');
+    expect(html).not.toContain('role-dashboard-metric');
+    expect(html).not.toContain('Search tasks');
+    expect(html).toContain('No follow-up items for these dates.');
     expect(html).not.toContain('aria-describedby="dashboard-table-scroll-hint"');
     expect(html).toContain('href="/account"');
   });
@@ -171,4 +170,13 @@ describe('account presentation reflects the server session without granting auth
     expect(html).not.toContain('MFA is verified');
     expect(html).not.toContain('Verify again for a sensitive action');
   });
+});
+
+it('requires real re-verification before offering the dashboard step-up continuation', () => {
+  const html = renderToStaticMarkup(
+    <AccountSecurity initial={syntheticAccount('Principal')} dashboardStepUp />,
+  );
+  expect(html).toContain('Your dashboard requested a fresh authenticator code');
+  expect(html).not.toContain('Continue to Dashboard');
+  expect(html).toContain('Verify again for a sensitive action');
 });

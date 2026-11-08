@@ -37,6 +37,43 @@ export function TeachingLesson({ row }: { row: TeachingWeek['rows'][number] }) {
     </article>
   );
 }
+export function DailySchedulePreview({
+  rows,
+  today,
+}: {
+  rows: TeachingWeek['rows'];
+  today: string;
+}) {
+  const nextDate = rows.find((row) => row.date >= today)?.date;
+  const lessons = rows.filter((row) => row.date === nextDate);
+  return (
+    <>
+      <h3>{nextDate && nextDate !== today ? 'Next published classes' : 'Today’s classes'}</h3>
+      {lessons.length ? (
+        <>
+          <ul className="role-dashboard-activity-list">
+            {lessons.slice(0, 2).map((row) => (
+              <li key={row._id}>
+                <strong>{row.subjectName}</strong>
+                <span>
+                  <time dateTime={row.date}>{teachingDate(row.date)}</time> ·{' '}
+                  {clock(row.startMinute)}–{clock(row.endMinute)}
+                </span>
+                <span>
+                  {row.sectionName} · {row.teacherName} · {row.roomName ?? 'No room specified'}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {lessons.length > 2 && <p>{lessons.length - 2} more in the timetable.</p>}
+        </>
+      ) : (
+        <p className="daily-empty">No classes are published in this week’s timetable.</p>
+      )}
+    </>
+  );
+}
+
 export function TeachingTimetable({
   week,
   start,
@@ -165,5 +202,45 @@ export function TeachingRecordSummary({
         <p>No recorded upcoming deadlines in your authorized audience.</p>
       )}
     </aside>
+  );
+}
+
+export function DashboardLearningSummary({
+  widgets,
+}: {
+  widgets: Awaited<ReturnType<typeof learningView>>['widgets'];
+}) {
+  return (
+    <>
+      <h3>Homework &amp; deadlines</h3>
+      {widgets.today > 0 || widgets.tomorrow > 0 ? (
+        <p className="role-dashboard-learning-counts">
+          <span>
+            <strong>{widgets.today}</strong> published today
+          </span>
+          <span>
+            <strong>{widgets.tomorrow}</strong> published tomorrow
+          </span>
+        </p>
+      ) : null}
+      {widgets.deadlines.length ? (
+        <ul className="role-dashboard-activity-list">
+          {widgets.deadlines.map((item) => (
+            <li key={item.id}>
+              <strong>{item.title}</strong>
+              <time dateTime={item.dueAt}>
+                {new Intl.DateTimeFormat('en-PK', {
+                  timeZone: 'Asia/Karachi',
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }).format(new Date(item.dueAt))}
+              </time>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="daily-empty">No upcoming deadlines in your records.</p>
+      )}
+    </>
   );
 }

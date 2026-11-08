@@ -187,8 +187,16 @@ export function ResetForm({ complete = false }: { complete?: boolean }) {
     </form>
   );
 }
-export function AccountSecurity({ initial }: { initial: Me }) {
+export function AccountSecurity({
+  initial,
+  dashboardStepUp = false,
+}: {
+  initial: Me;
+  dashboardStepUp?: boolean;
+}) {
   const hydrated = useHydrated();
+  const router = useRouter();
+  const [dashboardVerified, setDashboardVerified] = useState(false);
   const [me, setMe] = useState(initial),
     [enrollment, setEnrollment] = useState<{ secret: string; uri: string } | null>(null),
     [codes, setCodes] = useState<string[]>([]),
@@ -220,6 +228,11 @@ export function AccountSecurity({ initial }: { initial: Me }) {
     if (success) {
       setEnrollment(null);
       form.reset();
+      setDashboardVerified(true);
+      setMessage(
+        'Authenticator verified. You can return to Dashboard; permissions are checked again there.',
+      );
+      router.refresh();
     }
   }
   return (
@@ -235,7 +248,16 @@ export function AccountSecurity({ initial }: { initial: Me }) {
           available.
         </p>
       )}
-      {!me.needsMfa && (
+      {dashboardStepUp && !dashboardVerified && (
+        <div className="status">
+          <p>
+            Your dashboard requested a fresh authenticator code for its access-review summary. Being
+            signed in and having recently verified MFA are separate checks.
+          </p>
+          <p>Enter a new, unused code below, then continue to Dashboard. No permissions change.</p>
+        </div>
+      )}
+      {!me.needsMfa && (!dashboardStepUp || dashboardVerified) && (
         <div className="status">
           <p>
             Protected access is unlocked. Your assigned pages are available; each action still

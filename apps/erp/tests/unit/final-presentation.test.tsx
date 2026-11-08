@@ -48,7 +48,7 @@ const render = (role: (typeof reviewRoles)[number]) => {
   );
 };
 describe('final cross-role task discovery preserves sources and authority', () => {
-  for (const role of reviewRoles)
+  for (const role of reviewRoles.filter((role) => role !== 'Principal'))
     it(`retains exactly the server-selected ${role} task destinations and account`, () => {
       const data = role === 'Teacher' ? teacherDashboard() : simpleOverview(role);
       source.data = data;
@@ -60,6 +60,34 @@ describe('final cross-role task discovery preserves sources and authority', () =
       );
       expect(html.match(/aria-label="Your available tasks"/g)).toHaveLength(1);
     });
+  it('adds the Staff self-service payroll shortcut only for a current payroll read grant', () => {
+    const account = simpleAccount('Staff');
+    source.data = { ...simpleOverview('Staff'), journeys: [], cards: [] };
+    const workspace = (actions: string[]) =>
+      renderToStaticMarkup(
+        <DashboardWorkspace
+          roles={account.roles}
+          actions={actions}
+          userId={account.id}
+          today="2026-10-28"
+        />,
+      );
+    expect(workspace(['profile.read'])).not.toContain('href="/payroll"');
+    expect(workspace(['profile.read', 'payroll.read'])).toContain('href="/payroll"');
+  });
+  it('prioritizes daily tasks without adding routes and moves account into the secondary list', () => {
+    const html = render('Teacher');
+    const block = html.match(/<section class="dashboard-tasks"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const primary = block.split('<details')[0];
+    expect([...primary.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      '/timetable',
+      '/attendance',
+      '/learning',
+      '/assessments',
+    ]);
+    expect(primary).not.toContain('href="/account"');
+    expect(block).toContain('href="/account"');
+  });
   it('places Teacher task choices before full context and filters, retaining the original source reads', () => {
     const html = render('Teacher');
     expect(html.indexOf('Your available tasks')).toBeLessThan(
@@ -70,7 +98,7 @@ describe('final cross-role task discovery preserves sources and authority', () =
     for (const value of [
       'Synthetic scientific inquiry',
       'Synthetic published homework deadline',
-      'Items to review',
+      'Teaching follow-up',
       'Apply overview filters',
     ])
       expect(html).toContain(value);

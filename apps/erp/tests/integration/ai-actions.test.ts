@@ -1,3 +1,4 @@
+import { signedFinanceOwner } from '../finance-owner-fixture';
 import { beforeAll, afterAll, afterEach, it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
@@ -364,6 +365,7 @@ it('prepares Clerk office requests without self-approval or sensitive routing sh
   ).rejects.toMatchObject({ status: 403 });
 });
 it('reviews only an existing independently proposed financial request, with no preview effect or self-approval', async () => {
+  const owner = await signedFinanceOwner(['finance.approve']);
   const plan = {
       code: `DEMO-ACTION-${randomUUID().slice(0, 8)}`,
       name: 'Synthetic guarded plan',
@@ -376,7 +378,7 @@ it('reviews only an existing independently proposed financial request, with no p
     },
     db = await database();
   const q = await proposePlan(clerk.context, plan, randomUUID());
-  const p = await proposeAction(admin.context, {
+  const p = await proposeAction(owner.context, {
     tool: 'reviewFeeRequest',
     input: { id: q.id, decision: { version: 1, decision: 'Approved', reason } },
   });
@@ -385,19 +387,19 @@ it('reviews only an existing independently proposed financial request, with no p
       .collection<{ _id: string }>('feePlans')
       .countDocuments({ code: plan.code.toUpperCase() }),
   ).toBe(0);
-  await confirmAction(admin.context, confirmation(p));
+  await confirmAction(owner.context, confirmation(p));
   expect(
     await db
       .collection<{ _id: string }>('feePlans')
       .countDocuments({ code: plan.code.toUpperCase() }),
   ).toBe(1);
   const self = await proposePlan(
-    admin.context,
+    owner.context,
     { ...plan, code: `DEMO-SELF-${randomUUID().slice(0, 8)}` },
     randomUUID(),
   );
   await expect(
-    proposeAction(admin.context, {
+    proposeAction(owner.context, {
       tool: 'reviewFeeRequest',
       input: { id: self.id, decision: { version: 1, decision: 'Approved', reason } },
     }),

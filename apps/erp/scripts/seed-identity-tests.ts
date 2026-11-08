@@ -12,6 +12,7 @@ const { attendanceFixture } = await import('../tests/attendance-fixtures');
 const { browserLearningFixture } = await import('../tests/browser-learning-fixture');
 const { assessmentFixture } = await import('../tests/assessment-fixtures');
 const { payrollFixture } = await import('../tests/payroll-fixtures');
+const { makeFinanceOwner } = await import('../tests/finance-owner-fixture');
 try {
   if (config().ERP_MODE !== 'LOCAL_TEST' || config().ERP_DATABASE_NAME !== 'scott_erp_test_e2e')
     throw new Error('E2E_ONLY');
@@ -69,7 +70,7 @@ try {
     supportClerk = await makeIdentity('Clerk', { mfa: true }),
     supportAdmin = await makeIdentity('Principal', { mfa: true });
   const feeClerk = await makeIdentity('Clerk', { mfa: true }),
-    feeReviewer = await makeIdentity('Principal', { mfa: true });
+    feeReviewer = await makeFinanceOwner(['finance.approve']);
   const payrollOperator = await signedIdentity('Clerk'),
     payrollSources = await payrollFixture(
       registryAdmin.context,
@@ -78,11 +79,11 @@ try {
     );
   const payrollOutsider = await makeIdentity('Student');
   const payrollClerk = await makeIdentity('Clerk', { mfa: true }),
-    payrollReviewer = await makeIdentity('Principal', { mfa: true }),
+    payrollReviewer = await makeFinanceOwner(['payroll.review']),
     replacementAssigner = await makeIdentity('Principal', { mfa: true }),
     replacementVerifier = await makeIdentity('Principal', { mfa: true }),
     expenseClerk = await makeIdentity('Clerk', { mfa: true }),
-    expenseReviewer = await makeIdentity('Principal', { mfa: true });
+    expenseReviewer = await makeFinanceOwner(['expense.review', 'finance.summary']);
   const { createRecord, enroll } = await import('../src/server/registry/service');
   // One published school timetable per interval: reuse its other assigned lesson.
   // A separate one-day roster leaves the historical June/July registry assertions intact.

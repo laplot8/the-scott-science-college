@@ -1,3 +1,4 @@
+import { signedFinanceOwner } from '../finance-owner-fixture';
 import { beforeAll, afterAll, afterEach, it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
@@ -265,8 +266,9 @@ it('grounds own fees in exact independently approved and partially settled ledge
     },
     key(),
   );
+  const approver = await signedFinanceOwner(['finance.approve']);
   const approved = await reviewFee(
-    admin.context,
+    approver.context,
     proposal.id,
     { version: 1, decision: 'Approved', reason },
     key(),

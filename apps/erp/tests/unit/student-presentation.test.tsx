@@ -102,7 +102,11 @@ describe('Student dashboard uses actual grants and source-owned context', () => 
   it('prioritizes existing academic tasks without adding or dropping destinations', () => {
     reset();
     const data = studentDashboard();
-    source.data = { dashboard: data, scheduling: studentWeek(), learning: studentLearning() };
+    source.data = {
+      dashboard: data,
+      scheduling: studentWeek(),
+      learning: studentLearning(),
+    };
     const markup = html(
       <DashboardWorkspace
         roles={['Student']}
@@ -116,10 +120,10 @@ describe('Student dashboard uses actual grants and source-owned context', () => 
       markup.indexOf('aria-label="My authorized daily sources"'),
     );
     const links = [...tasks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links.slice(0, 3)).toEqual(['/timetable', '/learning', '/assessments']);
+    expect(links.slice(0, 3)).toEqual(['/timetable', '/learning', '/attendance']);
     expect(links.sort()).toEqual([...data.journeys.map((j) => j.href), '/account'].sort());
-    expect(tasks).toContain('View homework, diary and submissions');
-    expect(markup).toContain('My student dashboard');
+    expect(tasks).toContain('>Homework</span>');
+    expect(markup).toContain('Good day, Student');
   });
   it('does not treat an assigned Student label as academic source authority', () => {
     reset();
@@ -164,7 +168,7 @@ describe('Student dashboard uses actual grants and source-owned context', () => 
         canLearning
       />,
     );
-    expect(markup).toContain('No Student learning profile was returned');
+    expect(markup).toContain('No learning summary is available for your profile.');
     expect(markup).not.toContain('Synthetic homework:');
   });
   it('lists only current-user submission statuses and labels drafts as unsubmitted', () => {
@@ -205,7 +209,7 @@ describe('Student dashboard uses actual grants and source-owned context', () => 
       />,
     );
     expect(markup.match(/Draft \(not submitted\)/g)).toHaveLength(4);
-    expect(markup).toContain('First four own submission statuses shown.');
+    expect(markup).toContain('First four shown. Open Homework for all submissions.');
   });
   it('withholds source facts while loading or failed and offers safe retry', () => {
     reset();

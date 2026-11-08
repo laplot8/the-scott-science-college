@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { dateSchema } from '../registry/schema';
 import { addDays } from '../scheduling/schema';
+export const academicReportKinds = ['StudentPTM', 'ClassSummary', 'CombinedPDF', 'ZIP'] as const;
 export const reportRequest = z
   .object({
-    kind: z.enum(['StudentPTM', 'ClassSummary', 'CombinedPDF', 'ZIP']),
+    kind: z.enum(academicReportKinds),
     sectionId: z.uuid(),
     subjectId: z.uuid().optional(),
     studentId: z.uuid().optional(),
@@ -45,6 +46,7 @@ export interface ReportJob {
   ownerId: string;
   tokenHash: string;
   query: ReportRequest;
+  purpose?: 'Academic';
   snapshotId: string;
   snapshotHash: string;
   sectionLabel: string;
@@ -117,6 +119,7 @@ export interface ReportArtifact {
   jobId: string;
   attempt: number;
   kind: 'StudentPDF' | 'ClassSummary' | 'CombinedPDF' | 'ZIP';
+  purpose?: 'Academic';
   studentId?: string;
   objectKey: string;
   hash: string;

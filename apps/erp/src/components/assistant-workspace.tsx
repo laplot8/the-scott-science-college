@@ -82,28 +82,41 @@ export function AssistantWorkspace({ csrf }: { csrf: string }) {
       request.current = null;
     }
   }
+  if (!view.data || view.data.adapter === 'disabled') {
+    return (
+      <section className="office-premium" aria-label="Assistant availability">
+        <div className="office-panel">
+          {view.loading ? (
+            <p role="status">Checking assistant availability…</p>
+          ) : (
+            <p>
+              {view.error
+                ? 'Assistant availability could not be checked.'
+                : 'The local assistant is unavailable. No external provider is configured.'}
+            </p>
+          )}
+          {!view.loading && (
+            <div className="office-actions">
+              <button type="button" className="secondary" onClick={view.reload}>
+                Check availability again
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   return (
     <>
-      <nav aria-label="Breadcrumb">
-        <Link href="/dashboard">Workspace</Link> / Private assistant
-      </nav>
       <p>
-        <strong>Local deterministic demo — not a real AI model.</strong> English, اردو and Roman
-        Urdu guided reads. External AI processing and training are disabled. This assistant cannot
-        change or approve records.
+        <strong>Local deterministic demo — not a real AI model.</strong> Read authorized records in
+        English, اردو or Roman Urdu. External processing is disabled.
       </p>
       <p>
         <Link href="/assistant/actions">Prepare a guarded action with explicit confirmation</Link>
       </p>
-      {view.loading && <p role="status">Loading your available read tools…</p>}
       {(view.error || error) && <p role="alert">{view.error || error}</p>}
-      {view.data?.adapter === 'disabled' && (
-        <p role="status">
-          Local adapter is disabled. No external provider is approved. Queries return an honest
-          unavailable state.
-        </p>
-      )}
-      <button disabled={busy} onClick={view.reload}>
+      <button disabled={busy || view.loading} onClick={view.reload}>
         Refresh available tools
       </button>
       <form

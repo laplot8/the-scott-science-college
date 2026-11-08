@@ -8,6 +8,7 @@ import { config } from '../config';
 import { AppError } from '../http';
 import { audit } from '../platform';
 import { actor, authorize, idSchema } from './policy';
+import { delegatesFinancialScope, isPrincipal } from './finance-access';
 import { emailSchema, passwordSchema } from './auth';
 import { hashPassword } from './crypto';
 import {
@@ -67,6 +68,19 @@ async function assignmentsFor(
     } satisfies RoleAssignment;
   });
 }
+
+function requireIndependentFinanceGrants(
+  current: Awaited<ReturnType<typeof actor>>,
+  assignments: RoleAssignment[],
+) {
+  if (isPrincipal(current.assignments) && delegatesFinancialScope(assignments))
+    throw new AppError(
+      'INDEPENDENT_FINANCE_GRANT_REQUIRED',
+      403,
+      'Office finance access requires an independently authorized assignment.',
+    );
+}
+
 export async function createAccount(
   context: Context,
   input: z.infer<typeof createInput>,
@@ -79,12 +93,13 @@ export async function createAccount(
   const id = randomUUID();
   const roles = await assignmentsFor(db, id, input.roles);
   await transaction(async (store, tx) => {
-    await authorize(
+    const current = await authorize(
       context,
       'identity.manage',
       { _id: SCHOOL, schoolId: SCHOOL },
       { db: store, tx, fence: true },
     );
+    requireIndependentFinanceGrants(current, roles);
     await store.collection<User>('users').insertOne(
       {
         _id: id,
@@ -134,12 +149,13 @@ export async function updateAccount(
     );
   const roles = input.roles ? await assignmentsFor(db, id, input.roles) : undefined;
   await transaction(async (store, tx) => {
-    await authorize(
+    const current = await authorize(
       context,
       'roles.manage',
       { _id: id, schoolId: SCHOOL },
       { db: store, tx, fence: true },
     );
+    if (roles) requireIndependentFinanceGrants(current, roles);
     const result = await store.collection<User>('users').updateOne(
       { _id: id, schoolId: SCHOOL, authorizationVersion: input.expectedVersion },
       {
@@ -218,7 +234,10 @@ export async function readProtected(context: Context, id: string, requestId: str
   if (!resource) throw new AppError('NOT_FOUND', 404);
   async function guard(resource: Resource) {
     try {
-      await authorize(context, 'resource.read', resource, { requestId });
+      const current = await authorize(context, 'resource.read', resource, { requestId });
+      // Legacy opaque files have no domain source or purpose to verify.
+      // Principal downloads must use the typed academic or attachment routes.
+      if (isPrincipal(current.assignments)) throw new AppError('NOT_FOUND', 404);
       if (resource.kind === 'report')
         await authorize(context, 'report.read', resource, { requestId });
       if (resource.classification && resource.classification !== 'basic')

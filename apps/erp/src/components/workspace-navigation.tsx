@@ -7,6 +7,7 @@ import { NotificationBell } from './notification-bell';
 import { domainApi, useHydrated } from './domain-forms';
 import { WorkspaceIcon } from './workspace-icon';
 import { isCurrentRoute, organizeNavigation } from './navigation-groups';
+import { academicReadActions } from './academic-workspace-frame';
 type Me = Awaited<ReturnType<typeof sessionView>>;
 const mobileQuery = '(max-width: 800px)';
 const subscribe = (change: () => void) => {
@@ -53,13 +54,14 @@ export function SessionNavigation({ me }: { me: Me }) {
     query.addEventListener('change', closeOnDesktop);
     return () => query.removeEventListener('change', closeOnDesktop);
   }, []);
+  const principal = me.roles.includes('Principal');
   const has = (...actions: Me['actions'][number][]) => actions.some((a) => me.actions.includes(a)),
     groups = [
       {
         label: 'Workspace',
         links: [
           ['/dashboard', 'Workspace', true],
-          ['/assistant', 'Private assistant', !me.needsMfa],
+          ['/assistant', 'Private assistant', !principal && !me.needsMfa],
           ['/reports', 'Reports & PTM', has('report.read')],
         ],
       },
@@ -71,6 +73,7 @@ export function SessionNavigation({ me }: { me: Me }) {
             'Academic registry',
             has('profile.read', 'registry.manage', 'registry.roster'),
           ],
+          ['/academics', 'Academic overview', has(...academicReadActions)],
           ['/timetable', 'Class timetable', has('schedule.read')],
           ['/attendance', 'Attendance & leave', has('attendance.read')],
           ['/learning', 'Diary & homework', has('learning.read', 'learning.monitor')],
@@ -81,8 +84,12 @@ export function SessionNavigation({ me }: { me: Me }) {
         label: 'Office & communication',
         links: [
           ['/communications', 'Private communications', has('notice.read')],
-          ['/fees', 'Fees & receipts', has('fees.read')],
-          ['/payroll', 'Salary & Khata', has('payroll.office', 'payroll.read')],
+          ['/fees', 'Fees & receipts', !principal && has('fees.read')],
+          [
+            '/payroll',
+            has('payroll.office', 'finance.summary') ? 'Salary & Khata' : 'Salary & payslips',
+            !principal && has('payroll.office', 'payroll.read'),
+          ],
         ],
       },
       {
@@ -204,12 +211,14 @@ export function SessionNavigation({ me }: { me: Me }) {
         ref={trigger}
         type="button"
         className="workspace-menu-toggle"
-        disabled={!hydrated}
+        disabled={!hydrated || !mobile}
         aria-expanded={open}
         aria-controls={id}
         aria-haspopup="dialog"
         onClick={() => {
-          panel.current?.showModal();
+          const dialog = panel.current;
+          if (!dialog || dialog.open) return;
+          dialog.showModal();
           setOpen(true);
         }}
       >

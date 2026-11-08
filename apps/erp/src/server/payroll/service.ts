@@ -681,6 +681,9 @@ export async function payrollView(context: Context, raw: unknown = {}) {
       .findOne({ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' });
     ownLines.push({ ...l, paymentStatus: paid ? 'Paid' : 'Unpaid' });
   }
+  const current = await actor(context, db);
+  if (current.needsMfa || JSON.stringify(current.assignments) !== JSON.stringify(a.assignments))
+    throw new AppError('AUTHORIZATION_CHANGED', 409);
   return {
     syntheticOnly: true,
     office,
@@ -710,5 +713,10 @@ export async function payslip(context: Context, id: string) {
   const r = await db
     .collection<PayEvent>('payrollLedger')
     .findOne({ schoolId: SCHOOL, sourceId: l.runId, kind: 'PayrollPaid' });
+  await authorize(
+    context,
+    office ? 'payroll.office' : 'payroll.read',
+    payrollResource(id, l.ownerId),
+  );
   return `SYNTHETIC LOCAL PAYSLIP — NOT REAL PAY ADVICE\n${l.name}\nPeriod ${l.start} to ${l.end} (exclusive)\nBase ${pkr(l.base)}\nAllowances ${pkr(l.allowances)}\nDeductions ${pkr(l.deductions)}\nVerified extra teaching ${pkr(l.extraBonus)}\nApproved adjustments ${pkr(l.adjustments)}\nTotal ${pkr(l.total)}\n${r ? 'Paid' : 'Unpaid'}\nSource ${l._id}; contract ${l.contractId} v${l.contractVersion}; attendance ${l.attendance.map((a) => `${a.id}@${a.version}`).join(', ')}\n`;
 }

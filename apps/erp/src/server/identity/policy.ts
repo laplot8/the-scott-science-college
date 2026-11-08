@@ -5,6 +5,12 @@ import { database } from '../db';
 import { AppError } from '../http';
 import { audit } from '../platform';
 import {
+  effectiveFinanceAssignments,
+  isPrincipal,
+  ownerFinanceAction,
+  ownerFinanceAssignment,
+} from './finance-access';
+import {
   SCHOOL,
   type Action,
   type Context,
@@ -59,7 +65,7 @@ export async function actor(
     .collection<RoleDefinition>('roles')
     .find({ enabled: true }, { session: tx })
     .toArray();
-  const assignments = await store
+  const storedAssignments = await store
     .collection<RoleAssignment>('roleAssignments')
     .find(
       {
@@ -73,6 +79,7 @@ export async function actor(
       { session: tx },
     )
     .toArray();
+  const assignments = effectiveFinanceAssignments(storedAssignments);
   if (!assignments.length)
     throw new AppError('UNAUTHORIZED', 401, 'Your account has no active role.');
   const privileged = assignments.some((a) => a.roleId === 'Principal' || a.roleId === 'Clerk');
@@ -177,6 +184,24 @@ export async function authorize(
     }
   }
   if (field === 'support' && !resource.participants?.includes(a.user._id)) allowed = false;
+  if (
+    !allowed &&
+    ownerFinanceAction(action) &&
+    field === (action === 'payroll.review' ? 'payroll' : 'basic')
+  ) {
+    const owner = await ownerFinanceAssignment(db, a, options.tx);
+    if (owner?.permissions.includes(action)) {
+      const verifiedAt = a.session.mfaVerifiedAt;
+      if (
+        !a.user.mfaEncrypted ||
+        !verifiedAt ||
+        verifiedAt < owner.validFrom ||
+        Date.now() - verifiedAt.getTime() > 5 * 60 * 1000
+      )
+        await deny('MFA_REQUIRED', 'Verify your authenticator again for this action.');
+      allowed = true;
+    }
+  }
   if (!allowed) {
     await deny('FORBIDDEN', 'You do not have permission for this record or field.');
   }
@@ -195,6 +220,10 @@ export async function authorize(
   }
   return a;
 }
+export async function requireFinancialWorkspace(context: Context) {
+  if (isPrincipal((await actor(context)).assignments)) throw new AppError('FORBIDDEN', 403);
+}
+
 export function accountDto(a: Actor) {
   return {
     id: a.user._id,

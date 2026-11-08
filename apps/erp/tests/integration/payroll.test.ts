@@ -1,4 +1,5 @@
-import { beforeAll, afterAll, expect, it } from 'vitest';
+import { signedFinanceOwner } from '../finance-owner-fixture';
+import { beforeAll, afterAll, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { GET, POST } from '@/app/api/payroll/[...segments]/route';
@@ -39,8 +40,17 @@ import { inbox, markRead } from '@/server/communications/service';
 import { createDraft, publishDraft } from '@/server/scheduling/service';
 import type { Occurrence } from '@/server/scheduling/schema';
 import type { PayrollRun, PayrollLine, PayEvent } from '@/server/payroll/schema';
+
+// Use the business date of the payroll scenario. Session and MFA clocks stay real.
+vi.mock('@/server/identity/policy', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/server/identity/policy')>()),
+  localDate: () => '2026-10-20',
+}));
+
 let admin: Awaited<ReturnType<typeof signedIdentity>>,
   reviewer: typeof admin,
+  financeOwner: typeof admin,
+  secondFinanceOwner: typeof admin,
   clerk: typeof admin,
   student: typeof admin,
   outsider: typeof admin,
@@ -75,12 +85,14 @@ const contract = (
   reason,
 });
 const approve = async (id: string, version = 1) =>
-  reviewSalaryProposal(admin.context, id, { version, decision: 'Approved', reason }, key());
+  reviewSalaryProposal(financeOwner.context, id, { version, decision: 'Approved', reason }, key());
 beforeAll(async () => {
   await guardTestDatabase();
   await beginIdentityFixtureBatch();
   admin = await signedIdentity('Principal');
   reviewer = await signedIdentity('Principal');
+  financeOwner = await signedFinanceOwner();
+  secondFinanceOwner = await signedFinanceOwner(['expense.review']);
   clerk = await signedIdentity('Clerk');
   student = await signedIdentity('Student');
   outsider = await signedIdentity('Teacher');
@@ -105,13 +117,13 @@ it('keeps contract unapproved, denies self-review and blocks payroll with unreso
     transitionPayroll(clerk.context, r.id, 'submit', { version: 1, reason }, key()),
   ).rejects.toMatchObject({ status: 409 });
   const self = await proposeContract(
-    admin.context,
+    financeOwner.context,
     contract(f.free, '2026-11-01', '2026-12-01', ['2026-11-02']),
     key(),
   );
   await expect(
     reviewSalaryProposal(
-      admin.context,
+      financeOwner.context,
       self.id,
       { version: 1, decision: 'Approved', reason },
       key(),
@@ -166,9 +178,14 @@ it('rejects stale attendance after submission and returns and refreshes before i
     key(),
   );
   await expect(
-    reviewPayroll(admin.context, runId, { version: 3, decision: 'Approved', reason }, key()),
+    reviewPayroll(financeOwner.context, runId, { version: 3, decision: 'Approved', reason }, key()),
   ).rejects.toMatchObject({ status: 409 });
-  await reviewPayroll(admin.context, runId, { version: 3, decision: 'Returned', reason }, key());
+  await reviewPayroll(
+    financeOwner.context,
+    runId,
+    { version: 3, decision: 'Returned', reason },
+    key(),
+  );
   await transitionPayroll(clerk.context, runId, 'refresh', { version: 4, reason }, key());
   const r = (await payrollView(clerk.context)).runs.find((x) => x._id === runId)!;
   expect(r.lines[0]).toMatchObject({ total: '10091000', deductions: '11000' });
@@ -179,8 +196,8 @@ it('serializes concurrent approvals, persists immutable approved line and preven
   const v = { version: 6, decision: 'Approved', reason },
     k = key();
   const [a, b] = await Promise.all([
-    reviewPayroll(admin.context, runId, v, k),
-    reviewPayroll(admin.context, runId, v, k),
+    reviewPayroll(financeOwner.context, runId, v, k),
+    reviewPayroll(financeOwner.context, runId, v, k),
   ]);
   expect(a).toEqual(b);
   const db = await database(),
@@ -193,7 +210,12 @@ it('serializes concurrent approvals, persists immutable approved line and preven
   );
   await transitionPayroll(clerk.context, duplicate.id, 'submit', { version: 1, reason }, key());
   await expect(
-    reviewPayroll(admin.context, duplicate.id, { version: 2, decision: 'Approved', reason }, key()),
+    reviewPayroll(
+      financeOwner.context,
+      duplicate.id,
+      { version: 2, decision: 'Approved', reason },
+      key(),
+    ),
   ).rejects.toMatchObject({ code: 11000 });
   expect(
     (await db.collection<PayrollRun>('payrollRuns').findOne({ _id: duplicate.id }))?.state,
@@ -362,7 +384,12 @@ it('includes one verified extra teaching bonus in approved payroll, never twice'
     (await payrollView(clerk.context)).runs.find((x) => x._id === r.id)?.lines[0],
   ).toMatchObject({ extraBonus: '50000', total: '10140000', status: 'Ready' });
   await transitionPayroll(clerk.context, r.id, 'submit', { version: 1, reason }, key());
-  await reviewPayroll(admin.context, r.id, { version: 2, decision: 'Approved', reason }, key());
+  await reviewPayroll(
+    financeOwner.context,
+    r.id,
+    { version: 2, decision: 'Approved', reason },
+    key(),
+  );
   expect(
     await (await database()).collection('payrollBonusClaims').countDocuments({ runId: r.id }),
   ).toBe(1);
@@ -398,16 +425,23 @@ it('requires independent expense approval and quarantined receipt scan before an
     key(),
   );
   fileId = file.id;
-  await expect(downloadExpenseFile(admin.context, fileId)).rejects.toMatchObject({ status: 404 });
+  await expect(downloadExpenseFile(financeOwner.context, fileId)).rejects.toMatchObject({
+    status: 404,
+  });
   await expect(
-    reviewExpense(admin.context, e.id, { version: 1, decision: 'Approved', reason }, key()),
+    reviewExpense(financeOwner.context, e.id, { version: 1, decision: 'Approved', reason }, key()),
   ).rejects.toMatchObject({ status: 409 });
   await expect(
     reviewExpense(clerk.context, e.id, { version: 1, decision: 'Approved', reason }, key()),
   ).rejects.toMatchObject({ status: 403 });
   await scanExpenseFile(clerk.context, fileId, { version: 1 }, key());
-  await reviewExpense(admin.context, e.id, { version: 1, decision: 'Approved', reason }, key());
-  expect((await downloadExpenseFile(admin.context, fileId)).name).toBe('receipt.txt');
+  await reviewExpense(
+    financeOwner.context,
+    e.id,
+    { version: 1, decision: 'Approved', reason },
+    key(),
+  );
+  expect((await downloadExpenseFile(financeOwner.context, fileId)).name).toBe('receipt.txt');
   await expect(
     uploadExpenseFile(
       clerk.context,
@@ -453,7 +487,10 @@ it('pays and reverses an expense through actual returned-funds approval and reco
       key(),
     ),
   ).rejects.toMatchObject({ status: 409 });
-  const before = await financialSummary(admin.context, { from: '2026-10-19', to: '2026-10-20' }),
+  const before = await financialSummary(financeOwner.context, {
+      from: '2026-10-19',
+      to: '2026-10-20',
+    }),
     q = await proposeExpenseReversal(
       clerk.context,
       expenseId,
@@ -469,8 +506,16 @@ it('pays and reverses an expense through actual returned-funds approval and reco
   expect((await expenseView(clerk.context)).rows.find((x) => x._id === expenseId)?.state).toBe(
     'Paid',
   );
-  await reviewExpense(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key());
-  const after = await financialSummary(admin.context, { from: '2026-10-19', to: '2026-10-20' });
+  await reviewExpense(
+    financeOwner.context,
+    q.id,
+    { version: 1, decision: 'Approved', reason },
+    key(),
+  );
+  const after = await financialSummary(financeOwner.context, {
+    from: '2026-10-19',
+    to: '2026-10-20',
+  });
   expect(BigInt(after.cashClosing) - BigInt(before.cashClosing)).toBe(12345n);
   expect(BigInt(after.expenseAccrual) - BigInt(before.expenseAccrual)).toBe(-12345n);
   expect((await expenseView(clerk.context)).rows.find((x) => x._id === expenseId)?.state).toBe(
@@ -518,13 +563,13 @@ it('immutable source DB permissions protect salary, bonus claims, verifications 
 });
 it('Principal preparation carries no exemption from independent payroll review', async () => {
   const r = await preparePayroll(
-    admin.context,
+    financeOwner.context,
     { start: '2026-09-01', end: '2026-10-01', personIds: [f.staffId], reason },
     key(),
   );
-  await transitionPayroll(admin.context, r.id, 'submit', { version: 1, reason }, key());
+  await transitionPayroll(financeOwner.context, r.id, 'submit', { version: 1, reason }, key());
   await expect(
-    reviewPayroll(admin.context, r.id, { version: 2, decision: 'Approved', reason }, key()),
+    reviewPayroll(financeOwner.context, r.id, { version: 2, decision: 'Approved', reason }, key()),
   ).rejects.toMatchObject({ code: 'SELF_APPROVAL_DENIED' });
   await expect(
     reviewPayroll(clerk.context, r.id, { version: 2, decision: 'Approved', reason }, key()),
@@ -544,8 +589,13 @@ it('two different reviewer submissions cannot decide one expense twice', async (
     key(),
   );
   const results = await Promise.allSettled([
-    reviewExpense(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key()),
-    reviewExpense(reviewer.context, q.id, { version: 1, decision: 'Rejected', reason }, key()),
+    reviewExpense(financeOwner.context, q.id, { version: 1, decision: 'Approved', reason }, key()),
+    reviewExpense(
+      secondFinanceOwner.context,
+      q.id,
+      { version: 1, decision: 'Rejected', reason },
+      key(),
+    ),
   ]);
   expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   expect((await expenseView(clerk.context)).rows.find((e) => e._id === q.id)?.version).toBe(2);
@@ -563,8 +613,13 @@ it('unpaid commitment reversal affects accrual and payable without inventing cas
     },
     key(),
   );
-  await reviewExpense(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key());
-  const before = await financialSummary(admin.context);
+  await reviewExpense(
+    financeOwner.context,
+    q.id,
+    { version: 1, decision: 'Approved', reason },
+    key(),
+  );
+  const before = await financialSummary(financeOwner.context);
   const reversal = await proposeExpenseReversal(
     clerk.context,
     q.id,
@@ -572,12 +627,12 @@ it('unpaid commitment reversal affects accrual and payable without inventing cas
     key(),
   );
   await reviewExpense(
-    admin.context,
+    financeOwner.context,
     reversal.id,
     { version: 1, decision: 'Approved', reason },
     key(),
   );
-  const after = await financialSummary(admin.context);
+  const after = await financialSummary(financeOwner.context);
   expect(after.cashClosing).toBe(before.cashClosing);
   expect(BigInt(before.expensePayable) - BigInt(after.expensePayable)).toBe(4321n);
 });
@@ -603,9 +658,11 @@ it('rejects unsafe receipt bytes and keeps the resulting expense unapproved', as
     key(),
   );
   await scanExpenseFile(clerk.context, file.id, { version: 1 }, key());
-  await expect(downloadExpenseFile(admin.context, file.id)).rejects.toMatchObject({ status: 404 });
+  await expect(downloadExpenseFile(financeOwner.context, file.id)).rejects.toMatchObject({
+    status: 404,
+  });
   await expect(
-    reviewExpense(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key()),
+    reviewExpense(financeOwner.context, q.id, { version: 1, decision: 'Approved', reason }, key()),
   ).rejects.toMatchObject({ status: 409 });
   expect((await expenseView(clerk.context)).rows.find((e) => e._id === q.id)?.state).toBe(
     'Pending',
@@ -787,7 +844,7 @@ it('withholds receipt bytes if the expense attachment is unlinked during storage
     return bytes;
   });
   try {
-    await expect(downloadExpenseFile(admin.context, file.id)).rejects.toMatchObject({
+    await expect(downloadExpenseFile(financeOwner.context, file.id)).rejects.toMatchObject({
       status: 404,
     });
   } finally {

@@ -8,6 +8,7 @@ import './student-presentation.css';
 import './clerk-presentation.css';
 import './staff-presentation.css';
 import './operational-polish.css';
+import './principal-premium.css';
 export const metadata: Metadata = {
   title: { default: 'Scott ERP · Local development', template: '%s · Scott ERP' },
   description: 'Private local College Management ERP',

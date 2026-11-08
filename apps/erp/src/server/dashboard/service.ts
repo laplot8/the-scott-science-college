@@ -2,6 +2,7 @@ import 'server-only';
 import type { mongo } from 'mongoose';
 import { database } from '../db';
 import { actor, authorize, localDate } from '../identity/policy';
+import { isPrincipal } from '../identity/finance-access';
 import {
   SCHOOL,
   type Action,
@@ -15,7 +16,6 @@ import { dateSchema } from '../registry/schema';
 import { addDays } from '../scheduling/schema';
 import { studentResults } from '../assessments/service';
 import { feeView } from '../fees/service';
-import { financialSummary } from '../payroll/expenses';
 import { pkr } from '../finance/money';
 import { audit } from '../platform';
 import { schedule } from '../scheduling/service';
@@ -31,7 +31,8 @@ export async function dashboardView(
     db = await database(),
     a = await actor(context, db);
   if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
-  const role: RoleName = q.role ?? a.assignments[0].roleId;
+  const principal = isPrincipal(a.assignments);
+  const role: RoleName = q.role ?? (principal ? 'Principal' : a.assignments[0].roleId);
   const selected = a.assignments.filter((r) => r.roleId === role);
   if (!selected.length) throw new AppError('FORBIDDEN', 403, 'Choose an assigned role.');
   const grants = selected.flatMap((r) => r.grants),
@@ -56,8 +57,7 @@ export async function dashboardView(
     .toArray();
   const scopeFingerprint = JSON.stringify(scopes);
   const included = (action: Action) =>
-    !options.queueOnly ||
-    ['fees.read', 'payroll.office', 'expense.read', 'communication.dispatch'].includes(action);
+    !options.queueOnly || ['fees.read', 'payroll.office', 'expense.read'].includes(action);
   const has = (action: Action, field: Classification = 'basic') =>
     included(action) && grants.some((g) => g.action === action && g.fields.includes(field));
   const wide = (action: Action, field: Classification = 'basic') =>
@@ -84,7 +84,7 @@ export async function dashboardView(
   ) => cards.push({ label, value: String(value), href, basis });
   const range = { $gte: from, $lte: to };
   const own = { schoolId: SCHOOL, ownerId: a.user._id };
-  if (has('replacement.read')) {
+  if (!principal && has('replacement.read')) {
     await guard('replacement.read');
     add(
       'Replacement lectures awaiting delivery or verification',
@@ -468,39 +468,17 @@ export async function dashboardView(
   await pending('expenseEntries', 'expense.read', 'Pending expenses', '/payroll', {
     state: 'Pending',
   });
-  await pending(
-    'outboxEvents',
-    'communication.dispatch',
-    'Failed internal notifications',
-    '/communications',
-    { kind: { $in: ['notice-notify', 'ticket-notify'] }, state: 'Failed' },
-  );
-  if (wide('roles.manage')) {
-    await guard('roles.manage');
-    add(
-      'Denied authorization events',
-      await db.collection('auditEvents').countDocuments({
-        outcome: 'denied',
-        occurredAt: {
-          $gte: new Date(`${from}T00:00:00+05:00`),
-          $lt: new Date(`${addDays(to, 1)}T00:00:00+05:00`),
-        },
-      }),
-      '/accounts',
-      'Denied checks in selected Karachi dates; aggregate only, no private audit payload',
+  let activeStudentCount: number | undefined;
+  if (role === 'Principal' && !q.sectionId && wide('registry.roster') && wide('registry.manage')) {
+    await guard('registry.roster');
+    activeStudentCount = await db.collection('registryRecords').countDocuments(
+      {
+        schoolId: SCHOOL,
+        'data.kind': 'Student',
+        active: true,
+      },
+      { maxTimeMS: 3000 },
     );
-  }
-  if (wide('finance.summary')) {
-    await guard('finance.summary');
-    const summary = await financialSummary(context, { from, to });
-    for (const [key, value] of Object.entries(summary))
-      if (typeof value === 'string' && /^-?\d+$/.test(value))
-        add(
-          `Finance · ${key}`,
-          pkr(value),
-          '/payroll',
-          'Exact posted journal; cash date vs accrual basis shown in Khata',
-        );
   }
   const current = await actor(context, db),
     currentScopes = await db
@@ -534,9 +512,17 @@ export async function dashboardView(
     page: q.page,
     total: filtered.length + omittedExceptions,
     cards,
+    ...(activeStudentCount !== undefined ? { activeStudentCount } : {}),
     exceptions: filtered.slice((q.page - 1) * 25, q.page * 25),
     hasNext: q.page * 25 < filtered.length + omittedExceptions,
-    journeys: journeys.filter((j) => j.roles.includes(role) && has(j.action)),
+    journeys: journeys
+      .filter((journey) => journey.roles.includes(role))
+      .map((journey) =>
+        role === 'Principal' && journey.action === 'registry.manage'
+          ? { ...journey, action: 'registry.roster' as const, label: 'Student registry and roster' }
+          : journey,
+      )
+      .filter((journey) => has(journey.action)),
     timezone: 'Asia/Karachi',
     syntheticOnly: true,
   };

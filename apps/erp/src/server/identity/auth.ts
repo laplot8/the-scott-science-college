@@ -6,6 +6,7 @@ import { database, transaction } from '../db';
 import { AppError } from '../http';
 import { audit, rateLimit } from '../platform';
 import { actor, accountDto } from './policy';
+import { ownerFinanceAssignment } from './finance-access';
 import {
   decrypt,
   digest,
@@ -77,10 +78,17 @@ export function contextFromToken(token: string | undefined): Context {
   return { tokenHash: digest(`session:${token}`) };
 }
 export async function sessionView(context: Context) {
-  const a = await actor(context, undefined, undefined, true);
+  const db = await database();
+  const a = await actor(context, db, undefined, true);
+  const owner = await ownerFinanceAssignment(db, a);
   return {
     ...accountDto(a),
-    actions: [...new Set(a.assignments.flatMap((r) => r.grants.map((g) => g.action)))],
+    actions: [
+      ...new Set([
+        ...a.assignments.flatMap((r) => r.grants.map((g) => g.action)),
+        ...(owner?.permissions ?? []),
+      ]),
+    ],
     csrf: csrf(context),
   };
 }

@@ -58,11 +58,16 @@ export async function availableTools(context: Context) {
     getClassAttendanceSummary: has('attendance.take') || wide('attendance.monitor'),
     getSubjectPerformance: has('assessment.write') || wide('assessment.monitor'),
     getClerkPendingRequests: a.assignments.some((r) => r.roleId === 'Clerk') && wide('fees.read'),
-    getPrincipalOperationalSummary:
-      a.assignments.some((r) => r.roleId === 'Principal') &&
-      ['attendance.monitor', 'assessment.monitor', 'finance.summary'].some((action) =>
-        wide(action as Action),
-      ),
+    getPrincipalOperationalSummary: a.assignments.some(
+      (r) =>
+        r.roleId === 'Principal' &&
+        r.grants.some(
+          (g) =>
+            (g.action === 'attendance.monitor' || g.action === 'assessment.monitor') &&
+            g.scope === 'school' &&
+            g.fields.includes('basic'),
+        ),
+    ),
   };
   return toolNames.filter((t) => allowed[t]);
 }
@@ -440,7 +445,9 @@ async function readToolData(context: Context, tool: ToolName, q: Filters): Promi
       scope: `Explicitly granted ${role} summaries`,
       metrics: cards.length,
       basis:
-        'Operational attendance, assessments, allocation, financial and approval metrics as granted. Detailed learning/support content is available only in the linked authorized workspaces.',
+        role === 'Principal'
+          ? 'Authorized attendance, assessments and teaching allocations.'
+          : 'Pending office requests in the authorized Clerk workspace.',
     },
     [
       {

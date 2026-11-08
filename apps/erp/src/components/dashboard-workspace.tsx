@@ -2,16 +2,145 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
-import { PrincipalQueues, PrincipalDetails } from './principal-dashboard';
 import type { dashboardView } from '@/server/dashboard/service';
 import { useDomainView } from './use-domain-view';
 import { SearchField } from './workspace-filters';
 import { Field } from './domain-forms';
 import { TeacherOverview } from './teacher-overview';
 import { StudentOverview } from './student-overview';
-import { staffTaskLabel } from './staff-presentation';
 import { taskLabel } from './navigation-groups';
+import { WorkspaceIcon } from './workspace-icon';
 type View = Awaited<ReturnType<typeof dashboardView>>;
+const presentation: Record<
+  string,
+  {
+    description: string;
+    activity: string;
+    queue: string;
+    empty: string;
+    tasks: Record<string, string>;
+    metrics: string[];
+  }
+> = {
+  Teacher: {
+    description: 'Your classes and teaching priorities.',
+    activity: 'Teaching activity',
+    queue: 'Teaching follow-up',
+    empty: 'No teaching tasks to review for these dates.',
+    tasks: {
+      '/timetable': 'Timetable',
+      '/attendance': 'Attendance',
+      '/learning': 'Homework',
+      '/assessments': 'Assessments',
+    },
+    metrics: [
+      'Effective teaching allocations',
+      'Unpublished assessments',
+      'Unread internal notifications',
+    ],
+  },
+  Student: {
+    description: 'Your classes, homework and results.',
+    activity: 'My academics',
+    queue: 'My follow-up',
+    empty: 'No follow-up items for these dates.',
+    tasks: {
+      '/timetable': 'My timetable',
+      '/learning': 'Homework',
+      '/attendance': 'Attendance',
+      '/assessments': 'Results',
+    },
+    metrics: [
+      'Student attendance · Present',
+      'Published result records',
+      'Unread internal notifications',
+    ],
+  },
+  Clerk: {
+    description: 'Your college office overview.',
+    activity: 'Office activity',
+    queue: 'Office priorities',
+    empty: 'No office tasks to review for these dates.',
+    tasks: {
+      '/registry': 'Students',
+      '/fees': 'Fees & receipts',
+      '/communications': 'Messages & notices',
+      '/payroll': 'Salary & Khata',
+    },
+    metrics: ['Pending fee approvals', 'Visible support cases', 'Unread internal notifications'],
+  },
+  Staff: {
+    description: 'Your attendance, leave and personal workspace.',
+    activity: 'My activity',
+    queue: 'My follow-up',
+    empty: 'No follow-up items for these dates.',
+    tasks: {
+      '/attendance': 'Attendance & leave',
+      '/payroll': 'Payslips',
+      '/communications': 'Notices',
+      '/registry': 'My profile',
+    },
+    metrics: [
+      'Own attendance · Present',
+      'Own pending leave',
+      'Own approved payslips',
+      'Unread internal notifications',
+    ],
+  },
+};
+
+const metrics: Record<string, { label: string; tone: string; note?: string }> = {
+  'Effective teaching allocations': {
+    label: 'Teaching assignments',
+    tone: 'blue',
+    note: 'Active in this range',
+  },
+  'Unpublished assessments': {
+    label: 'Unpublished assessments',
+    tone: 'gold',
+  },
+  'Student attendance · Present': {
+    label: 'Class periods present',
+    tone: 'teal',
+    note: 'Recorded periods only',
+  },
+  'Own attendance · Present': {
+    label: 'Days marked present',
+    tone: 'teal',
+    note: 'Recorded days only',
+  },
+  'Own pending leave': {
+    label: 'Pending leave',
+    tone: 'gold',
+    note: 'Awaiting a decision',
+  },
+  'Own approved payslips': { label: 'Approved payslips', tone: 'blue' },
+  'Published result records': { label: 'Published results', tone: 'blue' },
+  'Unread internal notifications': {
+    label: 'Unread notifications',
+    tone: 'slate',
+  },
+  'Visible support cases': { label: 'Support cases', tone: 'blue' },
+  'Pending fee approvals': { label: 'Pending fee approvals', tone: 'gold' },
+  'Visible notices': { label: 'Notices', tone: 'slate' },
+};
+
+const localDateLabel = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const dateLabel = (date: string) => localDateLabel.format(new Date(date + 'T12:00:00Z'));
+
+function prioritize<T>(items: readonly T[], keys: string[], field: (item: T) => string) {
+  const rank = (item: T) => {
+    const index = keys.indexOf(field(item));
+    return index === -1 ? keys.length : index;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b));
+}
+
 export function DashboardWorkspace({
   roles,
   today,
@@ -26,9 +155,11 @@ export function DashboardWorkspace({
   const params = useSearchParams(),
     router = useRouter(),
     pathname = usePathname();
+  const [searchRequested, setSearchRequested] = useState(false);
   const { data, error, loading, reload } = useDomainView<View>(
     'dashboard',
     `?${params.toString()}`,
+    !roles.includes('Principal'),
   );
   function update(values: Record<string, string>) {
     const next = new URLSearchParams(params);
@@ -51,18 +182,33 @@ export function DashboardWorkspace({
     !actions.includes('learning.write') &&
     !actions.includes('learning.monitor') &&
     !actions.includes('schedule.manage');
-  const clerkView = data?.role === 'Clerk' && officeRegistry;
   const staffView =
     data?.role === 'Staff' &&
     actions.some((a) =>
       ['profile.read', 'attendance.read', 'payroll.read', 'notice.read'].includes(a),
     );
-  // Remember only the returned presentation role when an error clears the DTO,
-  // so its corrective filters stay discoverable. This grants no source access.
-  const [lastPrincipal, setLastPrincipal] = useState(data?.role === 'Principal');
-  if (data && (data.role === 'Principal') !== lastPrincipal)
-    setLastPrincipal(data.role === 'Principal');
-  const principalView = data ? data.role === 'Principal' : lastPrincipal;
+  if (roles.includes('Principal') || data?.role === 'Principal') return null;
+  const role = data?.role ?? roles[0];
+  const design = presentation[role];
+  const journeys = data?.journeys ?? [];
+  const search = params.get('search') ?? '';
+  const showSearch = Boolean(searchRequested || search || data?.total || (data && data.page > 1));
+  // Match the existing self-service payroll page guard when the overview omits its shortcut.
+  const showOwnPay =
+    staffView &&
+    actions.includes('payroll.read') &&
+    !journeys.some((item) => item.href === '/payroll');
+  const taskJourneys = showOwnPay
+    ? [
+        ...journeys,
+        {
+          label: 'View salary and payslips',
+          href: '/payroll',
+          action: 'payroll.read' as const,
+          roles: ['Staff' as const],
+        },
+      ]
+    : journeys;
   const overviewFilters = (
     <form
       className="overview-filters"
@@ -71,25 +217,27 @@ export function DashboardWorkspace({
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         update({
-          role: String(f.get('role')),
+          role: String(f.get('role') ?? roles[0] ?? ''),
           from: String(f.get('from')),
           to: String(f.get('to')),
           sectionId: String(f.get('sectionId')),
         });
       }}
     >
-      <Field name="role" label="Assigned role view">
-        <select
-          key={params.get('role')}
-          id="dashboard-role"
-          name="role"
-          defaultValue={params.get('role') ?? roles[0]}
-        >
-          {roles.map((r) => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
-      </Field>
+      {roles.length > 1 && (
+        <Field name="role" label="Assigned role view">
+          <select
+            key={params.get('role')}
+            id="dashboard-role"
+            name="role"
+            defaultValue={params.get('role') ?? roles[0]}
+          >
+            {roles.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field name="from" label="From local date">
         <input
           key={`from:${params.get('from')}`}
@@ -110,7 +258,7 @@ export function DashboardWorkspace({
           required
         />
       </Field>
-      <Field name="sectionId" label="Section ID (optional)">
+      <Field name="sectionId" label="Section reference (optional)">
         <input
           key={`section:${params.get('sectionId')}`}
           id="dashboard-section"
@@ -122,42 +270,44 @@ export function DashboardWorkspace({
     </form>
   );
   return (
-    <div
-      className={`dashboard-workspace${principalView ? ' principal-experience' : ''}${teachingView ? ' teacher-experience' : ''}${studentView ? ' student-experience student-dashboard' : ''}${clerkView ? ' clerk-experience clerk-dashboard' : ''}${staffView ? ' staff-experience staff-dashboard' : ''}`}
-    >
+    <div className="dashboard-workspace role-dashboard">
+      <header className="role-dashboard-welcome">
+        <div>
+          <p className="role-dashboard-kicker">{role} workspace</p>
+          <h1>Good day{role ? `, ${role}` : ''}</h1>
+          <p>{design?.description ?? 'Choose a task to get started.'}</p>
+        </div>
+        <div className="role-dashboard-tools">
+          <span className="role-dashboard-date">
+            <WorkspaceIcon href="/timetable" />
+            <time dateTime={data?.from ?? today}>{dateLabel(data?.from ?? today)}</time>
+            {data && data.to !== data.from && (
+              <>
+                – <time dateTime={data.to}>{dateLabel(data.to)}</time>
+              </>
+            )}
+          </span>
+          <button type="button" onClick={reload} disabled={loading}>
+            Refresh overview
+          </button>
+        </div>
+      </header>
+      {!loading && data && <DashboardSummary data={data} />}
       {!loading && data && (
-        <div className="dashboard-intro">
-          <h2>
-            {studentView
-              ? 'My student dashboard'
-              : clerkView
-                ? 'My office dashboard'
-                : `${data.role} overview`}
-          </h2>
-          <p className="dashboard-guide">
-            {principalView
-              ? 'Choose a task or review a queue. Each summary retains its own date and source basis.'
-              : 'Choose a task to get started. The summaries below use your selected dates.'}
-          </p>
-          <p>
-            {data.from} through {data.to} · {data.timezone}. Synthetic local records only.
-          </p>
-          {principalView && (
-            <button type="button" onClick={reload}>
-              Refresh overview
-            </button>
-          )}
+        <DashboardTasks journeys={taskJourneys} officeRegistry={officeRegistry} role={data.role} />
+      )}
+      {error && (
+        <div role="alert" className="dashboard-state error">
+          <p>{error}</p>
+          <button type="button" onClick={reload}>
+            Retry overview
+          </button>
         </div>
       )}
-      {!loading && data && (
-        <DashboardTasks
-          journeys={data.journeys}
-          officeRegistry={officeRegistry}
-          student={studentView}
-          clerk={clerkView}
-          staff={staffView}
-          principal={data.role === 'Principal'}
-        />
+      {loading && (
+        <p role="status" className="dashboard-state">
+          Loading authorized sources…
+        </p>
       )}
       {!loading && data && teachingView && (
         <TeacherOverview
@@ -174,221 +324,206 @@ export function DashboardWorkspace({
           canLearning={actions.includes('learning.read')}
         />
       )}
-      {principalView ? (
-        <>
-          <p className="principal-filter-context">
-            Selected role: {data?.role ?? 'Principal'} · Section:{' '}
-            {data?.sectionId || params.get('sectionId') || 'All authorized sections'}
-          </p>
-          {(!data || loading) && (
-            <p className="principal-filter-context">
-              Requested dates: {params.get('from') ?? today} through {params.get('to') ?? today}.
-            </p>
-          )}
-          <details className="principal-filter-disclosure" open={error ? true : undefined}>
-            <summary>Adjust overview filters</summary>
-            {overviewFilters}
-          </details>
-        </>
-      ) : (
-        overviewFilters
-      )}
-      {error && (
-        <div role="alert" className="dashboard-state error">
-          <p>{error}</p>
-          <button type="button" onClick={reload}>
-            Retry overview
-          </button>
-        </div>
-      )}
-      {loading && (
-        <p role="status" className="dashboard-state">
-          Loading authorized sources…
-        </p>
-      )}
-      {!loading && data && (
-        <>
-          <p className="dashboard-scope-note">
-            Role views select assigned responsibilities; each module rechecks your current grants.
-          </p>
-          {principalView ? (
-            <PrincipalQueues cards={data.cards} />
-          ) : (
-            <div className="dashboard-grid">
-              {data.cards.map((c) => (
-                <article className="summary" key={c.label}>
-                  <h3>
-                    <Link href={c.href}>{c.label}</Link>
-                  </h3>
-                  <strong>{c.value}</strong>
-                  <p>{c.basis}</p>
-                </article>
-              ))}
+      {(data || search || searchRequested) && (
+        <section className="daily-queue" aria-labelledby="dashboard-review-title">
+          <div className="daily-queue-heading">
+            <h2 id="dashboard-review-title">{design?.queue ?? 'Follow-up'}</h2>
+            {!loading && data && data.total > 0 && (
+              <span className="role-dashboard-count" role="status">
+                {data.total} {data.total === 1 ? 'item' : 'items'}
+                {data.hasNext || data.page > 1 ? ` · Page ${data.page}` : ''}
+              </span>
+            )}
+          </div>
+          {showSearch && (
+            <div className="dashboard-exception-tools">
+              <SearchField
+                name="search"
+                label="Search tasks"
+                value={search}
+                onValue={(value) => {
+                  setSearchRequested(true);
+                  update({ search: value });
+                }}
+              />
             </div>
           )}
-          {!data.cards.length && <p>No summary grants configured for this role.</p>}
-          <h2>Items to review</h2>
-          <p>
-            Queue counts are current; academic exceptions use the selected dates. Opening an item
-            rechecks access. No exceptions in a range does not certify a complete academic calendar.
-          </p>
-          <div className="dashboard-exception-tools">
-            <SearchField
-              name="search"
-              label="Search exception label or source ID"
-              value={params.get('search') ?? ''}
-              onValue={(value) => update({ search: value })}
-            />
-            <p role="status">
-              {data.total} matching exceptions · page {data.page}
-            </p>
-          </div>
-          {data.exceptions.length > 0 && (
-            <p id="dashboard-table-scroll-hint" className="dashboard-table-scroll-hint">
-              Scroll horizontally when columns extend beyond this panel.
-            </p>
+          {!loading &&
+            data &&
+            (data.exceptions.length ? (
+              <div
+                className="table-wrap daily-queue-table"
+                tabIndex={0}
+                role="region"
+                aria-label="Follow-up items"
+              >
+                <table>
+                  <caption className="visually-hidden">Follow-up items</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Item</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.exceptions.map((e) => (
+                      <tr key={`${e.href}:${e.id}`}>
+                        <td>
+                          {e.label}
+                          <details className="daily-source">
+                            <summary>Source reference</summary>
+                            <p>{e.id}</p>
+                          </details>
+                        </td>
+                        <td>
+                          <Link className="daily-action-link" href={e.href}>
+                            {taskLabel(e.href, 'View item', officeRegistry)}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="daily-empty">
+                {search ? 'No items match your search.' : (design?.empty ?? 'No follow-up items.')}
+              </p>
+            ))}
+          {!loading && data && (data.page > 1 || data.hasNext) && (
+            <div className="actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={data.page === 1}
+                onClick={() => update({ page: String(data.page - 1) })}
+              >
+                Previous items
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={!data.hasNext}
+                onClick={() => update({ page: String(data.page + 1) })}
+              >
+                Next items
+              </button>
+            </div>
           )}
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="Items to review"
-            aria-describedby={
-              data.exceptions.length > 0 ? 'dashboard-table-scroll-hint' : undefined
-            }
-          >
-            <table>
-              <caption className="visually-hidden">Authorized operational exceptions</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Exception</th>
-                  <th scope="col">Source ID</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.exceptions.map((e) => (
-                  <tr key={`${e.href}:${e.id}`}>
-                    <td>{e.label}</td>
-                    <td>{e.id}</td>
-                    <td>
-                      <Link href={e.href}>{taskLabel(e.href, 'View item', officeRegistry)}</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!data.exceptions.length && <p>No visible matching exceptions.</p>}
-          <div className="actions">
-            <button
-              disabled={data.page === 1}
-              onClick={() => update({ page: String(data.page - 1) })}
-            >
-              Previous exceptions
-            </button>
-            <button
-              disabled={!data.hasNext}
-              onClick={() => update({ page: String(data.page + 1) })}
-            >
-              Next exceptions
-            </button>
-          </div>
-          {principalView && <PrincipalDetails cards={data.cards} />}
-          <details>
-            <summary>Synthetic demonstration tour</summary>
-            <ol>
-              <li>Open your profile and verify the synthetic identity.</li>
-              <li>
-                Follow a permitted workspace above; choose source records and complete its explicit
-                confirmation.
-              </li>
-              <li>Return to this overview and refresh to reconcile persisted outcomes.</li>
-              <li>
-                Use Account & security to sign out. Privileged reviews require fresh MFA and another
-                approver.
-              </li>
-            </ol>
-          </details>
-          {!principalView && <button onClick={reload}>Refresh overview</button>}
-        </>
+        </section>
       )}
+      {!loading && data && <DashboardMetricDetails data={data} />}
+      <details className="daily-filters">
+        <summary>Overview dates and filters</summary>
+        {overviewFilters}
+      </details>
     </div>
+  );
+}
+
+function DashboardSummary({ data }: { data: View }) {
+  const priorities = presentation[data.role]?.metrics ?? [];
+  const primary = prioritize(
+    data.cards.filter((card) => priorities.includes(card.label)),
+    priorities,
+    (card) => card.label,
+  ).slice(0, 3);
+  if (!primary.length) return null;
+  return (
+    <section className="daily-summary" aria-label={presentation[data.role]?.activity ?? 'Overview'}>
+      <div className="role-dashboard-metrics">
+        {primary.map((card) => (
+          <article
+            className="role-dashboard-metric"
+            data-tone={metrics[card.label].tone}
+            key={card.label}
+          >
+            <div className="role-dashboard-metric-top">
+              <span className="role-dashboard-symbol">
+                <WorkspaceIcon href={card.href} />
+              </span>
+              <strong>{card.value}</strong>
+            </div>
+            <h2>{metrics[card.label].label}</h2>
+            {metrics[card.label].note && <p>{metrics[card.label].note}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
 function DashboardTasks({
   journeys,
   officeRegistry,
-  student = false,
-  clerk = false,
-  staff = false,
-  principal = false,
+  role,
 }: {
   journeys: View['journeys'];
   officeRegistry: boolean;
-  student?: boolean;
-  clerk?: boolean;
-  staff?: boolean;
-  principal?: boolean;
+  role: View['role'];
 }) {
-  const priority = principal
-    ? ['/registry', '/attendance', '/fees', '/reports', '/assessments']
-    : clerk
-      ? ['/registry', '/fees', '/payroll', '/attendance']
-      : staff
-        ? ['/registry', '/attendance', '/payroll', '/communications']
-        : ['/timetable', '/learning', '/assessments'];
-  const ordered =
-    student || clerk || staff || principal
-      ? [...journeys].sort((a, b) => {
-          const rank = (href: string) => {
-            const i = priority.indexOf(href);
-            return i < 0 ? priority.length : i;
-          };
-          return rank(a.href) - rank(b.href);
-        })
-      : journeys;
-  const compact = ordered.length > 5;
-  const primary = compact ? ordered.slice(0, 4) : ordered;
-  const secondary = compact ? ordered.slice(4) : [];
-  const links = (items: View['journeys']) =>
-    items.map((j) => (
-      <li key={j.label}>
-        <Link href={j.href}>
-          {staff
-            ? staffTaskLabel(j.href, taskLabel(j.href, j.label, officeRegistry))
-            : clerk && j.href === '/registry'
-              ? 'Find students and registry records'
-              : student && j.href === '/learning'
-                ? 'View homework, diary and submissions'
-                : taskLabel(j.href, j.label, officeRegistry)}
-        </Link>
-      </li>
-    ));
+  const labels = presentation[role]?.tasks ?? {};
+  const primary = prioritize(journeys, Object.keys(labels), (journey) => journey.href).slice(0, 4);
+  const secondary = journeys.filter(
+    (journey) => !primary.includes(journey) && journey.href !== '/account',
+  );
   return (
     <section className="dashboard-tasks" aria-label="Your available tasks">
-      <h2>
-        {student
-          ? 'My daily tasks'
-          : clerk
-            ? 'Daily office tasks'
-            : staff
-              ? 'My staff tasks'
-              : 'Continue your work'}
-      </h2>
-      <ul className="dashboard-journeys">{links(primary)}</ul>
-      {secondary.length > 0 && (
-        <details className="dashboard-more-tasks">
-          <summary>More tasks</summary>
-          <ul className="dashboard-journeys">{links(secondary)}</ul>
-        </details>
-      )}
+      <h2>Quick actions</h2>
       <ul className="dashboard-journeys">
-        <li>
-          <Link href="/account">Account, password and security</Link>
-        </li>
+        {primary.map((journey) => (
+          <li key={journey.href}>
+            <Link href={journey.href}>
+              <span className="role-dashboard-symbol">
+                <WorkspaceIcon href={journey.href} />
+              </span>
+              <span>
+                {labels[journey.href] ?? taskLabel(journey.href, journey.label, officeRegistry)}
+              </span>
+              <span className="role-dashboard-arrow" aria-hidden="true">
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
+      <details className="dashboard-more-tasks">
+        <summary>More tasks and account</summary>
+        <ul className="dashboard-journeys">
+          {secondary.map((journey) => (
+            <li key={journey.href}>
+              <Link href={journey.href}>
+                {taskLabel(journey.href, journey.label, officeRegistry)}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/account">Account and security</Link>
+          </li>
+        </ul>
+      </details>
     </section>
+  );
+}
+
+function DashboardMetricDetails({ data }: { data: View }) {
+  if (!data.cards.length) return null;
+  return (
+    <details className="daily-filters role-dashboard-metric-details">
+      <summary>Summary details</summary>
+      <dl>
+        {data.cards.map((card) => (
+          <div key={card.label}>
+            <dt>
+              <Link href={card.href}>{metrics[card.label]?.label ?? card.label}</Link>
+            </dt>
+            <dd>
+              <strong>{card.value}</strong>
+              {card.basis && <span>{card.basis}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

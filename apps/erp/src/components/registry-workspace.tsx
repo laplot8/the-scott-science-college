@@ -1,30 +1,24 @@
 'use client';
-import { useCallback, useEffect, useState, Fragment, type FormEvent } from 'react';
-import { ClerkRecordSummary } from './clerk-records';
+import Link from 'next/link';
+import { useRef, useState, type FormEvent } from 'react';
 import { StaffProfile } from './staff-presentation';
 import { kinds, type Kind } from '@/server/registry/schema';
-import { domainApi, useDomainAction, Feedback, Field, Save, safeForm } from './domain-forms';
+import { useDomainAction, Feedback, Field, Save, safeForm } from './domain-forms';
 import { SearchField, useWorkspaceFilters } from './workspace-filters';
 import { useDomainView } from './use-domain-view';
-type Row = {
-  id: string;
-  kind: Kind;
-  code: string;
-  name: string;
-  active: boolean;
-  version?: number;
-  [key: string]: unknown;
-};
-type List = { rows: Row[]; page: number; limit: number; total: number };
+import {
+  RegistryDrawer,
+  RegistryRecordHistory,
+  RegistryStatus,
+  RegistryStudentDetails,
+  useRegistryCatalog,
+  type RegistryList,
+  type RegistryRow,
+  type EnrollmentRow,
+} from './registry-directory';
+import { WorkspaceIcon } from './workspace-icon';
+
 type Member = { id: string; code: string; name: string; enrollmentId: string };
-type EnrollmentRow = {
-  _id: string;
-  sectionId: string;
-  start: string;
-  end: string;
-  state: string;
-  version: number;
-};
 type Preview = {
   accepted: number;
   rejected: number;
@@ -45,6 +39,16 @@ type AllocationRow = {
   revoked: boolean;
   version: number;
 };
+type Contact = {
+  id: string;
+  version: number;
+  studentId: string;
+  name: string;
+  contact: string;
+  consentStatus: string;
+  consentScopes: string[];
+};
+type Panel = { mode: 'add'; kind: Kind } | { mode: 'view' | 'edit' | 'history'; row: RegistryRow };
 const labels: Record<Kind, string> = {
   AcademicYear: 'Academic year',
   Term: 'Term',
@@ -69,138 +73,124 @@ const refFields: Partial<Record<Kind, [string, string, Kind][]>> = {
     ['subjectId', 'Subject', 'Subject'],
   ],
 };
-function values(form: HTMLFormElement) {
-  return Object.fromEntries(new FormData(form));
-}
+const consentLabel = (scope: string) => (scope === 'AcademicUpdates' ? 'Academic updates' : scope);
+const values = (form: HTMLFormElement) => Object.fromEntries(new FormData(form));
+
 export function RegistryWorkspace({
   csrf,
   manage,
   guardian,
   rosterAllowed,
-  officePresentation = false,
   staffPresentation = false,
+  ownKind = 'Student',
+  canViewAttendance = false,
+  canCheckFeeStatus = false,
 }: {
   csrf: string;
   manage: boolean;
   guardian: boolean;
   rosterAllowed: boolean;
-  officePresentation?: boolean;
   staffPresentation?: boolean;
+  ownKind?: Kind;
+  canViewAttendance?: boolean;
+  canCheckFeeStatus?: boolean;
 }) {
   const staffView = staffPresentation && !manage && !guardian && !rosterAllowed;
-  const { values: filters, update: filter } = useWorkspaceFilters(['kind', 'q', 'page', 'active']),
-    kind = kinds.includes(filters.get('kind') as Kind)
-      ? (filters.get('kind') as Kind)
+  const { values: filters, update: filter } = useWorkspaceFilters([
+    'view',
+    'kind',
+    'q',
+    'page',
+    'active',
+  ]);
+  const views = [
+    { key: 'students', label: manage ? 'Students' : 'My record', icon: '/registry', allowed: true },
+    { key: 'enrollment', label: 'Enrollment & transfers', icon: '/accounts', allowed: manage },
+    {
+      key: 'classes',
+      label: 'Classes & roster',
+      icon: '/timetable',
+      allowed: manage || rosterAllowed,
+    },
+    { key: 'guardians', label: 'Guardians', icon: '/account', allowed: guardian },
+    { key: 'csv', label: 'CSV tools', icon: '/reports', allowed: manage },
+  ].filter(({ allowed }) => allowed);
+  const view = views.find(({ key }) => key === filters.get('view'))?.key ?? 'students';
+  const kind = kinds.includes(filters.get('kind') as Kind)
+    ? (filters.get('kind') as Kind)
+    : manage
+      ? 'Student'
       : staffView
         ? 'Staff'
-        : 'Student',
-    q = filters.get('q') ?? '',
-    page = Number(filters.get('page') ?? 1),
-    active = filters.get('active') ?? 'true',
-    records = useDomainView<List>(
-      'registry',
-      'records?' + new URLSearchParams({ kind, q, page: String(page), active }),
-    ),
-    list = records.data ?? { rows: [], total: 0, page, limit: 20 },
-    loading = records.loading;
-  const officeView = officePresentation && (manage || rosterAllowed);
-  const Frame = officeView || staffView ? 'div' : Fragment;
-  const [readError, setReadError] = useState('');
-  const [catalog, setCatalog] = useState<Partial<Record<Kind, Row[]>>>({}),
-    [accounts, setAccounts] = useState<AccountChoice[]>([]),
-    [edit, setEdit] = useState<Row | null>(null),
-    [revision, setRevision] = useState<unknown[] | null>(null),
-    [members, setMembers] = useState<Member[] | null>(null),
-    [history, setHistory] = useState<EnrollmentRow[]>([]),
-    [student, setStudent] = useState(''),
-    [preview, setPreview] = useState<Preview | null>(null),
-    [contacts, setContacts] = useState<
-      {
-        id: string;
-        version: number;
-        studentId: string;
-        name: string;
-        contact: string;
-        consentStatus: string;
-        consentScopes: string[];
-      }[]
-    >([]),
-    [allocated, setAllocated] = useState<AllocationRow[]>([]);
-  useEffect(() => {
-    if (!officeView || !edit) return;
-    const heading = document.getElementById('editor-title');
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [officeView, edit]);
+        : ownKind;
+  const q = filters.get('q') ?? '';
+  const page = Number(filters.get('page') ?? 1);
+  const active = filters.get('active') ?? 'true';
+  const records = useDomainView<RegistryList>(
+    'registry',
+    'records?' + new URLSearchParams({ kind, q, page: String(page), active }),
+    view === 'students',
+  );
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const directoryHeading = useRef<HTMLHeadingElement>(null);
+  const [student, setStudent] = useState('');
+  const [rosterQuery, setRosterQuery] = useState('');
+  const [rosterSection, setRosterSection] = useState('');
+  const [guardianStudent, setGuardianStudent] = useState('');
+  const [protectedStudent, setProtectedStudent] = useState('');
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const edit = panel?.mode === 'edit' ? panel.row : null;
+  const editorKind = panel?.mode === 'add' ? panel.kind : edit?.kind;
+  const choiceKinds = !manage
+    ? ''
+    : view === 'enrollment'
+      ? 'Student,GradeSection'
+      : view === 'classes'
+        ? 'Teacher,GradeSection,Subject,ClassSubjectOffering'
+        : view === 'guardians'
+          ? 'Student'
+          : editorKind === 'Teacher'
+            ? 'Subject'
+            : editorKind
+              ? (refFields[editorKind] ?? []).map(([, , referenceKind]) => referenceKind).join(',')
+              : panel?.mode === 'view' && panel.row.kind === 'Student'
+                ? 'GradeSection'
+                : '';
+  const {
+    catalog,
+    loading: choicesLoading,
+    error: choicesError,
+    reload: reloadChoices,
+  } = useRegistryCatalog(choiceKinds);
+  const accountRead = useDomainView<AccountChoice[]>(
+    'registry',
+    'account-choices',
+    !!editorKind && ['Student', 'Teacher', 'Staff'].includes(editorKind),
+  );
+  const accounts = accountRead.data ?? [];
+  const allocations = useDomainView<AllocationRow[]>('registry', 'allocations', view === 'classes');
+  const allocated = view !== 'classes' || allocations.loading ? [] : (allocations.data ?? []);
+  const membership = useDomainView<EnrollmentRow[]>(
+    'registry',
+    `history/${student}`,
+    view === 'enrollment' && !!student,
+  );
+  const history = membership.loading ? [] : (membership.data ?? []);
+  const roster = useDomainView<{ rows: Member[] }>(
+    'registry',
+    `roster?${rosterQuery}`,
+    view === 'classes' && rosterAllowed && !!rosterQuery,
+  );
+  const members = !rosterQuery || roster.loading ? undefined : roster.data?.rows;
+  const contactRead = useDomainView<Contact[]>(
+    'registry',
+    `guardians/${protectedStudent}`,
+    view === 'guardians' && guardian && !!protectedStudent,
+  );
+  const contacts = contactRead.loading ? [] : (contactRead.data ?? []);
   const action = useDomainAction('registry', csrf);
-  const { reload: reloadRecords } = records;
-  const refresh = useCallback(async () => reloadRecords(), [reloadRecords]);
-  const loadCatalog = useCallback(async () => {
-    if (!manage) return;
-    try {
-      const rows = await Promise.all(
-        kinds.map(
-          async (k) =>
-            [k, (await domainApi<List>('registry', `records?kind=${k}&limit=50`)).rows] as const,
-        ),
-      );
-      setCatalog(Object.fromEntries(rows));
-      setAccounts(await domainApi<AccountChoice[]>('registry', 'account-choices'));
-    } catch (e) {
-      setReadError((e as Error).message);
-    }
-  }, [manage]);
-  const loadAllocations = useCallback(async () => {
-    try {
-      setAllocated(await domainApi<AllocationRow[]>('registry', 'allocations'));
-    } catch (e) {
-      setReadError((e as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    if (!manage) return;
-    let current = true;
-    Promise.all(
-      kinds.map(
-        async (k) =>
-          [k, (await domainApi<List>('registry', `records?kind=${k}&limit=50`)).rows] as const,
-      ),
-    )
-      .then((rows) => {
-        if (current) setCatalog(Object.fromEntries(rows));
-      })
-      .catch((e) => {
-        if (current) setReadError((e as Error).message);
-      });
-    domainApi<AccountChoice[]>('registry', 'account-choices')
-      .then((rows) => {
-        if (current) setAccounts(rows);
-      })
-      .catch((e) => {
-        if (current) setReadError((e as Error).message);
-      });
-    return () => {
-      current = false;
-    };
-  }, [manage]);
-  useEffect(() => {
-    let current = true;
-    domainApi<AllocationRow[]>('registry', 'allocations')
-      .then((rows) => {
-        if (current) setAllocated(rows);
-      })
-      .catch((e) => {
-        if (current) setReadError((e as Error).message);
-      });
-    return () => {
-      current = false;
-    };
-  }, []);
-  async function saved() {
-    await refresh();
-    await loadCatalog();
-    await loadAllocations();
-  }
+
   function choices(
     name: string,
     label: string,
@@ -208,11 +198,15 @@ export function RegistryWorkspace({
     selected = '',
     required = true,
   ) {
+    const rows = catalog[referenceKind] ?? [];
     return (
       <Field name={name} label={label}>
         <select name={name} defaultValue={selected} required={required}>
           <option value="">Choose {label.toLowerCase()}</option>
-          {(catalog[referenceKind] ?? []).map((r) => (
+          {selected && !rows.some((row) => row.id === selected) && (
+            <option value={selected}>Current selection</option>
+          )}
+          {rows.map((r) => (
             <option key={r.id} value={r.id}>
               {r.code} · {r.name}
             </option>
@@ -221,27 +215,30 @@ export function RegistryWorkspace({
       </Field>
     );
   }
+
   async function submitRecord(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!editorKind || choicesLoading || choicesError || accountRead.loading || accountRead.error)
+      return;
     const v = values(e.currentTarget);
     const data: Record<string, unknown> = {
-      kind,
+      kind: editorKind,
       code: v.code,
       name: v.name,
       source: 'SyntheticLocal',
     };
-    for (const [field] of refFields[kind] ?? []) data[field] = v[field];
-    if (['AcademicYear', 'Term', 'ClassSubjectOffering'].includes(kind)) {
+    for (const [field] of refFields[editorKind] ?? []) data[field] = v[field];
+    if (['AcademicYear', 'Term', 'ClassSubjectOffering'].includes(editorKind)) {
       data.start = v.start;
       data.end = v.end;
     }
-    if (kind === 'AcademicYear') data.state = v.state;
-    if (['Student', 'Teacher', 'Staff'].includes(kind) && v.userId) data.userId = v.userId;
-    if (kind === 'Teacher') {
+    if (editorKind === 'AcademicYear') data.state = v.state;
+    if (['Student', 'Teacher', 'Staff'].includes(editorKind) && v.userId) data.userId = v.userId;
+    if (editorKind === 'Teacher') {
       data.eligibleSubjectIds = new FormData(e.currentTarget).getAll('eligibleSubjectIds');
       data.eligibilityVerified = v.eligibilityVerified === 'on';
     }
-    if (kind === 'Staff') data.jobTitle = v.jobTitle;
+    if (editorKind === 'Staff') data.jobTitle = v.jobTitle;
     const result = await action.run(
       edit ? `records/${edit.id}` : 'records',
       edit
@@ -250,382 +247,515 @@ export function RegistryWorkspace({
       edit ? 'PATCH' : 'POST',
     );
     if (result) {
-      setEdit(null);
-      await saved();
+      dialog.current?.close();
+      if (edit) directoryHeading.current?.focus();
+      records.reload();
     }
   }
-  async function studentHistory(id: string) {
-    setStudent(id);
-    try {
-      setHistory(await domainApi<EnrollmentRow[]>('registry', `history/${id}`));
-    } catch (e) {
-      action.setError((e as Error).message);
-    }
-  }
-  return (
-    <Frame
-      {...(officeView
-        ? { className: 'clerk-experience clerk-registry' }
-        : staffView
-          ? { className: 'staff-experience staff-profile' }
-          : {})}
-    >
-      <Feedback error={action.error || readError || records.error} message={action.message} />
-      <section aria-labelledby="records-title">
-        <h2 id="records-title">
-          {manage
-            ? 'Registry records'
-            : officeView
-              ? 'Authorized registry records'
-              : staffView
-                ? 'Profile details'
-                : 'My registry profile'}
-        </h2>
-        {officeView && (
-          <p className="clerk-guide">
-            Search by name or institutional identifier. Check identifiers when names match.
-          </p>
-        )}
 
-        <form
-          {...safeForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = values(e.currentTarget);
-            filter({ q: String(v.search ?? ''), page: 1 });
-          }}
-          className="filter-form"
-        >
-          <Field name="kind" label="Record type">
-            <select
-              value={kind}
-              onChange={(e) => {
-                filter({ kind: e.target.value, page: 1 });
-                setEdit(null);
+  function openPanel(next: Panel) {
+    action.setError('');
+    setPanel(next);
+  }
+
+  function href(nextView: string) {
+    const params = new URLSearchParams(filters);
+    if (nextView === 'students') params.delete('view');
+    else params.set('view', nextView);
+    return '/registry' + (params.size ? `?${params}` : '');
+  }
+
+  const sections = [
+    ...new Map(allocated.filter((a) => !a.revoked).map((a) => [a.sectionId, a])).values(),
+  ];
+  const subjects = [
+    ...new Map(
+      allocated
+        .filter((a) => !a.revoked && a.sectionId === rosterSection)
+        .map((a) => [a.subjectId, a]),
+    ).values(),
+  ];
+  const directoryTitle = staffView
+    ? 'Profile details'
+    : !manage
+      ? 'My registry profile'
+      : kind === 'Student'
+        ? 'Student directory'
+        : `${labels[kind]} records`;
+  const list = records.data;
+  return (
+    <div className={staffView ? 'staff-experience staff-profile' : 'registry-premium'}>
+      {views.length > 1 && (
+        <nav className="registry-views" aria-label="Registry views">
+          {views.map(({ key, label, icon }) => (
+            <Link
+              key={key}
+              href={href(key)}
+              aria-current={view === key ? 'page' : undefined}
+              prefetch={false}
+              onClick={() => {
+                setProtectedStudent('');
+                action.setError('');
               }}
             >
-              {kinds.map((k) => (
-                <option key={k} value={k}>
-                  {labels[k]}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <SearchField
-            name="search"
-            label="Search name or identifier"
-            value={q}
-            onValue={(value) => filter({ q: value, page: 1 })}
-          />
-          <Field name="active" label="Record status">
-            <select
-              value={active}
-              onChange={(e) => {
-                filter({ active: e.target.value, page: 1 });
-              }}
-            >
-              <option value="true">Active</option>
-              <option value="false">Archived</option>
-              <option value="all">All</option>
-            </select>
-          </Field>
-          <Save busy={loading}>Search</Save>
-        </form>
-        {officeView && manage && (
-          <p className="clerk-guide">
-            Select Edit to inspect a record. Changes require Save record and a reason.
-          </p>
-        )}
-        {loading ? (
-          <p role="status">Loading authorized records…</p>
-        ) : (
-          <>
-            <p>
-              {list.total} matching records. Page {page}.
+              <WorkspaceIcon href={icon} />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      <Feedback
+        error={panel?.mode === 'edit' || panel?.mode === 'add' ? '' : action.error}
+        message={action.message}
+      />
+      {view !== 'students' && (
+        <>
+          {choicesLoading && (
+            <p role="status" className="registry-state">
+              Loading record choices…
             </p>
-            {list.rows.length ? (
-              staffView ? (
-                <div className="staff-profile-list">
-                  {list.rows.map((row) => (
-                    <StaffProfile key={row.id} record={row} />
-                  ))}
-                </div>
-              ) : (
-                <div
-                  className={`table-wrap${officeView ? ' clerk-record-region' : ''}`}
-                  role="region"
-                  aria-label={
-                    officeView
-                      ? 'Registry search results'
-                      : 'Registry table; scroll horizontally for actions'
-                  }
-                  tabIndex={0}
+          )}
+          <Feedback error={choicesError} message="" />
+        </>
+      )}
+      {view === 'students' && (
+        <section className="registry-card registry-directory" aria-labelledby="records-title">
+          <div className="registry-section-heading">
+            <div>
+              <h2 ref={directoryHeading} id="records-title" tabIndex={-1}>
+                {directoryTitle}
+              </h2>
+              {manage && <p>Find a record, review its details or make an audited change.</p>}
+            </div>
+            {manage && (
+              <button type="button" onClick={() => openPanel({ mode: 'add', kind })}>
+                Add {labels[kind].toLowerCase()}
+              </button>
+            )}
+          </div>
+          <form
+            {...safeForm}
+            aria-label="Search registry records"
+            className="registry-filters"
+            onSubmit={(e) => {
+              e.preventDefault();
+              filter({ q: String(values(e.currentTarget).search ?? ''), page: 1 });
+            }}
+          >
+            <SearchField
+              name="search"
+              label="Search name or identifier"
+              value={q}
+              onValue={(value) => filter({ q: value, page: 1 })}
+            />
+            {manage && (
+              <Field name="kind" label="Record type">
+                <select
+                  value={kind}
+                  onChange={(e) => filter({ kind: e.currentTarget.value, page: 1 })}
                 >
-                  <table
-                    className={`registry-table${officeView ? ' clerk-record-table' : ''}`}
-                    role="table"
-                  >
-                    <caption>{labels[kind]} records</caption>
-                    <thead role="rowgroup">
-                      <tr role="row">
-                        <th scope="col" role="columnheader">
-                          Identifier
-                        </th>
-                        <th scope="col" role="columnheader">
-                          Name
-                        </th>
-                        <th scope="col" role="columnheader">
-                          Status
-                        </th>
-                        {manage && (
+                  {kinds.map((k) => (
+                    <option key={k} value={k}>
+                      {labels[k]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <Field name="active" label="Record status">
+              <select
+                value={active}
+                onChange={(e) => filter({ active: e.currentTarget.value, page: 1 })}
+              >
+                <option value="true">Active</option>
+                <option value="false">Archived</option>
+                <option value="all">All</option>
+              </select>
+            </Field>
+            <Save busy={records.loading}>Search</Save>
+          </form>
+          {records.loading ? (
+            <p className="registry-state" role="status">
+              Loading authorized records…
+            </p>
+          ) : records.error ? (
+            <div className="registry-state">
+              <Feedback error={records.error} message="" />
+              <button type="button" className="secondary" onClick={records.reload}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            list && (
+              <>
+                <p className="registry-results" role="status">
+                  <strong>{list.total.toLocaleString('en-PK')}</strong>{' '}
+                  {kind === 'Student'
+                    ? list.total === 1
+                      ? 'matching student'
+                      : 'matching students'
+                    : list.total === 1
+                      ? 'matching record'
+                      : 'matching records'}
+                  <span>Page {list.page}</span>
+                </p>
+                {list.rows.length ? (
+                  staffView ? (
+                    <div className="staff-profile-list">
+                      {list.rows.map((row) => (
+                        <StaffProfile key={row.id} record={row} />
+                      ))}
+                    </div>
+                  ) : (
+                    <table className="registry-table" role="table">
+                      <caption className="visually-hidden">{labels[kind]} records</caption>
+                      <thead role="rowgroup">
+                        <tr role="row">
+                          <th scope="col" role="columnheader">
+                            Name
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Identifier
+                          </th>
+                          <th scope="col" role="columnheader">
+                            Status
+                          </th>
                           <th scope="col" role="columnheader">
                             Actions
                           </th>
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody role="rowgroup">
-                      {list.rows.map((r) => (
-                        <tr role="row" key={r.id}>
-                          <td role="cell">
-                            {officeView && (
-                              <span className="clerk-cell-label" aria-hidden="true">
-                                Identifier
-                              </span>
-                            )}
-                            {r.code}
-                            {officeView && (
-                              <span className="clerk-record-id">Record ID: {r.id}</span>
-                            )}
-                          </td>
-                          <td role="cell">
-                            {officeView && (
-                              <span className="clerk-cell-label" aria-hidden="true">
-                                Name
-                              </span>
-                            )}
-                            {officeView ? <strong>{r.name}</strong> : r.name}
-                          </td>
-                          <td role="cell">
-                            {officeView && (
-                              <span className="clerk-cell-label" aria-hidden="true">
-                                Status
-                              </span>
-                            )}
-                            {r.active ? 'Active' : 'Archived'}
-                          </td>
-                          {manage && (
-                            <td role="cell">
-                              {officeView && (
-                                <span className="clerk-cell-label" aria-hidden="true">
-                                  Actions
-                                </span>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEdit(r);
-                                  setRevision(null);
-                                }}
-                              >
-                                Edit {r.code}
-                              </button>{' '}
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  try {
-                                    setRevision(
-                                      await domainApi<unknown[]>('registry', `revisions/${r.id}`),
-                                    );
-                                  } catch (e) {
-                                    action.setError((e as Error).message);
-                                  }
-                                }}
-                              >
-                                History {r.code}
-                              </button>
-                            </td>
-                          )}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )
-            ) : (
-              <p>No authorized records match. No data has been invented.</p>
-            )}
-            <div className="actions">
-              <button disabled={page === 1 || loading} onClick={() => filter({ page: page - 1 })}>
-                Previous page
-              </button>
-              <button
-                disabled={page * list.limit >= list.total || loading}
-                onClick={() => filter({ page: page + 1 })}
-              >
-                Next page
-              </button>
-            </div>
-          </>
-        )}
-        {revision && (
-          <details open>
-            <summary>Protected before/after history</summary>
-            <pre className="history-json">{JSON.stringify(revision, null, 2)}</pre>
-          </details>
-        )}
-      </section>
-      {manage && (
-        <section aria-labelledby="editor-title">
-          {officeView && edit && <ClerkRecordSummary record={edit} />}
-          <h2 id="editor-title" tabIndex={officeView ? -1 : undefined}>
-            {edit ? `Edit ${edit.code}` : `Create ${labels[kind].toLowerCase()}`}
-          </h2>
-          <p>
-            Local synthetic records only. Relationships and institutional identifiers are preserved;
-            archive with a reason rather than delete.
-          </p>
-          <form {...safeForm} key={`${kind}-${edit?.id ?? 'new'}`} onSubmit={submitRecord}>
-            <Field
-              name="code"
-              label="Institutional identifier (DEMO-)"
-              defaultValue={edit?.code ?? ''}
-              required
-              readOnly={!!edit}
-              maxLength={37}
-            />
-            <Field
-              name="name"
-              label="Display name (Synthetic …)"
-              defaultValue={edit?.name ?? ''}
-              required
-              maxLength={100}
-            />
-            {(refFields[kind] ?? []).map(([field, label, k]) => (
-              <div key={field}>{choices(field, label, k, String(edit?.[field] ?? ''))}</div>
-            ))}
-            {['AcademicYear', 'Term', 'ClassSubjectOffering'].includes(kind) && (
-              <>
-                <Field
-                  name="start"
-                  label="Start date (inclusive)"
-                  type="date"
-                  defaultValue={String(edit?.start ?? '')}
-                  required
-                />
-                <Field
-                  name="end"
-                  label="End date (exclusive)"
-                  type="date"
-                  defaultValue={String(edit?.end ?? '')}
-                  required
-                />
+                      </thead>
+                      <tbody role="rowgroup">
+                        {list.rows.map((row) => (
+                          <tr role="row" key={row.id}>
+                            <td
+                              role="cell"
+                              className="registry-row-name"
+                              id={`record-name-${row.id}`}
+                            >
+                              <span className="registry-symbol">
+                                <WorkspaceIcon href="/registry" />
+                              </span>
+                              <strong>{row.name}</strong>
+                            </td>
+                            <td
+                              role="cell"
+                              className="registry-row-code"
+                              id={`record-code-${row.id}`}
+                            >
+                              {row.code}
+                            </td>
+                            <td role="cell" className="registry-row-status">
+                              <RegistryStatus active={row.active} />
+                            </td>
+                            <td role="cell" className="registry-row-actions">
+                              <div>
+                                <button
+                                  type="button"
+                                  className="secondary"
+                                  aria-describedby={`record-name-${row.id} record-code-${row.id}`}
+                                  onClick={() => openPanel({ mode: 'view', row })}
+                                >
+                                  View
+                                </button>
+                                {manage && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="secondary"
+                                      aria-describedby={`record-name-${row.id} record-code-${row.id}`}
+                                      onClick={() => openPanel({ mode: 'edit', row })}
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="secondary"
+                                      aria-describedby={`record-name-${row.id} record-code-${row.id}`}
+                                      onClick={() => openPanel({ mode: 'history', row })}
+                                    >
+                                      History
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )
+                ) : (
+                  <div className="registry-state">
+                    <h3>No matching records</h3>
+                    <p>Try another name, identifier or status.</p>
+                    {(q || active !== 'true') && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => filter({ q: null, active: null, page: 1 })}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+                )}
+                {(list.page > 1 || list.total > list.limit) && (
+                  <nav className="registry-pagination" aria-label="Registry result pages">
+                    <button
+                      className="secondary"
+                      disabled={list.page <= 1}
+                      onClick={() => filter({ page: list.page - 1 })}
+                    >
+                      Previous page
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={list.page * list.limit >= list.total}
+                      onClick={() => filter({ page: list.page + 1 })}
+                    >
+                      Next page
+                    </button>
+                  </nav>
+                )}
               </>
-            )}
-            {kind === 'AcademicYear' && (
-              <Field name="state" label="Academic year state">
-                <select name="state" defaultValue={String(edit?.state ?? 'Draft')}>
-                  {['Draft', 'Active', 'Closed'].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </Field>
-            )}
-            {['Student', 'Teacher', 'Staff'].includes(kind) && (
-              <Field name="userId" label="Linked ERP account">
-                <select
-                  name="userId"
-                  defaultValue={String(edit?.userId ?? '')}
-                  required={kind === 'Teacher'}
-                >
-                  <option value="">No linked account</option>
-                  {accounts
-                    .filter((a) => a.roles.includes(kind))
-                    .map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} · {a.id.slice(0, 8)}
-                      </option>
-                    ))}
-                </select>
-              </Field>
-            )}
-            {kind === 'Teacher' && (
-              <>
-                <fieldset>
-                  <legend>Explicit subject eligibility</legend>
-                  {(catalog.Subject ?? []).map((s) => (
-                    <label className="check" key={s.id}>
-                      <input
-                        type="checkbox"
-                        name="eligibleSubjectIds"
-                        value={s.id}
-                        defaultChecked={
-                          Array.isArray(edit?.eligibleSubjectIds) &&
-                          edit.eligibleSubjectIds.includes(s.id)
-                        }
-                      />
-                      {s.name}
-                    </label>
-                  ))}
-                </fieldset>
-                <label className="check">
-                  <input
-                    name="eligibilityVerified"
-                    type="checkbox"
-                    defaultChecked={edit?.eligibilityVerified === true}
-                  />
-                  I verified this synthetic eligibility assertion
-                </label>
-              </>
-            )}
-            {kind === 'Staff' && (
-              <Field
-                name="jobTitle"
-                label="Job title"
-                defaultValue={String(edit?.jobTitle ?? '')}
-                required
-                maxLength={80}
-              />
-            )}
-            {edit && (
-              <Field name="active" label="Active or archived">
-                <select name="active" defaultValue={String(edit.active)}>
-                  <option value="true">Active</option>
-                  <option value="false">Archived</option>
-                </select>
-              </Field>
-            )}
-            <Field name="reason" label="Reason for this change" required maxLength={300} />
-            <Save busy={action.busy}>{edit ? 'Save record' : 'Create record'}</Save>
-            {edit && (
-              <button type="button" onClick={() => setEdit(null)}>
-                Cancel edit
-              </button>
-            )}
-          </form>
+            )
+          )}
         </section>
       )}
-      {manage && (
-        <section>
+      {panel && (
+        <RegistryDrawer
+          dialog={dialog}
+          busy={action.busy}
+          title={
+            panel.mode === 'add'
+              ? `Add ${labels[panel.kind].toLowerCase()}`
+              : panel.mode === 'edit'
+                ? `Edit ${labels[panel.row.kind].toLowerCase()}`
+                : panel.mode === 'history'
+                  ? 'Record history'
+                  : panel.row.kind === 'Student'
+                    ? 'Student details'
+                    : 'Record details'
+          }
+          onClose={() => setPanel(null)}
+        >
+          {panel.mode === 'view' && (
+            <RegistryStudentDetails
+              row={panel.row}
+              sections={catalog.GradeSection ?? []}
+              canViewAttendance={canViewAttendance}
+              canCheckFeeStatus={canCheckFeeStatus}
+              openGuardians={
+                guardian
+                  ? () => {
+                      setGuardianStudent(panel.row.id);
+                      setProtectedStudent('');
+                      dialog.current?.close();
+                      filter({ view: 'guardians' });
+                    }
+                  : undefined
+              }
+            />
+          )}
+          {panel.mode === 'history' && manage && <RegistryRecordHistory row={panel.row} />}
+          {editorKind &&
+            manage &&
+            (choicesLoading || accountRead.loading ? (
+              <p role="status">Loading record choices…</p>
+            ) : choicesError || accountRead.error ? (
+              <div className="registry-state">
+                <Feedback error={choicesError || accountRead.error} message="" />
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    reloadChoices();
+                    accountRead.reload();
+                  }}
+                >
+                  Retry choices
+                </button>
+              </div>
+            ) : (
+              <>
+                {edit && (
+                  <p className="registry-editor-reference">
+                    <strong>{edit.name}</strong> · {edit.code}
+                  </p>
+                )}
+                <Feedback error={action.error} message="" />
+                <form
+                  {...safeForm}
+                  key={`${editorKind}-${edit?.id ?? 'new'}`}
+                  onSubmit={submitRecord}
+                >
+                  <Field
+                    name="code"
+                    label="Institutional identifier (DEMO-)"
+                    defaultValue={edit?.code ?? ''}
+                    required
+                    readOnly={!!edit}
+                    maxLength={37}
+                  />
+                  <Field
+                    name="name"
+                    label="Display name (Synthetic …)"
+                    defaultValue={edit?.name ?? ''}
+                    required
+                    maxLength={100}
+                  />
+                  {(refFields[editorKind] ?? []).map(([field, label, k]) => (
+                    <div key={field}>{choices(field, label, k, String(edit?.[field] ?? ''))}</div>
+                  ))}
+                  {['AcademicYear', 'Term', 'ClassSubjectOffering'].includes(editorKind) && (
+                    <>
+                      <Field
+                        name="start"
+                        label="Start date (inclusive)"
+                        type="date"
+                        defaultValue={String(edit?.start ?? '')}
+                        required
+                      />
+                      <Field
+                        name="end"
+                        label="End date (exclusive)"
+                        type="date"
+                        defaultValue={String(edit?.end ?? '')}
+                        required
+                      />
+                    </>
+                  )}
+                  {editorKind === 'AcademicYear' && (
+                    <Field name="state" label="Academic year state">
+                      <select name="state" defaultValue={String(edit?.state ?? 'Draft')}>
+                        {['Draft', 'Active', 'Closed'].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+                  {['Student', 'Teacher', 'Staff'].includes(editorKind) && (
+                    <Field name="userId" label="Linked ERP account">
+                      <select
+                        name="userId"
+                        defaultValue={String(edit?.userId ?? '')}
+                        required={editorKind === 'Teacher'}
+                      >
+                        <option value="">No linked account</option>
+                        {typeof edit?.userId === 'string' &&
+                          !accounts.some((a) => a.id === edit.userId) && (
+                            <option value={edit.userId}>Current linked account</option>
+                          )}
+                        {accounts
+                          .filter((a) => a.roles.includes(editorKind))
+                          .map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name} · {a.id.slice(0, 8)}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                  )}
+                  {editorKind === 'Teacher' && (
+                    <>
+                      <fieldset>
+                        <legend>Explicit subject eligibility</legend>
+                        {(catalog.Subject ?? []).map((s) => (
+                          <label className="check" key={s.id}>
+                            <input
+                              type="checkbox"
+                              name="eligibleSubjectIds"
+                              value={s.id}
+                              defaultChecked={
+                                Array.isArray(edit?.eligibleSubjectIds) &&
+                                edit.eligibleSubjectIds.includes(s.id)
+                              }
+                            />
+                            {s.name}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <label className="check">
+                        <input
+                          name="eligibilityVerified"
+                          type="checkbox"
+                          defaultChecked={edit?.eligibilityVerified === true}
+                        />
+                        I verified this synthetic eligibility assertion
+                      </label>
+                    </>
+                  )}
+                  {editorKind === 'Staff' && (
+                    <Field
+                      name="jobTitle"
+                      label="Job title"
+                      defaultValue={String(edit?.jobTitle ?? '')}
+                      required
+                      maxLength={80}
+                    />
+                  )}
+                  {edit && (
+                    <Field name="active" label="Active or archived">
+                      <select name="active" defaultValue={String(edit.active)}>
+                        <option value="true">Active</option>
+                        <option value="false">Archived</option>
+                      </select>
+                    </Field>
+                  )}
+                  <Field name="reason" label="Reason for this change" required maxLength={300} />
+                  <div className="registry-form-actions">
+                    <Save busy={action.busy} confirm={edit ? 'record changes' : undefined}>
+                      {edit ? 'Save record' : 'Create record'}
+                    </Save>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={action.busy}
+                      onClick={() => dialog.current?.close()}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </>
+            ))}
+        </RegistryDrawer>
+      )}
+      {manage && view === 'enrollment' && (
+        <section className="registry-card">
           <h2>Enrollment and transfers</h2>
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const v = values(e.currentTarget);
-              const result = await action.run('enrollments', v);
-              if (result) await studentHistory(String(v.studentId));
-            }}
-          >
-            {choices('studentId', 'Student', 'Student')}
-            {choices('sectionId', 'Section', 'GradeSection')}
-            <Field name="start" label="Enrollment start (inclusive)" type="date" required />
-            <Field name="end" label="Enrollment end (exclusive)" type="date" required />
-            <Field name="reason" label="Enrollment reason" required />
-            <Save busy={action.busy}>Enroll student</Save>
-          </form>
+          <p>Review membership dates or record a change. End dates are exclusive.</p>
+          <details className="registry-operation">
+            <summary>Enroll a student</summary>
+            <form
+              aria-label="Enroll a student"
+              {...safeForm}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const v = values(e.currentTarget);
+                const result = await action.run('enrollments', v);
+                if (result) {
+                  setStudent(String(v.studentId));
+                  membership.reload();
+                }
+              }}
+            >
+              {choices('studentId', 'Student', 'Student')}
+              {choices('sectionId', 'Section', 'GradeSection')}
+              <Field name="start" label="Enrollment start (inclusive)" type="date" required />
+              <Field name="end" label="Enrollment end (exclusive)" type="date" required />
+              <Field name="reason" label="Enrollment reason" required />
+              <Save
+                busy={action.busy || choicesLoading || !!choicesError}
+                confirm="student enrollment"
+              >
+                Enroll student
+              </Save>
+            </form>
+          </details>
           <Field name="history-student" label="View student membership history">
-            <select value={student} onChange={(e) => void studentHistory(e.target.value)}>
+            <select value={student} onChange={(e) => setStudent(e.currentTarget.value)}>
               <option value="">Choose student</option>
               {(catalog.Student ?? []).map((s) => (
                 <option key={s.id} value={s.id}>
@@ -634,128 +764,83 @@ export function RegistryWorkspace({
               ))}
             </select>
           </Field>
-          {history.map((h) => (
-            <article key={h._id} className="record-block">
-              <p>
-                {catalog.GradeSection?.find((s) => s.id === h.sectionId)?.name ??
-                  'Historical section'}{' '}
-                · {h.start} to {h.end} (exclusive) · {h.state}
-              </p>
-              {h.state === 'Active' && (
-                <form
-                  {...safeForm}
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const v = values(e.currentTarget);
-                    const result = await action.run(
-                      `enrollments/${h._id}`,
-                      {
-                        state: v.state,
-                        date: v.date,
-                        ...(v.sectionId ? { sectionId: v.sectionId } : {}),
-                        expectedVersion: h.version,
-                        reason: v.reason,
-                      },
-                      'PATCH',
-                    );
-                    if (result) await studentHistory(student);
-                  }}
-                >
-                  <Field name="state" label="Membership transition">
-                    <select name="state">
-                      <option>Transferred</option>
-                      <option>Withdrawn</option>
-                      <option>Completed</option>
-                    </select>
-                  </Field>
-                  <Field name="date" label="Effective transition date" type="date" required />
-                  {choices('sectionId', 'Transfer destination', 'GradeSection', '', false)}
-                  <Field name="reason" label="Transition reason" required />
-                  <Save busy={action.busy}>Apply transition</Save>
-                </form>
-              )}
-            </article>
-          ))}
-        </section>
-      )}
-      {manage && (
-        <section>
-          <h2>Teaching allocations</h2>
-          <p>
-            One teacher per offering during an interval is the labelled local constraint. Explicit
-            verified subject eligibility is required.
-          </p>
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (await action.run('allocations', values(e.currentTarget))) await loadAllocations();
-            }}
-          >
-            {choices('teacherId', 'Teacher', 'Teacher')}
-            {choices('offeringId', 'Subject offering', 'ClassSubjectOffering')}
-            <Field name="start" label="Allocation start" type="date" required />
-            <Field name="end" label="Allocation end (exclusive)" type="date" required />
-            <Field name="reason" label="Allocation reason" required />
-            <Save busy={action.busy}>Allocate teacher</Save>
-          </form>
-        </section>
-      )}
-      {rosterAllowed && (
-        <section>
-          <h2>Teaching allocation history</h2>
-          {allocated.length ? (
-            allocated.map((a) => (
-              <article className="record-block" key={a._id}>
+          {membership.loading && <p role="status">Loading enrollment history…</p>}
+          <Feedback error={student ? membership.error : ''} message="" />
+          {student && !membership.loading && !membership.error && !history.length && (
+            <p>No enrollment records for this student.</p>
+          )}
+          {student &&
+            history.map((h) => (
+              <article key={h._id} className="record-block">
                 <p>
-                  {a.teacherName} · {a.sectionName} · {a.subjectName} · {a.validFrom} to{' '}
-                  {a.validUntil} (exclusive) · {a.revoked ? 'Revoked' : 'Allocated'}
+                  {catalog.GradeSection?.find((s) => s.id === h.sectionId)?.name ??
+                    'Historical section'}{' '}
+                  · {h.start} to {h.end} (exclusive) · {h.state}
                 </p>
-                {manage && !a.revoked && (
-                  <form
-                    {...safeForm}
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (
-                        await action.run(
-                          `allocations/${a._id}`,
-                          { reason: values(e.currentTarget).reason, expectedVersion: a.version },
+                {h.state === 'Active' && (
+                  <details className="registry-operation">
+                    <summary>Change membership</summary>
+                    <form
+                      aria-label="Change student membership"
+                      {...safeForm}
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const v = values(e.currentTarget);
+                        const result = await action.run(
+                          `enrollments/${h._id}`,
+                          {
+                            state: v.state,
+                            date: v.date,
+                            ...(v.sectionId ? { sectionId: v.sectionId } : {}),
+                            expectedVersion: h.version,
+                            reason: v.reason,
+                          },
                           'PATCH',
-                        )
-                      )
-                        await loadAllocations();
-                    }}
-                  >
-                    <Field name="reason" label="Allocation revocation reason" required />
-                    <Save busy={action.busy}>Revoke allocation</Save>
-                  </form>
+                        );
+                        if (result) membership.reload();
+                      }}
+                    >
+                      <Field name="state" label="Membership transition">
+                        <select name="state">
+                          <option>Transferred</option>
+                          <option>Withdrawn</option>
+                          <option>Completed</option>
+                        </select>
+                      </Field>
+                      <Field name="date" label="Effective transition date" type="date" required />
+                      {choices('sectionId', 'Transfer destination', 'GradeSection', '', false)}
+                      <Field name="reason" label="Transition reason" required />
+                      <Save
+                        busy={action.busy || choicesLoading || !!choicesError}
+                        confirm="membership change"
+                      >
+                        Apply transition
+                      </Save>
+                    </form>
+                  </details>
                 )}
               </article>
-            ))
-          ) : (
-            <p>No authorized teaching allocations.</p>
-          )}
+            ))}
         </section>
       )}
-      {rosterAllowed && (
-        <section>
-          <h2>Minimal class roster</h2>
-          <p>Teacher access requires an effective allocation for this section and subject.</p>
+      {rosterAllowed && view === 'classes' && (
+        <section className="registry-card">
+          <h2>Class roster</h2>
+          <p>Choose a section, subject and date to see enrolled students.</p>
+          {!manage && allocations.loading && <p role="status">Loading assigned sections…</p>}
+          {!manage && <Feedback error={allocations.error} message="" />}
           <form
             {...safeForm}
-            onSubmit={async (e) => {
+            className="registry-task-form"
+            aria-label="Load class roster"
+            onChange={() => setRosterQuery('')}
+            onSubmit={(e) => {
               e.preventDefault();
-              const v = values(e.currentTarget);
-              try {
-                const result = await domainApi<{ rows: Member[] }>(
-                  'registry',
-                  `roster?${new URLSearchParams(v as Record<string, string>)}`,
-                );
-                setMembers(result.rows);
-              } catch (e) {
-                setMembers(null);
-                action.setError((e as Error).message);
-              }
+              const query = new URLSearchParams(
+                values(e.currentTarget) as Record<string, string>,
+              ).toString();
+              if (query === rosterQuery) roster.reload();
+              else setRosterQuery(query);
             }}
           >
             {manage ? (
@@ -766,36 +851,51 @@ export function RegistryWorkspace({
             ) : (
               <>
                 <Field name="sectionId" label="Allocated section">
-                  <select name="sectionId" required>
+                  <select
+                    name="sectionId"
+                    required
+                    value={rosterSection}
+                    onChange={(e) => setRosterSection(e.currentTarget.value)}
+                  >
                     <option value="">Choose section</option>
-                    {allocated
-                      .filter((a) => !a.revoked)
-                      .map((a) => (
-                        <option key={a._id} value={a.sectionId}>
-                          {a.sectionName}
-                        </option>
-                      ))}
+                    {sections.map((a) => (
+                      <option key={a.sectionId} value={a.sectionId}>
+                        {a.sectionName}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <Field name="subjectId" label="Allocated subject">
-                  <select name="subjectId" required>
+                  <select name="subjectId" key={rosterSection} required>
                     <option value="">Choose subject</option>
-                    {allocated
-                      .filter((a) => !a.revoked)
-                      .map((a) => (
-                        <option key={a._id} value={a.subjectId}>
-                          {a.subjectName}
-                        </option>
-                      ))}
+                    {subjects.map((a) => (
+                      <option key={a.subjectId} value={a.subjectId}>
+                        {a.subjectName}
+                      </option>
+                    ))}
                   </select>
                 </Field>
               </>
             )}
             <Field name="date" label="Roster date (Asia/Karachi)" type="date" required />
-            <Save busy={action.busy}>Load roster</Save>
+            <Save
+              busy={
+                roster.loading ||
+                choicesLoading ||
+                !!choicesError ||
+                (!manage && allocations.loading)
+              }
+            >
+              Load roster
+            </Save>
           </form>
+          {roster.loading && <p role="status">Loading roster…</p>}
+          <Feedback error={rosterQuery ? roster.error : ''} message="" />
           {members && (
-            <div className="table-wrap">
+            <div className="registry-roster-results">
+              {!members.length && (
+                <p role="status">No enrolled students for the selected roster.</p>
+              )}
               <table>
                 <caption>Dated roster · {members.length} students</caption>
                 <thead>
@@ -817,137 +917,263 @@ export function RegistryWorkspace({
           )}
         </section>
       )}
-      {guardian && (
-        <section>
-          <h2>Guardian contact and consent</h2>
+      {manage && view === 'classes' && (
+        <details className="registry-card registry-operation">
+          <summary>Allocate a teacher</summary>
           <p>
-            Contact details are encrypted separately. Consent does not enable sending; external
-            messaging remains disabled.
+            One teacher per offering during an interval is the labelled local constraint. Explicit
+            verified subject eligibility is required.
           </p>
           <form
             {...safeForm}
             onSubmit={async (e) => {
               e.preventDefault();
-              const v = values(e.currentTarget);
-              await action.run('guardians', {
-                ...v,
-                consentScopes: new FormData(e.currentTarget).getAll('consentScopes'),
-              });
+              if (await action.run('allocations', values(e.currentTarget))) allocations.reload();
             }}
           >
-            {choices('studentId', 'Guardian student', 'Student')}
-            <Field name="name" label="Guardian name (Synthetic …)" required />
-            <Field name="contact" label="Synthetic contact (.test or DEMO-CONTACT-)" required />
-            <Field name="consentStatus" label="Consent status">
-              <select name="consentStatus">
-                {['Unknown', 'Pending', 'Granted', 'Refused', 'Withdrawn'].map((s) => (
-                  <option key={s}>{s}</option>
+            {choices('teacherId', 'Teacher', 'Teacher')}
+            {choices('offeringId', 'Subject offering', 'ClassSubjectOffering')}
+            <Field name="start" label="Allocation start" type="date" required />
+            <Field name="end" label="Allocation end (exclusive)" type="date" required />
+            <Field name="reason" label="Allocation reason" required />
+            <Save
+              busy={action.busy || choicesLoading || !!choicesError}
+              confirm="teaching allocation"
+            >
+              Allocate teacher
+            </Save>
+          </form>
+        </details>
+      )}
+      {rosterAllowed && view === 'classes' && (
+        <details className="registry-card registry-operation">
+          <summary>Teaching allocation history</summary>
+          {allocations.loading ? (
+            <p role="status">Loading teaching allocations…</p>
+          ) : allocations.error ? (
+            <Feedback error={allocations.error} message="" />
+          ) : allocated.length ? (
+            allocated.map((a) => (
+              <article className="record-block" key={a._id}>
+                <p>
+                  {a.teacherName} · {a.sectionName} · {a.subjectName} · {a.validFrom} to{' '}
+                  {a.validUntil} (exclusive) · {a.revoked ? 'Revoked' : 'Allocated'}
+                </p>
+                {manage && !a.revoked && (
+                  <details className="registry-operation">
+                    <summary>Revoke allocation</summary>
+                    <form
+                      {...safeForm}
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (
+                          await action.run(
+                            `allocations/${a._id}`,
+                            { reason: values(e.currentTarget).reason, expectedVersion: a.version },
+                            'PATCH',
+                          )
+                        )
+                          allocations.reload();
+                      }}
+                    >
+                      <Field name="reason" label="Allocation revocation reason" required />
+                      <Save busy={action.busy} confirm="allocation revocation">
+                        Revoke allocation
+                      </Save>
+                    </form>
+                  </details>
+                )}
+              </article>
+            ))
+          ) : (
+            <p>No authorized teaching allocations.</p>
+          )}
+        </details>
+      )}
+      {guardian && view === 'guardians' && (
+        <section className="registry-card">
+          <h2>Guardian contact and consent</h2>
+          <p>Contact details are protected. Record consent for the authorized purposes below.</p>
+          <form
+            aria-label="Read protected guardian contacts"
+            className="registry-task-form"
+            {...safeForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const next = String(values(e.currentTarget).studentId);
+              if (next === protectedStudent) contactRead.reload();
+              else setProtectedStudent(next);
+            }}
+          >
+            <Field name="studentId" label="Read guardian contacts for">
+              <select
+                name="studentId"
+                required
+                value={guardianStudent}
+                onChange={(e) => {
+                  setGuardianStudent(e.currentTarget.value);
+                  setProtectedStudent('');
+                }}
+              >
+                <option value="">Choose student</option>
+                {guardianStudent && !catalog.Student?.some((s) => s.id === guardianStudent) && (
+                  <option value={guardianStudent}>Selected student</option>
+                )}
+                {(catalog.Student ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.code} · {s.name}
+                  </option>
                 ))}
               </select>
             </Field>
-            <fieldset>
-              <legend>Consent scopes</legend>
-              {['Emergency', 'AcademicUpdates'].map((s) => (
-                <label key={s} className="check">
-                  <input type="checkbox" name="consentScopes" value={s} />
-                  {s}
-                </label>
-              ))}
-            </fieldset>
-            <Field name="reason" label="Consent record reason" required />
-            <Save busy={action.busy}>Store guardian record</Save>
+            <Save busy={contactRead.loading || (choicesLoading && !guardianStudent)}>
+              Read protected contacts
+            </Save>
           </form>
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              try {
-                setContacts(
-                  await domainApi('registry', `guardians/${values(e.currentTarget).studentId}`),
-                );
-              } catch (e) {
-                action.setError((e as Error).message);
-              }
-            }}
-          >
-            {choices('studentId', 'Read guardian contacts for', 'Student')}
-            <Save busy={action.busy}>Read protected contacts</Save>
-          </form>
-          {contacts.map((c) => (
-            <article key={`${c.id}-${c.version}`} className="record-block">
-              <p>
-                {c.name} · {c.contact} · {c.consentStatus}
-              </p>
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget);
-                  if (
-                    await action.run(
-                      `guardians/${c.id}`,
-                      {
-                        studentId: c.studentId,
-                        name: f.get('name'),
-                        contact: f.get('contact'),
-                        consentStatus: f.get('consentStatus'),
-                        consentScopes: f.getAll('consentScopes'),
-                        reason: f.get('reason'),
-                        expectedVersion: c.version,
-                      },
-                      'PATCH',
-                    )
-                  )
-                    setContacts(await domainApi('registry', `guardians/${c.studentId}`));
-                }}
-              >
-                <Field name="name" label="Correct guardian name" defaultValue={c.name} required />
-                <Field
-                  name="contact"
-                  label="Correct synthetic contact"
-                  defaultValue={c.contact}
-                  required
-                />
-                <Field name="consentStatus" label="Update consent status">
-                  <select name="consentStatus" defaultValue={c.consentStatus}>
-                    {['Unknown', 'Pending', 'Granted', 'Refused', 'Withdrawn'].map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </Field>
-                <fieldset>
-                  <legend>Updated consent scopes</legend>
-                  {['Emergency', 'AcademicUpdates'].map((s) => (
-                    <label key={s} className="check">
-                      <input
-                        type="checkbox"
-                        name="consentScopes"
-                        value={s}
-                        defaultChecked={c.consentScopes.includes(s)}
-                      />
-                      {s}
-                    </label>
+          {contactRead.loading && <p role="status">Loading protected contacts…</p>}
+          <Feedback error={protectedStudent ? contactRead.error : ''} message="" />
+          {protectedStudent && contactRead.data && !contactRead.loading && !contacts.length && (
+            <p>No guardian contacts for this student.</p>
+          )}
+          <details className="registry-operation">
+            <summary>Add a guardian</summary>
+            <form
+              aria-label="Add guardian and consent"
+              {...safeForm}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const v = values(e.currentTarget);
+                const result = await action.run('guardians', {
+                  ...v,
+                  consentScopes: new FormData(e.currentTarget).getAll('consentScopes'),
+                });
+                if (result && protectedStudent === v.studentId) contactRead.reload();
+              }}
+            >
+              {choices('studentId', 'Guardian student', 'Student', guardianStudent)}
+              <Field name="name" label="Guardian name (Synthetic …)" required />
+              <Field name="contact" label="Synthetic contact (.test or DEMO-CONTACT-)" required />
+              <Field name="consentStatus" label="Consent status">
+                <select name="consentStatus">
+                  {['Unknown', 'Pending', 'Granted', 'Refused', 'Withdrawn'].map((s) => (
+                    <option key={s}>{s}</option>
                   ))}
-                </fieldset>
-                <Field name="reason" label="Contact correction reason" required />
-                <Save busy={action.busy}>Update guardian consent</Save>
-              </form>
-            </article>
-          ))}
+                </select>
+              </Field>
+              <fieldset>
+                <legend>Consent scopes</legend>
+                {['Emergency', 'AcademicUpdates'].map((s) => (
+                  <label key={s} className="check">
+                    <input type="checkbox" name="consentScopes" value={s} />
+                    {consentLabel(s)}
+                  </label>
+                ))}
+              </fieldset>
+              <Field name="reason" label="Consent record reason" required />
+              <Save
+                busy={action.busy || choicesLoading || !!choicesError}
+                confirm="guardian record"
+              >
+                Store guardian record
+              </Save>
+            </form>
+          </details>
+          {protectedStudent &&
+            contacts.map((c) => (
+              <article key={`${c.id}-${c.version}`} className="record-block registry-contact">
+                <div className="registry-section-heading">
+                  <h3>{c.name}</h3>
+                  <span
+                    className={`registry-status${c.consentStatus === 'Granted' ? ' is-active' : ''}`}
+                  >
+                    {c.consentStatus}
+                  </span>
+                </div>
+                <p>{c.contact}</p>
+                <p>
+                  {c.consentScopes.length
+                    ? c.consentScopes.map(consentLabel).join(' · ')
+                    : 'No consent scopes recorded.'}
+                </p>
+                <details className="registry-operation">
+                  <summary>Edit contact and consent</summary>
+                  <form
+                    aria-label="Edit guardian contact and consent"
+                    {...safeForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = new FormData(e.currentTarget);
+                      if (
+                        await action.run(
+                          `guardians/${c.id}`,
+                          {
+                            studentId: c.studentId,
+                            name: f.get('name'),
+                            contact: f.get('contact'),
+                            consentStatus: f.get('consentStatus'),
+                            consentScopes: f.getAll('consentScopes'),
+                            reason: f.get('reason'),
+                            expectedVersion: c.version,
+                          },
+                          'PATCH',
+                        )
+                      )
+                        contactRead.reload();
+                    }}
+                  >
+                    <Field
+                      name="name"
+                      label="Correct guardian name"
+                      defaultValue={c.name}
+                      required
+                    />
+                    <Field
+                      name="contact"
+                      label="Correct synthetic contact"
+                      defaultValue={c.contact}
+                      required
+                    />
+                    <Field name="consentStatus" label="Update consent status">
+                      <select name="consentStatus" defaultValue={c.consentStatus}>
+                        {['Unknown', 'Pending', 'Granted', 'Refused', 'Withdrawn'].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <fieldset>
+                      <legend>Updated consent scopes</legend>
+                      {['Emergency', 'AcademicUpdates'].map((s) => (
+                        <label key={s} className="check">
+                          <input
+                            type="checkbox"
+                            name="consentScopes"
+                            value={s}
+                            defaultChecked={c.consentScopes.includes(s)}
+                          />
+                          {consentLabel(s)}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <Field name="reason" label="Contact correction reason" required />
+                    <Save busy={action.busy} confirm="guardian consent change">
+                      Update guardian consent
+                    </Save>
+                  </form>
+                </details>
+              </article>
+            ))}
         </section>
       )}
-      {manage && (
-        <section>
+      {manage && view === 'csv' && (
+        <section className="registry-card">
           <h2>Student CSV preview</h2>
-          <p>
-            No import can be committed. Upload only synthetic examples; real institutional data
-            requires separate approval.
-          </p>
-          <a href="/api/registry/template" download>
+          <p>Validate synthetic rows. The preview writes zero records.</p>
+          <a className="button secondary" href="/api/registry/template" download>
             Download synthetic CSV template
           </a>
           <form
             {...safeForm}
+            aria-label="Preview student CSV"
             onSubmit={async (e) => {
               e.preventDefault();
               const result = await action.run<Preview>(
@@ -970,7 +1196,7 @@ export function RegistryWorkspace({
                 {preview.accepted} accepted · {preview.rejected} rejected · {preview.created}{' '}
                 created. {preview.rollback}
               </p>
-              <div className="table-wrap">
+              <div className="registry-roster-results">
                 <table>
                   <caption>Row validation</caption>
                   <thead>
@@ -995,6 +1221,6 @@ export function RegistryWorkspace({
           )}
         </section>
       )}
-    </Frame>
+    </div>
   );
 }

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { AppError } from '../http';
 import { actor, authorize, localDate } from '../identity/policy';
+import { isPrincipal } from '../identity/finance-access';
+import { transaction } from '../db';
 import { SCHOOL, type Context } from '../identity/types';
 import { database, reference, write, change, type Store, type Tx } from '../registry/store';
 import type { RegistryRecord, Enrollment } from '../registry/schema';
@@ -21,6 +23,7 @@ import {
   type Proposal,
   type Adjustment,
 } from './schema';
+import { statusFilters, type PaymentStatus } from './status-contract';
 const notFound = () => new AppError('NOT_FOUND', 404);
 function fail(message: string): never {
   throw new AppError('FINANCIAL_CONFLICT', 409, message);
@@ -374,6 +377,7 @@ export async function feeView(context: Context, raw: unknown = {}) {
   const v = filters.parse(raw),
     db = await database(),
     a = await actor(context, db);
+  if (isPrincipal(a.assignments)) throw new AppError('FORBIDDEN', 403);
   const office = a.assignments.some((r) =>
     r.grants.some((g) => g.action === 'fees.read' && ['school', 'office'].includes(g.scope)),
   );
@@ -581,6 +585,9 @@ export async function feeView(context: Context, raw: unknown = {}) {
       exact(accounts.reduce((s, a) => s + BigInt(a.totals[k as keyof typeof a.totals]), 0n)),
     ]),
   );
+  const current = await actor(context, db);
+  if (current.needsMfa || JSON.stringify(current.assignments) !== JSON.stringify(a.assignments))
+    throw new AppError('AUTHORIZATION_CHANGED', 409);
   return {
     syntheticOnly: true,
     office,
@@ -593,21 +600,73 @@ export async function feeView(context: Context, raw: unknown = {}) {
     basis:
       'Due-date charge cohort; collected/refunded are lifetime allocations to this cohort. Gross billed and gross cash are shown separately. No opening balances or unallocated credit.' +
       (office
-        ? ' Totals cover only the selected account or displayed student page, not school-wide totals. Search or use the account pages; Principal Khata remains the school-wide financial summary.'
+        ? ' Totals cover only the selected account or displayed student page, not school-wide totals. Search or use the account pages; The school-wide financial summary requires a separate Owner assignment.'
         : ''),
   };
 }
 export async function feeReceipt(context: Context, id: string) {
   z.uuid().parse(id);
-  const db = await database(),
-    r = await db.collection<Receipt>('feeReceipts').findOne({ _id: id, schoolId: SCHOOL });
+  const db = await database();
+  if (isPrincipal((await actor(context, db)).assignments)) throw new AppError('FORBIDDEN', 403);
+  const r = await db.collection<Receipt>('feeReceipts').findOne({ _id: id, schoolId: SCHOOL });
   if (!r) throw notFound();
   await authorize(context, 'fees.read', resource(id, await studentOwner(db, r.studentId)));
   const d = await feeData(db, r.studentId),
     e = d.events.find((e) => e._id === r.paymentId);
   if (!e) fail('Receipt source missing.');
+  await authorize(context, 'fees.read', resource(id, await studentOwner(db, r.studentId)));
   return `SYNTHETIC LOCAL RECEIPT — NOT INSTITUTIONAL PAY ADVICE\n${r.number}\nDate: ${e.date} (Asia/Karachi local date)\nAmount: ${pkr(e.amount)}\nStatus: ${d.reversed.has(e._id) ? 'Refunded / reversed' : 'Recorded payment'}\n${d.allocations
     .filter((a) => a.eventId === e._id)
     .map((a) => `Charge ${a.chargeId}: ${pkr(a.amount)}`)
     .join('\n')}\n`;
+}
+
+export async function paymentStatus(context: Context, raw: unknown) {
+  const q = statusFilters.parse(raw);
+  const target = { ...resource(q.studentId), effectiveDate: q.period };
+  await authorize(context, 'fees.status.read', target);
+  const status = await transaction(async (db, tx): Promise<PaymentStatus> => {
+    await authorize(context, 'fees.status.read', target, { db, tx });
+    const student = await db
+      .collection<RegistryRecord>('registryRecords')
+      .findOne(
+        { _id: q.studentId, schoolId: SCHOOL, 'data.kind': 'Student', active: true },
+        { session: tx, projection: { _id: 1 } },
+      );
+    const enrollment =
+      student &&
+      (await db.collection<Enrollment>('enrollments').findOne(
+        {
+          schoolId: SCHOOL,
+          studentId: q.studentId,
+          start: { $lte: q.period },
+          end: { $gt: q.period },
+        },
+        { session: tx, projection: { _id: 1 } },
+      ));
+    if (!enrollment) throw notFound();
+
+    const ledger = await feeData(db, q.studentId, tx).catch((error: unknown) => {
+      if (error instanceof AppError && error.code === 'FINANCIAL_CONFLICT')
+        throw new AppError('PAYMENT_STATUS_UNAVAILABLE', 409);
+      throw error;
+    });
+    const charges = ledger.charges.filter((charge) => charge.period === q.period && !charge.voided);
+    if (!charges.length) return 'NoCharge';
+    const chargeIds = new Set(charges.map((charge) => charge._id));
+    const paymentIds = new Set(
+      ledger.events.filter((event) => event.kind === 'Payment').map((event) => event._id),
+    );
+    const active = ledger.allocations.filter(
+      (allocation) =>
+        chargeIds.has(allocation.chargeId) && !ledger.reversed.has(allocation.eventId),
+    );
+    if (charges.every((charge) => BigInt(charge.outstanding) === 0n))
+      return active.some((allocation) => !paymentIds.has(allocation.eventId))
+        ? 'SettledByCredit'
+        : 'Paid';
+    return active.some((allocation) => paymentIds.has(allocation.eventId)) ? 'Partial' : 'Unpaid';
+  });
+  await authorize(context, 'fees.status.read', target);
+  return { studentId: q.studentId, period: q.period, status };
 }

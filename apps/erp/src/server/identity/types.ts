@@ -18,6 +18,7 @@ export const actions = [
   'expense.review',
   'finance.summary',
   'fees.read',
+  'fees.status.read',
   'notice.read',
   'notice.write',
   'notice.manage',

@@ -23,6 +23,7 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
     title = `Synthetic browser homework ${f.attendance.prefix}`;
   await signInDemo(page, f.attendance.attendanceTeacher);
   await page.getByRole('link', { name: 'Diary & homework', exact: true }).click();
+  await page.getByText('Create diary, homework or material', { exact: true }).click();
   await page.getByLabel('Learning lesson', { exact: true }).selectOption(f.learning.lessonId);
   await page.getByLabel('Learning type', { exact: true }).selectOption('Assignment');
   await page.getByLabel('Learning title', { exact: true }).fill(title);
@@ -72,6 +73,7 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.attendance.studentLogin);
   await page.goto('/learning');
+  await page.getByText('Filter and search learning', { exact: true }).click();
   await page.getByLabel('Academic date', { exact: true }).fill(f.learning.day);
   await page.getByRole('button', { name: 'Apply learning filters', exact: true }).click();
   await expect(

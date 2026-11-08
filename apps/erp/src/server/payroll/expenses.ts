@@ -241,6 +241,7 @@ export async function expenseView(context: Context) {
       .limit(501)
       .toArray();
   if (rows.length > 500) conflict('Expense history requires pagination.');
+  await authorize(context, 'expense.read', { _id: SCHOOL, schoolId: SCHOOL }, { db });
   return { rows };
 }
 export async function financialSummary(context: Context, raw: unknown = {}) {
@@ -253,7 +254,7 @@ export async function financialSummary(context: Context, raw: unknown = {}) {
     .refine((v) => !v.from || !v.to || v.from <= v.to)
     .parse(raw);
   await authorize(context, 'finance.summary', { _id: SCHOOL, schoolId: SCHOOL });
-  return transaction(async (db, tx) => {
+  const summary = await transaction(async (db, tx) => {
     await authorize(context, 'finance.summary', { _id: SCHOOL, schoolId: SCHOOL }, { db, tx });
     // Full source first: opening position and closing position are not mixed with window flows.
     const fee = await db
@@ -323,4 +324,6 @@ export async function financialSummary(context: Context, raw: unknown = {}) {
       expenseAccrual: control('OperationalExpense', inWindow),
     };
   });
+  await authorize(context, 'finance.summary', { _id: SCHOOL, schoolId: SCHOOL });
+  return summary;
 }

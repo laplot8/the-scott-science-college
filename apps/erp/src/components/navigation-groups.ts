@@ -47,7 +47,7 @@ export function organizeNavigation(
   const academics = {
     id: 'academics',
     label: 'Academics',
-    links: find(['/timetable', '/learning', '/assessments']),
+    links: find(['/academics', '/timetable', '/learning', '/assessments']),
   };
   const money = find(['/fees', '/payroll']);
   const grouped = [

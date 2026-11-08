@@ -16,6 +16,7 @@ import {
   allocationSchema,
   querySchema,
   dateSchema,
+  registrySchema,
   contains,
   type RegistryInput,
   type RegistryRecord,
@@ -584,15 +585,91 @@ export async function enrollmentHistory(context: Context, studentId: string) {
     .limit(100)
     .toArray();
 }
+const revisionRecord = { _id: idSchema, schoolId: z.literal(SCHOOL), version: z.int().positive() };
+const registryRevisionSnapshot = z.union([
+  z.strictObject({
+    ...revisionRecord,
+    data: registrySchema,
+    active: z.boolean(),
+    createdAt: z.date(),
+    updatedAt: z.date(),
+  }),
+  z.strictObject({
+    ...revisionRecord,
+    ...enrollmentSchema.omit({ reason: true }).shape,
+    yearId: idSchema,
+    state: z.enum(['Active', 'Transferred', 'Withdrawn', 'Completed']),
+    source: z.literal('SyntheticLocal'),
+    createdAt: z.date(),
+  }),
+  z.strictObject({
+    ...revisionRecord,
+    userId: idSchema,
+    ...allocationSchema.pick({ teacherId: true, offeringId: true }).shape,
+    sectionId: idSchema,
+    subjectId: idSchema,
+    validFrom: dateSchema,
+    validUntil: dateSchema,
+    revoked: z.boolean(),
+  }),
+  z.strictObject({
+    ...revisionRecord,
+    ...guardianSchema.pick({ studentId: true, consentStatus: true, consentScopes: true }).shape,
+    encryptedContact: z.string(),
+    updatedAt: z.date(),
+  }),
+]);
+
 export async function revisions(context: Context, id: string) {
   idSchema.parse(id);
-  await authorize(context, 'registry.manage', { _id: id, schoolId: SCHOOL });
-  return (await database())
+  const db = await database(),
+    resource = { _id: id, schoolId: SCHOOL };
+  await authorize(context, 'registry.manage', resource, { db });
+  // Several modules write to this audit collection. A guessed resource ID is
+  // not authority to see a different module's before/after snapshots.
+  const rows = await db
     .collection<Revision>('registryRevisions')
-    .find({ schoolId: SCHOOL, resourceId: id })
+    .find(
+      { schoolId: SCHOOL, resourceId: id },
+      {
+        projection: {
+          _id: 1,
+          schoolId: 1,
+          resourceId: 1,
+          actorId: 1,
+          at: 1,
+          reason: 1,
+          before: 1,
+          after: 1,
+        },
+      },
+    )
     .sort({ at: -1 })
     .limit(50)
     .toArray();
+  const allowed = [];
+  for (const row of rows) {
+    const before = registryRevisionSnapshot.nullable().safeParse(row.before);
+    const after = registryRevisionSnapshot.safeParse(row.after);
+    if (
+      !before.success ||
+      !after.success ||
+      after.data._id !== id ||
+      (before.data && before.data._id !== id)
+    )
+      continue;
+    if ('encryptedContact' in after.data || (before.data && 'encryptedContact' in before.data)) {
+      await authorize(
+        context,
+        'registry.guardian',
+        { ...resource, classification: 'guardian' },
+        { db },
+      );
+    }
+    allowed.push({ ...row, before: before.data, after: after.data });
+  }
+  await authorize(context, 'registry.manage', resource, { db });
+  return allowed;
 }
 export async function saveGuardian(context: Context, raw: unknown, key: string) {
   const input = guardianSchema.parse(raw);

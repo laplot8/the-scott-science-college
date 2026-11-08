@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { database, transaction, previewTransaction } from '../db';
 import { actor, authorize, localDate } from '../identity/policy';
+import { ownerFinanceAssignment } from '../identity/finance-access';
 import { config } from '../config';
 import { digest, equal, encrypt, decrypt, opaqueToken } from '../identity/crypto';
 import { SCHOOL, type Context, type Resource, type Action } from '../identity/types';
@@ -102,6 +103,11 @@ async function owned(context: Context, id: string, db: Store, tx?: Tx) {
       { session: tx },
     );
   if (!p) throw unavailable();
+  if (
+    p.tool === 'reviewFeeRequest' &&
+    !(await ownerFinanceAssignment(db, a, tx))?.permissions.includes('finance.approve')
+  )
+    throw unavailable();
   if (!equal(p.integrityHash, integrity(p))) throw stale();
   await authorize(context, p.permission, p.resource, { db, tx });
   return p;
@@ -173,7 +179,7 @@ async function scope(context: Context, v: ActionInput, db: Store, tx: Tx) {
       break;
     }
     case 'reviewFeeRequest': {
-      if (!who.assignments.some((a) => a.roleId === 'Principal'))
+      if (!(await ownerFinanceAssignment(db, who, tx))?.permissions.includes('finance.approve'))
         throw new AppError('FORBIDDEN', 403);
       const fee = await db
         .collection<FeeProposal>('financeApprovals')
@@ -335,6 +341,7 @@ export async function proposeAction(context: Context, raw: unknown) {
       tx,
     );
   });
+  if (v.tool === 'reviewFeeRequest') await owned(context, id, await database());
   return {
     id,
     token,
@@ -450,15 +457,28 @@ export async function cancelAction(context: Context, raw: unknown) {
 export async function actionHistory(context: Context) {
   const a = await actor(context);
   if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
-  const rows = await (
-    await database()
-  )
+  const db = await database();
+  const canReviewFees = (await ownerFinanceAssignment(db, a))?.permissions.includes(
+    'finance.approve',
+  );
+  const rows = await db
     .collection<ActionProposal>('aiActionProposals')
-    .find({ schoolId: SCHOOL, actorId: a.user._id, tokenHash: context.tokenHash })
+    .find({
+      schoolId: SCHOOL,
+      actorId: a.user._id,
+      tokenHash: context.tokenHash,
+      ...(!canReviewFees ? { tool: { $ne: 'reviewFeeRequest' } } : {}),
+    })
     .sort({ createdAt: -1 })
     .limit(25)
     .toArray();
-  await actor(context);
+  const current = await actor(context, db);
+  if (
+    current.needsMfa ||
+    (canReviewFees &&
+      !(await ownerFinanceAssignment(db, current))?.permissions.includes('finance.approve'))
+  )
+    throw stale();
   return rows.map((p) => ({
     id: p._id,
     tool: p.tool,
@@ -492,10 +512,10 @@ export async function actionsView(context: Context, raw: unknown = {}) {
     )
   )
     allowed.push('prepareOfficeRequest');
-  if (a.assignments.some((r) => r.roleId === 'Principal')) {
-    if (has('leave.review')) allowed.push('reviewLeaveRequest');
-    if (has('finance.approve')) allowed.push('reviewFeeRequest');
-  }
+  if (a.assignments.some((r) => r.roleId === 'Principal') && has('leave.review'))
+    allowed.push('reviewLeaveRequest');
+  if ((await ownerFinanceAssignment(db, a))?.permissions.includes('finance.approve'))
+    allowed.push('reviewFeeRequest');
   const own = await ownPerson(db, context),
     teacherIds = own.rows.filter((p) => p.data.kind === 'Teacher').map((p) => p._id);
   const lessons =

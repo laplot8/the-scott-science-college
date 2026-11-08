@@ -11,6 +11,7 @@ export const dashboardQuery = z
     page: z.coerce.number().int().min(1).max(10000).default(1),
   })
   .strict();
+export const dashboardAdministrativeQuery = dashboardQuery.pick({ from: true, to: true });
 export const journeys: { label: string; href: string; action: Action; roles: RoleName[] }[] = [
   {
     label: 'Profile and class roster',

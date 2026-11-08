@@ -51,10 +51,10 @@ test('Student sees enrolled section schedule and Teacher sees only own assigned 
 }) => {
   const f = fixture();
   await signInDemo(page, f.studentLogin);
-  await page.getByRole('link', { name: 'Class timetable', exact: true }).click();
+  await page.getByRole('link', { name: 'Timetable', exact: true }).click();
   await week(page);
   await expect(page.getByText(/1 authorized lessons/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Timetable editor', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Timetable editor', { exact: true })).toHaveCount(0);
   const own = await (await page.request.get('/api/scheduling/week?start=2026-10-19')).json();
   expect(own.data.rows.every((r: { sectionId: string }) => r.sectionId === f.sectionB)).toBe(true);
   expect(
@@ -91,7 +91,9 @@ test('Principal edits a draft, publishes it, retains history and restores as a n
   await page.goto('/timetable');
   await week(page);
   const name = `Synthetic Browser Timetable ${randomUUID().slice(0, 8)}`;
-  const editor = page.getByRole('heading', { name: 'Timetable editor', exact: true }).locator('..');
+  const edit = page.getByText('Timetable editor', { exact: true });
+  await edit.click();
+  const editor = edit.locator('..');
   await editor.getByLabel('Timetable academic year', { exact: true }).selectOption(f.yearId);
   await editor.getByLabel('Timetable name (Synthetic …)', { exact: true }).fill(name);
   await editor.getByLabel('Timetable start (inclusive)', { exact: true }).fill('2026-10-19');
@@ -213,6 +215,7 @@ test('Principal setting editor saves real calendar data and replacement lookup e
       .filter({ has: page.getByRole('cell', { name: code + ' · SchoolDayCalendar', exact: true }) })
       .getByRole('cell', { name: 'Synthetic Corrected Browser Holiday · Active', exact: true }),
   ).toBeVisible();
+  await page.getByText('Replacement availability', { exact: true }).click();
   await page.getByLabel('Replacement section', { exact: true }).selectOption(f.sectionA);
   await page.getByLabel('Replacement period', { exact: true }).selectOption(f.period1);
   await page.getByLabel('Replacement local date', { exact: true }).fill('2026-10-19');
@@ -257,7 +260,7 @@ test('Clerk operational view is responsive, printable and recovers from a real H
   block = false;
   await page.getByRole('button', { name: 'Reload scheduling data', exact: true }).click();
   await week(page);
-  await expect(page.getByRole('heading', { name: 'Timetable editor', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Timetable editor', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Show list', exact: true }).click();
   await expect(
     page.getByRole('table', { name: 'Authorized weekly lessons', exact: true }),

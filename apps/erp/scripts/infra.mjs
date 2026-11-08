@@ -19,6 +19,7 @@ import { payrollMigration, payrollPrivileges } from './payroll-schema.mjs';
 import { aiMigration, aiPrivileges } from './ai-schema.mjs';
 import { actionMigration, actionPrivileges } from './ai-actions-schema.mjs';
 import { reportMigration, reportPrivileges } from './reports-schema.mjs';
+import { financeAccessMigration, financeAccessPrivileges } from './finance-access-schema.mjs';
 const { MongoClient } = mongoose.mongo;
 const secret = () => randomBytes(32).toString('hex');
 await mkdir(local, { recursive: true });
@@ -179,6 +180,7 @@ try {
       ...aiPrivileges(name),
       ...actionPrivileges(name),
       ...reportPrivileges(name),
+      ...financeAccessPrivileges(name),
     ];
     const roles = await db.command({ rolesInfo: { role: 'erpRuntime', db: name } });
     await db.command({
@@ -213,6 +215,7 @@ try {
     await aiMigration(db);
     await actionMigration(db);
     await reportMigration(db);
+    await financeAccessMigration(db);
     const env = `ERP_MODE=${name === 'scott_erp_demo' ? 'DEMO' : 'LOCAL_TEST'}\nERP_APP_ORIGIN=https://127.0.0.2:${name === 'scott_erp_test_e2e' ? '3444' : '3443'}\nERP_DATABASE_NAME=${name}\nERP_MONGODB_URI=${uri(s, name)}\nERP_SESSION_SECRET=${s.sessionSecret}\nERP_FILE_ROOT=.local/private-files\nERP_MAIL_HOST=127.0.0.2\nERP_MAIL_PORT=1035\nERP_EXTERNAL_SENDS_ENABLED=false\nERP_AI_PROVIDER=disabled\n`;
     const target = resolve(
       app,

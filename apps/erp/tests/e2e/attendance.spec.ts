@@ -24,6 +24,8 @@ test('Teacher reviews exact rolls, confirms once and Student sees only own absen
   const f = fixture();
   await signInDemo(page, f.attendanceTeacher);
   await page.getByRole('link', { name: 'Attendance & leave', exact: true }).click();
+  await page.getByText('Mark attendance', { exact: true }).click();
+  await page.getByRole('button', { name: 'All loaded dates', exact: true }).click();
   await page.getByLabel('Assigned lesson', { exact: true }).selectOption(f.lessonId);
   await page
     .getByLabel('Absent roll identifiers (DEMO- codes)', { exact: true })
@@ -58,6 +60,7 @@ test('Teacher reviews exact rolls, confirms once and Student sees only own absen
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.studentLogin);
   await page.goto('/attendance');
+  await page.getByRole('button', { name: 'All loaded dates', exact: true }).click();
   const table = page.getByRole('table', { name: 'Authorized attendance records', exact: true });
   await expect(table.getByRole('row')).toHaveCount(2);
   await expect(table.getByRole('cell', { name: 'Absent', exact: true })).toHaveCount(1);
@@ -93,6 +96,7 @@ test('Staff submits pending leave with restricted evidence and can cancel it', a
   const f = fixture();
   await signInDemo(page, f.staffLogin);
   await page.goto('/attendance');
+  await page.getByText('New leave request', { exact: true }).click();
   await page.getByLabel('My leave profile', { exact: true }).selectOption(f.staffId);
   await page.getByLabel('Leave start (inclusive)', { exact: true }).fill('2026-10-24');
   await page.getByLabel('Leave end (exclusive)', { exact: true }).fill('2026-10-25');
@@ -117,6 +121,7 @@ test('Office entry needs independent Principal verification and creates blocked/
   const f = fixture();
   await signInDemo(page, f.clerk);
   await page.goto('/attendance');
+  await page.getByText('Record employee attendance', { exact: true }).click();
   await page.getByLabel('Employee profile', { exact: true }).selectOption(f.teacherB);
   await page.getByLabel('Employee attendance date', { exact: true }).fill('2026-10-19');
   await page.getByLabel('Employee attendance status', { exact: true }).selectOption('Absent');
@@ -135,6 +140,7 @@ test('Office entry needs independent Principal verification and creates blocked/
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.reviewer);
   await page.goto('/attendance');
+  await page.getByRole('button', { name: 'Employee attendance', exact: true }).click();
   const pending = page
     .locator('article')
     .filter({ hasText: 'PendingVerification' })
@@ -152,6 +158,7 @@ test('Office entry needs independent Principal verification and creates blocked/
   expect(after.events.filter((e: { resourceId: string }) => e.resourceId === row._id).length).toBe(
     2,
   );
+  await page.getByRole('button', { name: 'Review and history', exact: true }).click();
   await expect(page.getByText(/guardian-absence · BlockedConfiguration/).first()).toBeVisible();
   await page.screenshot({
     path: '../../docs/evidence/erp/phase05/principal-monitoring.png',

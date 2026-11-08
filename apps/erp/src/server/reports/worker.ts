@@ -178,6 +178,7 @@ export async function dispatchReport() {
         jobId: selected._id,
         attempt: selected.attempt,
         kind,
+        purpose: 'Academic',
         ...(studentId ? { studentId } : {}),
         objectKey: key,
         ...meta,

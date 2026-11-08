@@ -5,7 +5,9 @@ import { ClerkRecordSummary, ClerkFeeLedger } from '@/components/clerk-records';
 import { DashboardWorkspace } from '@/components/dashboard-workspace';
 import { RegistryWorkspace } from '@/components/registry-workspace';
 import { FeeWorkspace } from '@/components/fee-workspace';
+import { FeePaymentForm, FeeAdjustmentForm, feeAccountState } from '@/components/fee-account-forms';
 import { pkr } from '@/server/finance/money';
+import { financeLabel } from '@/components/finance-presentation';
 import {
   clerkAccount,
   clerkDashboard,
@@ -65,32 +67,25 @@ describe('Clerk record presentation uses exact authorized identity fields', () =
     expect(markup).not.toContain('Verified');
     expect(markup).not.toContain('SYNTHETIC DO NOT DISPLAY');
   });
-  it('keeps names, IDs, full status and current create form constraints visible in search results', () => {
+  it('distinguishes directory matches and keeps the create form behind its action', () => {
     reset();
     source.data = { registry: clerkRegistry() };
     const markup = html(
-      <RegistryWorkspace
-        csrf="synthetic-only"
-        manage
-        guardian={false}
-        rosterAllowed={false}
-        officePresentation
-      />,
+      <RegistryWorkspace csrf="synthetic-only" manage guardian={false} rosterAllowed={false} />,
     );
     for (const record of clerkRegistry().rows) {
-      expect(markup).toContain(record.id);
+      expect(markup).toContain(record.name);
       expect(markup).toContain(record.code);
-      expect(markup).toContain(`Edit ${record.code}`);
-      expect(markup).toContain(`History ${record.code}`);
+      expect(markup).toContain(
+        `aria-describedby="record-name-${record.id} record-code-${record.id}"`,
+      );
     }
-    expect(markup).toContain('<caption>Student records</caption>');
+    expect(markup).toContain('>Add student</button>');
+    expect(markup).toContain('>Edit</button>');
+    expect(markup).toContain('>History</button>');
     expect(markup).toContain('role="columnheader"');
-    const inputs = [...markup.matchAll(/<input\b[^>]*>/g)].map((m) => m[0]);
-    const reasons = inputs.filter((tag) => tag.includes('name="reason"'));
-    expect(reasons.length).toBeGreaterThan(0);
-    expect(reasons.every((tag) => tag.includes('required=""'))).toBe(true);
+    expect(markup).not.toMatch(/name="reason"|name="code"/);
     expect(markup).toContain('action="/api/identity/form-unavailable"');
-    expect(inputs.find((tag) => tag.includes('name="code"'))).toContain('required=""');
   });
   it('does not add manage/guardian/roster tools to a read-only composition', () => {
     reset();
@@ -101,12 +96,13 @@ describe('Clerk record presentation uses exact authorized identity fields', () =
         manage={false}
         guardian={false}
         rosterAllowed={false}
-        officePresentation
       />,
     );
     for (const forbidden of [
       'Create record',
-      'Edit DEMO-STUDENT',
+      'Add student',
+      '>Edit</button>',
+      '>History</button>',
       'Store guardian record',
       'Load roster',
       'Enroll student',
@@ -119,7 +115,8 @@ describe('Clerk financial presentation never recalculates or relabels source amo
     const account = clerkFees().accounts[0],
       before = JSON.stringify(account),
       markup = html(<ClerkFeeLedger account={account} />);
-    expect(markup).toContain('Outstanding PKR 600.00 · overdue PKR 600.00');
+    expect(markup).toContain('<dt>Outstanding</dt><dd>PKR 600.00</dd>');
+    expect(markup).toContain('<dt>Overdue</dt><dd>PKR 600.00</dd>');
     for (const charge of account.charges)
       for (const value of [
         charge.id,
@@ -134,7 +131,7 @@ describe('Clerk financial presentation never recalculates or relabels source amo
     for (const event of account.entries)
       for (const value of [
         event.id,
-        event.kind,
+        financeLabel(event.kind),
         pkr(event.amount),
         event.date,
         ...(event.originalId ? [event.originalId] : []),
@@ -150,7 +147,7 @@ describe('Clerk financial presentation never recalculates or relabels source amo
     expect(ledger).toContain('Refunded / reversed');
     expect(ledger).toContain('Voided');
     expect(ledger).toContain('Refund');
-    expect(ledger).not.toContain('state-pending');
+    expect(ledger).not.toContain('>Pending<');
     expect(ledger).not.toContain('>Paid<');
     const full = html(
       <FeeWorkspace
@@ -160,8 +157,8 @@ describe('Clerk financial presentation never recalculates or relabels source amo
         officePresentation
       />,
     );
-    expect(full).toContain('Pending');
-    expect(full).toContain('A different authorized Principal must decide this proposal.');
+    expect(full).toContain('Plans &amp; approvals');
+    expect(full).not.toContain('<pre');
     expect(full).not.toContain('Record fee review</button>');
   });
   it('preserves exact receipt URLs, numbers and payment IDs without inventing revised receipts', () => {
@@ -176,7 +173,7 @@ describe('Clerk financial presentation never recalculates or relabels source amo
   });
   it('does not call zero balances paid or create a receipt for empty records', () => {
     const markup = html(<ClerkFeeLedger account={clerkFees().accounts[1]} />);
-    expect(markup).toContain('Outstanding PKR 0.00');
+    expect(markup).toContain('<dt>Outstanding</dt><dd>PKR 0.00</dd>');
     expect(markup).toContain('No receipts in the returned account view.');
     expect(markup).not.toContain('>Paid<');
     expect(markup).not.toContain('/receipt"');
@@ -191,49 +188,44 @@ describe('Clerk financial presentation never recalculates or relabels source amo
       expect(markup).toContain(pkr(amount));
     }
   });
-  it('keeps all original financial form names, exact converters and confirmations in the composition', () => {
-    reset();
-    source.data = { fees: clerkFees() };
+  it('keeps exact scoped charge options, native required fields and payment confirmation', () => {
+    const account = clerkFees().accounts[0];
+    const props = { account, send: vi.fn(), error: vi.fn(), busy: false };
     const markup = html(
-      <FeeWorkspace
-        csrf="synthetic-only"
-        actions={clerkAccount().actions}
-        userId={clerkAccount().id}
-        officePresentation
-      />,
+      <>
+        <FeePaymentForm {...props} />
+        <FeeAdjustmentForm {...props} />
+      </>,
     );
     for (const name of [
       'date',
       'reference',
       'amount',
-      'allocations',
+      'charge-0',
+      'allocation-0',
       'reason',
-      'studentId',
-      'planId',
-      'due',
-      'period',
-      'components',
-      'paymentsAuthorized',
       'chargeId',
       'originalId',
     ])
       expect(markup).toContain(`name="${name}"`);
     for (const label of [
-      'Review Post approved charge',
       'Review Record payment and receipt',
       'Keep editing',
       'Confirm Record payment and receipt',
       'Propose fee adjustment',
     ])
       expect(markup).toContain(label);
-    expect(markup.indexOf('Student ledgers and receipts')).toBeLessThan(
-      markup.indexOf('Prepare a versioned synthetic fee plan'),
-    );
+    for (const charge of account.charges.filter(
+      (charge) => !charge.voided && BigInt(charge.outstanding) > 0n,
+    ))
+      expect(markup).toContain(`value="${charge.id}"`);
     expect(markup).toContain('required=""');
+    expect(markup).not.toContain('Charge UUID | PKR amount per line');
   });
-  it('keeps non-Clerk financial composition and ordering at its original location', () => {
+  it('shows work areas and disambiguates same-name accounts without preopening a form', () => {
     reset();
-    source.data = { fees: clerkFees() };
+    const data = clerkFees();
+    source.data = { fees: data };
     const markup = html(
       <FeeWorkspace
         csrf="synthetic-only"
@@ -241,11 +233,22 @@ describe('Clerk financial presentation never recalculates or relabels source amo
         userId={clerkAccount().id}
       />,
     );
-    expect(markup).not.toContain('clerk-ledger');
-    expect(markup).not.toContain('clerk-account-sections');
-    expect(markup.indexOf('Prepare a versioned synthetic fee plan')).toBeLessThan(
-      markup.indexOf('Student ledgers and receipts'),
-    );
+    expect(markup).toContain('Payments &amp; receipts');
+    expect(markup).toContain('Concessions &amp; adjustments');
+    expect(markup).toContain('View account');
+    for (const account of data.accounts)
+      expect(markup).toContain(`fee-reference-${account.studentId}`);
+    expect(markup).not.toContain('Record payment and receipt');
+    expect(markup).not.toContain('Prepare a versioned synthetic fee plan');
+  });
+  it('distinguishes overdue, settled and no active charges from confirmed payment', () => {
+    const [account, empty] = clerkFees().accounts;
+    expect(feeAccountState(empty)).toBe('No active charges');
+    expect(feeAccountState(account)).toBe('Overdue');
+    account.totals.overdue = '0';
+    expect(feeAccountState(account)).toBe('Balance due');
+    account.totals.outstanding = '0';
+    expect(feeAccountState(account)).toBe('Balance settled');
   });
   it('withholds sensitive fee content without the real read grant and during Clerk loading/error states', () => {
     reset();
@@ -271,7 +274,7 @@ describe('Clerk financial presentation never recalculates or relabels source amo
           officePresentation
         />,
       );
-      expect(markup).not.toContain('Student ledgers and receipts');
+      expect(markup).not.toContain('View account');
       expect(markup).not.toContain('PKR 600.00');
     }
   });
@@ -291,7 +294,8 @@ describe('Clerk financial presentation never recalculates or relabels source amo
         officePresentation
       />,
     );
-    expect(markup).not.toContain('clerk-ledger');
+    expect(markup).toContain('My fee account');
+    expect(markup).not.toContain('Fees work areas');
     expect(markup).not.toContain('Record payment with exact allocations');
     expect(markup).not.toContain('Proposed adjustments and plan approvals');
   });
@@ -304,15 +308,12 @@ describe('Clerk daily tasks preserve grant-selected destinations', () => {
     const markup = html(
       <DashboardWorkspace roles={['Clerk']} actions={clerkAccount().actions} today={clerkDay} />,
     );
-    const task = markup.slice(
-      markup.indexOf('aria-label="Your available tasks"'),
-      markup.indexOf('<form'),
-    );
+    const task = markup.match(/<section class="dashboard-tasks"[\s\S]*?<\/section>/)?.[0] ?? '';
     const links = [...task.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(links.slice(0, 2)).toEqual(['/registry', '/fees']);
     expect(links.sort()).toEqual([...data.journeys.map((j) => j.href), '/account'].sort());
-    expect(markup).toContain('My office dashboard');
-    expect(task).toContain('Find students and registry records');
+    expect(markup).toContain('Good day, Clerk');
+    expect(task).toContain('>Students</span>');
   });
   it('does not infer registry or fee links from a role name alone', () => {
     reset();
@@ -320,7 +321,7 @@ describe('Clerk daily tasks preserve grant-selected destinations', () => {
     data.journeys = [];
     source.data = { dashboard: data };
     const markup = html(<DashboardWorkspace roles={['Clerk']} actions={[]} today={clerkDay} />);
-    expect(markup).not.toContain('My office dashboard');
+    expect(markup).not.toContain('>Students</span>');
     expect(markup).not.toContain('href="/registry"');
     expect(markup).not.toContain('href="/fees"');
   });

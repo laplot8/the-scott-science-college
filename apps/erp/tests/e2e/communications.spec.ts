@@ -27,16 +27,21 @@ async function post(page: import('@playwright/test').Page, path: string, data: u
     data,
   });
 }
+async function openSupport(page: import('@playwright/test').Page) {
+  await page.goto('/communications?view=support');
+  await expect(page.getByRole('heading', { name: 'Support tickets', exact: true })).toBeVisible();
+}
 test('private subject notice requires review, sends persisted in-app notification and keeps files out of other audiences', async ({
   page,
 }) => {
   const f = fixture(),
     title = `Synthetic Browser Notice ${f.prefix}`;
   await signInDemo(page, f.attendanceTeacher);
-  await page.getByRole('link', { name: 'Private communications', exact: true }).click();
-  await page.getByLabel('Synthetic notice title', { exact: true }).fill(title);
+  await page.goto('/communications');
+  await page.getByRole('button', { name: 'New notice', exact: true }).click();
+  await page.getByLabel('Notice title', { exact: true }).fill(title);
   await page
-    .getByLabel('Synthetic notice body', { exact: true })
+    .getByLabel('Notice message', { exact: true })
     .fill('Synthetic browser subject announcement for enrolled students');
   const today = await page.getByLabel('Notice start date', { exact: true }).inputValue(),
     end = new Date(new Date(`${today}T00:00:00Z`).getTime() + 3 * 86400000)
@@ -51,6 +56,7 @@ test('private subject notice requires review, sends persisted in-app notificatio
   await page.getByRole('button', { name: 'Save private notice draft', exact: true }).click();
   const article = page.getByRole('article', { name: title, exact: true });
   await expect(article).toBeVisible();
+  await article.getByText('Read notice', { exact: true }).click();
   await article.getByLabel('Synthetic private text file', { exact: true }).setInputFiles({
     name: 'notice.txt',
     mimeType: 'text/plain',
@@ -69,10 +75,11 @@ test('private subject notice requires review, sends persisted in-app notificatio
     .getByLabel(`Notice transition reason ${title}`, { exact: true })
     .fill('Synthetic submit notice for independent review');
   await article.getByRole('button', { name: 'Apply notice transition', exact: true }).click();
-  await expect(article.getByText(/InReview · /)).toBeVisible();
+  await expect(article.getByText('In review', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.reviewer);
   await page.goto('/communications');
+  await article.getByText('Read and review notice', { exact: true }).click();
   await article
     .getByLabel(`Notice review decision ${title}`, { exact: true })
     .selectOption('Publish');
@@ -85,6 +92,7 @@ test('private subject notice requires review, sends persisted in-app notificatio
   await signInDemo(page, f.studentLogin);
   await page.goto('/communications');
   await expect(article).toBeVisible();
+  await expect(article.getByText('Active', { exact: true })).toBeVisible();
   expect((await page.request.get(href!)).status()).toBe(200);
   await expect
     .poll(
@@ -134,13 +142,17 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
   const f = fixture(),
     title = `Synthetic Browser Support ${f.prefix}`;
   await signInDemo(page, f.studentLogin);
-  await page.goto('/communications');
+  await openSupport(page);
+  await page.getByRole('button', { name: 'New ticket', exact: true }).click();
   await page.getByLabel('Problem category', { exact: true }).selectOption('Technical');
-  await page.getByLabel('Synthetic problem title', { exact: true }).fill(title);
+  await page.getByLabel('Ticket title', { exact: true }).fill(title);
   await page
-    .getByLabel('Synthetic problem details', { exact: true })
+    .getByLabel('Ticket details', { exact: true })
     .fill('Synthetic browser technical problem description');
   await page.getByRole('button', { name: 'Create private support ticket', exact: true }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Private support case recorded.' }),
+  ).toBeVisible();
   const data = (await (await page.request.get('/api/communications/view')).json()).data;
   const record = data.tickets.find((t: { title: string }) => t.title === title) as {
     reference: string;
@@ -149,6 +161,7 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
   expect(record).toBeTruthy();
   const article = page.getByRole('article', { name: record.reference, exact: true });
   await expect(article).toBeVisible();
+  await article.getByText('View ticket', { exact: true }).click();
   await article.getByLabel('Synthetic private text file', { exact: true }).setInputFiles({
     name: 'evidence.txt',
     mimeType: 'text/plain',
@@ -165,7 +178,8 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
     .getAttribute('href');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.clerk);
-  await page.goto('/communications');
+  await openSupport(page);
+  await article.getByText('View and assign ticket', { exact: true }).click();
   await expect(
     article.getByRole('link', { name: 'Download evidence.txt', exact: true }),
   ).toHaveCount(0);
@@ -189,7 +203,7 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
     .getByLabel(`Ticket state reason ${record.reference}`, { exact: true })
     .fill('Synthetic assigned handler investigation');
   await article.getByRole('button', { name: 'Apply ticket state', exact: true }).click();
-  await expect(article.getByText(/Technical · In Progress/)).toBeVisible();
+  await expect(article.getByText('In progress', { exact: true })).toBeVisible();
   await article
     .getByLabel(`Synthetic ticket update ${record.reference}`, { exact: true })
     .fill('Synthetic internal handler diagnosis');
@@ -214,14 +228,15 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
     .getByLabel(`Next ticket state ${record.reference}`, { exact: true })
     .selectOption('Resolved');
   await article.getByRole('button', { name: 'Apply ticket state', exact: true }).click();
-  await expect(article.getByText(/Technical · Resolved/)).toBeVisible();
+  await expect(article.getByText('Resolved', { exact: true })).toBeVisible();
   await page.screenshot({
     path: '../../docs/evidence/erp/phase08/handler-thread.png',
     fullPage: true,
   });
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.studentLogin);
-  await page.goto('/communications');
+  await openSupport(page);
+  await article.getByText('View ticket', { exact: true }).click();
   await expect(
     article.getByText('Synthetic internal handler diagnosis', { exact: true }),
   ).toHaveCount(0);
@@ -235,7 +250,7 @@ test('reporter uploads evidence, Clerk triages and resolves with private interna
     .getByLabel(`Ticket state reason ${record.reference}`, { exact: true })
     .fill('Synthetic reporter accepts resolution');
   await article.getByRole('button', { name: 'Apply ticket state', exact: true }).click();
-  await expect(article.getByText(/Technical · Closed/)).toBeVisible();
+  await expect(article.getByText('Closed', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.otherStudentLogin);
   expect((await page.request.get(`/api/communications/tickets/${record._id}`)).status()).toBe(404);
@@ -247,11 +262,12 @@ test('sensitive academic case stays hidden from generic Principal until explicit
   const f = fixture(),
     title = `Synthetic Browser Academic ${f.prefix}`;
   await signInDemo(page, f.otherStudentLogin);
-  await page.goto('/communications');
+  await openSupport(page);
+  await page.getByRole('button', { name: 'New ticket', exact: true }).click();
   await page.getByLabel('Problem category', { exact: true }).selectOption('Academic');
-  await page.getByLabel('Synthetic problem title', { exact: true }).fill(title);
+  await page.getByLabel('Ticket title', { exact: true }).fill(title);
   await page
-    .getByLabel('Synthetic problem details', { exact: true })
+    .getByLabel('Ticket details', { exact: true })
     .fill('Synthetic confidential academic problem details');
   await page.getByRole('button', { name: 'Create private support ticket', exact: true }).click();
   await expect(
@@ -262,7 +278,7 @@ test('sensitive academic case stays hidden from generic Principal until explicit
   expect(t.routing).toBe('PolicyPending');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.admin);
-  await page.goto('/communications');
+  await page.goto('/communications?view=settings');
   expect((await page.request.get(`/api/communications/tickets/${t._id}`)).status()).toBe(404);
   await page.getByLabel('Sensitive handler category', { exact: true }).selectOption('Academic');
   await page.getByLabel('Sensitive handler account', { exact: true }).selectOption(f.clerk.id);
@@ -274,13 +290,16 @@ test('sensitive academic case stays hidden from generic Principal until explicit
   expect((await page.request.get(`/api/communications/tickets/${t._id}`)).status()).toBe(404);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.otherStudentLogin);
-  await page.goto('/communications');
+  await openSupport(page);
   const article = page.getByRole('article', { name: t.reference, exact: true });
+  await article.getByText('View ticket', { exact: true }).click();
   await article
     .getByLabel(`Routing reason ${t.reference}`, { exact: true })
     .fill('Synthetic reporter requests designated handler');
   await article.getByRole('button', { name: 'Request designated routing', exact: true }).click();
-  await expect(article.getByText(/Academic · Open · Assigned/)).toBeVisible();
+  await expect(
+    article.getByText(/Academic · .* · Assigned to an authorized handler/),
+  ).toBeVisible();
   const response = await post(page, `tickets/${t._id}/reply`, {
     version: 2,
     text: 'Synthetic forged private internal note',

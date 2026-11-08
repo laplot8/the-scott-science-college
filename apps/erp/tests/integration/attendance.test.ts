@@ -1,10 +1,11 @@
-import { beforeAll, afterAll, expect, it } from 'vitest';
+import { beforeAll, afterAll, beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { GET, POST } from '@/app/api/attendance/[...segments]/route';
 import { database, connection } from '@/server/db';
 import { cookieName } from '@/server/identity/cookies';
 import { login, csrf } from '@/server/identity/auth';
+import * as policy from '@/server/identity/policy';
 import {
   previewAttendance,
   confirmAttendance,
@@ -54,6 +55,14 @@ beforeAll(async () => {
   student = await login(a!.email, password, randomUUID());
   otherStudent = await login(b!.email, password, randomUUID());
   staff = await login(f.staffLogin.email, f.staffLogin.password, randomUUID());
+});
+// The retained scenario uses 19–26 October 2026. Freeze only the test school
+// date. The real clock continues to govern authentication and preview expiry.
+beforeEach(() => {
+  vi.spyOn(policy, 'localDate').mockReturnValue('2026-10-20');
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 afterAll(async () => {
   await (await connection()).close();

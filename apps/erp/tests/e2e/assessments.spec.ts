@@ -25,7 +25,8 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
   const f = fixture(),
     title = `Synthetic Browser Assessment ${f.prefix}`;
   await signInDemo(page, f.attendanceTeacher);
-  await page.getByRole('link', { name: 'Assessments & results', exact: true }).click();
+  await page.getByRole('link', { name: 'Exams & results', exact: true }).click();
+  await page.getByText('Create test or examination', { exact: true }).click();
   await page
     .getByLabel('Assessment teaching assignment', { exact: true })
     .selectOption(f.assignmentB);
@@ -39,6 +40,7 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
   await page.getByRole('button', { name: 'Create assessment draft', exact: true }).click();
   const article = page.getByRole('article', { name: title, exact: true });
   await expect(article).toBeVisible();
+  await article.getByText('Manage source marks', { exact: true }).click();
   await article.getByLabel(`Student for ${title}`, { exact: true }).selectOption(f.studentA);
   await article.getByLabel(`Mark state ${title}`, { exact: true }).selectOption('Scored');
   await article.getByLabel(`Obtained points ${title}`, { exact: true }).fill('0');
@@ -62,7 +64,7 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
     .getByLabel(`Submission reason ${title}`, { exact: true })
     .fill('Synthetic submit full source roster');
   await article.getByRole('button', { name: 'Submit for independent review', exact: true }).click();
-  await expect(article.getByText(/ · InReview · /)).toBeVisible();
+  await expect(article.getByText('In review', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.studentLogin);
   await page.goto('/assessments');
@@ -72,6 +74,7 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.reviewer);
   await page.goto('/assessments');
+  await article.getByText('Review assessment', { exact: true }).click();
   await article.getByLabel(`Review decision ${title}`, { exact: true }).selectOption('Publish');
   await article
     .getByLabel(`Review reason ${title}`, { exact: true })
@@ -122,11 +125,12 @@ test('published correction remains separate until independent review and changes
   await signInDemo(page, f.attendanceTeacher);
   await page.goto('/assessments');
   const article = page.getByRole('article', { name: title, exact: true });
+  await article.getByText('View source marks and history', { exact: true }).click();
   await article
     .getByLabel(`Correction reason ${title}`, { exact: true })
     .fill('Synthetic controlled correction');
   await article.getByRole('button', { name: 'Begin audited correction', exact: true }).click();
-  await expect(article.getByText(/ · Draft · /)).toBeVisible();
+  await expect(article.getByText('Draft', { exact: true })).toBeVisible();
   await article.getByLabel(`Student for ${title}`, { exact: true }).selectOption(f.studentA);
   await article.getByLabel(`Mark state ${title}`, { exact: true }).selectOption('Scored');
   await article.getByLabel(`Obtained points ${title}`, { exact: true }).fill('75.50');
@@ -142,7 +146,7 @@ test('published correction remains separate until independent review and changes
     .getByLabel(`Submission reason ${title}`, { exact: true })
     .fill('Synthetic corrected revision submission');
   await article.getByRole('button', { name: 'Submit for independent review', exact: true }).click();
-  await expect(article.getByText(/ · InReview · /)).toBeVisible();
+  await expect(article.getByText('In review', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.studentLogin);
   await page.goto('/assessments');
@@ -154,6 +158,7 @@ test('published correction remains separate until independent review and changes
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, reviewer);
   await page.goto('/assessments');
+  await article.getByText('Review assessment', { exact: true }).click();
   await article.getByLabel(`Review decision ${title}`, { exact: true }).selectOption('Publish');
   await article
     .getByLabel(`Review reason ${title}`, { exact: true })
@@ -164,6 +169,7 @@ test('published correction remains separate until independent review and changes
   await signInDemo(page, f.studentLogin);
   await page.goto('/assessments');
   await expect(page.getByRole('cell', { name: '75.50 / 100.00', exact: true })).toBeVisible();
+  await page.getByText('Filter results and versions', { exact: true }).click();
   await page.getByLabel('Result versions', { exact: true }).selectOption('true');
   await page.getByRole('button', { name: 'Filter own results', exact: true }).click();
   await expect(page.getByRole('cell', { name: '0.00 / 100.00', exact: true })).toBeVisible();

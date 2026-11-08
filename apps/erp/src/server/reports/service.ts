@@ -12,6 +12,7 @@ import { ownPerson } from '../academic';
 import type { RegistryRecord } from '../registry/schema';
 import {
   reportRequest,
+  academicReportKinds,
   type ReportJob,
   type ReportSnapshot,
   type ReportData,
@@ -21,11 +22,39 @@ import {
 import { reportScope, reportPolicy, buildSnapshot } from './snapshot';
 import { readArtifact } from './files';
 const missing = () => new AppError('REPORT_UNAVAILABLE', 404, 'Private report unavailable.');
+function academicJob(job: ReportJob) {
+  return (
+    (job.purpose === undefined || job.purpose === 'Academic') &&
+    reportRequest.safeParse(job.query).success
+  );
+}
+function academicArtifact(job: ReportJob, artifact: ReportArtifact) {
+  if (
+    !academicJob(job) ||
+    (artifact.purpose !== undefined && artifact.purpose !== 'Academic') ||
+    artifact.jobId !== job._id ||
+    !job.artifactIds.includes(artifact._id) ||
+    artifact.objectKey !== `${job._id}/${artifact._id}.${artifact.kind === 'ZIP' ? 'zip' : 'pdf'}`
+  )
+    return false;
+  if (artifact.kind === 'StudentPDF')
+    return (
+      z.uuid().safeParse(artifact.studentId).success &&
+      (job.query.kind !== 'StudentPTM' || job.query.studentId === artifact.studentId)
+    );
+  return (
+    job.query.kind !== 'StudentPTM' &&
+    artifact.kind === job.query.kind &&
+    artifact.studentId === undefined
+  );
+}
 export async function getSnapshot(db: Store, job: ReportJob, tx?: Tx) {
+  if (!academicJob(job)) throw missing();
   const row = await db
     .collection<ReportSnapshot>('reportSnapshots')
     .findOne({ _id: job.snapshotId, schoolId: SCHOOL }, { session: tx });
-  if (!row || row.hash !== job.snapshotHash) throw new AppError('REPORT_SOURCE_CORRUPT', 409);
+  if (!row || row.ownerId !== job.ownerId || row.hash !== job.snapshotHash)
+    throw new AppError('REPORT_SOURCE_CORRUPT', 409);
   const text = decrypt(row.encrypted);
   if (digest(text) !== row.hash) throw new AppError('REPORT_SOURCE_CORRUPT', 409);
   const data = JSON.parse(text) as ReportData;
@@ -33,10 +62,16 @@ export async function getSnapshot(db: Store, job: ReportJob, tx?: Tx) {
     data.schemaVersion !== 1 ||
     data.schoolId !== SCHOOL ||
     !data.syntheticOnly ||
+    !Array.isArray(data.students) ||
     data.students.length > 50
   )
     throw new AppError('REPORT_SOURCE_CORRUPT', 409);
-  reportRequest.parse(data.query);
+  const snapshotQuery = reportRequest.safeParse(data.query);
+  if (
+    !snapshotQuery.success ||
+    JSON.stringify(snapshotQuery.data) !== JSON.stringify(reportRequest.parse(job.query))
+  )
+    throw new AppError('REPORT_SOURCE_CORRUPT', 409);
   return data;
 }
 export async function jobAccess(context: Context, id: string, db: Store, tx?: Tx) {
@@ -45,7 +80,7 @@ export async function jobAccess(context: Context, id: string, db: Store, tx?: Tx
     job = await db
       .collection<ReportJob>('reportJobs')
       .findOne({ _id: id, schoolId: SCHOOL }, { session: tx });
-  if (!job) throw missing();
+  if (!job || !academicJob(job)) throw missing();
   if (job.ownerId !== a.user._id) {
     if (
       !a.assignments.some(
@@ -82,12 +117,15 @@ export async function requestReport(context: Context, raw: unknown, key: string)
           schoolId: SCHOOL,
           ownerId: who,
           dedupKey,
+          'query.kind': { $in: [...academicReportKinds] },
+          $or: [{ purpose: 'Academic' }, { purpose: { $exists: false } }],
           expiresAt: { $gt: new Date() },
           state: { $in: ['Pending', 'Running', 'Completed'] },
         },
         { session: tx },
       );
-      if (existing) return { id: existing._id, version: existing.version, deduplicated: true };
+      if (existing && academicJob(existing))
+        return { id: existing._id, version: existing.version, deduplicated: true };
       const p = await reportPolicy(db, tx),
         id = randomUUID(),
         snapshotId = randomUUID(),
@@ -109,6 +147,7 @@ export async function requestReport(context: Context, raw: unknown, key: string)
         ownerId: who,
         tokenHash: context.tokenHash,
         query: q,
+        purpose: 'Academic',
         snapshotId,
         snapshotHash: hash,
         sectionLabel: data.section,
@@ -215,11 +254,16 @@ export async function releaseReport(context: Context, id: string, raw: unknown, 
         throw new AppError('REPORT_RELEASE_REFUSED', 409);
       const artifacts = await db
         .collection<ReportArtifact>('reportArtifacts')
-        .countDocuments(
-          { _id: { $in: job.artifactIds }, jobId: id, kind: 'StudentPDF' },
+        .find(
+          { _id: { $in: job.artifactIds }, schoolId: SCHOOL, jobId: id, kind: 'StudentPDF' },
           { session: tx },
-        );
-      if (artifacts !== job.total) throw new AppError('REPORT_INCOMPLETE', 409);
+        )
+        .toArray();
+      if (
+        artifacts.length !== job.total ||
+        artifacts.some((artifact) => !academicArtifact(job, artifact))
+      )
+        throw new AppError('REPORT_INCOMPLETE', 409);
       await db
         .collection<ReportJob>('reportJobs')
         .updateOne(
@@ -239,15 +283,10 @@ export async function artifactAccess(context: Context, id: string, db: Store, tx
       .collection<ReportArtifact>('reportArtifacts')
       .findOne({ _id: id, schoolId: SCHOOL }, { session: tx });
   if (!artifact) throw missing();
-  if (
-    artifact.objectKey !==
-    `${artifact.jobId}/${artifact._id}.${artifact.kind === 'ZIP' ? 'zip' : 'pdf'}`
-  )
-    throw missing();
   const job = await db
     .collection<ReportJob>('reportJobs')
     .findOne({ _id: artifact.jobId, schoolId: SCHOOL }, { session: tx });
-  if (!job) throw missing();
+  if (!job || !academicArtifact(job, artifact)) throw missing();
   const own = await ownPerson(db, context, tx),
     student = own.rows.find((p) => p.data.kind === 'Student' && p._id === artifact.studentId);
   const policy = await reportPolicy(db, tx);
@@ -273,6 +312,16 @@ export async function artifactAccess(context: Context, id: string, db: Store, tx
     !job.artifactIds.includes(id)
   )
     throw new AppError('REPORT_EXPIRED', 410, 'This generated report expired or was superseded.');
+  // Older artifacts predate the purpose marker. Bind them to the authenticated
+  // academic snapshot before issuing or honoring a download token.
+  if (job.purpose === undefined || artifact.purpose === undefined) {
+    const snapshot = await getSnapshot(db, job, tx);
+    if (
+      artifact.studentId &&
+      !snapshot.students.some((student) => student.id === artifact.studentId)
+    )
+      throw missing();
+  }
   return { a, artifact, job };
 }
 export async function mintDownload(context: Context, raw: unknown) {
@@ -467,7 +516,12 @@ export async function reportView(context: Context, raw: unknown = {}) {
           g.fields.includes('basic'),
       ),
     );
-  const filter = { schoolId: SCHOOL, ...(!wideReview ? { ownerId: a.user._id } : {}) };
+  const filter = {
+    schoolId: SCHOOL,
+    'query.kind': { $in: [...academicReportKinds] },
+    $or: [{ purpose: 'Academic' as const }, { purpose: { $exists: false } }],
+    ...(!wideReview ? { ownerId: a.user._id } : {}),
+  };
   const candidates = await db
     .collection<ReportJob>('reportJobs')
     .find(filter)
@@ -513,7 +567,7 @@ export async function reportView(context: Context, raw: unknown = {}) {
           j.attempt < policy.maxAttempts &&
           (j.state === 'Failed' || (j.state === 'Completed' && !!j.failures.length)) &&
           j.expiresAt > new Date(),
-        artifacts: artifacts.map(artifactDto),
+        artifacts: artifacts.filter((artifact) => academicArtifact(j, artifact)).map(artifactDto),
         snapshotHash: j.snapshotHash,
       });
     } catch (e) {
@@ -546,6 +600,8 @@ export async function reportView(context: Context, raw: unknown = {}) {
         {
           $match: {
             'reportJob.schoolId': SCHOOL,
+            'reportJob.query.kind': { $in: [...academicReportKinds] },
+            $or: [{ 'reportJob.purpose': 'Academic' }, { 'reportJob.purpose': { $exists: false } }],
             'reportJob.releasedAt': { $exists: true },
             'reportJob.state': 'Completed',
             'reportJob.expiresAt': { $gt: new Date() },
@@ -591,7 +647,7 @@ export async function reportView(context: Context, raw: unknown = {}) {
         r.roleId === 'Principal' &&
         r.grants.some(
           (g) =>
-            ['attendance.monitor', 'assessment.monitor', 'finance.summary'].includes(g.action) &&
+            ['attendance.monitor', 'assessment.monitor'].includes(g.action) &&
             g.scope === 'school' &&
             g.fields.includes('basic'),
         ),

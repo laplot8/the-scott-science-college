@@ -28,8 +28,6 @@ import { dispatchReport, expireReports } from '@/server/reports/worker';
 import { reportAnalytics } from '@/server/reports/analytics';
 import * as render from '@/server/reports/render';
 import { reportRoot, readArtifact, storeArtifact } from '@/server/reports/files';
-import { financialSummary } from '@/server/payroll/expenses';
-import { pkr } from '@/server/finance/money';
 import { proposeAction, confirmAction } from '@/server/ai/actions';
 import { GET, POST } from '@/app/api/reports/[[...segments]]/route';
 import {
@@ -311,9 +309,8 @@ it('creates real combined PDF and class summary, rejects self-release and expose
   expect(metrics.performance).toMatchObject([
     { scored: 1, notRecorded: 1, recordedPoints: '0.00', maximumForScoredEntries: '100.00' },
   ]);
-  const source = await financialSummary(admin.context, dates);
-  for (const [k, v] of Object.entries(source))
-    if (typeof v === 'string' && /^-?\d+$/.test(v)) expect(metrics.finance![k]).toBe(pkr(v));
+  expect(metrics).not.toHaveProperty('finance');
+  expect(metrics.basis).not.toHaveProperty('finance');
 }, 90000);
 it('shows partial failure, withholds bundles/release, safely retries the immutable snapshot and caps attempts', async () => {
   const created = await requestReport(

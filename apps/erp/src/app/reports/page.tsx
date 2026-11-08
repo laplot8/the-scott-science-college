@@ -4,8 +4,8 @@ import { ReportWorkspace } from '@/components/report-workspace';
 export default async function Reports() {
   const me = await moduleSession(['report.read']);
   return (
-    <WorkspaceShell me={me} title="Academic reports and PTM" eyebrow="PRIVATE SYNTHETIC REPORTS">
-      <ReportWorkspace csrf={me.csrf} />
+    <WorkspaceShell me={me} title="Reports">
+      <ReportWorkspace csrf={me.csrf} student={me.roles.includes('Student')} />
     </WorkspaceShell>
   );
 }

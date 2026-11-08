@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, Fragment, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { TeachingTimetable } from './teaching-presentation';
 import {
   settingKinds,
@@ -52,7 +52,6 @@ export function SchedulingWorkspace({
   manage,
   publish,
   availability,
-  teaching = false,
   studying = false,
   today,
 }: {
@@ -60,13 +59,15 @@ export function SchedulingWorkspace({
   manage: boolean;
   publish: boolean;
   availability: boolean;
-  teaching?: boolean;
   studying?: boolean;
   today: string;
 }) {
   const hydrated = useHydrated(),
     action = useDomainAction('scheduling', csrf);
-  const [start, setStart] = useState(today),
+  const [start, setStart] = useState(() => {
+      const day = new Date(`${today}T12:00:00Z`).getUTCDay();
+      return addDays(today, -((day + 6) % 7));
+    }),
     [sectionId, setSectionId] = useState(''),
     [teacherId, setTeacherId] = useState(''),
     [versionId, setVersionId] = useState(''),
@@ -281,14 +282,9 @@ export function SchedulingWorkspace({
     localTeachers = Array.from(
       new Map((week?.rows ?? []).map((o) => [o.teacherId, o.teacherName])),
     );
-  const Frame = teaching || studying ? 'div' : Fragment;
   return (
-    <Frame
-      {...(teaching || studying
-        ? {
-            className: `teacher-experience teaching-schedule${studying ? ' student-experience' : ''}`,
-          }
-        : {})}
+    <div
+      className={`academic-schedule teacher-experience teaching-schedule${studying ? ' student-experience' : ''}`}
     >
       <Feedback error={action.error || readError || adminError} message={action.message} />
       {(readError || adminError) && (
@@ -296,11 +292,11 @@ export function SchedulingWorkspace({
           Reload scheduling data
         </button>
       )}
-      <section className="schedule-read">
+      <section className="schedule-read academic-panel">
         <h2>Weekly schedule</h2>
         <p>
-          Asia/Karachi · local dates and school clock times.{' '}
-          {versionId ? 'Historical publication selected.' : 'Current published versions only.'}
+          Pakistan school time ·{' '}
+          {versionId ? 'Historical publication' : 'Current published lessons'}
         </p>
         <form
           {...safeForm}
@@ -323,49 +319,55 @@ export function SchedulingWorkspace({
             defaultValue={start}
             required
           />
-          <Field name="sectionId" label="Schedule section">
-            <select name="sectionId" defaultValue="">
-              <option value="">All authorized sections</option>
-              {(manage
-                ? catalog.records
-                    .filter((r) => r.kind === 'GradeSection')
-                    .map((r) => [r.id, r.name])
-                : localSections
-              ).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field name="teacherId" label="Schedule teacher">
-            <select name="teacherId" defaultValue="">
-              <option value="">All authorized teachers</option>
-              {(manage
-                ? catalog.records.filter((r) => r.kind === 'Teacher').map((r) => [r.id, r.name])
-                : localTeachers
-              ).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {manage && (
-            <Field name="versionId" label="Publication history">
-              <select name="versionId" defaultValue="">
-                <option value="">Current publication</option>
-                {publications
-                  .filter((v) => v.state !== 'Draft')
-                  .map((v) => (
-                    <option key={v._id} value={v._id}>
-                      {v.name} · {v.state} · {v.start}
+          <Save busy={loading}>Load week</Save>
+          <details className="academic-task schedule-filters">
+            <summary>Filter classes and teachers</summary>
+            <div className="academic-filter-fields">
+              <Field name="sectionId" label="Schedule section">
+                <select name="sectionId" defaultValue="">
+                  <option value="">All authorized sections</option>
+                  {(manage
+                    ? catalog.records
+                        .filter((r) => r.kind === 'GradeSection')
+                        .map((r) => [r.id, r.name])
+                    : localSections
+                  ).map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
                     </option>
                   ))}
-              </select>
-            </Field>
-          )}
-          <Save busy={loading}>Load week</Save>
+                </select>
+              </Field>
+              <Field name="teacherId" label="Schedule teacher">
+                <select name="teacherId" defaultValue="">
+                  <option value="">All authorized teachers</option>
+                  {(manage
+                    ? catalog.records.filter((r) => r.kind === 'Teacher').map((r) => [r.id, r.name])
+                    : localTeachers
+                  ).map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {manage && (
+                <Field name="versionId" label="Publication history">
+                  <select name="versionId" defaultValue="">
+                    <option value="">Current publication</option>
+                    {publications
+                      .filter((v) => v.state !== 'Draft')
+                      .map((v) => (
+                        <option key={v._id} value={v._id}>
+                          {v.name} · {v.state} · {v.start}
+                        </option>
+                      ))}
+                  </select>
+                </Field>
+              )}
+            </div>
+            <Save busy={loading}>Apply timetable filters</Save>
+          </details>
         </form>
         <div className="actions no-print">
           <button disabled={!hydrated || loading} onClick={() => setStart((s) => addDays(s, -7))}>
@@ -390,81 +392,11 @@ export function SchedulingWorkspace({
         {loading ? (
           <p role="status">Loading authorized schedule…</p>
         ) : (
-          week &&
-          (teaching || studying ? (
-            <TeachingTimetable week={week} start={start} mode={mode} />
-          ) : (
-            <>
-              <p>
-                {week.start} to {week.end} (exclusive) · {week.rows.length} authorized lessons.
-              </p>
-              {week.rows.length === 0 ? (
-                <p>No published lessons in your authorized scope for this week.</p>
-              ) : mode === 'List' ? (
-                <div className="table-wrap">
-                  <table>
-                    <caption>Authorized weekly lessons</caption>
-                    <thead>
-                      <tr>
-                        <th>Date/time</th>
-                        <th>Section/subject</th>
-                        <th>Teacher/room</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {week.rows.map((o) => (
-                        <tr key={o._id}>
-                          <td>
-                            {o.date} {clock(o.startMinute)}–{clock(o.endMinute)}
-                          </td>
-                          <td>
-                            {o.sectionName} · {o.subjectName}
-                          </td>
-                          <td>
-                            {o.teacherName} · {o.roomName ?? 'No room specified'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="week-grid">
-                  {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((date) => (
-                    <article key={date} className="day-column">
-                      <h3>{date}</h3>
-                      {week.rows.filter((o) => o.date === date).length ? (
-                        week.rows
-                          .filter((o) => o.date === date)
-                          .map((o) => (
-                            <div key={o._id} className="lesson">
-                              <strong>
-                                {clock(o.startMinute)}–{clock(o.endMinute)}
-                              </strong>
-                              <p>
-                                {o.subjectName}
-                                <br />
-                                {o.sectionName}
-                                <br />
-                                {o.teacherName}
-                                <br />
-                                {o.roomName ?? 'No room specified'}
-                              </p>
-                            </div>
-                          ))
-                      ) : (
-                        <p>No authorized lesson.</p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              )}
-            </>
-          ))
+          week && <TeachingTimetable week={week} start={start} mode={mode} />
         )}
       </section>
       {manage && (
-        <div className="no-print">
+        <div className="academic-secondary no-print" aria-label="Timetable administration">
           <details>
             <summary>Calendar, periods, rooms and eligibility</summary>
             <p>
@@ -721,8 +653,8 @@ export function SchedulingWorkspace({
               <Save busy={busy}>Verify teaching assignment</Save>
             </form>
           </details>
-          <section>
-            <h2>Timetable editor</h2>
+          <details className="academic-task">
+            <summary>Timetable editor</summary>
             <p>
               Drafts can be corrected before publication. Publishing rechecks calendar, eligibility
               and every teacher, section and room conflict. Limits:100 concrete lessons per version.
@@ -884,7 +816,7 @@ export function SchedulingWorkspace({
                 )}
               </article>
             )}
-          </section>
+          </details>
           <details>
             <summary>Published and historical versions</summary>
             {publications
@@ -954,8 +886,8 @@ export function SchedulingWorkspace({
         </div>
       )}
       {availability && (
-        <section className="no-print">
-          <h2>Replacement availability</h2>
+        <details className="academic-task no-print">
+          <summary>Replacement availability</summary>
           <p>
             Read-only lookup. Candidates are scoped to teachers declaring this subject.
             Busy/absent/unavailable/unqualified or unrecorded availability is excluded. No
@@ -1006,8 +938,8 @@ export function SchedulingWorkspace({
               </table>
             </div>
           )}
-        </section>
+        </details>
       )}
-    </Frame>
+    </div>
   );
 }

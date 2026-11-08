@@ -16,9 +16,9 @@ vi.mock('next/link', () => ({
   default: (p: AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...p} />,
 }));
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-describe('simple navigation never changes current grant selection', () => {
+describe('navigation respects grants and Principal presentation limits', () => {
   for (const role of reviewRoles)
-    it(`preserves every and only authorized ${role} route across grant combinations`, () => {
+    it(`keeps permitted ${role} routes across grant combinations`, () => {
       const available = syntheticAccount('Principal').actions.concat(
         syntheticAccount('Teacher').actions,
         syntheticAccount('Student').actions,
@@ -28,19 +28,31 @@ describe('simple navigation never changes current grant selection', () => {
         me.actions = [...new Set(available.filter((_, i) => (i + sample) % 5 < sample % 5))];
         me.needsMfa = sample % 2 === 0;
         const has = (...keys: string[]) => keys.some((k) => me.actions.some((a) => a === k));
+        const principal = role === 'Principal';
         const expected = [
           '/dashboard',
           '/account',
-          ...(!me.needsMfa ? ['/assistant'] : []),
+          ...(!principal && !me.needsMfa ? ['/assistant'] : []),
           ...(has('report.read') ? ['/reports'] : []),
           ...(has('profile.read', 'registry.manage', 'registry.roster') ? ['/registry'] : []),
+          ...(has(
+            'schedule.read',
+            'registry.manage',
+            'registry.roster',
+            'learning.read',
+            'learning.monitor',
+            'assessment.read',
+            'assessment.monitor',
+          )
+            ? ['/academics']
+            : []),
           ...(has('schedule.read') ? ['/timetable'] : []),
           ...(has('attendance.read') ? ['/attendance'] : []),
           ...(has('learning.read', 'learning.monitor') ? ['/learning'] : []),
           ...(has('assessment.read', 'assessment.monitor') ? ['/assessments'] : []),
           ...(has('notice.read') ? ['/communications'] : []),
-          ...(has('fees.read') ? ['/fees'] : []),
-          ...(has('payroll.office', 'payroll.read') ? ['/payroll'] : []),
+          ...(!principal && has('fees.read') ? ['/fees'] : []),
+          ...(!principal && has('payroll.office', 'payroll.read') ? ['/payroll'] : []),
           ...(has('identity.manage') ? ['/accounts'] : []),
         ];
         const actual = hrefs(renderToStaticMarkup(<SessionNavigation me={me} />));

@@ -65,8 +65,8 @@ export async function signInDemo(page: Page, user: DemoLogin) {
         : 'UNEXPECTED_MFA_FAILURE'
       : null;
     expect({ status: verified.status(), code }).toEqual({ status: 200, code: null });
-    await expect(page.getByRole('status')).toContainText('Saved securely.');
-    await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+    await expect(page.getByText(/Authenticator verified\. You can return/)).toBeVisible();
+    await page.getByRole('link', { name: 'Continue to Dashboard', exact: true }).click();
   }
 }
 export async function csrfFor(page: Page) {

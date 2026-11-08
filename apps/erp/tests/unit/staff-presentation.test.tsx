@@ -82,18 +82,10 @@ describe('Staff self-service uses existing grants and source routes', () => {
     const markup = html(
       <DashboardWorkspace roles={['Staff']} actions={staffAccount().actions} today={staffDay} />,
     );
-    const tasks = markup.slice(
-      markup.indexOf('aria-label="Your available tasks"'),
-      markup.indexOf('<form'),
-    );
+    const tasks = markup.match(/<section class="dashboard-tasks"[\s\S]*?<\/section>/)?.[0] ?? '';
     const links = [...tasks.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(links.sort()).toEqual([...data.journeys.map((j) => j.href), '/account'].sort());
-    for (const label of [
-      'My profile',
-      'View attendance and leave',
-      'View salary and payslips',
-      'View messages and notices',
-    ])
+    for (const label of ['My profile', 'Attendance &amp; leave', 'Payslips', 'Notices'])
       expect(tasks).toContain(label);
     expect(tasks).not.toContain('/fees');
     expect(staffTaskLabel('/unknown-source', 'Original')).toBe('Original');
@@ -342,21 +334,25 @@ describe('Staff messages use only source metadata and participant actions', () =
   it('keeps supplied author labels, dates, content and original case reference', () => {
     reset();
     source.data = { communications: staffMessages() };
-    const markup = html(
+    const workspace = (
       <CommunicationWorkspace
         csrf="synthetic-only"
         actions={staffAccount().actions}
         userId={staffUserId}
-        staffPresentation
-      />,
+        roles={['Staff']}
+      />
     );
+    const notices = html(workspace);
+    expect(notices).toContain('Synthetic staff notice');
+    expect(notices).not.toContain('New notice');
+    source.query = 'view=support';
+    const markup = html(workspace);
     for (const value of [
-      'Synthetic staff notice',
       'Assigned handler',
       'DEMO-CASE-STAFF-001',
       '2026-10-28T05:00:00Z',
       'Append private ticket update',
-      'Create private support ticket',
+      'New ticket',
     ])
       expect(markup).toContain(value);
     for (const forbidden of [
@@ -370,6 +366,7 @@ describe('Staff messages use only source metadata and participant actions', () =
   it('does not invent notice sender identity or allow revoked creation/reply actions', () => {
     reset();
     source.data = { communications: staffMessages() };
+    source.query = 'view=support';
     const actions = staffAccount().actions.filter(
       (a) => !['ticket.create', 'ticket.reply'].includes(a),
     );
@@ -378,14 +375,14 @@ describe('Staff messages use only source metadata and participant actions', () =
         csrf="synthetic-only"
         actions={actions}
         userId={staffUserId}
-        staffPresentation
+        roles={['Staff']}
       />,
     );
-    expect(markup).not.toContain('Create private support ticket');
+    expect(markup).not.toContain('New ticket');
     expect(markup).not.toContain('Append private ticket update');
     expect(markup).not.toContain('Sender:');
   });
-  it('does not grant notices authoring from a Staff presentation flag', () => {
+  it('does not grant notices authoring from a Staff role label', () => {
     reset();
     source.data = { communications: staffMessages() };
     const markup = html(
@@ -393,10 +390,10 @@ describe('Staff messages use only source metadata and participant actions', () =
         csrf="synthetic-only"
         actions={['notice.read']}
         userId={staffUserId}
-        staffPresentation
+        roles={['Staff']}
       />,
     );
-    expect(markup).not.toContain('Create private notice');
+    expect(markup).not.toContain('New notice');
     expect(markup).not.toContain('Edit notice draft');
     expect(markup).not.toContain('Apply notice transition');
   });

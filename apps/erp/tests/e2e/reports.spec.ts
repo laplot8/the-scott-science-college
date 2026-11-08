@@ -23,16 +23,18 @@ test('Teacher requests a real scoped ZIP, sees queue completion and downloads on
   const f = fixture();
   await signInDemo(page, f.teacher);
   await page.goto(`/reports?${dates}&sectionId=${f.sectionId}&subjectId=${f.subjectId}`);
-  await page.getByLabel('Report format', { exact: true }).selectOption('ZIP');
-  await page
-    .getByRole('button', { name: 'Request private report generation', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Set up Student report bundle', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Student report bundle', exact: true });
+  await form.getByRole('button', { name: 'Review report scope', exact: true }).click();
+  await expect(form.getByRole('heading', { name: 'Review your report' })).toBeFocused();
+  await form.getByRole('button', { name: 'Generate report', exact: true }).click();
   await expect(
-    page.getByRole('status').filter({ hasText: 'Private immutable report job requested.' }),
+    page.getByRole('status').filter({ hasText: 'Report request queued.' }),
   ).toBeVisible();
   const job = page.getByRole('article', { name: /Report job/ }).first();
-  await expect(job).toContainText('Completed', { timeout: 45000 });
-  await expect(job).toContainText('2 / 2 students attempted');
+  await expect(job.getByText('Completed', { exact: true })).toBeVisible({ timeout: 45000 });
+  await job.getByText('Job details', { exact: true }).click();
+  await expect(job).toContainText('2 of 2 student reports attempted.');
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -88,6 +90,7 @@ test('Principal independently releases a report; Student downloads only an appro
   await signInDemo(page, f.reviewer);
   await page.goto(`/reports?focus=${source.id}`);
   const job = page.getByRole('article', { name: `Report job ${source.id}` });
+  await job.getByText('Review release to students', { exact: true }).click();
   await job
     .getByLabel(
       'I independently reviewed these generated reports and confirm own-student release.',
@@ -95,12 +98,16 @@ test('Principal independently releases a report; Student downloads only an appro
     )
     .check();
   await job.getByRole('button', { name: 'Release own-student PDFs', exact: true }).click();
-  await expect(job).toContainText('Separately released');
+  await expect(job).toContainText('Released to eligible students');
+  await page
+    .getByRole('navigation', { name: 'Report views' })
+    .getByRole('link', { name: 'Academic analytics' })
+    .click();
   await page.getByLabel('Analytics from local date', { exact: true }).fill('2026-10-19');
   await page.getByLabel('Analytics through local date', { exact: true }).fill('2026-10-19');
-  await page.getByRole('button', { name: 'Load authorized analytics', exact: true }).click();
+  await page.getByRole('button', { name: 'Load academic analytics', exact: true }).click();
   await expect(
-    page.getByText('Actual source period 2026-10-19 through 2026-10-19.', { exact: false }),
+    page.getByText('Recorded period: 2026-10-19 to 2026-10-19', { exact: false }),
   ).toBeVisible();
   const context = await browser.newContext({
       ignoreHTTPSErrors: true,
@@ -135,9 +142,7 @@ test('Principal independently releases a report; Student downloads only an appro
         ).status(),
       ).toBe(404);
     expect((await own.request.get(`/api/reports/download/${ownPdf.id}`)).status()).toBe(400);
-    await expect(
-      own.getByRole('button', { name: 'Request private report generation', exact: true }),
-    ).toHaveCount(0);
+    await expect(own.getByRole('heading', { name: 'Report center', exact: true })).toHaveCount(0);
   } finally {
     await context.close();
   }
@@ -148,9 +153,7 @@ test('Clerk cannot generate without delegation and guarded AI prepares then conf
   const f = fixture();
   await signInDemo(page, f.clerk);
   await page.goto('/reports');
-  await expect(
-    page.getByRole('button', { name: 'Request private report generation', exact: true }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Report center', exact: true })).toHaveCount(0);
   const csrf = await csrfFor(page);
   expect(
     (

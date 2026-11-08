@@ -5,6 +5,7 @@ import { config } from '../config';
 import { AppError } from '../http';
 import { audit, rateLimit } from '../platform';
 import { actor, localDate } from '../identity/policy';
+import { isPrincipal } from '../identity/finance-access';
 import { SCHOOL, type Context } from '../identity/types';
 import { addDays } from '../scheduling/schema';
 import { deterministicAdapter, messages } from './adapter';
@@ -30,11 +31,19 @@ export async function assistantView(context: Context) {
     await database()
   )
     .collection<QueryLog>('aiQueryLogs')
-    .find({ schoolId: SCHOOL, ownerId: a.user._id })
+    .find({
+      schoolId: SCHOOL,
+      ownerId: a.user._id,
+      ...(isPrincipal(a.assignments)
+        ? { tool: { $nin: ['getOwnFees', 'getClerkPendingRequests'] } }
+        : {}),
+    })
     .sort({ createdAt: -1, _id: 1 })
     .limit(25)
     .toArray();
-  await actor(context);
+  const current = await actor(context);
+  if (current.needsMfa || JSON.stringify(a.assignments) !== JSON.stringify(current.assignments))
+    throw new AppError('AUTHORIZATION_CHANGED', 409);
   return {
     adapter: config().ERP_AI_LOCAL_ADAPTER,
     externalProcessing: false,

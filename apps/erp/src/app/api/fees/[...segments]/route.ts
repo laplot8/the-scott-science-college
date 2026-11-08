@@ -3,15 +3,18 @@ import { ZodError } from 'zod';
 import { AppError, errorResponse, jsonInput, requestId, requireOrigin } from '@/server/http';
 import { checkCsrf, contextFromToken } from '@/server/identity/auth';
 import { cookieName } from '@/server/identity/cookies';
+import { requireFinancialWorkspace } from '@/server/identity/policy';
 import {
   feeView,
   feeReceipt,
+  paymentStatus,
   proposePlan,
   chargeStudent,
   payStudent,
   proposeAdjustment,
   reviewFee,
 } from '@/server/fees/service';
+import { searchFeeStudents } from '@/server/fees/status-roster';
 export const dynamic = 'force-dynamic';
 async function handle(req: NextRequest, { params }: { params: Promise<{ segments: string[] }> }) {
   const id = requestId();
@@ -25,6 +28,11 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
         { ok: true, data, requestId: id },
         { headers: { 'Cache-Control': 'private, no-store' } },
       );
+    if (req.method === 'GET' && path === 'status')
+      return ok(await paymentStatus(context, Object.fromEntries(req.nextUrl.searchParams)));
+    if (req.method === 'GET' && path === 'status/students')
+      return ok(await searchFeeStudents(context, Object.fromEntries(req.nextUrl.searchParams)));
+    await requireFinancialWorkspace(context);
     if (req.method === 'GET') {
       if (path === 'view')
         return ok(await feeView(context, Object.fromEntries(req.nextUrl.searchParams)));

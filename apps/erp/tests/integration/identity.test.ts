@@ -166,7 +166,7 @@ it('field gates conceal peer pay and guardian contacts even from generic Princip
     status: 404,
   });
 });
-it('Principal without explicit grant is denied, and multi-role preparer cannot self-approve', async () => {
+it('limited Principal authority and mixed-role finance access fail closed', async () => {
   const limited = await signedIdentity('Principal', { actions: ['profile.read'] });
   await expect(
     authorize(limited.context, 'identity.manage', { _id: SCHOOL, schoolId: SCHOOL }),
@@ -179,15 +179,13 @@ it('Principal without explicit grant is denied, and multi-role preparer cannot s
       proposerId: both.id,
     }),
   ).rejects.toMatchObject({ code: 'SELF_APPROVAL_DENIED' });
-  expect(
-    (
-      await authorize(both.context, 'finance.approve', {
-        _id: randomUUID(),
-        schoolId: SCHOOL,
-        proposerId: randomUUID(),
-      })
-    ).user._id,
-  ).toBe(both.id);
+  await expect(
+    authorize(both.context, 'finance.approve', {
+      _id: randomUUID(),
+      schoolId: SCHOOL,
+      proposerId: randomUUID(),
+    }),
+  ).rejects.toMatchObject({ status: 403 });
   const clerk = await signedIdentity('Clerk');
   await expect(
     authorize(clerk.context, 'finance.approve', {

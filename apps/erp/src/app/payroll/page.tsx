@@ -2,19 +2,24 @@ import { staffSelfService } from '@/components/staff-presentation';
 import { moduleSession } from '@/server/identity/page-guard';
 import { WorkspaceShell } from '@/components/workspace-shell';
 import { PayrollWorkspace } from '@/components/payroll-workspace';
+import '../finance-premium.css';
 export default async function Payroll() {
   const me = await moduleSession(['payroll.office', 'payroll.read']);
   const staffView = me.roles.includes('Staff') && staffSelfService(me.actions, 'salary');
+  if (me.roles.includes('Principal'))
+    return (
+      <WorkspaceShell me={me} title="Payroll">
+        <p>Payroll is unavailable in the Principal workspace.</p>
+      </WorkspaceShell>
+    );
   return (
     <WorkspaceShell
       me={me}
-      title={staffView ? 'My salary and payslips' : 'Payroll, replacements and Khata'}
+      title={
+        me.actions.includes('payroll.office') ? 'Payroll and expenses' : 'My salary and payslips'
+      }
       eyebrow="SYNTHETIC LOCAL HR & FINANCE"
     >
-      <p>
-        Only approved synthetic contracts, verified attendance and delivered replacement teaching
-        feed salary proposals. Live pay advice, HR rules and expense authority remain PolicyPending.
-      </p>
       <PayrollWorkspace
         staffPresentation={staffView}
         csrf={me.csrf}

@@ -1,3 +1,4 @@
+import { signedFinanceOwner } from '../finance-owner-fixture';
 import { beforeAll, afterAll, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
@@ -29,6 +30,7 @@ import { transitionEnrollment } from '@/server/registry/service';
 import type { Enrollment } from '@/server/registry/schema';
 let clerk: Awaited<ReturnType<typeof signedIdentity>>,
   admin: typeof clerk,
+  approver: typeof clerk,
   student: Awaited<ReturnType<typeof login>>,
   other: typeof clerk,
   teacher: typeof clerk,
@@ -58,6 +60,7 @@ beforeAll(async () => {
   await beginIdentityFixtureBatch();
   clerk = await signedIdentity('Clerk');
   admin = await signedIdentity('Principal');
+  approver = await signedFinanceOwner(['finance.approve']);
   other = await signedIdentity('Student');
   teacher = await signedIdentity('Teacher');
   const a = await makeIdentity('Student'),
@@ -69,8 +72,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await (await connection()).close();
 });
-it('keeps fee plan pending until independent Principal approval and rejects a multi-role self-review', async () => {
-  const both = await signedIdentity('Principal'),
+it('keeps fee plan pending until independent Owner approval and rejects self-review', async () => {
+  const both = await signedFinanceOwner(['finance.approve']),
     q = await proposePlan(both.context, plan(`DEMO-SELF-${prefix}`), key());
   await expect(
     reviewFee(both.context, q.id, { version: 1, decision: 'Approved', reason }, key()),
@@ -91,7 +94,7 @@ it('keeps fee plan pending until independent Principal approval and rejects a mu
     ),
   ).rejects.toMatchObject({ status: 409 });
   const r = await reviewFee(
-    admin.context,
+    approver.context,
     proposed.id,
     { version: 1, decision: 'Approved', reason },
     key(),
@@ -162,8 +165,8 @@ it('makes approved concession effective once and rejects overpayment or negative
   const k = key(),
     v = { version: 1, decision: 'Approved', reason };
   const [a, b] = await Promise.all([
-    reviewFee(admin.context, q.id, v, k),
-    reviewFee(admin.context, q.id, v, k),
+    reviewFee(approver.context, q.id, v, k),
+    reviewFee(approver.context, q.id, v, k),
   ]);
   expect(a).toEqual(b);
   expect((await feeView(student.context)).totals).toMatchObject({
@@ -216,7 +219,7 @@ it('refund is independently approved full linked reversal preserving original re
     { studentId: f.studentA, originalId: paymentId, kind: 'Refund', amount: '40000', reason },
     key(),
   );
-  await reviewFee(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key());
+  await reviewFee(approver.context, q.id, { version: 1, decision: 'Approved', reason }, key());
   expect((await feeView(student.context)).totals).toMatchObject({
     collected: '90000',
     refunded: '40000',
@@ -233,7 +236,7 @@ it('refund is independently approved full linked reversal preserving original re
 });
 it('due cohort reports reconcile partial allocations and own receipts are isolated', async () => {
   expect(
-    (await feeView(admin.context, { studentId: f.studentA, from: '2026-04-10', to: '2026-04-10' }))
+    (await feeView(clerk.context, { studentId: f.studentA, from: '2026-04-10', to: '2026-04-10' }))
       .totals.outstanding,
   ).toBe('50000');
   expect((await feeView(student.context, { from: '2026-05-01' })).totals.billed).toBe('0');
@@ -259,7 +262,7 @@ it('reverses credit and unallocated charge through approved linked events withou
     },
     key(),
   );
-  await reviewFee(admin.context, q.id, { version: 1, decision: 'Approved', reason }, key());
+  await reviewFee(approver.context, q.id, { version: 1, decision: 'Approved', reason }, key());
   expect((await feeView(student.context)).totals).toMatchObject({
     waived: '0',
     outstanding: '60000',
@@ -281,7 +284,7 @@ it('reverses credit and unallocated charge through approved linked events withou
     { studentId: f.studentA, originalId: c.id, kind: 'VoidCharge', amount: '110000', reason },
     key(),
   );
-  await reviewFee(admin.context, v.id, { version: 1, decision: 'Approved', reason }, key());
+  await reviewFee(approver.context, v.id, { version: 1, decision: 'Approved', reason }, key());
   expect((await feeView(student.context)).totals).toMatchObject({
     billed: '220000',
     voided: '110000',
@@ -293,7 +296,7 @@ it('preserves historical prices across approved future versions and blocks overl
   const code = `DEMO-VERSION-${prefix}`;
   const first = await proposePlan(clerk.context, { ...plan(code), end: '2026-07-01' }, key());
   const a = await reviewFee(
-    admin.context,
+    approver.context,
     first.id,
     { version: 1, decision: 'Approved', reason },
     key(),
@@ -308,7 +311,7 @@ it('preserves historical prices across approved future versions and blocks overl
     key(),
   );
   const b = await reviewFee(
-    admin.context,
+    approver.context,
     second.id,
     { version: 1, decision: 'Approved', reason },
     key(),
@@ -346,7 +349,12 @@ it('preserves historical prices across approved future versions and blocks overl
   );
   const overlapping = await proposePlan(clerk.context, plan(code), key());
   await expect(
-    reviewFee(admin.context, overlapping.id, { version: 1, decision: 'Approved', reason }, key()),
+    reviewFee(
+      approver.context,
+      overlapping.id,
+      { version: 1, decision: 'Approved', reason },
+      key(),
+    ),
   ).rejects.toMatchObject({ status: 409 });
 });
 it('withdrawal blocks new charges while existing receivables remain payable without automatic proration', async () => {

@@ -1,685 +1,377 @@
 'use client';
-import { useEffect, useState, Fragment } from 'react';
-import { staffSelfService, staffInstant } from './staff-presentation';
+
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import type { communicationView } from '@/server/communications/service';
-import { roleNames } from '@/server/identity/types';
-import { categories, transitions } from '@/server/communications/schema';
+import Link from 'next/link';
+import { categories, states } from '@/server/communications/schema';
 import { useDomainView } from './use-domain-view';
 import { Field, Feedback, Save, safeForm, useDomainAction } from './domain-forms';
-import { PrivateAttachments } from './private-attachments';
-type View = Awaited<ReturnType<typeof communicationView>>;
-type Run = (path: string, input: unknown, message?: string) => Promise<unknown>;
-const values = (f: HTMLFormElement) => Object.fromEntries(new FormData(f));
+import { OfficeEmpty, OfficeViews } from './office-presentation';
+import { RegistryDrawer } from './registry-directory';
+import { NotificationsWorkspace } from './notification-bell';
+import {
+  CommunicationSettings,
+  NoticeCard,
+  NoticeForm,
+  TicketCard,
+  noticeState,
+  ticketState,
+  type CommunicationView,
+} from './communication-records';
+
+const noticeStates = ['Draft', 'In review', 'Scheduled', 'Active', 'Ended', 'Archived'];
+const supportActions = ['ticket.create', 'ticket.read', 'ticket.handle', 'ticket.triage'];
+const payrollReporterRoles = ['Teacher', 'Staff', 'Clerk', 'Principal'];
+
 export function CommunicationWorkspace({
   csrf,
   actions,
   userId,
-  staffPresentation = false,
+  roles,
 }: {
   csrf: string;
   actions: string[];
   userId: string;
-  staffPresentation?: boolean;
+  roles: string[];
 }) {
   const search = useSearchParams(),
-    router = useRouter(),
-    focus = search.get('record') ?? '',
-    view = useDomainView<View>(
-      'communications',
-      `view?ticketPage=${encodeURIComponent(search.get('ticketPage') ?? '1')}${focus ? '&record=' + encodeURIComponent(focus) : ''}`,
-    ),
-    action = useDomainAction('communications', csrf),
-    d = view.data,
-    busy = action.busy || view.loading;
+    router = useRouter();
+  const record = search.get('record') ?? '';
+  const view = useDomainView<CommunicationView>(
+    'communications',
+    `view?ticketPage=${encodeURIComponent(search.get('ticketPage') ?? '1')}${record ? '&record=' + encodeURIComponent(record) : ''}`,
+  );
+  const action = useDomainAction('communications', csrf);
+  const [noticeFilter, setNoticeFilter] = useState('');
+  const [category, setCategory] = useState('');
+  const [ticketFilter, setTicketFilter] = useState('');
+  const [compose, setCompose] = useState<'notice' | 'ticket' | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const handledRecord = useRef('');
+  const d = view.data;
+  const busy = action.busy || view.loading;
+  const manager = actions.includes('notice.manage');
+  const author = manager || actions.includes('notice.write');
+  const canOpenTicket = actions.includes('ticket.create');
+  const availableCategories = categories.filter(
+    (item) => item !== 'Payroll' || roles.some((role) => payrollReporterRoles.includes(role)),
+  );
+  const areas = [
+    { id: 'notices', label: 'Notices', icon: '/communications' },
+    ...(actions.includes('notification.manage')
+      ? [{ id: 'notifications', label: 'Notifications', icon: '/attendance' }]
+      : []),
+    ...(actions.some((item) => supportActions.includes(item)) || d?.tickets.length
+      ? [{ id: 'support', label: 'Support', icon: '/assistant' }]
+      : []),
+    ...(actions.includes('ticket.configure') || actions.includes('communication.dispatch')
+      ? [{ id: 'settings', label: 'Settings & delivery', icon: '/account' }]
+      : []),
+  ];
+  const focusedNotice = record ? d?.notices.find((notice) => notice._id === record) : undefined;
+  const focusedTicket = record ? d?.tickets.find((ticket) => ticket._id === record) : undefined;
+  const requested = focusedTicket ? 'support' : focusedNotice ? 'notices' : search.get('view');
+  const current = areas.find(({ id }) => id === requested)?.id ?? 'notices';
+
   useEffect(() => {
-    if (focus && d)
-      (
-        document.getElementById(`notice-${focus}`) ?? document.getElementById(`ticket-${focus}`)
-      )?.scrollIntoView();
-  }, [focus, d]);
+    if (!record) {
+      handledRecord.current = '';
+      return;
+    }
+    if (view.loading || handledRecord.current === record) return;
+    const panel = document.querySelector<HTMLDetailsElement>(
+      `#${CSS.escape(`${focusedTicket ? 'ticket' : 'notice'}-${record}`)} > .office-record-details`,
+    );
+    if (panel) {
+      handledRecord.current = record;
+      panel.open = true;
+      panel.querySelector('summary')?.focus();
+    }
+  }, [record, focusedNotice, focusedTicket, view.loading]);
+
+  function href(id: string, page?: number) {
+    const q = new URLSearchParams({ view: id });
+    if (page && page > 1) q.set('ticketPage', String(page));
+    return `/communications?${q}`;
+  }
   async function run(
     path: string,
     input: unknown,
     message = 'Private record saved with audit history.',
   ) {
-    const r = await action.run(path, input, 'POST', message);
-    if (r) {
+    const result = await action.run(path, input, 'POST', message);
+    if (result) {
       view.reload();
       window.dispatchEvent(new Event('erp-notifications-updated'));
     }
-    return r;
+    return result;
   }
-  if (!d)
-    return (
-      <>
-        <Feedback error={view.error} message="" />
-        {view.loading ? (
-          <p role="status">Loading authorized private communications…</p>
-        ) : (
-          <button onClick={view.reload}>Retry private communications</button>
-        )}
-      </>
-    );
-  const staffView = staffPresentation && staffSelfService(actions, 'messages');
-  const Frame = staffView ? 'div' : Fragment;
-  const manager = actions.includes('notice.manage'),
-    author = manager || actions.includes('notice.write');
+  function openComposer(type: 'notice' | 'ticket') {
+    action.setError('');
+    setCompose(type);
+  }
+
+  const notices =
+    d?.notices.filter(
+      (notice) =>
+        notice === focusedNotice || !noticeFilter || noticeState(notice, d.today) === noticeFilter,
+    ) ?? [];
+  const tickets =
+    d?.tickets.filter(
+      (ticket) =>
+        ticket === focusedTicket ||
+        ((!category || ticket.category === category) &&
+          (!ticketFilter || ticket.state === ticketFilter)),
+    ) ?? [];
+  const ticketCategories = categories.filter(
+    (item) =>
+      availableCategories.includes(item) || d?.tickets.some((ticket) => ticket.category === item),
+  );
+  const recordActions = { run, busy, csrf, userId, reload: view.reload };
   return (
-    <Frame {...(staffView ? { className: 'staff-experience staff-messages' } : {})}>
-      <Feedback error={action.error || view.error} message={action.message} />
-      <button disabled={busy} onClick={view.reload}>
-        Refresh private communications
-      </button>
-      <p>
-        Private ERP audiences only. All records are synthetic local demonstrations. Internal
-        notifications are persisted; email and WhatsApp remain BlockedConfiguration.
-        Academic/payroll cases require explicitly designated handlers.
-      </p>
-      {author && <NoticeForm d={d} manager={manager} busy={busy} run={run} />}
-      <section>
-        <h2>Private notices</h2>
-        {!d.notices.length && <p>No currently authorized notices or reviews.</p>}
-        {d.notices.map((n) => (
-          <article
-            className="learning-item"
-            id={`notice-${n._id}`}
-            key={n._id}
-            aria-label={n.title}
-          >
-            <h3>{n.title}</h3>
-            <p>
-              {n.state} · {n.start} through {n.end} (end exclusive) · revision {n.version}
-            </p>
-            {staffView && n.publishedAt && (
-              <p>
-                Published <time dateTime={n.publishedAt}>{staffInstant(n.publishedAt)}</time> ·
-                Asia/Karachi
-              </p>
-            )}
-            <p className="preserve-lines">{n.body}</p>
-            {n.recipientCount !== undefined && (n.canTransition || n.canReview) && (
-              <p>{n.recipientCount} verified publication recipients; live access is rechecked.</p>
-            )}
-            {n.canEdit && (
-              <details>
-                <summary>Edit notice draft</summary>
-                <form
-                  {...safeForm}
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const f = values(e.currentTarget);
-                    await run(`notices/${n._id}`, {
-                      version: n.version,
-                      title: f.title,
-                      body: f.body,
-                      start: f.start,
-                      end: f.end,
-                      audience: n.audience,
-                      reason: f.reason,
-                    });
-                  }}
-                >
-                  <Field
-                    name="title"
-                    label={`Revised notice title ${n.title}`}
-                    required
-                    defaultValue={n.title}
-                  />
-                  <Field name="body" label={`Revised notice body ${n.title}`}>
-                    <textarea name="body" required defaultValue={n.body} maxLength={6000} />
-                  </Field>
-                  <Field
-                    name="start"
-                    label={`Revised notice start ${n.title}`}
-                    type="date"
-                    required
-                    defaultValue={n.start}
-                  />
-                  <Field
-                    name="end"
-                    label={`Revised notice end ${n.title}`}
-                    type="date"
-                    required
-                    defaultValue={n.end}
-                  />
-                  <Field name="reason" label={`Notice revision reason ${n.title}`} required />
-                  <Save busy={busy}>Save notice revision</Save>
-                </form>
-              </details>
-            )}
-            <PrivateAttachments
-              area="communications"
-              uploadPath={`uploads/Notice/${n._id}`}
-              files={n.files.map((f) => ({ ...f, canChange: f.ownerId === userId }))}
-              editable={n.canEdit}
-              csrf={csrf}
-              reload={view.reload}
-              visibility
-            />
-            {n.canTransition && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(
-                    `notices/${n._id}/${f.next}`,
-                    { version: n.version, reason: f.reason },
-                    'Notice transition saved; publication requires independent review.',
-                  );
-                }}
-              >
-                <Field name="next" label={`Notice transition ${n.title}`}>
-                  <select name="next">
-                    {n.state === 'Draft' && (
-                      <option value="submit">Submit for independent review</option>
-                    )}
-                    <option value="archive">Archive and withdraw audience access</option>
-                  </select>
-                </Field>
-                <Field name="reason" label={`Notice transition reason ${n.title}`} required />
-                <Save busy={busy}>Apply notice transition</Save>
-              </form>
-            )}
-            {n.canReview && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(
-                    `notices/${n._id}/review`,
-                    { version: n.version, decision: f.decision, reason: f.reason },
-                    'Notice independently reviewed. Internal delivery job queued only on publication.',
-                  );
-                }}
-              >
-                <Field name="decision" label={`Notice review decision ${n.title}`}>
-                  <select name="decision">
-                    <option>Return</option>
-                    <option>Publish</option>
-                  </select>
-                </Field>
-                <Field name="reason" label={`Notice review reason ${n.title}`} required />
-                <Save busy={busy}>Record notice review</Save>
-              </form>
-            )}
-          </article>
-        ))}
-      </section>
-      {(!staffView || actions.includes('ticket.create')) && (
-        <section>
-          <h2>Report a private problem</h2>
-          <p>
-            General/Technical cases are visible to authorized office triage. Use Academic or Payroll
-            for sensitive details; only you and designated assigned handlers can open them. Students
-            cannot submit payroll cases. This form does not connect to public guest reporting.
-          </p>
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = values(e.currentTarget);
-              await run(
-                'tickets',
-                { category: f.category, title: f.title, body: f.body },
-                'Private support case recorded. Check its reference and routing state below.',
-              );
-            }}
-          >
-            <Field name="category" label="Problem category">
-              <select name="category">
-                {categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </Field>
-            <Field name="title" label="Synthetic problem title" required />
-            <Field name="body" label="Synthetic problem details">
-              <textarea name="body" required maxLength={6000} />
-            </Field>
-            <Save busy={busy}>Create private support ticket</Save>
-          </form>
-        </section>
+    <div className="office-premium">
+      {areas.length > 1 && (
+        <OfficeViews
+          label="Communication views"
+          views={areas}
+          current={current}
+          href={(id) => href(id, id === 'support' ? d?.ticketPage : undefined)}
+        />
       )}
-      <section>
-        <h2>Permitted ticket tracking and triage</h2>
-        <p>
-          {d.ticketTotal} authorized cases · page {d.ticketPage}. A directly linked case can also
-          appear below.
-        </p>
-        <div className="actions">
-          <button
-            disabled={busy || d.ticketPage <= 1}
-            onClick={() =>
-              router.replace(`/communications?ticketPage=${d.ticketPage - 1}`, { scroll: false })
-            }
-          >
-            Previous cases
-          </button>
-          <button
-            disabled={busy || !d.ticketHasNext}
-            onClick={() =>
-              router.replace(`/communications?ticketPage=${d.ticketPage + 1}`, { scroll: false })
-            }
-          >
-            Next cases
-          </button>
-        </div>
-        {!d.tickets.length && <p>No permitted support tickets.</p>}
-        {d.tickets.map((t) => (
-          <article
-            className="learning-item"
-            id={`ticket-${t._id}`}
-            key={t._id}
-            aria-label={t.reference}
-          >
-            <h3>
-              {t.reference} · {t.title}
-            </h3>
-            <p>
-              {t.category} · {t.state === 'InProgress' ? 'In Progress' : t.state} · {t.routing} ·
-              revision {t.version}
-            </p>
-            {staffView && (
-              <p>
-                Opened <time dateTime={t.createdAt}>{staffInstant(t.createdAt)}</time> · updated{' '}
-                <time dateTime={t.updatedAt}>{staffInstant(t.updatedAt)}</time> · Asia/Karachi
-              </p>
-            )}
-            <p className="preserve-lines">{t.body}</p>
-            {t.routing === 'PolicyPending' && (
-              <p>
-                No authorized synthetic handler is configured. Private case stays blocked for
-                routing; generic office oversight does not open it.
-              </p>
-            )}
-            {t.canTriage && t.state !== 'Closed' && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(`tickets/${t._id}/triage`, {
-                    version: t.version,
-                    assigneeId: f.assigneeId,
-                    reason: f.reason,
-                  });
-                }}
-              >
-                <Field name="assigneeId" label={`Assigned handler ${t.reference}`}>
-                  <select name="assigneeId" required>
-                    <option value="">Choose an explicitly authorized handler</option>
-                    {d.handlers.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name} · {h.id.slice(0, 8)}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field name="reason" label={`Triage reason ${t.reference}`} required />
-                <Save busy={busy}>Assign private support handler</Save>
-              </form>
-            )}
-            {t.reporter && ['Academic', 'Payroll'].includes(t.category) && t.state !== 'Closed' && (
-              <ReasonForm
-                label="Request designated routing"
-                reasonLabel={`Routing reason ${t.reference}`}
-                busy={busy}
-                run={(reason) => run(`tickets/${t._id}/route`, { version: t.version, reason })}
-              />
-            )}
-            <h4>Permitted thread updates</h4>
-            {!t.messages.length && <p>No visible thread updates.</p>}
-            <ol>
-              {t.messages.map((m) => (
-                <li key={m.id}>
-                  <strong>
-                    {m.author} ·{' '}
-                    {m.visibility === 'Public'
-                      ? 'Reporter and assigned handlers'
-                      : 'Assigned handlers only'}
-                  </strong>
-                  {staffView && (
-                    <p>
-                      <time dateTime={m.createdAt}>{staffInstant(m.createdAt)}</time> · Asia/Karachi
-                    </p>
+      {current === 'notifications' ? (
+        <NotificationsWorkspace csrf={csrf} />
+      ) : (
+        <>
+          {!compose && <Feedback error={action.error || view.error} message={action.message} />}
+          {view.loading && !d && <p role="status">Loading communications…</p>}
+          {!d && view.error && (
+            <section className="office-panel">
+              <div className="office-actions">
+                {record && (
+                  <Link className="office-link" href={href('notices')}>
+                    Back to notices
+                  </Link>
+                )}
+                <button type="button" className="secondary" onClick={view.reload}>
+                  Reload communications
+                </button>
+              </div>
+            </section>
+          )}
+          {d && current === 'notices' && (
+            <section className="office-panel" aria-labelledby="office-notices-title">
+              <div className="office-heading">
+                <div>
+                  <p className="office-kicker">College updates</p>
+                  <h2 id="office-notices-title">Notices</h2>
+                </div>
+                <div className="office-actions">
+                  {author && (
+                    <button type="button" disabled={busy} onClick={() => openComposer('notice')}>
+                      New notice
+                    </button>
                   )}
-                  <p className="preserve-lines">{m.text}</p>
-                </li>
-              ))}
-            </ol>
-            {t.participant &&
-              t.state !== 'Closed' &&
-              (!staffView || actions.includes('ticket.reply')) && (
-                <form
-                  {...safeForm}
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const f = values(e.currentTarget);
-                    await run(
-                      `tickets/${t._id}/reply`,
-                      { version: t.version, text: f.text, visibility: f.visibility },
-                      'Thread update saved with participant visibility.',
-                    );
-                  }}
-                >
-                  <Field name="text" label={`Synthetic ticket update ${t.reference}`}>
-                    <textarea name="text" required maxLength={6000} />
-                  </Field>
-                  <Field name="visibility" label={`Thread visibility ${t.reference}`}>
-                    <select name="visibility">
-                      <option value="Public">Reporter and assigned handlers</option>
-                      {t.handler && <option value="Internal">Assigned handlers only</option>}
+                  <button type="button" className="secondary" disabled={busy} onClick={view.reload}>
+                    Refresh notices
+                  </button>
+                </div>
+              </div>
+              {d.notices.length > 0 && (
+                <div className="office-filters">
+                  <Field name="notice-state" label="Notice status">
+                    <select value={noticeFilter} onChange={(e) => setNoticeFilter(e.target.value)}>
+                      <option value="">All notices</option>
+                      {noticeStates
+                        .filter((state) => d.notices.some((n) => noticeState(n, d.today) === state))
+                        .map((state) => (
+                          <option key={state}>{state}</option>
+                        ))}
                     </select>
                   </Field>
-                  <Save busy={busy}>Append private ticket update</Save>
-                </form>
+                </div>
               )}
-            {t.participant && (
-              <PrivateAttachments
-                area="communications"
-                uploadPath={`uploads/Ticket/${t._id}`}
-                files={t.files.map((f) => ({ ...f, canChange: f.ownerId === userId }))}
-                editable={t.state !== 'Closed'}
-                csrf={csrf}
-                reload={view.reload}
-                visibility
-                internal={t.handler}
-              />
-            )}
-            {((t.handler && transitions[t.state].length > 0) ||
-              (t.reporter && t.state === 'Resolved')) && (
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  await run(`tickets/${t._id}/state`, {
-                    version: t.version,
-                    state: f.state,
-                    reason: f.reason,
-                  });
-                }}
-              >
-                <Field name="state" label={`Next ticket state ${t.reference}`}>
-                  <select name="state">
-                    {(t.handler ? transitions[t.state] : ['InProgress', 'Closed']).map((s) => (
-                      <option key={s} value={s}>
-                        {s === 'InProgress' ? 'In Progress' : s}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field name="reason" label={`Ticket state reason ${t.reference}`} required />
-                <Save busy={busy}>Apply ticket state</Save>
-              </form>
-            )}
-          </article>
-        ))}
-      </section>
-      {actions.includes('ticket.configure') && (
-        <section>
-          <h2>Synthetic sensitive-case handlers</h2>
-          <p>
-            These explicit local bindings are not institutional delegation. Existing private cases
-            are not disclosed automatically: their reporters must request routing after
-            configuration.
-          </p>
-          <form
-            {...safeForm}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = values(e.currentTarget);
-              await run('handlers', {
-                category: f.category,
-                userId: f.userId,
-                syntheticOnly: true,
-                reason: f.reason,
-              });
-            }}
-          >
-            <Field name="category" label="Sensitive handler category">
-              <select name="category">
-                <option>Academic</option>
-                <option>Payroll</option>
-              </select>
-            </Field>
-            <Field name="userId" label="Sensitive handler account">
-              <select name="userId" required>
-                <option value="">Choose authorized handler</option>
-                {d.handlers.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name} · {h.id.slice(0, 8)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field name="reason" label="Handler binding reason" required />
-            <Save busy={busy}>Bind synthetic sensitive handler</Save>
-          </form>
-          <ul>
-            {d.bindings.map((b) => (
-              <li key={b.id}>
-                {b.category} ·{' '}
-                {d.handlers.find((h) => h.id === b.userId)?.name ?? 'Unavailable handler'}
-                <ReasonForm
-                  label="Revoke handler binding"
-                  reasonLabel={`Binding revocation reason ${b.id}`}
-                  busy={busy}
-                  run={(reason) => run(`handlers/${b.id}/revoke`, { version: b.version, reason })}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {actions.includes('communication.dispatch') && (
-        <section>
-          <h2>Internal delivery jobs</h2>
-          <p>
-            The local worker persists in-app notifications. Failed jobs require explicit retry, up
-            to10 attempts. Future-window notices defer until their local start date. Email and
-            WhatsApp are never sent.
-          </p>
-          {!d.jobs.length && <p>No recorded communication jobs.</p>}
-          <ul>
-            {d.jobs.map((j) => (
-              <li key={j.id}>
-                <strong>
-                  {j.kind} · {j.state}
-                </strong>
-                <p>
-                  Attempts {j.attempt} · internal records {j.delivered} · skipped {j.skipped}
-                  {j.lastErrorCode ? ` · ${j.lastErrorCode}` : ''}. Email: {j.external.email};
-                  WhatsApp: {j.external.whatsapp}.
-                </p>
-                {!['Completed', 'Cancelled'].includes(j.state) && (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      run(
-                        `jobs/${j.id}/retry`,
-                        {},
-                        'Internal delivery result recorded; external channels remain blocked.',
-                      )
+              <div className="office-list">
+                {notices.length ? (
+                  notices.map((notice) => (
+                    <NoticeCard key={notice._id} n={notice} d={d} {...recordActions} />
+                  ))
+                ) : (
+                  <OfficeEmpty
+                    icon="/communications"
+                    title={noticeFilter ? 'No notices with this status' : 'No notices to show'}
+                  >
+                    {author
+                      ? 'Create a draft or check back for a notice awaiting review.'
+                      : 'Published notices for your account will appear here.'}
+                  </OfficeEmpty>
+                )}
+              </div>
+            </section>
+          )}
+          {d && current === 'support' && (
+            <section className="office-panel" aria-labelledby="office-support-title">
+              <div className="office-heading">
+                <div>
+                  <p className="office-kicker">Private cases</p>
+                  <h2 id="office-support-title">Support tickets</h2>
+                </div>
+                <div className="office-actions">
+                  {canOpenTicket && (
+                    <button type="button" disabled={busy} onClick={() => openComposer('ticket')}>
+                      New ticket
+                    </button>
+                  )}
+                  <button type="button" className="secondary" disabled={busy} onClick={view.reload}>
+                    Refresh tickets
+                  </button>
+                </div>
+              </div>
+              {d.tickets.length > 0 && (
+                <div className="office-filters">
+                  <Field name="ticket-category" label="Category on this page">
+                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                      <option value="">All categories</option>
+                      {ticketCategories.map((item) => (
+                        <option key={item}>{item}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field name="ticket-state" label="Status on this page">
+                    <select value={ticketFilter} onChange={(e) => setTicketFilter(e.target.value)}>
+                      <option value="">All statuses</option>
+                      {states.map((item) => (
+                        <option key={item} value={item}>
+                          {ticketState(item)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+              )}
+              <div className="office-list">
+                {tickets.length ? (
+                  tickets.map((ticket) => (
+                    <TicketCard
+                      key={ticket._id}
+                      t={ticket}
+                      d={d}
+                      actions={actions}
+                      {...recordActions}
+                    />
+                  ))
+                ) : (
+                  <OfficeEmpty
+                    icon="/assistant"
+                    title={
+                      category || ticketFilter
+                        ? 'No matching tickets on this page'
+                        : 'No support tickets to show'
                     }
                   >
-                    Retry internal delivery
-                  </button>
+                    {canOpenTicket && !category && !ticketFilter
+                      ? 'Open a ticket to ask for help.'
+                      : undefined}
+                  </OfficeEmpty>
                 )}
-              </li>
-            ))}
-          </ul>
-        </section>
+              </div>
+              {(d.ticketPage > 1 || d.ticketHasNext) && (
+                <div className="office-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy || d.ticketPage <= 1}
+                    onClick={() =>
+                      router.push(href('support', d.ticketPage - 1), { scroll: false })
+                    }
+                  >
+                    Previous cases
+                  </button>
+                  <p className="office-meta">
+                    Page {d.ticketPage} · {d.ticketTotal} accessible tickets
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy || !d.ticketHasNext}
+                    onClick={() =>
+                      router.push(href('support', d.ticketPage + 1), { scroll: false })
+                    }
+                  >
+                    Next cases
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+          {d && current === 'settings' && (
+            <CommunicationSettings d={d} actions={actions} busy={busy} run={run} />
+          )}
+          {d && compose && (
+            <RegistryDrawer
+              dialog={dialog}
+              title={compose === 'notice' ? 'New notice' : 'New support ticket'}
+              busy={action.busy}
+              onClose={() => setCompose(null)}
+            >
+              <Feedback error={action.error || view.error} message="" />
+              {compose === 'notice' ? (
+                <NoticeForm
+                  d={d}
+                  manager={manager}
+                  busy={busy}
+                  run={run}
+                  saved={() => {
+                    setNoticeFilter('');
+                    dialog.current?.close();
+                  }}
+                />
+              ) : (
+                <form
+                  className="office-form"
+                  {...safeForm}
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const form = new FormData(e.currentTarget);
+                    if (
+                      await run(
+                        'tickets',
+                        {
+                          category: form.get('category'),
+                          title: form.get('title'),
+                          body: form.get('body'),
+                        },
+                        'Private support case recorded.',
+                      )
+                    ) {
+                      setCategory('');
+                      setTicketFilter('');
+                      dialog.current?.close();
+                      if (d.ticketPage > 1) router.push(href('support'));
+                    }
+                  }}
+                >
+                  <p>
+                    Academic and Payroll details are private. In this demo, start the details with
+                    “Synthetic ”.
+                  </p>
+                  <Field name="category" label="Problem category">
+                    <select name="category">
+                      {availableCategories.map((item) => (
+                        <option key={item}>{item}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field name="title" label="Ticket title" required />
+                  <Field name="body" label="Ticket details">
+                    <textarea name="body" required maxLength={6000} />
+                  </Field>
+                  <Save busy={busy}>Create private support ticket</Save>
+                </form>
+              )}
+            </RegistryDrawer>
+          )}
+        </>
       )}
-    </Frame>
-  );
-}
-function ReasonForm({
-  label,
-  reasonLabel,
-  busy,
-  run,
-}: {
-  label: string;
-  reasonLabel: string;
-  busy: boolean;
-  run: (reason: string) => Promise<unknown>;
-}) {
-  return (
-    <form
-      {...safeForm}
-      onSubmit={async (e) => {
-        e.preventDefault();
-        await run(String(values(e.currentTarget).reason));
-      }}
-    >
-      <Field name="reason" label={reasonLabel} required />
-      <Save busy={busy}>{label}</Save>
-    </form>
-  );
-}
-function NoticeForm({
-  d,
-  manager,
-  busy,
-  run,
-}: {
-  d: View;
-  manager: boolean;
-  busy: boolean;
-  run: Run;
-}) {
-  const [kind, setKind] = useState('Section');
-  return (
-    <section>
-      <h2>Create a private notice</h2>
-      <p>
-        Teacher targets require an exact current section/subject assignment. Review/publication is
-        independent. Recipient snapshot and current access are both enforced.
-      </p>
-      <form
-        {...safeForm}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = new FormData(e.currentTarget),
-            f = Object.fromEntries(form),
-            assignment = d.assignments.find((a) => a.id === f.assignmentId),
-            roles = roleNames.filter((r) => form.get(`role-${r}`) === 'on');
-          const audience = {
-            kind: f.kind,
-            ...(f.kind === 'School'
-              ? {}
-              : {
-                  referenceId:
-                    !manager && f.kind === 'Section'
-                      ? assignment?.sectionId
-                      : !manager && f.kind === 'Subject'
-                        ? assignment?.subjectId
-                        : f.referenceId,
-                }),
-            ...(f.kind === 'Subject' && (manager ? !!f.sectionId : true)
-              ? { sectionId: manager ? f.sectionId : assignment?.sectionId }
-              : {}),
-            ...(!manager ? { assignmentId: f.assignmentId } : {}),
-            roles,
-          };
-          await run(
-            'notices',
-            {
-              title: f.title,
-              body: f.body,
-              start: f.start,
-              end: f.end,
-              audience,
-              reason: f.reason,
-            },
-            'Private notice Draft saved; no notification is emitted.',
-          );
-        }}
-      >
-        <Field name="title" label="Synthetic notice title" required />
-        <Field name="body" label="Synthetic notice body">
-          <textarea name="body" required maxLength={6000} />
-        </Field>
-        <Field name="start" label="Notice start date" type="date" required defaultValue={d.today} />
-        <Field name="end" label="Notice end date (exclusive)" type="date" required />
-        <Field name="kind" label="Notice audience type">
-          <select name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            {(manager
-              ? ['School', 'Grade', 'Section', 'Subject', 'Individual']
-              : ['Section', 'Subject', 'Individual']
-            ).map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
-        </Field>
-        {!manager && (
-          <Field name="assignmentId" label="Notice teaching assignment">
-            <select name="assignmentId" required>
-              <option value="">Choose your verified assignment</option>
-              {d.assignments.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-        {manager && kind !== 'School' && kind !== 'Individual' && (
-          <Field name="referenceId" label="Notice audience reference">
-            <select name="referenceId" required>
-              <option value="">Choose a verified reference</option>
-              {d.references
-                .filter((r) => r.kind === (kind === 'Section' ? 'GradeSection' : kind))
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
-        )}
-        {kind === 'Individual' && (
-          <Field name="referenceId" label="Individual recipient">
-            <select name="referenceId" required>
-              <option value="">Choose an authorized account</option>
-              {(manager ? d.accounts : d.individuals).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} · {a.id.slice(0, 8)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-        {manager && kind === 'Subject' && (
-          <Field name="sectionId" label="Optional subject section">
-            <select name="sectionId">
-              <option value="">All permitted sections offering this subject</option>
-              {d.references
-                .filter((r) => r.kind === 'GradeSection')
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
-        )}
-        <fieldset>
-          <legend>Explicit recipient roles</legend>
-          {(manager ? roleNames : ['Student', 'Teacher']).map((r) => (
-            <label key={r} className="check">
-              <input type="checkbox" name={`role-${r}`} defaultChecked={r === 'Student'} />
-              {r}
-            </label>
-          ))}
-        </fieldset>
-        <Field name="reason" label="Notice creation reason" required />
-        <Save busy={busy}>Save private notice draft</Save>
-      </form>
-    </section>
+    </div>
   );
 }

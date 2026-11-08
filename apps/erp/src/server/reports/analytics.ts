@@ -8,8 +8,6 @@ import { reference } from '../registry/store';
 import { addDays } from '../scheduling/schema';
 import { AppError } from '../http';
 import { audit } from '../platform';
-import { financialSummary } from '../payroll/expenses';
-import { pkr } from '../finance/money';
 import type { AttendanceSession, StudentAttendance } from '../attendance/schema';
 import type { Assessment, Publication } from '../assessments/schema';
 export async function reportAnalytics(context: Context, raw: unknown) {
@@ -24,16 +22,18 @@ export async function reportAnalytics(context: Context, raw: unknown) {
     throw new AppError('FORBIDDEN', 403);
   if (q.sectionId) await reference(db, q.sectionId, 'GradeSection');
   const wide = (action: Action) =>
-      a.assignments.some((r) =>
-        r.grants.some(
-          (g) => g.action === action && g.scope === 'school' && g.fields.includes('basic'),
-        ),
+      a.assignments.some(
+        (r) =>
+          r.roleId === 'Principal' &&
+          r.grants.some(
+            (g) => g.action === action && g.scope === 'school' && g.fields.includes('basic'),
+          ),
       ),
     guard = (action: Action) =>
       authorize(context, action, { _id: SCHOOL, schoolId: SCHOOL }, { db });
   const dates = { $gte: q.from, $lte: q.to },
     section = q.sectionId ? { sectionId: q.sectionId } : {};
-  if (!(['attendance.monitor', 'assessment.monitor', 'finance.summary'] as Action[]).some(wide))
+  if (!(['attendance.monitor', 'assessment.monitor'] as Action[]).some(wide))
     throw new AppError('FORBIDDEN', 403);
   const trends: {
     date: string;
@@ -125,18 +125,6 @@ export async function reportAnalytics(context: Context, raw: unknown) {
     }
     await guard('assessment.monitor');
   }
-  let finance: Record<string, string> | null = null;
-  if (wide('finance.summary')) {
-    await guard('finance.summary');
-    const source = await financialSummary(context, { from: q.from, to: q.to });
-    finance = Object.fromEntries(
-      Object.entries(source).map(([key, value]) => [
-        key,
-        typeof value === 'string' && /^-?\d+$/.test(value) ? pkr(value) : String(value),
-      ]),
-    );
-    await guard('finance.summary');
-  }
   const after = await actor(context);
   if (JSON.stringify(after.assignments) !== JSON.stringify(a.assignments))
     throw new AppError('AUTHORIZATION_CHANGED', 409);
@@ -147,20 +135,23 @@ export async function reportAnalytics(context: Context, raw: unknown) {
     requestId: crypto.randomUUID(),
     outcome: 'allowed',
   });
-  return {
+  // Keep the optional legacy shape in the type until the client adopts the
+  // academic-only contract. Neither finance field is present in the response.
+  const academic = {
     from: q.from,
     to: q.to,
     sectionId: q.sectionId ?? null,
     trends: wide('attendance.monitor') ? trends : null,
     performance: wide('assessment.monitor') ? performance : null,
-    finance,
     basis: {
       attendance:
         'Recorded student period statuses by local date; unconfirmed sessions are separate. Missing is never Absent.',
       academic:
         'Current published sources only; exact recorded points/maxima for Scored entries, with no inferred GPA, semester grade or percentage.',
-      finance:
-        'School-wide authorized exact posted journals and verified payroll/expenses. Section filters affect academic/attendance metrics only. Cash-window flows are separate from accrued opening/closing positions.',
     },
+  };
+  return academic as typeof academic & {
+    finance?: Record<string, string>;
+    basis: typeof academic.basis & { finance?: string };
   };
 }

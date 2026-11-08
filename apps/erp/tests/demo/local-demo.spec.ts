@@ -65,12 +65,7 @@ for (const [key, role] of roles)
   test(`seeded ${key} has a working private ${role} journey with current record boundaries`, async ({
     page,
   }) => {
-    const heading =
-      role === 'Student'
-        ? 'My student dashboard'
-        : role === 'Clerk'
-          ? 'My office dashboard'
-          : `${role} overview`;
+    const heading = `Good day, ${role}`;
     const csrf = await sign(page, key);
     await page.goto(`/dashboard?role=${role}&from=${manifest.anchor}&to=${manifest.anchor}`);
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
@@ -83,10 +78,10 @@ for (const [key, role] of roles)
     if (key.startsWith('student')) {
       const ownId = key === 'student-a' ? manifest.ids.studentA : manifest.ids.studentB,
         peerId = key === 'student-a' ? manifest.ids.studentB : manifest.ids.studentA;
-      const fees = await data<{ accounts: { studentId: string }[]; students: unknown[] }>(
-        page,
-        '/api/fees/view',
-      );
+      const fees = await data<{
+        accounts: { studentId: string }[];
+        students: unknown[];
+      }>(page, '/api/fees/view');
       expect(fees.accounts.map((a) => a.studentId)).toEqual([ownId]);
       expect(fees.students).toEqual([]);
       expect((await page.request.get(`/api/registry/records/${peerId}`)).status()).toBe(403);
@@ -120,7 +115,11 @@ for (const [key, role] of roles)
     }
     if (key === 'clerk') {
       const q = await page.request.post(`/api/fees/${manifest.ids.feeProposal}/review`, {
-        headers: { origin, 'x-csrf-token': csrf, 'idempotency-key': crypto.randomUUID() },
+        headers: {
+          origin,
+          'x-csrf-token': csrf,
+          'idempotency-key': crypto.randomUUID(),
+        },
         data: {
           version: 1,
           decision: 'Approved',
@@ -167,7 +166,11 @@ test('seeded report reconciles one pupil and recorded zero, stays withheld from 
 }) => {
   const csrf = await sign(page, 'teacher-a');
   const requested = await page.request.post('/api/reports/request', {
-    headers: { origin, 'x-csrf-token': csrf, 'idempotency-key': crypto.randomUUID() },
+    headers: {
+      origin,
+      'x-csrf-token': csrf,
+      'idempotency-key': crypto.randomUUID(),
+    },
     data: {
       kind: 'StudentPTM',
       sectionId: manifest.ids.sectionA,
@@ -180,7 +183,12 @@ test('seeded report reconciles one pupil and recorded zero, stays withheld from 
   expect(requested.status()).toBe(200);
   const reportId = (await requested.json()).data.id as string;
   let job:
-    | { id: string; state: string; total: number; artifacts: { id: string; kind: string }[] }
+    | {
+        id: string;
+        state: string;
+        total: number;
+        artifacts: { id: string; kind: string }[];
+      }
     | undefined;
   await expect
     .poll(
@@ -212,7 +220,9 @@ test('seeded report reconciles one pupil and recorded zero, stays withheld from 
   const bytes = await file.body();
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
   mkdirSync('../../.local/erp/phase17-evidence', { recursive: true });
-  writeFileSync('../../.local/erp/phase17-evidence/demo-student.pdf', bytes, { mode: 0o600 });
+  writeFileSync('../../.local/erp/phase17-evidence/demo-student.pdf', bytes, {
+    mode: 0o600,
+  });
   expect(
     (
       await page.request.get(`/api/reports/download/${artifact!.id}`, {

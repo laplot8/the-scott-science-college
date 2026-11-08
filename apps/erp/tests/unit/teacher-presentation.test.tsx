@@ -132,16 +132,19 @@ describe('source-faithful Teacher presentation', () => {
       { area: 'learning', enabled: false },
     ]);
   });
-  it('limits the dashboard preview honestly and preserves the actual full-source link', () => {
+  it('limits the dashboard preview honestly without duplicating the quick action', () => {
     const week = teachingWeek();
-    week.rows = Array.from({ length: 5 }, (_, i) => ({ ...week.rows[0], _id: `synthetic-${i}` }));
+    week.rows = Array.from({ length: 5 }, (_, i) => ({
+      ...week.rows[0],
+      _id: `synthetic-${i}`,
+    }));
     source.schedule = week;
     const html = renderToStaticMarkup(
       <TeacherOverview today="2026-10-28" canSchedule canLearning={false} />,
     );
-    expect(html.match(/class="teaching-lesson"/g)).toHaveLength(4);
-    expect(html).toContain('Showing the first four returned lessons.');
-    expect(html).toContain('href="/timetable"');
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    expect(html).toContain('3 more in the timetable.');
+    expect(html).not.toContain('href="/timetable"');
     expect(html).not.toContain('href="/learning"');
   });
   it('withholds stale schedule facts while loading and provides an explicit retry on failure', () => {

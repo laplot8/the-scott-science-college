@@ -16,6 +16,16 @@ export function useHydrated() {
     () => false,
   );
 }
+// Preserve the server's error code for corrective UI; it never grants access.
+export class DomainRequestError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 export async function domainApi<T>(
   area: string,
   path: string,
@@ -38,9 +48,17 @@ export async function domainApi<T>(
     },
     ...(input === undefined ? {} : { body: JSON.stringify(input) }),
   });
-  const body = (await response.json()) as { ok: boolean; data: T; error?: { message: string } };
+  const body = (await response.json()) as {
+    ok: boolean;
+    data: T;
+    error?: { message: string; code?: string };
+  };
   if (!response.ok || !body.ok)
-    throw new Error(body.error?.message ?? 'Request failed. Try again.');
+    throw new DomainRequestError(
+      body.error?.message ?? 'Request failed. Try again.',
+      body.error?.code ?? '',
+      response.status,
+    );
   return body.data;
 }
 export function useDomainAction(area: string, csrf: string) {

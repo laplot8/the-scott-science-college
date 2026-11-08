@@ -3,6 +3,12 @@ import { WorkspaceShell } from '@/components/workspace-shell';
 import { AssistantWorkspace } from '@/components/assistant-workspace';
 export default async function Assistant() {
   const me = await pageSession();
+  if (me.roles.includes('Principal'))
+    return (
+      <WorkspaceShell me={me} title="ERP assistant">
+        <p>The assistant is unavailable in the Principal workspace.</p>
+      </WorkspaceShell>
+    );
   return (
     <WorkspaceShell me={me} title="ERP assistant" eyebrow="PRIVATE SYNTHETIC READ ASSISTANT">
       <AssistantWorkspace csrf={me.csrf} />

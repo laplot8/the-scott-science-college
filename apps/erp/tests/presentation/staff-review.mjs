@@ -32,7 +32,7 @@ const fixture = await import(
     Buffer.from(fixtureBuild.outputFiles[0].contents).toString('base64')
 );
 const navigation = `import {useSyncExternalStore} from 'react';const subscribe=cb=>{addEventListener('popstate',cb);return()=>removeEventListener('popstate',cb)};export const usePathname=()=>useSyncExternalStore(subscribe,()=>location.pathname,()=>'/dashboard');export const useSearchParams=()=>new URLSearchParams(useSyncExternalStore(subscribe,()=>location.search,()=>''));export const useRouter=()=>({push:url=>{history.pushState(null,'',url);dispatchEvent(new PopStateEvent('popstate'))},replace:url=>{history.replaceState(null,'',url);dispatchEvent(new PopStateEvent('popstate'))},refresh:()=>{}});`;
-const entry = `import React from 'react';import{createRoot}from'react-dom/client';import{usePathname,useSearchParams}from'next/navigation';import Layout from '${resolve(erp, 'src/app/layout.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{RegistryWorkspace}from'${resolve(erp, 'src/components/registry-workspace.tsx')}';import{AttendanceWorkspace}from'${resolve(erp, 'src/components/attendance-workspace.tsx')}';import{PayrollWorkspace}from'${resolve(erp, 'src/components/payroll-workspace.tsx')}';import{CommunicationWorkspace}from'${resolve(erp, 'src/components/communication-workspace.tsx')}';import{staffAccount,staffDay}from'${resolve(erp, 'tests/presentation/staff-fixtures.ts')}';const full=staffAccount();function Review(){const path=usePathname(),params=useSearchParams(),me={...full,actions:params.has('denied')?[]:full.actions},title=path==='/dashboard'?'Dashboard':path==='/registry'?${phase === 'before' ? "'Academic registry'" : "'My profile'"} :path==='/attendance'?${phase === 'before' ? "'Attendance and leave'" : "'My attendance and leave'"} :path==='/payroll'?${phase === 'before' ? "'Payroll, replacements and Khata'" : "'My salary and payslips'"}:${phase === 'before' ? "'Notices, notifications and support'" : "'Messages and support'"};return <Layout><title>Synthetic Staff component review</title><p style={{padding:10,background:'#fff4d6',color:'#15364A',fontSize:13,textAlign:'center'}}>SYNTHETIC STAFF REVIEW · No authenticated session or database</p><WorkspaceShell me={me} title={title} eyebrow="SYNTHETIC COMPONENT REVIEW">{path==='/dashboard'?<DashboardWorkspace roles={me.roles} actions={me.actions} userId={me.id} today={staffDay}/>:path==='/registry'?<RegistryWorkspace csrf={me.csrf} manage={false} guardian={false} rosterAllowed={false} staffPresentation/>:path==='/attendance'?<AttendanceWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} staffPresentation/>:path==='/payroll'?<PayrollWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} staffPresentation/>:<CommunicationWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} staffPresentation/>}</WorkspaceShell></Layout>}createRoot(document).render(<Review/>);`;
+const entry = `import React from 'react';import{createRoot}from'react-dom/client';import{usePathname,useSearchParams}from'next/navigation';import Layout from '${resolve(erp, 'src/app/layout.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{RegistryWorkspace}from'${resolve(erp, 'src/components/registry-workspace.tsx')}';import{AttendanceWorkspace}from'${resolve(erp, 'src/components/attendance-workspace.tsx')}';import{PayrollWorkspace}from'${resolve(erp, 'src/components/payroll-workspace.tsx')}';import{CommunicationWorkspace}from'${resolve(erp, 'src/components/communication-workspace.tsx')}';import{staffAccount,staffDay}from'${resolve(erp, 'tests/presentation/staff-fixtures.ts')}';const full=staffAccount();function Review(){const path=usePathname(),params=useSearchParams(),me={...full,actions:params.has('denied')?[]:full.actions},title=path==='/dashboard'?'Dashboard':path==='/registry'?${phase === 'before' ? "'Academic registry'" : "'My profile'"} :path==='/attendance'?${phase === 'before' ? "'Attendance and leave'" : "'My attendance and leave'"} :path==='/payroll'?${phase === 'before' ? "'Payroll, replacements and Khata'" : "'My salary and payslips'"}:${phase === 'before' ? "'Notices, notifications and support'" : "'Messages and support'"};return <Layout><title>Synthetic Staff component review</title><p style={{padding:10,background:'#fff4d6',color:'#15364A',fontSize:13,textAlign:'center'}}>SYNTHETIC STAFF REVIEW · No authenticated session or database</p><WorkspaceShell me={me} title={title} eyebrow="SYNTHETIC COMPONENT REVIEW">{path==='/dashboard'?<DashboardWorkspace roles={me.roles} actions={me.actions} userId={me.id} today={staffDay}/>:path==='/registry'?<RegistryWorkspace csrf={me.csrf} manage={false} guardian={false} rosterAllowed={false} staffPresentation/>:path==='/attendance'?<AttendanceWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} staffPresentation/>:path==='/payroll'?<PayrollWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} staffPresentation/>:<CommunicationWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} roles={me.roles}/>}</WorkspaceShell></Layout>}createRoot(document).render(<Review/>);`;
 
 const virtual = {
   'next/navigation': navigation,
@@ -283,7 +283,12 @@ try {
         .getByRole('heading', { name: 'Approved salary status and payslips', exact: true })
         .waitFor();
     else if (name === 'messages')
-      await page.getByRole('heading', { name: 'Private notices', exact: true }).waitFor();
+      await page
+        .getByRole('heading', {
+          name: phase === 'before' ? 'Private notices' : 'Notices',
+          exact: true,
+        })
+        .waitFor();
     else
       await page
         .getByRole('heading', { name: 'Leave requests and evidence', exact: true })
@@ -445,6 +450,7 @@ try {
       page.getByRole('heading', { name: 'Leave requests and evidence', exact: true }),
     ).toBeFocused();
     await page.screenshot({ path: resolve(out, 'leave-heading-focus-390.png') });
+    await page.getByText('New leave request', { exact: true }).click();
     await page.getByRole('button', { name: 'Request leave', exact: true }).click();
     assert.equal(writes.length, 0);
     await page.getByLabel('Leave start (inclusive)', { exact: true }).fill('2026-10-29');
@@ -488,7 +494,13 @@ try {
     await expect(
       page.getByRole('heading', { name: 'Synthetic staff notice', exact: true }),
     ).toBeVisible();
-    await expect(page.getByText('Assigned handler', { exact: false }).first()).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Communication views' })
+      .getByRole('link', { name: 'Support', exact: true })
+      .click();
+    const ticket = page.getByRole('article', { name: 'DEMO-CASE-STAFF-001' });
+    await ticket.getByText('View ticket', { exact: true }).click();
+    await expect(ticket.getByText('Assigned handler', { exact: false }).first()).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Record notice review', exact: true }),
     ).toHaveCount(0);

@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { AppError, errorResponse, jsonInput, requireOrigin, requestId } from '@/server/http';
 import { contextFromToken, checkCsrf } from '@/server/identity/auth';
 import { cookieName } from '@/server/identity/cookies';
+import { requireFinancialWorkspace } from '@/server/identity/policy';
 import {
   payrollView,
   proposeContract,
@@ -57,6 +58,8 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
           'Content-Security-Policy': "sandbox; default-src 'none'",
         },
       });
+    // Replacement teaching has its own non-financial DTO and record permissions.
+    if (p[0] !== 'replacements') await requireFinancialWorkspace(context);
     if (req.method === 'GET') {
       if (path === 'view')
         return ok(await payrollView(context, Object.fromEntries(req.nextUrl.searchParams)));

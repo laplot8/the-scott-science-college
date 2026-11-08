@@ -29,6 +29,7 @@ test('registry student own profile and teacher dated roster remain isolated', as
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.teacherLogin);
   await page.getByRole('link', { name: 'Academic registry', exact: true }).click();
+  await page.getByRole('link', { name: 'Classes & roster', exact: true }).click();
   await page.getByLabel('Allocated section', { exact: true }).selectOption(f.sectionA);
   await page.getByLabel('Allocated subject', { exact: true }).selectOption(f.subjectId);
   await page.getByLabel('Roster date (Asia/Karachi)', { exact: true }).fill('2026-06-30');
@@ -56,7 +57,8 @@ test('authorized registry creates, searches, corrects and archives a synthetic p
     code = `DEMO-BROWSER-${randomUUID().slice(0, 8).toUpperCase()}`;
   await signInDemo(page, f.admin);
   await page.goto('/registry');
-  const editor = page.getByRole('heading', { name: 'Create student', exact: true }).locator('..');
+  await page.getByRole('button', { name: 'Add student', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Add student', exact: true });
   await editor.getByLabel('Institutional identifier (DEMO-)', { exact: true }).fill(code);
   await editor
     .getByLabel('Display name (Synthetic …)', { exact: true })
@@ -70,8 +72,9 @@ test('authorized registry creates, searches, corrects and archives a synthetic p
   ).toBeVisible();
   await page.getByLabel('Search name or identifier', { exact: true }).fill(code);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: `Edit ${code}`, exact: true }).click();
-  const edit = page.getByRole('heading', { name: `Edit ${code}`, exact: true }).locator('..');
+  const student = page.getByRole('row').filter({ hasText: code });
+  await student.getByRole('button', { name: 'Edit', exact: true }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit student', exact: true });
   await edit
     .getByLabel('Display name (Synthetic …)', { exact: true })
     .fill('Synthetic Corrected Browser Student');
@@ -80,6 +83,10 @@ test('authorized registry creates, searches, corrects and archives a synthetic p
     .getByLabel('Reason for this change', { exact: true })
     .fill('Synthetic archive with retained source');
   await edit.getByRole('button', { name: 'Save record', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Review record changes', exact: true })
+    .getByRole('button', { name: 'Confirm record changes', exact: true })
+    .click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Saved with audit history.' }),
   ).toBeVisible();
@@ -87,9 +94,14 @@ test('authorized registry creates, searches, corrects and archives a synthetic p
   await expect(
     page.getByRole('cell', { name: 'Synthetic Corrected Browser Student', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: `History ${code}`, exact: true }).click();
-  await expect(page.locator('.history-json')).toContainText('Synthetic Browser Student');
-  await expect(page.locator('.history-json')).toContainText('Synthetic Corrected Browser Student');
+  await student.getByRole('button', { name: 'History', exact: true }).click();
+  const history = page.getByRole('dialog', { name: 'Record history', exact: true });
+  await expect(history.getByRole('list', { name: 'Record changes' })).toContainText(
+    'Synthetic Browser Student',
+  );
+  await expect(history.getByRole('list', { name: 'Record changes' })).toContainText(
+    'Synthetic Corrected Browser Student',
+  );
   const csrf = await csrfFor(page);
   expect(
     (
@@ -110,6 +122,7 @@ test('CSV browser preview reports rejected rows and never offers a commit action
   const f = fixture();
   await signInDemo(page, f.previewAdmin);
   await page.goto('/registry');
+  await page.getByRole('link', { name: 'CSV tools', exact: true }).click();
   await page
     .getByLabel('CSV content (code,name)', { exact: true })
     .fill(
