@@ -586,7 +586,7 @@ export async function feeView(context: Context, raw: unknown = {}) {
     ]),
   );
   const current = await actor(context, db);
-  if (current.needsMfa || JSON.stringify(current.assignments) !== JSON.stringify(a.assignments))
+  if (JSON.stringify(current.assignments) !== JSON.stringify(a.assignments))
     throw new AppError('AUTHORIZATION_CHANGED', 409);
   return {
     syntheticOnly: true,

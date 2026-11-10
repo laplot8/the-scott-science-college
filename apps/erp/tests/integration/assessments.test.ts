@@ -421,23 +421,10 @@ it('combined author Principal cannot self-review; Principal summary omits privat
     validUntil: new Date('2100-01-01'),
   } as { _id: string });
   try {
-    const { encrypt, newMfaSecret } = await import('@/server/identity/crypto');
-    await db
-      .collection<{ _id: string }>('users')
-      .updateOne({ _id: a.user._id }, { $set: { mfaEncrypted: encrypt(newMfaSecret()) } });
-    await db
-      .collection<{ _id: string }>('sessions')
-      .updateOne({ _id: teacher.context.tokenHash }, { $set: { mfaVerifiedAt: new Date() } });
     await expect(
       reviewAssessment(teacher.context, id, { version: 12, decision: 'Publish', reason }, key()),
     ).rejects.toMatchObject({ status: 403, code: 'SELF_REVIEW_DENIED' });
   } finally {
-    await db
-      .collection<{ _id: string }>('users')
-      .updateOne({ _id: a.user._id }, { $unset: { mfaEncrypted: '' } });
-    await db
-      .collection<{ _id: string }>('sessions')
-      .updateOne({ _id: teacher.context.tokenHash }, { $unset: { mfaVerifiedAt: '' } });
     await db
       .collection<{ _id: string }>('roleAssignments')
       .updateOne({ _id: assignmentId }, { $set: { enabled: false } });

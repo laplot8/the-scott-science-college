@@ -175,14 +175,14 @@ describe('Principal projection and negative financial exposure', () => {
     expect(source.registry).not.toHaveBeenCalled();
   });
 
-  it('propagates actual step-up denials without loading optional registry data', async () => {
-    const error = new AppError('MFA_REQUIRED', 403);
+  it('propagates authorization denials without loading optional registry data', async () => {
+    const error = new AppError('FORBIDDEN', 403);
     source.dashboard.mockRejectedValueOnce(error);
     await expect(readPrincipalPresentation(ctx, { queue: 'approvals' }, [])).rejects.toBe(error);
     expect(source.registry).not.toHaveBeenCalled();
-    const html = render(projectPrincipalOverview(raw(), 'approvals'), 'MFA_REQUIRED');
+    const html = render(projectPrincipalOverview(raw(), 'approvals'), 'FORBIDDEN');
     expect(html).toContain('role="alert"');
-    expect(html).toContain('href="/account?stepUp=dashboard"');
+    expect(html).toContain('Overview unavailable');
     expect(html).not.toContain('Present marks');
     expect(html).not.toContain('Needs attention');
   });

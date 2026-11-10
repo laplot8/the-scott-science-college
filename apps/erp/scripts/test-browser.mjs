@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 // Each shard runs the ordinary guarded global fixture setup/teardown. No runtime
-// rate-limit setting is changed, and each test keeps real sign-in/MFA/CSRF checks.
+// rate-limit setting is changed, and each test keeps real sign-in and CSRF checks.
 if (!process.env.npm_execpath) throw Error('RUN_WITH_PNPM_REQUIRED');
 for (const shard of [1, 2]) {
   console.log(`ERP browser acceptance batch ${shard}/2 (fresh synthetic fixture identities).`);

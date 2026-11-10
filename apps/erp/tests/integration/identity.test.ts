@@ -4,16 +4,13 @@ import { randomUUID } from 'node:crypto';
 import { connection, database } from '@/server/db';
 import { actor, authorize } from '@/server/identity/policy';
 import {
-  beginMfa,
   changePassword,
   completeReset,
   contextFromToken,
   login,
   logout,
-  recoverMfa,
   requestReset,
   sessionView,
-  verifyMfa,
 } from '@/server/identity/auth';
 import {
   createAccount,
@@ -21,7 +18,7 @@ import {
   readProtected,
   updateAccount,
 } from '@/server/identity/accounts';
-import { digest, opaqueToken, totp } from '@/server/identity/crypto';
+import { digest, opaqueToken } from '@/server/identity/crypto';
 import { dispatchResetMail } from '@/server/identity/mail';
 import { SCHOOL, type User, type Session, type ScopeAssignment } from '@/server/identity/types';
 import {
@@ -195,39 +192,31 @@ it('limited Principal authority and mixed-role finance access fail closed', asyn
     }),
   ).rejects.toMatchObject({ status: 403 });
 });
-it('privileged password login cannot bypass MFA and enrollment requires password', async () => {
-  const f = await makeIdentity('Principal'),
-    s = await login(f.email, f.password, requestId());
-  expect((await sessionView(s.context)).needsMfa).toBe(true);
+it('legacy session cookies require fresh password sign-in after the auth change', async () => {
+  const f = await signedIdentity('Principal');
+  const db = await database();
+  const sessions = db.collection<Session>('sessions');
+  const row = (await sessions.findOne({ _id: f.context.tokenHash }))!;
+  const legacyToken = opaqueToken();
+  await sessions.insertOne({ ...row, _id: digest(`session:${legacyToken}`) });
+  await expect(sessionView(contextFromToken(legacyToken))).rejects.toMatchObject({ status: 401 });
   await expect(
-    authorize(s.context, 'identity.manage', { _id: SCHOOL, schoolId: SCHOOL }),
-  ).rejects.toMatchObject({ status: 403 });
-  await expect(beginMfa(s.context, 'wrong', requestId())).rejects.toMatchObject({ status: 400 });
-  const setup = await beginMfa(s.context, f.password, requestId()),
-    verified = await verifyMfa(s.context, totp(setup.secret), requestId(), true);
-  expect(verified.recoveryCodes).toHaveLength(8);
-  expect((await sessionView(verified.context)).needsMfa).toBe(false);
-  await expect(actor(s.context)).rejects.toMatchObject({ status: 401 });
-  await expect(verifyMfa(verified.context, totp(setup.secret), requestId())).rejects.toMatchObject({
-    code: 'MFA_INVALID',
-  });
+    authorize(f.context, 'identity.manage', { _id: SCHOOL, schoolId: SCHOOL }),
+  ).resolves.toMatchObject({ user: { _id: f.id } });
 });
-it('recovery code is single-use, keeps MFA and revokes other sessions', async () => {
-  const f = await makeIdentity('Clerk', { mfa: true }),
-    one = await login(f.email, f.password, requestId()),
-    two = await login(f.email, f.password, requestId());
-  const recovered = await recoverMfa(one.context, f.recovery, requestId());
-  expect((await sessionView(recovered.context)).mfaEnabled).toBe(true);
-  await expect(actor(two.context)).rejects.toMatchObject({ status: 401 });
-  await expect(recoverMfa(recovered.context, f.recovery, requestId())).rejects.toMatchObject({
-    code: 'RECOVERY_INVALID',
-  });
-});
-it('nonprivileged enrolled users must also complete MFA after sign-in', async () => {
-  const f = await makeIdentity('Student', { mfa: true }),
-    s = await login(f.email, f.password, requestId());
-  expect((await sessionView(s.context)).needsMfa).toBe(true);
-  await expect(readAccount(s.context, f.id)).rejects.toMatchObject({ status: 403 });
+
+it('existing accounts with authenticator records can sign in with their password', async () => {
+  const f = await makeIdentity('Clerk');
+  await (
+    await database()
+  )
+    .collection('users')
+    .updateOne(
+      { email: f.email },
+      { $set: { mfaEncrypted: 'retained-synthetic-record', mfaCounter: 1 } },
+    );
+  const signed = await login(f.email, f.password, requestId());
+  expect(await sessionView(signed.context)).toMatchObject({ roles: ['Clerk'] });
 });
 it('role changes revoke sessions and cannot be self-assigned', async () => {
   const principal = await signedIdentity('Principal'),
@@ -303,7 +292,7 @@ it('invalid credentials throttle and lock account without granting a session', a
   const user = await (await database()).collection<User>('users').findOne({ _id: f.id });
   expect(user?.lockedUntil?.getTime()).toBeGreaterThan(Date.now());
 });
-it('reset persists local mail, expires/consumes token, revokes sessions and preserves MFA', async () => {
+it('reset persists local mail, expires/consumes token, and revokes sessions', async () => {
   const f = await signedIdentity('Clerk'),
     jobId = await requestReset(f.email, requestId());
   await dispatchResetMail(jobId);
@@ -327,9 +316,8 @@ it('reset persists local mail, expires/consumes token, revokes sessions and pres
   expect(!!token).toBe(true);
   const nextPassword = opaqueToken().slice(0, 32);
   await completeReset(token!, nextPassword, requestId());
-  expect(
-    (await sessionView((await login(f.email, nextPassword, requestId())).context)).needsMfa,
-  ).toBe(true);
+  const signed = await login(f.email, nextPassword, requestId());
+  expect(await sessionView(signed.context)).toMatchObject({ roles: ['Clerk'] });
   await expect(actor(f.context)).rejects.toMatchObject({ status: 401 });
   await expect(
     completeReset(token!, opaqueToken().slice(0, 32), requestId()),
@@ -345,7 +333,7 @@ it('reset expiry is enforced before asynchronous TTL cleanup', async () => {
       'passwordResets',
     )
     .insertOne({
-      _id: digest(`reset:${token}`),
+      _id: digest(`reset:v2:${token}`),
       userId: f.id,
       credentialVersion: 1,
       expiresAt: new Date(0),
@@ -353,6 +341,31 @@ it('reset expiry is enforced before asynchronous TTL cleanup', async () => {
   await expect(completeReset(token, opaqueToken().slice(0, 32), requestId())).rejects.toMatchObject(
     { code: 'RESET_INVALID' },
   );
+});
+it('requires a new reset link after the authentication upgrade', async () => {
+  const f = await signedIdentity('Clerk');
+  const token = opaqueToken();
+  await (
+    await database()
+  )
+    .collection<{
+      _id: string;
+      schoolId: string;
+      userId: string;
+      credentialVersion: number;
+      expiresAt: Date;
+    }>('passwordResets')
+    .insertOne({
+      _id: digest(`reset:${token}`),
+      schoolId: SCHOOL,
+      userId: f.id,
+      credentialVersion: 1,
+      expiresAt: new Date(Date.now() + 900_000),
+    });
+  await expect(completeReset(token, opaqueToken().slice(0, 32), requestId())).rejects.toMatchObject(
+    { code: 'RESET_INVALID' },
+  );
+  expect(await sessionView(f.context)).toMatchObject({ roles: ['Clerk'] });
 });
 it('account creation is authorized, schema validated and audit contains no credentials', async () => {
   const p = await signedIdentity('Principal'),

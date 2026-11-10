@@ -158,7 +158,11 @@ test('shared dialogs, tabs, tooltip, image retry, notices, toasts and pagination
   await page.getByRole('button', { name: 'primary', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'primary action' })).toBeVisible();
   await page.getByLabel('Dismiss notification').click();
-  await page.getByRole('button', { name: 'Dismiss announcement' }).click();
+  await page
+    .locator('.component-demo')
+    .filter({ hasText: 'Component example' })
+    .getByRole('button', { name: 'Dismiss announcement' })
+    .click();
   await expect(page.getByText('Component example', { exact: true })).not.toBeVisible();
   await expect(page.locator('header .brand')).toBeFocused();
   await page.reload();

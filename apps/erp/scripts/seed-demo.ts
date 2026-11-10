@@ -6,7 +6,21 @@ import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
 dotenv.config({ path: '.env.local', quiet: true });
-const { config } = await import('../src/server/config');
+if (
+  process.env.ERP_MODE !== 'DEMO' ||
+  process.env.ERP_DATABASE_NAME !== 'scott_erp_demo' ||
+  process.env.ERP_DEMO_SEED_CONFIRM !== 'synthetic-demo-v1' ||
+  !process.argv.includes('--synthetic-demo-only')
+) {
+  console.error(
+    JSON.stringify({
+      event: 'ERP_DEMO_SEED_FAILED',
+      stage: 'guard',
+      code: 'EXPLICIT_SYNTHETIC_DEMO_CONFIRMATION_REQUIRED',
+    }),
+  );
+  process.exit(1);
+}
 const { database, transaction, connection, readiness } = await import('../src/server/db');
 const { SCHOOL, roleNames } = await import('../src/server/identity/types');
 type User = import('../src/server/identity/types').User;
@@ -19,9 +33,9 @@ type SettingInput = import('../src/server/scheduling/schema').SettingInput;
 type Setting = import('../src/server/scheduling/schema').Setting;
 type Timetable = import('../src/server/scheduling/schema').Timetable;
 type Occurrence = import('../src/server/scheduling/schema').Occurrence;
-const { digest, encrypt, hashPassword, verifyPassword, opaqueToken, newMfaSecret, totp } =
+const { digest, hashPassword, verifyPassword, opaqueToken } =
   await import('../src/server/identity/crypto');
-const { login, verifyMfa, logout } = await import('../src/server/identity/auth');
+const { login, logout } = await import('../src/server/identity/auth');
 const { audit } = await import('../src/server/platform');
 const { createRecord, updateRecord, enroll, allocate } =
   await import('../src/server/registry/service');
@@ -94,13 +108,6 @@ let stage = 'guard',
   connected = false;
 const sessions: Context[] = [];
 try {
-  if (
-    config().ERP_MODE !== 'DEMO' ||
-    config().ERP_DATABASE_NAME !== 'scott_erp_demo' ||
-    process.env.ERP_DEMO_SEED_CONFIRM !== 'synthetic-demo-v1' ||
-    !process.argv.includes('--synthetic-demo-only')
-  )
-    throw Error('EXPLICIT_SYNTHETIC_DEMO_CONFIRMATION_REQUIRED');
   await readiness();
   connected = true;
   const db = await database();
@@ -135,7 +142,6 @@ try {
             id: key(`user:${name}`),
             email: `demo-v1-${name}@demo.scott.test`,
             password: opaqueToken().slice(0, 32),
-            ...(['Principal', 'Clerk'].includes(role) ? { mfaSecret: newMfaSecret() } : {}),
           })),
         },
         null,
@@ -152,8 +158,7 @@ try {
       !a ||
       a.role !== role ||
       a.id !== key(`user:${name}`) ||
-      a.email !== `demo-v1-${name}@demo.scott.test` ||
-      (['Principal', 'Clerk'].includes(role) && !a.mfaSecret)
+      a.email !== `demo-v1-${name}@demo.scott.test`
     )
       throw Error('DEMO_PACKET_IDENTITY_MISMATCH');
   }
@@ -189,9 +194,6 @@ try {
           authorizationVersion: 1,
           fence: 0,
           createdAt: new Date(),
-          ...(a.mfaSecret
-            ? { mfaEncrypted: encrypt(a.mfaSecret), mfaCounter: -1, recoveryHashes: [] }
-            : {}),
         },
         { session: tx },
       );
@@ -249,14 +251,7 @@ try {
     stage = 'canonical_domain_seed';
     async function sign(name: string) {
       const a = packet.accounts.find((a) => a.key === name)!;
-      let signed = await login(a.email, a.password, randomUUID());
-      if (a.mfaSecret) {
-        const current = await db.collection<User>('users').findOne({ _id: a.id }),
-          tick = Math.floor(Date.now() / 30000);
-        if ((current?.mfaCounter ?? -1) >= tick)
-          await new Promise((r) => setTimeout(r, (tick + 1) * 30000 - Date.now() + 100));
-        signed = await verifyMfa(signed.context, totp(a.mfaSecret), randomUUID());
-      }
+      const signed = await login(a.email, a.password, randomUUID());
       sessions.push(signed.context);
       return signed.context;
     }

@@ -105,7 +105,7 @@ const { build } = require(
 const { chromium, expect } = require('@playwright/test');
 await mkdir(out, { recursive: false, mode: 0o700 });
 const navigation = `import{useSyncExternalStore}from'react';const subscribe=cb=>{addEventListener('popstate',cb);return()=>removeEventListener('popstate',cb)};export const usePathname=()=>useSyncExternalStore(subscribe,()=>location.pathname,()=>'/dashboard');export const useSearchParams=()=>new URLSearchParams(useSyncExternalStore(subscribe,()=>location.search,()=>''));export const useRouter=()=>({push:u=>{window.componentNavigations.push(u);history.pushState(null,'',u);dispatchEvent(new PopStateEvent('popstate'))},replace:u=>{history.replaceState(null,'',u);dispatchEvent(new PopStateEvent('popstate'))},refresh:()=>{window.componentRefreshes++}});`;
-const entry = `import React from 'react';import{createRoot}from'react-dom/client';import Layout from '${resolve(erp, 'src/app/layout.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{AccountSecurity}from'${resolve(erp, 'src/components/identity-forms.tsx')}';import{simpleAccount}from'${resolve(erp, 'tests/presentation/simple-fixtures.ts')}';import{studentAccount}from'${resolve(erp, 'tests/presentation/student-fixtures.ts')}';import{clerkAccount}from'${resolve(erp, 'tests/presentation/clerk-fixtures.ts')}';import{staffAccount}from'${resolve(erp, 'tests/presentation/staff-fixtures.ts')}';const p=new URLSearchParams(location.search),role=p.get('fixtureRole')??'Principal',me=role==='Student'?studentAccount():role==='Clerk'?clerkAccount():role==='Staff'?staffAccount():simpleAccount(role);window.componentNavigations=[];window.componentRefreshes=0;createRoot(document).render(<Layout><title>Task 14 synthetic component review</title><p className="status">LOCAL COMPONENT REVIEW — Synthetic data. No authenticated session, database or real transactions.</p>{p.get('view')==='account'?<AccountSecurity initial={me} dashboardStepUp/>:<WorkspaceShell me={me} title="Dashboard" eyebrow="SYNTHETIC COMPONENT REVIEW"><DashboardWorkspace roles={me.roles} actions={me.actions} userId={me.id} displayName={me.displayName} today={role==='Principal'?'2026-11-05':'2026-11-03'}/></WorkspaceShell>}</Layout>);`;
+const entry = `import React from 'react';import{createRoot}from'react-dom/client';import Layout from '${resolve(erp, 'src/app/layout.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{AccountSecurity}from'${resolve(erp, 'src/components/identity-forms.tsx')}';import{simpleAccount}from'${resolve(erp, 'tests/presentation/simple-fixtures.ts')}';import{studentAccount}from'${resolve(erp, 'tests/presentation/student-fixtures.ts')}';import{clerkAccount}from'${resolve(erp, 'tests/presentation/clerk-fixtures.ts')}';import{staffAccount}from'${resolve(erp, 'tests/presentation/staff-fixtures.ts')}';const p=new URLSearchParams(location.search),role=p.get('fixtureRole')??'Principal',me=role==='Student'?studentAccount():role==='Clerk'?clerkAccount():role==='Staff'?staffAccount():simpleAccount(role);window.componentNavigations=[];window.componentRefreshes=0;createRoot(document).render(<Layout><title>Task 14 synthetic component review</title><p className="status">LOCAL COMPONENT REVIEW — Synthetic data. No authenticated session, database or real transactions.</p>{p.get('view')==='account'?<AccountSecurity initial={me}/>:<WorkspaceShell me={me} title="Dashboard" eyebrow="SYNTHETIC COMPONENT REVIEW"><DashboardWorkspace roles={me.roles} actions={me.actions} userId={me.id} displayName={me.displayName} today={role==='Principal'?'2026-11-05':'2026-11-03'}/></WorkspaceShell>}</Layout>);`;
 const virtual = {
   'next/navigation': navigation,
   'next/link': `import{useRouter}from'next/navigation';export default function Link({href,children,prefetch,...p}){const r=useRouter();return <a href={href} {...p} onClick={e=>{p.onClick?.(e);if(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();r.push(href)}}}>{children}</a>}`,
@@ -219,7 +219,7 @@ const rows = [],
 let browser,
   role = 'Principal',
   variant = 'full',
-  verification = 'success';
+  passwordOutcome = 'success';
 const hash = (s) => createHash('sha256').update(s).digest('hex');
 async function check(name, run) {
   activeCheck = name;
@@ -240,27 +240,27 @@ try {
     if (!endpoint.startsWith('/api/')) return route.continue();
     if (req.method() !== 'GET') {
       if (
-        endpoint === '/api/identity/mfa/verify' &&
+        endpoint === '/api/identity/password/change' &&
         new URL(req.frame().url()).searchParams.get('view') === 'account'
       ) {
         const body = req.postDataJSON();
-        assert.deepEqual(Object.keys(body), ['code']);
+        assert.deepEqual(Object.keys(body), ['currentPassword', 'password']);
         assert(req.headers()['x-csrf-token']);
-        interceptedMutations.push({ endpoint, syntheticOnly: true, outcome: verification });
-        if (verification === 'error')
+        interceptedMutations.push({ endpoint, syntheticOnly: true, outcome: passwordOutcome });
+        if (passwordOutcome === 'error')
           return route.fulfill({
             status: 400,
             json: {
               ok: false,
               error: {
-                code: 'MFA_INVALID',
-                message: 'Invalid, expired or already-used verification code.',
+                code: 'INVALID_CREDENTIALS',
+                message: 'Current password was not accepted.',
               },
             },
           });
         return route.fulfill({
           status: 200,
-          json: { ok: true, data: { ...fixture.simpleAccount('Principal'), needsMfa: false } },
+          json: { ok: true, data: fixture.simpleAccount('Principal') },
         });
       }
       unexpected.push('mutation:' + endpoint);
@@ -269,21 +269,21 @@ try {
     reads.push(endpoint + u.search);
     let data;
     if (endpoint === '/api/dashboard') {
-      if (['mfa', 'expired', 'error'].includes(variant))
+      if (['denied', 'expired', 'error'].includes(variant))
         return route.fulfill({
-          status: variant === 'expired' ? 401 : variant === 'mfa' ? 403 : 400,
+          status: variant === 'expired' ? 401 : variant === 'denied' ? 403 : 400,
           json: {
             ok: false,
             error: {
               code:
-                variant === 'mfa'
-                  ? 'MFA_REQUIRED'
+                variant === 'denied'
+                  ? 'FORBIDDEN'
                   : variant === 'expired'
                     ? 'UNAUTHORIZED'
                     : 'INVALID_RANGE',
               message:
-                variant === 'mfa'
-                  ? 'Verify your authenticator again for this action.'
+                variant === 'denied'
+                  ? 'Access denied.'
                   : variant === 'expired'
                     ? 'Sign in to the ERP.'
                     : 'Choose at most 31 local dates.',
@@ -330,7 +330,8 @@ try {
     });
     if (variant === 'loading')
       await page.getByRole('status').filter({ hasText: 'Loading authorized sources' }).waitFor();
-    else if (['mfa', 'expired', 'error'].includes(variant)) await page.getByRole('alert').waitFor();
+    else if (['denied', 'expired', 'error'].includes(variant))
+      await page.getByRole('alert').waitFor();
     else if (new URLSearchParams(query).get('view') === 'account')
       await page.getByRole('heading', { name: 'Account & security', exact: true }).waitFor();
     else if (new URLSearchParams(query).get('from') > new URLSearchParams(query).get('to'))
@@ -493,7 +494,15 @@ try {
       );
   role = 'Principal';
   await check('restricted, empty, unknown, unavailable and freshness states', async () => {
-    for (const state of ['restricted', 'empty', 'unknown', 'mfa', 'expired', 'error', 'loading']) {
+    for (const state of [
+      'restricted',
+      'empty',
+      'unknown',
+      'denied',
+      'expired',
+      'error',
+      'loading',
+    ]) {
       variant = state;
       await go(320);
       if (['restricted', 'empty', 'unknown'].includes(state)) await conserve();
@@ -505,18 +514,15 @@ try {
       }
       if (state === 'unknown')
         await expect(page.locator('.principal-detail-group[open]')).toHaveCount(1);
-      if (state === 'mfa') {
-        await expect(
-          page.getByRole('link', { name: 'Verify authenticator', exact: true }),
-        ).toHaveAttribute('href', '/account?stepUp=dashboard');
+      if (state === 'denied') {
+        await expect(page.getByRole('alert')).toBeVisible();
         await expect(page.locator('.summary')).toHaveCount(0);
       }
       if (state === 'expired')
-        await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute(
-          'href',
-          '/sign-in',
-        );
-      if (['mfa', 'expired', 'error', 'loading'].includes(state))
+        await expect(
+          page.getByRole('link', { name: 'Sign in again', exact: true }),
+        ).toHaveAttribute('href', '/sign-in');
+      if (['denied', 'expired', 'error', 'loading'].includes(state))
         await expect(page.locator('[data-task-href]')).toHaveCount(0);
       assert((await geometry()).scrollWidth <= 320);
       await scan(`state-${state}`);
@@ -613,34 +619,22 @@ try {
     );
     await conserve();
   });
-  await check('MFA error/success refresh with synthetic session DTO only', async () => {
-    verification = 'error';
+  await check('password form errors and success with synthetic session DTOs', async () => {
+    passwordOutcome = 'error';
     await go(390, 'view=account');
     await expect(
       page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
-    ).toHaveCount(0);
-    await page.getByLabel('Authenticator code', { exact: true }).fill('123456');
-    await page
-      .getByRole('button', { name: 'Verify again for a sensitive action', exact: true })
-      .click();
-    await expect(page.getByRole('alert')).toContainText('Invalid, expired or already-used');
-    await expect(
-      page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
-    ).toHaveCount(0);
-    await scan('mfa-invalid');
-    verification = 'success';
-    await page
-      .getByRole('button', { name: 'Verify again for a sensitive action', exact: true })
-      .click();
-    await expect(
-      page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
     ).toHaveAttribute('href', '/dashboard');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Authenticator verified.' }),
-    ).toBeVisible();
-    assert.equal(await page.evaluate(() => window.componentRefreshes), 1);
-    await expect(page.getByLabel('Authenticator code', { exact: true })).toHaveValue('');
-    await scan('mfa-success');
+    await page.getByLabel('Current password', { exact: true }).fill('SYNTHETIC-OLD-PASSWORD');
+    await page.getByLabel('New password', { exact: true }).fill('SYNTHETIC-NEW-PASSWORD');
+    const change = page.getByRole('button', { name: 'Change password', exact: true });
+    await change.click();
+    await expect(page.getByRole('alert')).toContainText('Current password was not accepted.');
+    passwordOutcome = 'success';
+    await change.click();
+    await expect(page.getByRole('status')).toHaveText('Saved securely.');
+    await expect(page.getByLabel('Current password', { exact: true })).toHaveValue('');
+    await scan('account-password');
   });
   await page.waitForLoadState('networkidle');
   await context.close();

@@ -30,7 +30,6 @@ export async function dashboardView(
   const q = dashboardQuery.parse(raw),
     db = await database(),
     a = await actor(context, db);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const principal = isPrincipal(a.assignments);
   const role: RoleName = q.role ?? (principal ? 'Principal' : a.assignments[0].roleId);
   const selected = a.assignments.filter((r) => r.roleId === role);
@@ -487,7 +486,6 @@ export async function dashboardView(
       .sort({ _id: 1 })
       .toArray();
   if (
-    current.needsMfa ||
     JSON.stringify(current.assignments) !== fingerprint ||
     JSON.stringify(currentScopes) !== scopeFingerprint
   )

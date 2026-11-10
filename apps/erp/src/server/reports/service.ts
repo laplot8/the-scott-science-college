@@ -488,7 +488,6 @@ export async function reportView(context: Context, raw: unknown = {}) {
     db = await database(),
     a = await actor(context),
     policy = await reportPolicy(db);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   if (
     !a.assignments.some((r) =>
       r.grants.some((g) => g.action === 'report.read' && g.fields.includes('basic')),
@@ -682,7 +681,6 @@ export async function reportCatalog(context: Context, raw: unknown = {}) {
     db = await database(),
     a = await actor(context);
   if (
-    a.needsMfa ||
     !a.assignments.some((r) =>
       r.grants.some((g) => g.action === 'report.generate' && g.fields.includes('basic')),
     )

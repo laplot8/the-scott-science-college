@@ -95,6 +95,7 @@ test('fee read filters survive back and forward without submitting a financial m
   const search = page.getByLabel('Search fee student name, code or ID', { exact: true });
   await search.fill('synthetic-no-such-fee-student');
   await expect(page).toHaveURL(/studentSearch=synthetic-no-such-fee-student/);
+  await page.getByText('Filter by charge due date', { exact: true }).click();
   await page.getByLabel('Due from', { exact: true }).fill('2026-01-01');
   await page.getByLabel('Due through', { exact: true }).fill('2026-01-31');
   await page.getByRole('button', { name: 'Apply due filters', exact: true }).click();

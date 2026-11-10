@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { domainApi, DomainRequestError } from '@/components/domain-forms';
 afterEach(() => vi.unstubAllGlobals());
-it('preserves the server MFA code, exact message and denied status without treating denial as data', async () => {
+it('preserves the server authorization code, exact message and denied status without treating denial as data', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
@@ -9,8 +9,8 @@ it('preserves the server MFA code, exact message and denied status without treat
         {
           ok: false,
           error: {
-            code: 'MFA_REQUIRED',
-            message: 'Verify your authenticator again for this action.',
+            code: 'FORBIDDEN',
+            message: 'Your role cannot perform this action.',
           },
         },
         { status: 403 },
@@ -18,9 +18,9 @@ it('preserves the server MFA code, exact message and denied status without treat
     ),
   );
   await expect(domainApi('dashboard', '?role=Principal')).rejects.toMatchObject({
-    code: 'MFA_REQUIRED',
+    code: 'FORBIDDEN',
     status: 403,
-    message: 'Verify your authenticator again for this action.',
+    message: 'Your role cannot perform this action.',
   });
 });
 it('distinguishes expiration and does not infer a permission or freshness decision from text', async () => {
@@ -39,12 +39,12 @@ it('distinguishes expiration and does not infer a permission or freshness decisi
     status: 401,
   });
 });
-it('keeps unknown message-only failures as errors without inventing an MFA code', async () => {
+it('keeps unknown message-only failures as errors without inventing an authorization code', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
       Response.json(
-        { ok: false, error: { message: 'Verify your authenticator again for this action.' } },
+        { ok: false, error: { message: 'Your role cannot perform this action.' } },
         { status: 403 },
       ),
     ),

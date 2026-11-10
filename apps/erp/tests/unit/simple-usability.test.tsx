@@ -26,13 +26,12 @@ describe('navigation respects grants and Principal presentation limits', () => {
       for (let sample = 0; sample < 24; sample++) {
         const me = syntheticAccount(role);
         me.actions = [...new Set(available.filter((_, i) => (i + sample) % 5 < sample % 5))];
-        me.needsMfa = sample % 2 === 0;
         const has = (...keys: string[]) => keys.some((k) => me.actions.some((a) => a === k));
         const principal = role === 'Principal';
         const expected = [
           '/dashboard',
           '/account',
-          ...(!principal && !me.needsMfa ? ['/assistant'] : []),
+          ...(!principal ? ['/assistant'] : []),
           ...(has('report.read') ? ['/reports'] : []),
           ...(has('profile.read', 'registry.manage', 'registry.roster') ? ['/registry'] : []),
           ...(has(

@@ -10,7 +10,7 @@ import { buildSnapshot } from '@/server/reports/snapshot';
 import type { Occurrence } from '@/server/scheduling/schema';
 import type { AttendanceSession } from '@/server/attendance/schema';
 import { login } from '@/server/identity/auth';
-import { SCHOOL, type User, type RoleAssignment, type Session } from '@/server/identity/types';
+import { SCHOOL, type User, type RoleAssignment } from '@/server/identity/types';
 import { cookieName } from '@/server/identity/cookies';
 import { reportRequest, type ReportJob, type ReportArtifact } from '@/server/reports/schema';
 import {
@@ -383,7 +383,7 @@ it('commits an AI report proposal only after confirmation, with a real queued jo
   expect(before).toBeGreaterThan(0);
   await processJob(receipt.resourceId);
 }, 60000);
-it('permits only explicitly delegated Clerk report generation and requires fresh independent release MFA', async () => {
+it('permits only explicitly delegated Clerk report generation and requires an authorized independent release', async () => {
   const db = await database();
   await db.collection<RoleAssignment>('roleAssignments').updateOne(
     { userId: clerk.id, roleId: 'Clerk' },
@@ -405,26 +405,14 @@ it('permits only explicitly delegated Clerk report generation and requires fresh
     ),
     completed = await processJob(created.id);
   expect(completed.state).toBe('Completed');
-  await db
-    .collection<Session>('sessions')
-    .updateOne(
-      { _id: reviewer.context.tokenHash },
-      { $set: { mfaVerifiedAt: new Date(Date.now() - 360000) } },
-    );
-  try {
-    await expect(
-      releaseReport(
-        reviewer.context,
-        completed._id,
-        { version: completed.version, confirm: true },
-        key(),
-      ),
-    ).rejects.toMatchObject({ status: 403 });
-  } finally {
-    await db
-      .collection<Session>('sessions')
-      .updateOne({ _id: reviewer.context.tokenHash }, { $set: { mfaVerifiedAt: new Date() } });
-  }
+  await expect(
+    releaseReport(
+      clerk.context,
+      completed._id,
+      { version: completed.version, confirm: true },
+      key(),
+    ),
+  ).rejects.toMatchObject({ status: 403 });
   await releaseReport(
     reviewer.context,
     completed._id,

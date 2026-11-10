@@ -198,7 +198,7 @@ export function ActionWorkspace({ csrf }: { csrf: string }) {
       <p>
         Local deterministic demonstration, not a real AI model. Review the exact proposal before
         confirming. No external messages or direct free-text salary/grade posting. Review of an
-        existing financial request still requires an independent approver and fresh MFA.
+        existing financial request still requires an independent approver.
       </p>
       {view.loading && <p role="status">Loading authorized actions…</p>}
       {(view.error || error) && <p role="alert">{view.error || error}</p>}

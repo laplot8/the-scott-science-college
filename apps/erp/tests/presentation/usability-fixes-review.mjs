@@ -37,7 +37,7 @@ if (before) {
 }
 await mkdir(out, { recursive: false });
 const navigation = `import{useSyncExternalStore}from'react';const subscribe=cb=>{addEventListener('popstate',cb);return()=>removeEventListener('popstate',cb)};export const usePathname=()=>useSyncExternalStore(subscribe,()=>location.pathname,()=>'/account');export const useSearchParams=()=>new URLSearchParams(useSyncExternalStore(subscribe,()=>location.search,()=>''));export const useRouter=()=>({push:u=>{window.componentNavigations.push(u);history.pushState(null,'',u);dispatchEvent(new PopStateEvent('popstate'))},replace:u=>{history.replaceState(null,'',u);dispatchEvent(new PopStateEvent('popstate'))},refresh:()=>{}});`;
-const entry = `import React from'react';import{createRoot}from'react-dom/client';import{usePathname}from'next/navigation';import Layout from'${resolve(erp, 'src/app/layout.tsx')}';import{AccountSecurity}from'${resolve(erp, 'src/components/identity-forms.tsx')}';import{SearchField}from'${resolve(erp, 'src/components/workspace-filters.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{RegistryWorkspace}from'${resolve(erp, 'src/components/registry-workspace.tsx')}';import{FeeWorkspace}from'${resolve(erp, 'src/components/fee-workspace.tsx')}';import{PayrollWorkspace}from'${resolve(erp, 'src/components/payroll-workspace.tsx')}';import{syntheticAccount}from'${resolve(erp, 'tests/presentation/fixtures.ts')}';const q=new URLSearchParams(location.search),screen=q.get('screen')??'account',state=q.get('state')??'locked',me=syntheticAccount('Principal');me.actions=[];me.needsMfa=['locked','unenrolled'].includes(state);me.mfaEnabled=!['unenrolled','ordinary'].includes(state);window.componentNavigations=[];window.componentCommits=[];function SearchProbe(){const[value,setValue]=React.useState(''),[shown,setShown]=React.useState(true);return <><button onClick={()=>setValue('RESET')}>Reset fixture value</button><button onClick={()=>setShown(false)}>Unmount fixture search</button>{shown&&<SearchField label="Delayed standalone search" name="delayed" value={value} onValue={next=>{window.componentCommits.push(next);setTimeout(()=>setValue(next),500)}}/>}</>}function Review(){const p=usePathname();return <Layout><title>Scott synthetic frontend review</title><p className="status">LOCAL COMPONENT TEST — Synthetic DTOs. No authenticated session or database.</p>{p==='/dashboard'?<p>Component navigation target only; no dashboard authorization is simulated.</p>:screen==='account'?<AccountSecurity initial={me}/>:<WorkspaceShell me={me} title="Synthetic search review">{screen==='delayed-search'?<SearchProbe/>:screen==='dashboard'?<DashboardWorkspace roles={me.roles} actions={[]} today="2026-11-03"/>:screen==='registry'?<RegistryWorkspace csrf={me.csrf} manage={false} guardian={false} rosterAllowed={true} officePresentation/>:screen==='fees'?<FeeWorkspace csrf={me.csrf} actions={['fees.read']} userId={me.id} officePresentation/>:<PayrollWorkspace csrf={me.csrf} actions={['payroll.office']} userId={me.id}/>}</WorkspaceShell>}</Layout>}createRoot(document).render(<Review/>);`;
+const entry = `import React from'react';import{createRoot}from'react-dom/client';import{usePathname}from'next/navigation';import Layout from'${resolve(erp, 'src/app/layout.tsx')}';import{AccountSecurity}from'${resolve(erp, 'src/components/identity-forms.tsx')}';import{SearchField}from'${resolve(erp, 'src/components/workspace-filters.tsx')}';import{WorkspaceShell}from'${resolve(erp, 'src/components/workspace-shell.tsx')}';import{DashboardWorkspace}from'${resolve(erp, 'src/components/dashboard-workspace.tsx')}';import{RegistryWorkspace}from'${resolve(erp, 'src/components/registry-workspace.tsx')}';import{FeeWorkspace}from'${resolve(erp, 'src/components/fee-workspace.tsx')}';import{PayrollWorkspace}from'${resolve(erp, 'src/components/payroll-workspace.tsx')}';import{syntheticAccount}from'${resolve(erp, 'tests/presentation/fixtures.ts')}';const q=new URLSearchParams(location.search),screen=q.get('screen')??'account',me=syntheticAccount('Principal');me.actions=[];window.componentNavigations=[];window.componentCommits=[];function SearchProbe(){const[value,setValue]=React.useState(''),[shown,setShown]=React.useState(true);return <><button onClick={()=>setValue('RESET')}>Reset fixture value</button><button onClick={()=>setShown(false)}>Unmount fixture search</button>{shown&&<SearchField label="Delayed standalone search" name="delayed" value={value} onValue={next=>{window.componentCommits.push(next);setTimeout(()=>setValue(next),500)}}/>}</>}function Review(){const p=usePathname();return <Layout><title>Scott synthetic frontend review</title><p className="status">LOCAL COMPONENT TEST — Synthetic DTOs. No authenticated session or database.</p>{p==='/dashboard'?<p>Component navigation target only; no dashboard authorization is simulated.</p>:screen==='account'?<AccountSecurity initial={me}/>:<WorkspaceShell me={me} title="Synthetic search review">{screen==='delayed-search'?<SearchProbe/>:screen==='dashboard'?<DashboardWorkspace roles={me.roles} actions={[]} today="2026-11-03"/>:screen==='registry'?<RegistryWorkspace csrf={me.csrf} manage={false} guardian={false} rosterAllowed={true} officePresentation/>:screen==='fees'?<FeeWorkspace csrf={me.csrf} actions={['fees.read']} userId={me.id} officePresentation/>:<PayrollWorkspace csrf={me.csrf} actions={['payroll.office']} userId={me.id}/>}</WorkspaceShell>}</Layout>}createRoot(document).render(<Review/>);`;
 const virtual = {
   'next/navigation': navigation,
   'next/link': `import{useRouter}from'next/navigation';export default function Link({href,children,prefetch,...p}){const r=useRouter();return <a href={href} {...p} onClick={e=>{p.onClick?.(e);if(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();r.push(href)}}}>{children}</a>}`,
@@ -156,34 +156,18 @@ try {
     if (req.method() !== 'GET') {
       const state = new URL(req.headers().referer ?? origin).searchParams;
       writes.push({ path: u.pathname, csrf: req.headers()['x-csrf-token'] });
-      if (
-        ![
-          '/api/identity/mfa/verify',
-          '/api/identity/mfa/enroll',
-          '/api/identity/mfa/confirm',
-          '/api/identity/mfa/recover',
-        ].includes(u.pathname)
-      ) {
+      if (u.pathname !== '/api/identity/password/change') {
         unexpected.push(u.pathname);
         return route.abort();
       }
       if (state.get('outcome') === 'invalid')
         return route.fulfill({
           status: 400,
-          json: {
-            ok: false,
-            error: { message: 'Invalid, expired or already-used verification code.' },
-          },
+          json: { ok: false, error: { message: 'Current password was not accepted.' } },
         });
-      if (u.pathname.endsWith('/enroll'))
-        data = { secret: 'SYNTHETIC_COMPONENT_ONLY', uri: 'synthetic-component-only' };
-      else {
-        data = fixture.syntheticAccount('Principal');
-        data.actions = [];
-        data.csrf = 'SYNTHETIC_ROTATED_COMPONENT_ONLY';
-        if (u.pathname.endsWith('/confirm'))
-          data.recoveryCodes = ['SYNTHETIC-RECOVERY-ONE', 'SYNTHETIC-RECOVERY-TWO'];
-      }
+      data = fixture.syntheticAccount('Principal');
+      data.actions = [];
+      data.csrf = 'SYNTHETIC_ROTATED_COMPONENT_ONLY';
     } else {
       reads.push(u.pathname + u.search);
       if (endpoint === '/api/dashboard') data = fixture.syntheticOverview('Principal');
@@ -212,106 +196,45 @@ try {
     await page.evaluate(() => document.fonts.ready);
   };
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
-    await check(`MFA locked/unlocked, keyboard and reflow ${width}`, async () => {
+    await check(`Account password and Dashboard navigation at ${width}`, async () => {
       await page.setViewportSize({ width, height: 960 });
-      await go('screen=account&state=locked');
-      await expect(page.getByText('Protected access is locked', { exact: false })).toBeVisible();
+      await go('screen=account');
       await expect(
-        page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
-      ).toHaveCount(0);
-      await page.screenshot({ path: resolve(out, `mfa-locked-${width}.png`), fullPage: true });
-      await page.getByLabel('Authenticator code', { exact: true }).fill('123456');
-      await page.getByRole('button', { name: 'Verify authenticator', exact: true }).click();
-      await expect(page.getByRole('status')).toHaveText('Saved securely.');
+        page.getByRole('button', { name: 'Change password', exact: true }),
+      ).toBeEnabled();
+      const link = page.getByRole('link', { name: 'Continue to Dashboard', exact: true });
       if (!before) {
-        const link = page.getByRole('link', { name: 'Continue to Dashboard', exact: true });
-        await expect(link).toBeVisible();
-        await expect(
-          page.getByText('MFA is verified for this session.', { exact: false }),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('button', { name: 'Verify again for a sensitive action', exact: true }),
-        ).toBeVisible();
         await link.focus();
-        // Use real keyboard navigation to activate :focus-visible after pointer verification.
         await page.keyboard.press('Tab');
         await page.keyboard.press('Shift+Tab');
         await expect(link).toBeFocused();
-        const geometry = await link.evaluate((el) => ({
-          height: el.getBoundingClientRect().height,
-          family: getComputedStyle(el).fontFamily,
-          outline: getComputedStyle(el).outlineStyle,
-        }));
-        assert(geometry.height >= 44);
-        assert(geometry.family.includes('Scott Portal Sans'));
-        assert.notEqual(geometry.outline, 'none');
-      } else
-        await expect(
-          page.getByRole('button', { name: 'Verify authenticator', exact: true }),
-        ).toBeVisible();
-      assert.equal(writes.length, 1);
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        true,
-      );
-      await page.screenshot({ path: resolve(out, `mfa-verified-${width}.png`), fullPage: true });
+        assert((await link.boundingBox()).height >= 44);
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: resolve(out, `account-${width}.png`), fullPage: true });
       if (!before) {
-        await page.getByRole('link', { name: 'Continue to Dashboard', exact: true }).press('Enter');
+        await link.press('Enter');
         await expect(page).toHaveURL(/\/dashboard$/);
       }
     });
   }
-  await check('failed verification remains locked with its original error', async () => {
-    await go('screen=account&state=locked&outcome=invalid');
-    await page.getByLabel('Authenticator code', { exact: true }).fill('123456');
-    await page.getByRole('button', { name: 'Verify authenticator', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText(
-      'Invalid, expired or already-used verification code.',
-    );
-    await expect(page.getByText('Protected access is locked', { exact: false })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
-    ).toHaveCount(0);
+  await check('password change reports errors and uses rotated CSRF', async () => {
+    const change = page.getByRole('button', { name: 'Change password', exact: true });
+    async function submit() {
+      await page.getByLabel('Current password', { exact: true }).fill('SYNTHETIC-OLD-PASSWORD');
+      await page.getByLabel('New password', { exact: true }).fill('SYNTHETIC-NEW-PASSWORD');
+      await change.click();
+    }
+    await go('screen=account&outcome=invalid');
+    await submit();
+    await expect(page.getByRole('alert')).toHaveText('Current password was not accepted.');
+    await go('screen=account');
+    await submit();
+    await expect(page.getByRole('status')).toHaveText('Saved securely.');
+    await submit();
+    await expect.poll(() => writes.length).toBe(2);
+    assert.equal(writes[1].csrf, 'SYNTHETIC_ROTATED_COMPONENT_ONLY');
   });
-  await check('enrollment retains one-time recovery acknowledgment', async () => {
-    await go('screen=account&state=unenrolled');
-    await page
-      .getByLabel('Confirm current password', { exact: true })
-      .fill('SYNTHETIC-COMPONENT-PASSWORD');
-    await page.getByRole('button', { name: 'Set up authenticator' }).click();
-    await page.getByLabel('Authenticator code', { exact: true }).fill('123456');
-    await page.getByRole('button', { name: 'Confirm enrollment' }).click();
-    await expect(page.getByRole('heading', { name: 'Save your recovery codes now' })).toBeVisible();
-    await page.getByRole('button', { name: 'I saved these codes' }).click();
-    await expect(page.getByText('SYNTHETIC-RECOVERY-ONE')).toHaveCount(0);
-    assert.equal(writes.length, 2);
-  });
-  await check('unenrolled ordinary account is not described as MFA verified', async () => {
-    await go('screen=account&state=ordinary');
-    await expect(page.getByText('MFA is verified', { exact: false })).toHaveCount(0);
-    if (!before)
-      await expect(
-        page.getByRole('link', { name: 'Continue to Dashboard', exact: true }),
-      ).toBeVisible();
-  });
-  await check(
-    'recovery response updates the DTO and optional re-verification uses returned CSRF',
-    async () => {
-      await go('screen=account&state=locked');
-      await page.getByLabel('Recovery code', { exact: true }).fill('A'.repeat(24));
-      await page.getByRole('button', { name: 'Use recovery code', exact: true }).click();
-      await expect(page.getByRole('status')).toHaveText('Saved securely.');
-      await page.getByLabel('Authenticator code', { exact: true }).fill('123456');
-      await page
-        .getByRole('button', {
-          name: before ? 'Verify authenticator' : 'Verify again for a sensitive action',
-          exact: true,
-        })
-        .click();
-      await expect.poll(() => writes.length).toBe(2);
-      assert.equal(writes[1].csrf, 'SYNTHETIC_ROTATED_COMPONENT_ONLY');
-    },
-  );
   const search = {
     dashboard: ['Search exception label or source ID', 'search'],
     registry: ['Search name or identifier', 'q'],
@@ -399,7 +322,7 @@ try {
       },
     );
     for (const width of [390, 1440]) {
-      await check(`MFA accessibility ${width}`, async () => {
+      await check(`Account accessibility ${width}`, async () => {
         await page.setViewportSize({ width, height: 960 });
         await go('screen=account&state=unlocked');
         await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -413,7 +336,7 @@ try {
         assert.deepEqual(violations, []);
       });
     }
-    await check('reduced motion retains MFA continuation and search', async () => {
+    await check('reduced motion retains account navigation and search', async () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await go('screen=account&state=unlocked');
       await expect(

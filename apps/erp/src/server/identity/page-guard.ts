@@ -10,7 +10,7 @@ export async function moduleSession(actions: Action[]) {
   if (!actions.some((action) => me.actions.includes(action))) redirect('/forbidden');
   return me;
 }
-export async function pageSession(full = true) {
+export async function pageSession() {
   let result;
   try {
     const token = (await cookies()).get(cookieName())?.value;
@@ -19,6 +19,5 @@ export async function pageSession(full = true) {
     if (error instanceof AppError && error.status === 401) redirect('/sign-in');
     throw error;
   }
-  if (full && result.needsMfa) redirect('/account');
   return result;
 }

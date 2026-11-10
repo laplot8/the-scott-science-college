@@ -18,8 +18,7 @@ export async function reportAnalytics(context: Context, raw: unknown) {
       .parse(raw),
     db = await database(),
     a = await actor(context);
-  if (!a.assignments.some((r) => r.roleId === 'Principal') || a.needsMfa)
-    throw new AppError('FORBIDDEN', 403);
+  if (!a.assignments.some((r) => r.roleId === 'Principal')) throw new AppError('FORBIDDEN', 403);
   if (q.sectionId) await reference(db, q.sectionId, 'GradeSection');
   const wide = (action: Action) =>
       a.assignments.some(

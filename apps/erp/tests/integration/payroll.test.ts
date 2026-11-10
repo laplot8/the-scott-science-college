@@ -41,7 +41,7 @@ import { createDraft, publishDraft } from '@/server/scheduling/service';
 import type { Occurrence } from '@/server/scheduling/schema';
 import type { PayrollRun, PayrollLine, PayEvent } from '@/server/payroll/schema';
 
-// Use the business date of the payroll scenario. Session and MFA clocks stay real.
+// Use the business date of the payroll scenario. Session expiry uses live time.
 vi.mock('@/server/identity/policy', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/server/identity/policy')>()),
   localDate: () => '2026-10-20',

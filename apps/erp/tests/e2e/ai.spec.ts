@@ -21,6 +21,7 @@ test('Student private demo reads own sources, clarifies Urdu dates and remains a
 }) => {
   const f = fixture();
   await signInDemo(page, f.student);
+  await page.getByText('Messages & help', { exact: true }).click();
   await page.getByRole('link', { name: 'Private assistant', exact: true }).click();
   await expect(
     page.getByText('Local deterministic demo — not a real AI model.', { exact: true }),
@@ -119,17 +120,12 @@ test('Teacher can read assigned class but cannot forge section, role or write to
     ).status(),
   ).toBe(400);
 });
-for (const role of ['clerk', 'principal', 'staff'] as const)
+for (const role of ['clerk', 'staff'] as const)
   test(`${role} receives only its authenticated allowed read tools`, async ({ page }) => {
     const f = fixture();
     await signInDemo(page, f[role]);
     await page.goto('/assistant');
-    const tool =
-      role === 'clerk'
-        ? 'getClerkPendingRequests'
-        : role === 'principal'
-          ? 'getPrincipalOperationalSummary'
-          : 'getOwnProfile';
+    const tool = role === 'clerk' ? 'getClerkPendingRequests' : 'getOwnProfile';
     await page.getByLabel('Read source', { exact: true }).selectOption(tool);
     await page.getByLabel('Your question').fill('Read authorized synthetic sources');
     await page.getByLabel('From local date', { exact: true }).fill('2026-10-19');
@@ -144,3 +140,39 @@ for (const role of ['clerk', 'principal', 'staff'] as const)
     if (role === 'staff')
       expect(body.data.availableTools).not.toContain('getPrincipalOperationalSummary');
   });
+
+test('Principal assistant UI is unavailable and the API only exposes nonfinancial sources', async ({
+  page,
+}) => {
+  await signInDemo(page, fixture().principal);
+  await page.goto('/assistant');
+  await expect(
+    page.getByText('The assistant is unavailable in the Principal workspace.'),
+  ).toBeVisible();
+  const view = await page.request.get('/api/assistant');
+  expect(view.status()).toBe(200);
+  expect((await view.json()).data.availableTools).toContain('getPrincipalOperationalSummary');
+  const headers = { origin: 'https://127.0.0.2:3444', 'x-csrf-token': await csrfFor(page) };
+  const input = {
+    message: 'Summarize authorized operations',
+    from: '2026-10-19',
+    to: '2026-10-19',
+  };
+  const summary = await page.request.post('/api/assistant', {
+    headers,
+    data: { ...input, tool: 'getPrincipalOperationalSummary' },
+  });
+  expect(summary.status()).toBe(200);
+  const data = (await summary.json()).data;
+  expect(data).toMatchObject({
+    status: 'Answer',
+    tool: 'getPrincipalOperationalSummary',
+    summary: { basis: 'Authorized attendance, assessments and teaching allocations.' },
+  });
+  expect(JSON.stringify(data)).not.toMatch(/salaryPaid|netPaisa|financeTotals|\bPKR\b/);
+  const restricted = await page.request.post('/api/assistant', {
+    headers,
+    data: { ...input, tool: 'getClerkPendingRequests' },
+  });
+  expect(restricted.status()).toBe(403);
+});

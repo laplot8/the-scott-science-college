@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { signInDemo, csrfFor, type DemoLogin } from './helpers';
+import { signInDemo, openWorkspacePage, csrfFor, type DemoLogin } from './helpers';
 type F = {
   admin: DemoLogin;
   settingsAdmin: DemoLogin;
@@ -51,7 +51,7 @@ test('Student sees enrolled section schedule and Teacher sees only own assigned 
 }) => {
   const f = fixture();
   await signInDemo(page, f.studentLogin);
-  await page.getByRole('link', { name: 'Timetable', exact: true }).click();
+  await openWorkspacePage(page, '/timetable');
   await week(page);
   await expect(page.getByText(/1 authorized lessons/)).toBeVisible();
   await expect(page.getByText('Timetable editor', { exact: true })).toHaveCount(0);

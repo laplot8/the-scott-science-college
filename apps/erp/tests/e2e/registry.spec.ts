@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { signInDemo, csrfFor, type DemoLogin } from './helpers';
+import { signInDemo, openWorkspacePage, csrfFor, type DemoLogin } from './helpers';
 type Fixture = {
   admin: DemoLogin;
   previewAdmin: DemoLogin;
@@ -19,7 +19,7 @@ const fixture = () =>
 test('registry student own profile and teacher dated roster remain isolated', async ({ page }) => {
   const f = fixture();
   await signInDemo(page, f.studentLogin);
-  await page.getByRole('link', { name: 'Academic registry', exact: true }).click();
+  await openWorkspacePage(page, '/registry');
   await expect(page.getByRole('cell', { name: 'Synthetic Alex Example', exact: true })).toHaveCount(
     1,
   );
@@ -28,7 +28,7 @@ test('registry student own profile and teacher dated roster remain isolated', as
   expect((await page.request.get(`/api/registry/guardians/${f.studentA}`)).status()).toBe(403);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signInDemo(page, f.teacherLogin);
-  await page.getByRole('link', { name: 'Academic registry', exact: true }).click();
+  await openWorkspacePage(page, '/registry');
   await page.getByRole('link', { name: 'Classes & roster', exact: true }).click();
   await page.getByLabel('Allocated section', { exact: true }).selectOption(f.sectionA);
   await page.getByLabel('Allocated subject', { exact: true }).selectOption(f.subjectId);

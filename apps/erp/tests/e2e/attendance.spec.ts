@@ -23,6 +23,7 @@ test('Teacher reviews exact rolls, confirms once and Student sees only own absen
 }) => {
   const f = fixture();
   await signInDemo(page, f.attendanceTeacher);
+  await page.getByText('People & attendance', { exact: true }).click();
   await page.getByRole('link', { name: 'Attendance & leave', exact: true }).click();
   await page.getByText('Mark attendance', { exact: true }).click();
   await page.getByRole('button', { name: 'All loaded dates', exact: true }).click();

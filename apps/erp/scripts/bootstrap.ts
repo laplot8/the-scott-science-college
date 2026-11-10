@@ -83,7 +83,7 @@ try {
           email,
           password,
           origin: config().ERP_APP_ORIGIN,
-          notice: 'Synthetic local account; MFA enrollment is mandatory before privileged access.',
+          notice: 'Synthetic local account.',
         },
         null,
         2,
@@ -98,7 +98,7 @@ try {
       });
     }
     console.log(
-      'Synthetic principal created. Private credentials: .local/erp/bootstrap-login.json. MFA enrollment required; no bypass.',
+      'Synthetic principal created. Private credentials: .local/erp/bootstrap-login.json.',
     );
   }
 } finally {

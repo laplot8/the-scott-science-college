@@ -25,6 +25,7 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
   const f = fixture(),
     title = `Synthetic Browser Assessment ${f.prefix}`;
   await signInDemo(page, f.attendanceTeacher);
+  await page.getByText('Academics', { exact: true }).click();
   await page.getByRole('link', { name: 'Exams & results', exact: true }).click();
   await page.getByText('Create test or examination', { exact: true }).click();
   await page
@@ -151,7 +152,6 @@ test('published correction remains separate until independent review and changes
   await signInDemo(page, f.studentLogin);
   await page.goto('/assessments');
   await expect(page.getByRole('cell', { name: '0.00 / 100.00', exact: true })).toBeVisible();
-  // A separate reviewer fixture prevents TOTP-counter reuse across browser journeys.
   const raw = JSON.parse(readFileSync('../../.local/erp/e2e-fixtures.json', 'utf8'));
   const reviewer = raw.assessments.correctionReviewer as DemoLogin;
   expect(reviewer).toBeTruthy();

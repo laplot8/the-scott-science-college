@@ -44,7 +44,7 @@ export async function dispatchResetMail(id?: string) {
       to: payload.email,
       subject: 'Local Scott ERP password reset',
       messageId: `<${job.id}@erp.scott.test>`,
-      text: `Synthetic local ERP only. This link expires in 15 minutes.\n${c.ERP_APP_ORIGIN}/reset-password#token=${payload.token}\nMFA remains required after a password reset.`,
+      text: `Synthetic local ERP only. This link expires in 15 minutes.\n${c.ERP_APP_ORIGIN}/reset-password#token=${payload.token}`,
     });
     await db.collection('outboxEvents').updateOne(
       { _id: job._id, lease, state: 'Processing' },

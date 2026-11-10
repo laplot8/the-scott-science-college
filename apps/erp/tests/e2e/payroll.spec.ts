@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { confirmReview, signInDemo, type DemoLogin } from './helpers';
+import { randomUUID } from 'node:crypto';
+import { confirmReview, csrfFor, openWorkspacePage, signInDemo, type DemoLogin } from './helpers';
 type F = {
   clerk: DemoLogin;
   reviewer: DemoLogin;
@@ -33,12 +34,12 @@ test('approved contract and verified attendance drive payroll, independent appro
 }) => {
   const f = fixture();
   await signInDemo(page, f.clerk);
-  await page.locator('summary').getByText('Fees & salary', { exact: true }).click();
-  await page.getByRole('link', { name: 'Salary & Khata', exact: true }).click();
+  await openWorkspacePage(page, '/payroll');
   await page
     .getByLabel('Employee search (name, DEMO code or UUID)', { exact: true })
     .fill(f.staffId);
   await page.getByRole('button', { name: 'Find payroll employees', exact: true }).click();
+  await expect(page.getByText('1 matching employees · page 1', { exact: true })).toBeVisible();
   await page.getByText('Propose synthetic salary contract version', { exact: true }).click();
   await page.getByLabel('Contract employee', { exact: true }).selectOption(f.staffId);
   await page.getByLabel('Contract effective start', { exact: true }).fill(f.payrollPeriod.start);
@@ -169,43 +170,51 @@ test('approved contract and verified attendance drive payroll, independent appro
   await signInDemo(page, f.other);
   expect((await page.request.get(`/api/payroll/payslips/${line._id}`)).status()).toBe(403);
 });
-test('Principal assigns a free eligible replacement, teacher claims delivery, different Principal verifies', async ({
+test('Principal assigns and verifies replacements through the scoped API while Teacher claims delivery', async ({
   page,
   browser,
 }) => {
   const f = fixture();
+  async function post(actor: Page, suffix: string, data: object) {
+    return actor.request.post('/api/payroll/replacements' + suffix, {
+      headers: {
+        origin: 'https://127.0.0.2:3444',
+        'x-csrf-token': await csrfFor(actor),
+        'idempotency-key': randomUUID(),
+      },
+      data,
+    });
+  }
   await signInDemo(page, f.assigner);
   await page.goto('/payroll');
-  await page
-    .getByLabel(`Replacement teacher ${f.replacementLessonId}`, { exact: true })
-    .selectOption(f.free);
-  await page
-    .getByLabel(`Replacement assignment reason ${f.replacementLessonId}`, { exact: true })
-    .fill('Synthetic verified-absence replacement selection');
-  const form = page
-    .getByLabel(`Replacement teacher ${f.replacementLessonId}`, { exact: true })
-    .locator('xpath=ancestor::form');
-  await form.getByRole('button', { name: 'Confirm eligible replacement', exact: true }).click();
-  await expect
-    .poll(async () => {
-      const data = (await (await page.request.get('/api/payroll/replacements')).json()).data as {
-        assignments: { occurrenceId: string }[];
-      };
-      return data.assignments.filter((r) => r.occurrenceId === f.replacementLessonId).length;
-    })
-    .toBe(1);
-  const data = (await (await page.request.get('/api/payroll/replacements')).json()).data as {
-    assignments: { id: string; occurrenceId: string }[];
+  await expect(page).toHaveURL(/\/forbidden$/);
+  expect((await page.request.get('/api/payroll/view')).status()).toBe(403);
+  const response = await page.request.get('/api/payroll/replacements');
+  expect(response.status()).toBe(200);
+  const { affected } = (await response.json()).data as {
+    affected: { absenceId: string; occurrenceId: string; candidates: { id: string }[] }[];
   };
-  const id = data.assignments.find((r) => r.occurrenceId === f.replacementLessonId)!.id;
+  const lesson = affected.find((row) => row.occurrenceId === f.replacementLessonId);
+  expect(lesson?.candidates.map((candidate) => candidate.id)).toContain(f.free);
+  const assigned = await post(page, '', {
+    absenceId: lesson!.absenceId,
+    occurrenceId: f.replacementLessonId,
+    teacherId: f.free,
+    reason: 'Synthetic verified-absence replacement selection',
+  });
+  expect(assigned.status()).toBe(200);
+  const { id } = (await assigned.json()).data as { id: string };
   const teacher = await browser.newPage({
     baseURL: 'https://127.0.0.2:3444',
     ignoreHTTPSErrors: true,
   });
   await signInDemo(teacher, f.freeLogin);
   await teacher.goto('/payroll');
+  await teacher.getByRole('button', { name: 'Replacement teaching', exact: true }).click();
   const assignment = teacher.getByRole('article', { name: `Replacement ${id}`, exact: true });
-  await expect(assignment).toContainText('Assignment creates no earned bonus.');
+  await expect(assignment).toContainText(
+    'Delivered teaching requires independent verification before it can count toward pay.',
+  );
   await teacher.getByRole('button', { name: /^Notifications \(/ }).click();
   await expect(teacher.getByRole('link', { name: /Replacement teaching/ })).toBeVisible();
   await teacher.getByRole('button', { name: /^Notifications \(/ }).click();
@@ -220,26 +229,33 @@ test('Principal assigns a free eligible replacement, teacher claims delivery, di
     .click();
   await expect(assignment.getByRole('heading')).toContainText('Claimed');
   await teacher.close();
-  await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
-  await expect(
-    page
-      .getByRole('article', { name: `Replacement ${id}`, exact: true })
-      .getByRole('button', { name: 'Verify delivered replacement', exact: true }),
-  ).toHaveCount(0);
+  const current = await page.request.get('/api/payroll/replacements');
+  expect(current.status()).toBe(200);
+  const { assignments } = (await current.json()).data as {
+    assignments: { id: string; state: string; version: number }[];
+  };
+  const claimed = assignments.find((row) => row.id === id);
+  expect(claimed).toMatchObject({ state: 'Claimed' });
+  const input = { version: claimed!.version, reason: 'Synthetic independent delivery review' };
+  const selfReview = await post(page, `/${id}/verify`, input);
+  expect(selfReview.status()).toBe(403);
+  expect((await selfReview.json()).error.code).toBe('INDEPENDENT_VERIFIER_REQUIRED');
+
   const verifier = await browser.newPage({
     baseURL: 'https://127.0.0.2:3444',
     ignoreHTTPSErrors: true,
   });
-  await signInDemo(verifier, f.verifier);
-  await verifier.goto('/payroll');
-  const item = verifier.getByRole('article', { name: `Replacement ${id}`, exact: true });
-  await item
-    .getByLabel(`Replacement verification reason ${id}`, { exact: true })
-    .fill('Synthetic independent delivered-lecture verification');
-  await item.getByRole('button', { name: 'Verify delivered replacement', exact: true }).click();
-  await confirmReview(verifier, 'Verify delivered replacement');
-  await expect(item.getByRole('heading')).toContainText('Verified');
-  await verifier.close();
+  try {
+    await signInDemo(verifier, f.verifier);
+    const verified = await post(verifier, `/${id}/verify`, input);
+    expect(verified.status()).toBe(200);
+    const view = await verifier.request.get('/api/payroll/replacements');
+    expect((await view.json()).data.assignments).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id, state: 'Verified' })]),
+    );
+  } finally {
+    await verifier.close();
+  }
 });
 test('private expense receipt is scanned, expense approved and paid, then returned funds reversed with independent review', async ({
   page,

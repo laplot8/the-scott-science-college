@@ -1352,342 +1352,299 @@
       "exports": [
         {
           "name": "dynamic",
-          "line": 30
+          "line": 27
         },
         {
           "name": "GET",
-          "line": 170
+          "line": 142
         },
         {
           "name": "POST",
-          "line": 171
+          "line": 143
         },
         {
           "name": "PATCH",
-          "line": 172
+          "line": 144
         }
       ],
       "branches": [
         {
-          "line": 54,
+          "line": 44,
           "condition": "method === 'POST'"
         },
         {
-          "line": 55,
+          "line": 45,
           "condition": "method === 'POST' && path === 'form-unavailable'"
         },
         {
-          "line": 61,
+          "line": 51,
           "condition": "method === 'POST' && path === 'login'"
         },
         {
-          "line": 68,
+          "line": 58,
           "condition": "method === 'POST' && path === 'password/request-reset'"
         },
         {
-          "line": 82,
+          "line": 72,
           "condition": "method === 'POST' && path === 'password/reset'"
         },
         {
-          "line": 93,
+          "line": 83,
           "condition": "method === 'GET' && path === 'session'"
         },
         {
-          "line": 94,
+          "line": 84,
           "condition": "method !== 'GET'"
         },
         {
-          "line": 98,
+          "line": 88,
           "condition": "method === 'POST' && path === 'logout'"
         },
         {
-          "line": 102,
+          "line": 92,
           "condition": "!(error instanceof AppError && error.status === 401)"
         },
         {
-          "line": 108,
-          "condition": "method === 'POST' && path === 'mfa/enroll'"
-        },
-        {
-          "line": 115,
-          "condition": "method === 'POST' && ['mfa/confirm', 'mfa/verify', 'mfa/recover'].includes(path)"
-        },
-        {
-          "line": 126,
+          "line": 98,
           "condition": "method === 'POST' && path === 'password/change'"
         },
         {
-          "line": 135,
+          "line": 107,
           "condition": "method === 'GET' && path === 'accounts'"
         },
         {
-          "line": 136,
+          "line": 108,
           "condition": "method === 'POST' && path === 'accounts'"
         },
         {
-          "line": 138,
+          "line": 110,
           "condition": "parts[0] === 'accounts' && parts.length === 2"
         },
         {
-          "line": 139,
+          "line": 111,
           "condition": "method === 'GET'"
         },
         {
-          "line": 140,
+          "line": 112,
           "condition": "method === 'PATCH'"
         },
         {
-          "line": 145,
+          "line": 117,
           "condition": "method === 'GET' && parts[0] === 'files' && parts.length === 2"
         },
         {
-          "line": 157,
+          "line": 129,
           "condition": "error instanceof ZodError"
         },
         {
-          "line": 162,
+          "line": 134,
           "condition": "(error as { code?: number }).code === 11000"
         }
       ],
       "queries": [],
       "calls": [
         {
-          "line": 35,
+          "line": 32,
           "function": "handle",
           "callee": "requestId"
         },
         {
-          "line": 47,
+          "line": 40,
           "function": "setSession",
           "callee": "ok"
         },
         {
-          "line": 48,
+          "line": 40,
           "function": "setSession",
           "callee": "sessionView"
         },
         {
-          "line": 51,
+          "line": 41,
           "function": "setSession",
           "callee": "cookieName"
         },
         {
-          "line": 54,
+          "line": 44,
           "function": "handle",
           "callee": "requireOrigin"
         },
         {
-          "line": 65,
+          "line": 55,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 66,
+          "line": 56,
           "function": "handle",
           "callee": "setSession"
         },
         {
-          "line": 66,
+          "line": 56,
           "function": "handle",
           "callee": "login"
         },
         {
-          "line": 72,
+          "line": 62,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 73,
+          "line": 63,
           "function": "handle",
           "callee": "requestReset"
         },
         {
-          "line": 74,
+          "line": 64,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 86,
+          "line": 76,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 87,
+          "line": 77,
           "function": "handle",
           "callee": "completeReset"
         },
         {
-          "line": 88,
+          "line": 78,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 89,
+          "line": 79,
           "function": "handle",
           "callee": "cookieName"
         },
         {
-          "line": 92,
+          "line": 82,
           "function": "handle",
           "callee": "contextFromToken"
         },
         {
-          "line": 92,
+          "line": 82,
           "function": "handle",
           "callee": "cookieName"
         },
         {
-          "line": 93,
+          "line": 83,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 93,
+          "line": 83,
           "function": "handle",
           "callee": "sessionView"
         },
         {
-          "line": 95,
+          "line": 85,
           "function": "handle",
           "callee": "requireOrigin"
         },
         {
-          "line": 96,
+          "line": 86,
           "function": "handle",
           "callee": "checkCsrf"
         },
         {
-          "line": 100,
+          "line": 90,
           "function": "handle",
           "callee": "logout"
         },
         {
-          "line": 104,
+          "line": 94,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 105,
+          "line": 95,
           "function": "handle",
           "callee": "cookieName"
         },
         {
-          "line": 112,
+          "line": 102,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 113,
-          "function": "handle",
-          "callee": "ok"
-        },
-        {
-          "line": 113,
-          "function": "handle",
-          "callee": "beginMfa"
-        },
-        {
-          "line": 119,
-          "function": "handle",
-          "callee": "jsonInput"
-        },
-        {
-          "line": 120,
+          "line": 103,
           "function": "handle",
           "callee": "setSession"
         },
         {
-          "line": 122,
-          "function": "handle",
-          "callee": "recoverMfa"
-        },
-        {
-          "line": 123,
-          "function": "handle",
-          "callee": "verifyMfa"
-        },
-        {
-          "line": 130,
-          "function": "handle",
-          "callee": "jsonInput"
-        },
-        {
-          "line": 131,
-          "function": "handle",
-          "callee": "setSession"
-        },
-        {
-          "line": 132,
+          "line": 104,
           "function": "handle",
           "callee": "changePassword"
         },
         {
-          "line": 135,
+          "line": 107,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 135,
+          "line": 107,
           "function": "handle",
           "callee": "listAccounts"
         },
         {
-          "line": 137,
+          "line": 109,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 137,
+          "line": 109,
           "function": "handle",
           "callee": "createAccount"
         },
         {
-          "line": 137,
+          "line": 109,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 139,
+          "line": 111,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 139,
+          "line": 111,
           "function": "handle",
           "callee": "readAccount"
         },
         {
-          "line": 141,
+          "line": 113,
           "function": "handle",
           "callee": "updateAccount"
         },
         {
-          "line": 141,
+          "line": 113,
           "function": "handle",
           "callee": "jsonInput"
         },
         {
-          "line": 142,
+          "line": 114,
           "function": "handle",
           "callee": "ok"
         },
         {
-          "line": 146,
+          "line": 118,
           "function": "handle",
           "callee": "readProtected"
         },
         {
-          "line": 158,
+          "line": 130,
           "function": "handle",
           "callee": "errorResponse"
         },
         {
-          "line": 163,
+          "line": 135,
           "function": "handle",
           "callee": "errorResponse"
         },
         {
-          "line": 167,
+          "line": 139,
           "function": "handle",
           "callee": "errorResponse"
         }
@@ -3288,11 +3245,11 @@
         },
         {
           "name": "AccountSecurity",
-          "line": 190
+          "line": 188
         },
         {
           "name": "AccountManager",
-          "line": 435
+          "line": 274
         }
       ],
       "branches": [],
@@ -3487,29 +3444,29 @@
       "exports": [
         {
           "name": "proposeAction",
-          "line": 291
+          "line": 290
         },
         {
           "name": "confirmAction",
-          "line": 355
+          "line": 353
         },
         {
           "name": "cancelAction",
-          "line": 431
+          "line": 429
         },
         {
           "name": "actionHistory",
-          "line": 457
+          "line": 455
         },
         {
           "name": "actionsView",
-          "line": 489
+          "line": 485
         }
       ],
       "branches": [],
       "queries": [
         {
-          "line": 99,
+          "line": 98,
           "function": "owned",
           "operation": "findOne",
           "expression": "db\n    .collection<ActionProposal>('aiActionProposals')\n    .findOne",
@@ -3519,42 +3476,42 @@
           ]
         },
         {
-          "line": 164,
+          "line": 163,
           "function": "scope",
           "operation": "findOne",
           "expression": "db\n        .collection<LeaveRequest>('leaveRequests')\n        .findOne",
           "arguments": ["{ _id: v.input.id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
-          "line": 184,
+          "line": 183,
           "function": "scope",
           "operation": "findOne",
           "expression": "db\n        .collection<FeeProposal>('financeApprovals')\n        .findOne",
           "arguments": ["{ _id: v.input.id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
-          "line": 206,
+          "line": 205,
           "function": "scope",
           "operation": "find",
           "expression": "db\n        .collection(name)\n        .find",
           "arguments": ["{ schoolId: SCHOOL, active: true }", "{ session: tx }"]
         },
         {
-          "line": 331,
+          "line": 329,
           "function": "proposeAction",
           "operation": "insertOne",
           "expression": "db.collection<ActionProposal>('aiActionProposals').insertOne",
           "arguments": ["p", "{ session: tx }"]
         },
         {
-          "line": 363,
+          "line": 361,
           "function": "confirmAction",
           "operation": "findOne",
           "expression": "db\n      .collection<ActionReceipt>('aiActionReceipts')\n      .findOne",
           "arguments": ["{ proposalId: p._id, schoolId: SCHOOL }", "{ session: tx }"]
         },
         {
-          "line": 396,
+          "line": 394,
           "function": "confirmAction",
           "operation": "updateOne",
           "expression": "db\n      .collection<ActionProposal>('aiActionProposals')\n      .updateOne",
@@ -3565,14 +3522,14 @@
           ]
         },
         {
-          "line": 416,
+          "line": 414,
           "function": "confirmAction",
           "operation": "insertOne",
           "expression": "db.collection<ActionReceipt>('aiActionReceipts').insertOne",
           "arguments": ["saved", "{ session: tx }"]
         },
         {
-          "line": 436,
+          "line": 434,
           "function": "cancelAction",
           "operation": "updateOne",
           "expression": "db\n      .collection<ActionProposal>('aiActionProposals')\n      .updateOne",
@@ -3583,7 +3540,7 @@
           ]
         },
         {
-          "line": 464,
+          "line": 461,
           "function": "actionHistory",
           "operation": "find",
           "expression": "db\n    .collection<ActionProposal>('aiActionProposals')\n    .find",
@@ -3604,13 +3561,13 @@
         },
         {
           "name": "answerQuery",
-          "line": 71
+          "line": 70
         }
       ],
       "branches": [],
       "queries": [
         {
-          "line": 30,
+          "line": 29,
           "function": "assistantView",
           "operation": "find",
           "expression": "(\n    await database()\n  )\n    .collection<QueryLog>('aiQueryLogs')\n    .find",
@@ -3619,7 +3576,7 @@
           ]
         },
         {
-          "line": 218,
+          "line": 217,
           "function": "answerQuery",
           "operation": "insertOne",
           "expression": "db.collection<QueryLog>('aiQueryLogs').insertOne",
@@ -3640,42 +3597,42 @@
         },
         {
           "name": "authoritySnapshot",
-          "line": 74
+          "line": 73
         },
         {
           "name": "guardTool",
-          "line": 110
+          "line": 108
         },
         {
           "name": "runReadTool",
-          "line": 158
+          "line": 156
         }
       ],
       "branches": [],
       "queries": [
         {
-          "line": 78,
+          "line": 76,
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection<ScopeAssignment>('scopeAssignments')\n    .find",
           "arguments": ["{ schoolId: SCHOOL, userId: a.user._id }"]
         },
         {
-          "line": 84,
+          "line": 82,
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection('registryRecords')\n    .find",
           "arguments": ["{ schoolId: SCHOOL, 'data.userId': a.user._id }"]
         },
         {
-          "line": 92,
+          "line": 90,
           "function": "authoritySnapshot",
           "operation": "find",
           "expression": "db\n    .collection('enrollments')\n    .find",
           "arguments": ["{ schoolId: SCHOOL, studentId: { $in: people.map((p) => p._id) } }"]
         },
         {
-          "line": 137,
+          "line": 135,
           "function": "guardTool",
           "operation": "findOne",
           "expression": "db.collection<ScopeAssignment>('scopeAssignments').findOne",
@@ -3684,7 +3641,7 @@
           ]
         },
         {
-          "line": 184,
+          "line": 182,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n      .collection('enrollments')\n      .find",
@@ -3693,7 +3650,7 @@
           ]
         },
         {
-          "line": 228,
+          "line": 226,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n      .collection<AttendanceSession>('attendanceSessions')\n      .find",
@@ -3702,7 +3659,7 @@
           ]
         },
         {
-          "line": 240,
+          "line": 238,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n      .collection<StudentAttendance>('studentAttendance')\n      .find",
@@ -3711,14 +3668,14 @@
           ]
         },
         {
-          "line": 252,
+          "line": 250,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n          .collection<EmployeeAttendance>('employeeAttendance')\n          .find",
           "arguments": ["{ schoolId: SCHOOL, ownerId: a.user._id, date: range }"]
         },
         {
-          "line": 340,
+          "line": 338,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n      .collection<ScopeAssignment>('scopeAssignments')\n      .find",
@@ -3727,7 +3684,7 @@
           ]
         },
         {
-          "line": 387,
+          "line": 385,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n      .collection<Assessment>('assessments')\n      .find",
@@ -3736,7 +3693,7 @@
           ]
         },
         {
-          "line": 400,
+          "line": 398,
           "function": "readToolData",
           "operation": "find",
           "expression": "db\n        .collection<Publication>('assessmentPublications')\n        .find",
@@ -5350,14 +5307,14 @@
       "branches": [],
       "queries": [
         {
-          "line": 53,
+          "line": 52,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n    .collection<ScopeAssignment>('scopeAssignments')\n    .find",
           "arguments": ["scopeQuery"]
         },
         {
-          "line": 91,
+          "line": 90,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('extraLectureAssignments').countDocuments",
@@ -5366,14 +5323,14 @@
           ]
         },
         {
-          "line": 109,
+          "line": 108,
           "function": "dashboardView",
           "operation": "findOne",
           "expression": "db\n      .collection('registryRecords')\n      .findOne",
           "arguments": ["{ schoolId: SCHOOL, 'data.kind': 'Student', 'data.userId': a.user._id }"]
         },
         {
-          "line": 114,
+          "line": 113,
           "function": "dashboardView",
           "operation": "findOne",
           "expression": "db.collection('enrollments').findOne",
@@ -5382,14 +5339,14 @@
           ]
         },
         {
-          "line": 168,
+          "line": 167,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('payrollLines')\n        .countDocuments",
           "arguments": ["{ ...own, start: { $lte: to }, end: { $gt: from } }"]
         },
         {
-          "line": 177,
+          "line": 176,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection('attendanceSessions')\n      .find",
@@ -5398,7 +5355,7 @@
           ]
         },
         {
-          "line": 210,
+          "line": 209,
           "function": "dashboardView",
           "operation": "aggregate",
           "expression": "db\n      .collection('studentAttendance')\n      .aggregate",
@@ -5407,7 +5364,7 @@
           ]
         },
         {
-          "line": 225,
+          "line": 224,
           "function": "dashboardView",
           "operation": "aggregate",
           "expression": "db\n        .collection('employeeAttendance')\n        .aggregate",
@@ -5416,21 +5373,21 @@
           ]
         },
         {
-          "line": 245,
+          "line": 244,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db\n        .collection('leaveRequests')\n        .countDocuments",
           "arguments": ["{ ...own, state: 'Pending', start: { $lte: to }, end: { $gt: from } }"]
         },
         {
-          "line": 302,
+          "line": 301,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('scopeAssignments').countDocuments",
           "arguments": ["allocationMatch"]
         },
         {
-          "line": 303,
+          "line": 302,
           "function": "dashboardView",
           "operation": "aggregate",
           "expression": "db\n          .collection('scopeAssignments')\n          .aggregate",
@@ -5439,7 +5396,7 @@
           ]
         },
         {
-          "line": 384,
+          "line": 383,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection('assessments')\n      .find",
@@ -5448,14 +5405,14 @@
           ]
         },
         {
-          "line": 430,
+          "line": 429,
           "function": "pending",
           "operation": "find",
           "expression": "db\n      .collection(collection)\n      .find",
           "arguments": ["{ schoolId: SCHOOL, ...extra }"]
         },
         {
-          "line": 474,
+          "line": 473,
           "function": "dashboardView",
           "operation": "countDocuments",
           "expression": "db.collection('registryRecords').countDocuments",
@@ -5465,7 +5422,7 @@
           ]
         },
         {
-          "line": 484,
+          "line": 483,
           "function": "dashboardView",
           "operation": "find",
           "expression": "db\n      .collection<ScopeAssignment>('scopeAssignments')\n      .find",
@@ -6071,79 +6028,67 @@
       "exports": [
         {
           "name": "passwordSchema",
-          "line": 23
+          "line": 20
         },
         {
           "name": "emailSchema",
-          "line": 27
+          "line": 24
         },
         {
           "name": "csrf",
-          "line": 35
+          "line": 32
         },
         {
           "name": "checkCsrf",
-          "line": 38
+          "line": 35
         },
         {
           "name": "contextFromToken",
-          "line": 75
+          "line": 66
         },
         {
           "name": "sessionView",
-          "line": 80
+          "line": 72
         },
         {
           "name": "login",
-          "line": 95
+          "line": 87
         },
         {
           "name": "logout",
-          "line": 149
-        },
-        {
-          "name": "beginMfa",
-          "line": 161
-        },
-        {
-          "name": "verifyMfa",
-          "line": 195
-        },
-        {
-          "name": "recoverMfa",
-          "line": 262
+          "line": 141
         },
         {
           "name": "changePassword",
-          "line": 301
+          "line": 153
         },
         {
           "name": "requestReset",
-          "line": 343
+          "line": 193
         },
         {
           "name": "completeReset",
-          "line": 398
+          "line": 248
         }
       ],
       "branches": [],
       "queries": [
         {
-          "line": 61,
+          "line": 52,
           "function": "newSession",
           "operation": "insertOne",
           "expression": "db.collection<Session>('sessions').insertOne",
           "arguments": ["row", "{ session: tx }"]
         },
         {
-          "line": 99,
+          "line": 91,
           "function": "login",
           "operation": "findOne",
           "expression": "db.collection<User>('users').findOne",
           "arguments": ["{ schoolId: SCHOOL, email }"]
         },
         {
-          "line": 103,
+          "line": 95,
           "function": "login",
           "operation": "findOneAndUpdate",
           "expression": "db\n        .collection<User>('users')\n        .findOneAndUpdate",
@@ -6154,7 +6099,7 @@
           ]
         },
         {
-          "line": 111,
+          "line": 103,
           "function": "login",
           "operation": "updateOne",
           "expression": "db\n          .collection<User>('users')\n          .updateOne",
@@ -6164,7 +6109,7 @@
           ]
         },
         {
-          "line": 132,
+          "line": 124,
           "function": "login",
           "operation": "findOneAndUpdate",
           "expression": "store.collection<User>('users').findOneAndUpdate",
@@ -6175,67 +6120,14 @@
           ]
         },
         {
-          "line": 152,
+          "line": 144,
           "function": "logout",
           "operation": "deleteOne",
           "expression": "db.collection<Session>('sessions').deleteOne",
           "arguments": ["{ _id: context.tokenHash }"]
         },
         {
-          "line": 174,
-          "function": "beginMfa",
-          "operation": "updateOne",
-          "expression": "db.collection<Session>('sessions').updateOne",
-          "arguments": [
-            "{ _id: context.tokenHash }",
-            "{\n      $set: {\n        pendingMfa: encrypt(secret),\n        pendingMfaExpiresAt: new Date(Date.now() + 10 * 60 * 1000),\n      },\n    }"
-          ]
-        },
-        {
-          "line": 224,
-          "function": "verifyMfa",
-          "operation": "findOneAndUpdate",
-          "expression": "db.collection<User>('users').findOneAndUpdate",
-          "arguments": [
-            "filter",
-            "{\n        $set: {\n          mfaCounter: counter,\n          ...(enroll\n            ? {\n                mfaEncrypted: encrypted,\n                recoveryHashes: recovery!.map((c) => digest(`recovery:${c}`)),\n              }\n            : {}),\n        },\n        $inc: { fence: 1 },\n      }",
-            "{ session: tx, returnDocument: 'after' }"
-          ]
-        },
-        {
-          "line": 242,
-          "function": "verifyMfa",
-          "operation": "deleteMany",
-          "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
-        },
-        {
-          "line": 244,
-          "function": "verifyMfa",
-          "operation": "deleteOne",
-          "expression": "db\n        .collection<Session>('sessions')\n        .deleteOne",
-          "arguments": ["{ _id: context.tokenHash }", "{ session: tx }"]
-        },
-        {
-          "line": 268,
-          "function": "recoverMfa",
-          "operation": "findOneAndUpdate",
-          "expression": "db\n      .collection<User>('users')\n      .findOneAndUpdate",
-          "arguments": [
-            "{ _id: a.user._id, enabled: true, recoveryHashes: hashed }",
-            "{ $pull: { recoveryHashes: hashed }, $inc: { fence: 1 } }",
-            "{ session: tx, returnDocument: 'after' }"
-          ]
-        },
-        {
-          "line": 277,
-          "function": "recoverMfa",
-          "operation": "deleteMany",
-          "expression": "db.collection<Session>('sessions').deleteMany",
-          "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
-        },
-        {
-          "line": 316,
+          "line": 166,
           "function": "changePassword",
           "operation": "findOneAndUpdate",
           "expression": "db.collection<User>('users').findOneAndUpdate",
@@ -6246,38 +6138,38 @@
           ]
         },
         {
-          "line": 326,
+          "line": 176,
           "function": "changePassword",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
           "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
-          "line": 327,
+          "line": 177,
           "function": "changePassword",
           "operation": "deleteMany",
           "expression": "db.collection('passwordResets').deleteMany",
           "arguments": ["{ userId: a.user._id }", "{ session: tx }"]
         },
         {
-          "line": 347,
+          "line": 197,
           "function": "requestReset",
           "operation": "findOne",
           "expression": "db\n    .collection<User>('users')\n    .findOne",
           "arguments": ["{ schoolId: SCHOOL, email, enabled: true }"]
         },
         {
-          "line": 354,
+          "line": 204,
           "function": "requestReset",
           "operation": "insertOne",
           "expression": "store\n      .collection<{\n        _id: string;\n        schoolId: string;\n        userId: string;\n        credentialVersion: number;\n        expiresAt: Date;\n      }>('passwordResets')\n      .insertOne",
           "arguments": [
-            "{\n          _id: digest(`reset:${token}`),\n          schoolId: SCHOOL,\n          userId: user._id,\n          credentialVersion: user.credentialVersion,\n          expiresAt: new Date(Date.now() + 15 * 60 * 1000),\n        }",
+            "{\n          _id: digest(`reset:v2:${token}`),\n          schoolId: SCHOOL,\n          userId: user._id,\n          credentialVersion: user.credentialVersion,\n          expiresAt: new Date(Date.now() + 15 * 60 * 1000),\n        }",
             "{ session: tx }"
           ]
         },
         {
-          "line": 372,
+          "line": 222,
           "function": "requestReset",
           "operation": "insertOne",
           "expression": "store.collection('outboxEvents').insertOne",
@@ -6287,18 +6179,18 @@
           ]
         },
         {
-          "line": 403,
+          "line": 253,
           "function": "completeReset",
           "operation": "findOneAndUpdate",
           "expression": "db\n      .collection<{\n        _id: string;\n        userId: string;\n        credentialVersion: number;\n        expiresAt: Date;\n        usedAt?: Date;\n      }>('passwordResets')\n      .findOneAndUpdate",
           "arguments": [
-            "{\n          _id: digest(`reset:${token}`),\n          expiresAt: { $gt: new Date() },\n          usedAt: { $exists: false },\n        }",
+            "{\n          _id: digest(`reset:v2:${token}`),\n          expiresAt: { $gt: new Date() },\n          usedAt: { $exists: false },\n        }",
             "{ $set: { usedAt: new Date() } }",
             "{ session: tx, returnDocument: 'before' }"
           ]
         },
         {
-          "line": 426,
+          "line": 276,
           "function": "completeReset",
           "operation": "updateOne",
           "expression": "db.collection<User>('users').updateOne",
@@ -6309,7 +6201,7 @@
           ]
         },
         {
-          "line": 441,
+          "line": 291,
           "function": "completeReset",
           "operation": "deleteMany",
           "expression": "db.collection<Session>('sessions').deleteMany",
@@ -6434,15 +6326,15 @@
         },
         {
           "name": "authorize",
-          "line": 106
+          "line": 103
         },
         {
           "name": "requireFinancialWorkspace",
-          "line": 223
+          "line": 181
         },
         {
           "name": "accountDto",
-          "line": 227
+          "line": 185
         }
       ],
       "branches": [],
@@ -6485,7 +6377,7 @@
           ]
         },
         {
-          "line": 92,
+          "line": 89,
           "function": "actor",
           "operation": "updateOne",
           "expression": "store.collection<Session>('sessions').updateOne",
@@ -6496,7 +6388,7 @@
           ]
         },
         {
-          "line": 171,
+          "line": 135,
           "function": "authorize",
           "operation": "findOne",
           "expression": "db.collection<ScopeAssignment>('scopeAssignments').findOne",
@@ -6506,7 +6398,7 @@
           ]
         },
         {
-          "line": 209,
+          "line": 167,
           "function": "authorize",
           "operation": "updateOne",
           "expression": "db.collection<User>('users').updateOne",
@@ -8265,14 +8157,14 @@
       "branches": [],
       "queries": [
         {
-          "line": 49,
+          "line": 48,
           "function": "reportAnalytics",
           "operation": "find",
           "expression": "db\n      .collection<AttendanceSession>('attendanceSessions')\n      .find",
           "arguments": ["{ schoolId: SCHOOL, date: dates, ...section }"]
         },
         {
-          "line": 56,
+          "line": 55,
           "function": "reportAnalytics",
           "operation": "aggregate",
           "expression": "db\n      .collection<StudentAttendance>('studentAttendance')\n      .aggregate",
@@ -8281,7 +8173,7 @@
           ]
         },
         {
-          "line": 92,
+          "line": 91,
           "function": "reportAnalytics",
           "operation": "find",
           "expression": "db\n      .collection<Assessment>('assessments')\n      .find",
@@ -8290,7 +8182,7 @@
           ]
         },
         {
-          "line": 98,
+          "line": 97,
           "function": "reportAnalytics",
           "operation": "find",
           "expression": "db\n        .collection<Publication>('assessmentPublications')\n        .find",
@@ -8373,7 +8265,7 @@
         },
         {
           "name": "reportCatalog",
-          "line": 673
+          "line": 672
         }
       ],
       "branches": [],
@@ -8510,21 +8402,21 @@
           "arguments": ["filter"]
         },
         {
-          "line": 525,
+          "line": 524,
           "function": "reportView",
           "operation": "find",
           "expression": "db\n    .collection<ReportJob>('reportJobs')\n    .find",
           "arguments": ["filter"]
         },
         {
-          "line": 538,
+          "line": 537,
           "function": "reportView",
           "operation": "find",
           "expression": "db\n          .collection<ReportArtifact>('reportArtifacts')\n          .find",
           "arguments": ["{ _id: { $in: j.artifactIds }, jobId: j._id, schoolId: SCHOOL }"]
         },
         {
-          "line": 581,
+          "line": 580,
           "function": "reportView",
           "operation": "aggregate",
           "expression": "db\n      .collection<ReportArtifact>('reportArtifacts')\n      .aggregate",
@@ -8533,28 +8425,28 @@
           ]
         },
         {
-          "line": 661,
+          "line": 660,
           "function": "reportView",
           "operation": "countDocuments",
           "expression": "db.collection<ReportJob>('reportJobs').countDocuments",
           "arguments": ["filter"]
         },
         {
-          "line": 702,
+          "line": 700,
           "function": "loadScopes",
           "operation": "find",
           "expression": "db\n      .collection<{ _id: string; sectionId: string; subjectId: string }>('scopeAssignments')\n      .find",
           "arguments": ["{ schoolId: SCHOOL, userId: a.user._id, revoked: false }"]
         },
         {
-          "line": 729,
+          "line": 727,
           "function": "reportCatalog",
           "operation": "find",
           "expression": "db\n    .collection<RegistryRecord>('registryRecords')\n    .find",
           "arguments": ["filter"]
         },
         {
-          "line": 741,
+          "line": 739,
           "function": "reportCatalog",
           "operation": "countDocuments",
           "expression": "db.collection<RegistryRecord>('registryRecords').countDocuments",

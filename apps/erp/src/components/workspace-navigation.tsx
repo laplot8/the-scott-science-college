@@ -61,7 +61,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         label: 'Workspace',
         links: [
           ['/dashboard', 'Workspace', true],
-          ['/assistant', 'Private assistant', !principal && !me.needsMfa],
+          ['/assistant', 'Private assistant', !principal],
           ['/reports', 'Reports & PTM', has('report.read')],
         ],
       },
@@ -172,7 +172,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         )}
       </nav>
       <div className="workspace-account-actions">
-        {!me.needsMfa && has('notification.manage') && <NotificationBell csrf={me.csrf} />}
+        {has('notification.manage') && <NotificationBell csrf={me.csrf} />}
         <button
           type="button"
           className="secondary"

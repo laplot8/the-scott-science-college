@@ -1,13 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { mfaCode } from '../e2e/helpers';
 type Login = {
   key: string;
   role: string;
   id: string;
   email: string;
   password: string;
-  mfaSecret?: string;
 };
 const packet = JSON.parse(readFileSync('../../.local/erp/demo-v1-credentials.json', 'utf8')) as {
     version: number;
@@ -34,15 +32,7 @@ async function sign(page: Page, key: string) {
     data: { email: account.email, password: account.password },
   });
   expect(r.status()).toBe(200);
-  let me = (await r.json()).data as { csrf: string };
-  if (account.mfaSecret) {
-    const response = await page.request.post('/api/identity/mfa/verify', {
-      headers: { origin, 'x-csrf-token': me.csrf },
-      data: { code: mfaCode(account.mfaSecret) },
-    });
-    expect(response.status()).toBe(200);
-    me = (await response.json()).data;
-  }
+  const me = (await r.json()).data as { csrf: string };
   return me.csrf;
 }
 async function data<T>(page: Page, path: string) {

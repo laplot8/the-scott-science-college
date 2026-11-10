@@ -39,7 +39,6 @@ function result(
 const resource = (ownerId: string) => ({ _id: ownerId, schoolId: SCHOOL, ownerId });
 export async function availableTools(context: Context) {
   const a = await actor(context);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const grants = a.assignments.flatMap((r) => r.grants);
   const has = (action: Action) =>
     grants.some((g) => g.action === action && g.fields.includes('basic'));
@@ -74,7 +73,6 @@ export async function availableTools(context: Context) {
 export async function authoritySnapshot(context: Context) {
   const db = await database(),
     a = await actor(context, db);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const scopes = await db
     .collection<ScopeAssignment>('scopeAssignments')
     .find({ schoolId: SCHOOL, userId: a.user._id })

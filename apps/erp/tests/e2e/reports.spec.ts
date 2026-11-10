@@ -104,7 +104,9 @@ test('Principal independently releases a report; Student downloads only an appro
     .getByRole('link', { name: 'Academic analytics' })
     .click();
   await page.getByLabel('Analytics from local date', { exact: true }).fill('2026-10-19');
-  await page.getByLabel('Analytics through local date', { exact: true }).fill('2026-10-19');
+  await page
+    .getByLabel('Analytics through local date (inclusive)', { exact: true })
+    .fill('2026-10-19');
   await page.getByRole('button', { name: 'Load academic analytics', exact: true }).click();
   await expect(
     page.getByText('Recorded period: 2026-10-19 to 2026-10-19', { exact: false }),

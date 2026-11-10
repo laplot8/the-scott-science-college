@@ -1,5 +1,7 @@
 # Implemented local identity and policy boundary
 
+The November integration candidate uses password-only ERP authentication. The original Prompt 01–02 MFA design below is historical. See [Website and ERP integration](../WEBSITE_ERP_INTEGRATION.md#erp-password-only-sign-in) for the current authentication and upgrade behavior.
+
 20 October2026. Applies to ERP Prompts01–02 only. Academic/attendance/assessment/finance business modules, uploads and generated reports are not implemented. Synthetic policy resources in test DBs exercise future file/report boundaries; they are not institutional academic records.
 
 ## Identity and session controls

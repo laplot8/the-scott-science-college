@@ -3,7 +3,7 @@ import * as policy from '@/server/identity/policy';
 
 // The retained synthetic timetable is 19 October 2026 in Asia/Karachi.
 // Mock only the exported civil-day dependency used by learning/AI services.
-// Date, Date.now, session expiry, TOTP, MongoDB TTL and authorization are real.
+// Date, Date.now, session expiry, MongoDB TTL and authorization are real.
 export const learningScenarioDay = '2026-10-20';
 export function installLearningScenarioClock() {
   let restore: (() => void) | undefined;

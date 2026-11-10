@@ -14,7 +14,7 @@ async function readOnly(context: BrowserContext) {
 test.beforeEach(async ({ context }) => {
   await readOnly(context);
 });
-test('desktop and mobile Portal links enter the independent ERP sign-in route', async ({
+test('desktop and mobile Portal links return through the independent ERP sign-in route', async ({
   page,
 }) => {
   for (const width of [390, 1440]) {
@@ -32,6 +32,8 @@ test('desktop and mobile Portal links enter the independent ERP sign-in route', 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    await page.getByRole('link', { name: 'Back to Website', exact: true }).click();
+    await expect(page).toHaveURL('http://127.0.0.1:4640/');
   }
 });
 test('Portal ignores untrusted query destinations and preserves anonymous ERP protection', async ({

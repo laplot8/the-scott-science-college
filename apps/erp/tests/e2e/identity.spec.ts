@@ -1,9 +1,9 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { randomBytes, createHmac } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import mongoose from 'mongoose';
-type Identity = { id: string; email: string; password: string; secret?: string; recovery: string };
+import { signInDemo as signIn, type DemoLogin as Identity } from './helpers';
 type Fixtures = {
   a: Identity;
   b: Identity;
@@ -16,45 +16,13 @@ type Fixtures = {
 };
 const fixtures = () =>
   JSON.parse(readFileSync('../../.local/erp/e2e-fixtures.json', 'utf8')) as Fixtures;
-function code(secret: string) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let n = 0,
-    bits = 0;
-  const out: number[] = [];
-  for (const c of secret) {
-    n = (n << 5) | alphabet.indexOf(c);
-    bits += 5;
-    if (bits >= 8) {
-      out.push((n >>> (bits - 8)) & 255);
-      bits -= 8;
-    }
-  }
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const h = createHmac('sha1', Buffer.from(out)).update(counter).digest();
-  return String((h.readUInt32BE(h[h.length - 1] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
-}
-async function signIn(page: Page, f: Identity, verify = true) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Synthetic account email', { exact: true }).fill(f.email);
-  await page.getByLabel('Password', { exact: true }).fill(f.password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/(account|dashboard)$/);
-  if (f.secret && verify) {
-    await page.getByLabel('Authenticator code', { exact: true }).fill(code(f.secret));
-    await page.getByRole('button', { name: 'Verify authenticator', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('Saved securely.');
-    await page.getByRole('link', { name: 'Workspace', exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
-  }
-}
 test('Student own account/file access, IDOR denial and browser cookie host isolation', async ({
   page,
   context,
 }) => {
   const f = fixtures();
   await signIn(page, f.a);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Synthetic Student');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good day, Student');
   expect((await page.request.get(`/api/identity/accounts/${f.a.id}`)).status()).toBe(200);
   expect((await page.request.get(`/api/identity/accounts/${f.b.id}`)).status()).toBe(403);
   expect((await page.request.get(`/api/identity/files/${f.files.own}`)).status()).toBe(200);
@@ -81,20 +49,13 @@ test('Teacher can download assigned scope but not unrelated class or subject', a
   await page.goto('/accounts');
   await expect(page).toHaveURL(/\/forbidden$/);
 });
-test('Principal enrolls MFA then creates, disables, enables and changes demo account role', async ({
+test('Principal signs in with a password, creates, disables, enables and changes demo account role', async ({
   page,
 }) => {
   const f = fixtures();
   await signIn(page, f.principal);
-  await expect(page.getByText('Protected access is locked', { exact: false })).toBeVisible();
-  expect((await page.request.get('/api/identity/accounts')).status()).toBe(403);
-  await page.getByLabel('Confirm current password').fill(f.principal.password);
-  await page.getByRole('button', { name: 'Set up authenticator' }).click();
-  const secret = await page.locator('code.secret').innerText();
-  await page.getByLabel('Authenticator code', { exact: true }).fill(code(secret));
-  await page.getByRole('button', { name: 'Confirm enrollment' }).click();
-  await expect(page.getByRole('heading', { name: 'Save your recovery codes now' })).toBeVisible();
-  await page.getByRole('button', { name: 'I saved these codes' }).click();
+  expect((await page.request.get('/api/identity/accounts')).status()).toBe(200);
+  await page.getByText('Account', { exact: true }).click();
   await page.getByRole('link', { name: 'Manage demo accounts' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manage synthetic accounts');
   const email = `browser-${randomBytes(6).toString('hex')}@synthetic.test`;
@@ -125,7 +86,9 @@ test('Clerk cannot escalate through direct API or reveal account-management navi
 }) => {
   const f = fixtures();
   await signIn(page, f.clerk);
-  await expect(page.getByRole('link', { name: 'Manage demo accounts' })).toHaveCount(0);
+  await expect(
+    page.locator('nav[aria-label="ERP account navigation"] a[href="/accounts"]'),
+  ).toHaveCount(0);
   const me = (await (await page.request.get('/api/identity/session')).json()).data;
   expect(
     (
@@ -212,22 +175,18 @@ test('local-mail reset link, fragment cleanup, password change and replay protec
     ).status(),
   ).toBe(400);
 });
-test('recovery code succeeds once and preserves privileged verification', async ({ page }) => {
-  const f = fixtures();
-  await signIn(page, f.clerk, false);
-  await page.getByLabel('Recovery code', { exact: true }).fill(f.clerk.recovery);
-  await page.getByRole('button', { name: 'Use recovery code' }).click();
-  await expect(page.getByRole('status')).toContainText('Saved securely');
+test('Clerk signs in without an authenticator and retired endpoints are unavailable', async ({
+  page,
+}) => {
+  await signIn(page, fixtures().clerk);
   const me = (await (await page.request.get('/api/identity/session')).json()).data;
-  expect(me.needsMfa).toBe(false);
-  expect(
-    (
-      await page.request.post('/api/identity/mfa/recover', {
-        headers: { origin: 'https://127.0.0.2:3444', 'x-csrf-token': me.csrf },
-        data: { code: f.clerk.recovery },
-      })
-    ).status(),
-  ).toBe(400);
+  for (const action of ['enroll', 'confirm', 'verify', 'recover']) {
+    const response = await page.request.post(`/api/identity/mfa/${action}`, {
+      headers: { origin: 'https://127.0.0.2:3444', 'x-csrf-token': me.csrf },
+      data: {},
+    });
+    expect(response.status()).toBe(404);
+  }
 });
 test('idle expiry is denied by API and protected deep link redirects to sign-in', async ({
   page,

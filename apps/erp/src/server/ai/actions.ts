@@ -95,7 +95,6 @@ function integrity(p: Omit<ActionProposal, 'integrityHash'>) {
 }
 async function owned(context: Context, id: string, db: Store, tx?: Tx) {
   const a = await actor(context, db, tx);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const p = await db
     .collection<ActionProposal>('aiActionProposals')
     .findOne(
@@ -293,7 +292,6 @@ export async function proposeAction(context: Context, raw: unknown) {
     throw new AppError('LOCAL_ADAPTER_DISABLED', 503);
   const v = actionInput.parse(raw),
     a = await actor(context);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   await rateLimit(`ai-action:${a.user._id}`, 20, 3600);
   const id = randomUUID(),
     previewKey = randomUUID(),
@@ -456,7 +454,6 @@ export async function cancelAction(context: Context, raw: unknown) {
 }
 export async function actionHistory(context: Context) {
   const a = await actor(context);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const db = await database();
   const canReviewFees = (await ownerFinanceAssignment(db, a))?.permissions.includes(
     'finance.approve',
@@ -474,9 +471,8 @@ export async function actionHistory(context: Context) {
     .toArray();
   const current = await actor(context, db);
   if (
-    current.needsMfa ||
-    (canReviewFees &&
-      !(await ownerFinanceAssignment(db, current))?.permissions.includes('finance.approve'))
+    canReviewFees &&
+    !(await ownerFinanceAssignment(db, current))?.permissions.includes('finance.approve')
   )
     throw stale();
   return rows.map((p) => ({
@@ -493,7 +489,6 @@ export async function actionsView(context: Context, raw: unknown = {}) {
       .parse(raw),
     a = await actor(context),
     db = await database();
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const has = (action: Action) =>
     a.assignments.some((r) =>
       r.grants.some((g) => g.action === action && g.fields.includes('basic')),

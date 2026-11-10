@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
-import { signInDemo, csrfFor, type DemoLogin } from './helpers';
+import { signInDemo, openWorkspacePage, csrfFor, type DemoLogin } from './helpers';
 type F = {
   attendance: {
     attendanceTeacher: DemoLogin;
@@ -22,7 +22,7 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
   const f = fixture(),
     title = `Synthetic browser homework ${f.attendance.prefix}`;
   await signInDemo(page, f.attendance.attendanceTeacher);
-  await page.getByRole('link', { name: 'Diary & homework', exact: true }).click();
+  await openWorkspacePage(page, '/learning');
   await page.getByText('Create diary, homework or material', { exact: true }).click();
   await page.getByLabel('Learning lesson', { exact: true }).selectOption(f.learning.lessonId);
   await page.getByLabel('Learning type', { exact: true }).selectOption('Assignment');
@@ -85,9 +85,9 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
     .getByLabel('Your submission text', { exact: true })
     .fill('Synthetic student browser answer with explicit attempt');
   await article.getByRole('button', { name: 'Create own submission draft', exact: true }).click();
-  const s = article.getByRole('region').first();
-  void s;
-  await expect(article.getByRole('heading', { name: /DEMO-.* · Draft/ })).toBeVisible();
+  await expect(
+    article.getByRole('heading', { name: 'My submission · Draft', exact: true }),
+  ).toBeVisible();
   const submission = article.locator('.submission');
   await submission.getByLabel('Synthetic private text file', { exact: true }).setInputFiles({
     name: 'answer.txt',
@@ -151,6 +151,7 @@ test('unsaved edit guard, no-results date filters and rejected private bytes hav
   const f = fixture();
   await signInDemo(page, f.attendance.attendanceTeacher);
   await page.goto('/learning');
+  await page.getByText('Create diary, homework or material', { exact: true }).click();
   await page.getByLabel('Learning title', { exact: true }).fill('Synthetic unsaved learning');
   page.once('dialog', (d) => d.dismiss());
   await page.getByRole('button', { name: 'Next-day diary', exact: true }).click();

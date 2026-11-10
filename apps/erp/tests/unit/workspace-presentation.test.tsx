@@ -53,12 +53,11 @@ describe('presentation respects the existing session DTO and current action gran
       expect(html).not.toContain(`href="${route}"`);
     expect(html).toContain('href="/account"');
   });
-  it('retains the existing MFA-dependent assistant and notification visibility', () => {
+  it('keeps Principal assistant access hidden and shows authorized notifications', () => {
     const me = syntheticAccount('Principal');
-    me.needsMfa = true;
     const html = renderToStaticMarkup(<SessionNavigation me={me} />);
     expect(html).not.toContain('href="/assistant"');
-    expect(html).not.toContain('Notifications (');
+    expect(html).toContain('Notifications');
     expect(html).toContain('href="/account"');
   });
   it('server markup preserves hydration-disabled actions and does not embed the CSRF value', () => {
@@ -130,53 +129,14 @@ describe('dashboard presentation preserves source values and real navigation', (
   });
 });
 
-describe('account presentation reflects the server session without granting authority', () => {
-  it('keeps an enrolled but unverified Principal locked without Dashboard continuation', () => {
-    const me = syntheticAccount('Principal');
-    me.needsMfa = true;
-    const html = renderToStaticMarkup(<AccountSecurity initial={me} />);
-    expect(html).toContain('Protected access is locked');
-    expect(html).toContain('Verify authenticator');
-    expect(html).not.toContain('Continue to Dashboard');
-    expect(html).not.toContain('MFA is verified');
-  });
-  it('keeps enrollment available without claiming an unenrolled Principal is verified', () => {
-    const me = syntheticAccount('Principal');
-    me.needsMfa = true;
-    me.mfaEnabled = false;
-    const html = renderToStaticMarkup(<AccountSecurity initial={me} />);
-    expect(html).toContain('Set up authenticator');
-    expect(html).not.toContain('MFA is verified');
-    expect(html).not.toContain('Continue to Dashboard');
-  });
+describe('account presentation reflects the password-only session', () => {
   for (const role of reviewRoles)
-    it(`offers verified ${role} continuation and explicit optional re-verification`, () => {
+    it(`offers ${role} dashboard navigation and password management`, () => {
       const me = syntheticAccount(role);
       const html = renderToStaticMarkup(<AccountSecurity initial={me} />);
-      expect(html).toContain('Protected access is unlocked');
       expect(html).toMatch(/href="\/dashboard"[^>]*>Continue to Dashboard<\/a>/);
-      expect(html).toContain('MFA is verified for this session');
-      expect(html).toContain('Verify again for a sensitive action');
-      expect(html).toContain('Use recovery code');
-      expect(html).not.toContain('Protected access is locked');
+      expect(html).toContain('Change password');
+      expect(html).not.toContain('Authenticator code');
       expect(html).not.toContain(me.csrf);
     });
-  it('allows an ordinary unenrolled account without falsely reporting MFA verification', () => {
-    const me = syntheticAccount('Student');
-    me.mfaEnabled = false;
-    const html = renderToStaticMarkup(<AccountSecurity initial={me} />);
-    expect(html).toContain('Protected access is unlocked');
-    expect(html).toContain('Continue to Dashboard');
-    expect(html).not.toContain('MFA is verified');
-    expect(html).not.toContain('Verify again for a sensitive action');
-  });
-});
-
-it('requires real re-verification before offering the dashboard step-up continuation', () => {
-  const html = renderToStaticMarkup(
-    <AccountSecurity initial={syntheticAccount('Principal')} dashboardStepUp />,
-  );
-  expect(html).toContain('Your dashboard requested a fresh authenticator code');
-  expect(html).not.toContain('Continue to Dashboard');
-  expect(html).toContain('Verify again for a sensitive action');
 });

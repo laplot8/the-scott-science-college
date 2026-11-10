@@ -428,14 +428,14 @@ it('enforces Principal privacy on populated ledgers, receipts, payroll and expen
   expect((await approved.json()).data).toMatchObject({ salaryPaid: salary });
   const sessions = (await database()).collection<Session>('sessions');
   const ownerSession = { _id: owner.context.tokenHash };
-  const freshAt = (await sessions.findOne(ownerSession))!.mfaVerifiedAt!;
+  const freshAt = (await sessions.findOne(ownerSession))!.createdAt;
   await sessions.updateOne(ownerSession, {
-    $set: { mfaVerifiedAt: new Date(Date.now() - 6 * 60 * 1000) },
+    $set: { createdAt: new Date(Date.now() - 6 * 60 * 1000) },
   });
   const stale = await summary(owner);
   expect(stale.status).toBe(403);
-  expect((await stale.json()).error.code).toBe('MFA_REQUIRED');
-  await sessions.updateOne(ownerSession, { $set: { mfaVerifiedAt: freshAt } });
+  expect((await stale.json()).error.code).toBe('FORBIDDEN');
+  await sessions.updateOne(ownerSession, { $set: { createdAt: freshAt } });
   await expect(
     (await database())
       .collection<{ _id: string }>('financeOwnerAssignments')
@@ -547,7 +547,7 @@ it('requires independent assignment when granting wide Clerk finance access', as
   expect((await deniedPromotion.json()).error.code).toBe('INDEPENDENT_FINANCE_GRANT_REQUIRED');
 });
 
-it('keeps dashboard academic with stale step-up and applies privileged guards on the separate route', async () => {
+it('keeps dashboard academic and applies privileged guards on the separate route', async () => {
   const db = await database();
   const fresh = await administration(
     request('/api/dashboard/administration' + dateQuery, principal),
@@ -557,12 +557,6 @@ it('keeps dashboard academic with stale step-up and applies privileged guards on
     deniedAuthorizationEvents: expect.any(Number),
     failedInternalNotifications: expect.any(Number),
   });
-  await db
-    .collection<Session>('sessions')
-    .updateOne(
-      { _id: principal.context.tokenHash },
-      { $set: { mfaVerifiedAt: new Date(Date.now() - 6 * 60 * 1000) } },
-    );
   const raw = await dashboard(request('/api/dashboard' + dateQuery, principal));
   expect(raw.status).toBe(200);
   const data = (await raw.json()).data;
@@ -579,11 +573,6 @@ it('keeps dashboard academic with stale step-up and applies privileged guards on
   expect(view.journeys).toContain('/registry');
   expect(view.activeStudents).toBe(data.activeStudentCount);
   expect(JSON.stringify(view)).not.toContain(amount);
-  const adminResponse = await administration(
-    request('/api/dashboard/administration' + dateQuery, principal),
-  );
-  expect(adminResponse.status).toBe(403);
-  expect((await adminResponse.json()).error.code).toBe('MFA_REQUIRED');
   await denied(await administration(request('/api/dashboard/administration' + dateQuery, student)));
   const analytics = await reports(
     request('/api/reports/analytics' + dateQuery, principal),

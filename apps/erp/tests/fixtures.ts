@@ -4,15 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { database } from '@/server/db';
 import { config } from '@/server/config';
-import {
-  digest,
-  encrypt,
-  hashPassword,
-  newMfaSecret,
-  opaqueToken,
-  totp,
-} from '@/server/identity/crypto';
-import { login, verifyMfa } from '@/server/identity/auth';
+import { hashPassword, opaqueToken } from '@/server/identity/crypto';
+import { login } from '@/server/identity/auth';
 import {
   SCHOOL,
   type RoleName,
@@ -42,7 +35,7 @@ export async function beginIdentityFixtureBatch() {
 }
 export async function makeIdentity(
   role: RoleName,
-  options: { mfa?: boolean; actions?: string[]; roles?: RoleName[] } = {},
+  options: { actions?: string[]; roles?: RoleName[] } = {},
 ) {
   await guardTestDatabase();
   const db = await database(),
@@ -50,8 +43,6 @@ export async function makeIdentity(
     email = `test-${id}@synthetic.test`,
     password = commonPassword;
   hashPromise ??= hashPassword(password);
-  const secret = options.mfa ? newMfaSecret() : undefined,
-    recovery = opaqueToken().slice(0, 24).toUpperCase();
   await db.collection<User>('users').insertOne({
     _id: id,
     schoolId: SCHOOL,
@@ -64,13 +55,6 @@ export async function makeIdentity(
     fence: 0,
     failedLogins: 0,
     createdAt: new Date(),
-    ...(secret
-      ? {
-          mfaEncrypted: encrypt(secret),
-          mfaCounter: -1,
-          recoveryHashes: [digest(`recovery:${recovery}`)],
-        }
-      : {}),
   });
   for (const name of options.roles ?? [role]) {
     const definition = await db.collection<RoleDefinition>('roles').findOne({ _id: name });
@@ -88,15 +72,14 @@ export async function makeIdentity(
       validUntil: new Date('2100-01-01'),
     });
   }
-  return { id, email, password, secret, recovery };
+  return { id, email, password };
 }
 export async function signedIdentity(
   role: RoleName,
   options: { actions?: string[]; roles?: RoleName[] } = {},
 ) {
-  const f = await makeIdentity(role, { ...options, mfa: role === 'Principal' || role === 'Clerk' });
-  let result = await login(f.email, f.password, randomUUID());
-  if (f.secret) result = await verifyMfa(result.context, totp(f.secret), randomUUID());
+  const f = await makeIdentity(role, options);
+  const result = await login(f.email, f.password, randomUUID());
   return { ...f, ...result };
 }
 export async function scopeFor(userId: string, sectionId = 'section-a', subjectId = 'subject-a') {

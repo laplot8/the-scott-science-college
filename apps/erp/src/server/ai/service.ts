@@ -26,7 +26,6 @@ export interface QueryLog {
 }
 export async function assistantView(context: Context) {
   const a = await actor(context);
-  if (a.needsMfa) throw new AppError('MFA_REQUIRED', 403);
   const logs = await (
     await database()
   )
@@ -42,7 +41,7 @@ export async function assistantView(context: Context) {
     .limit(25)
     .toArray();
   const current = await actor(context);
-  if (current.needsMfa || JSON.stringify(a.assignments) !== JSON.stringify(current.assignments))
+  if (JSON.stringify(a.assignments) !== JSON.stringify(current.assignments))
     throw new AppError('AUTHORIZATION_CHANGED', 409);
   return {
     adapter: config().ERP_AI_LOCAL_ADAPTER,

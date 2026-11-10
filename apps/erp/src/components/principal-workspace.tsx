@@ -116,15 +116,7 @@ export function PrincipalWorkspace({
       )}
       {!pending && errorCode && (
         <section className="principal-state" role="alert">
-          {errorCode === 'MFA_REQUIRED' ? (
-            <>
-              <h2>Verify to open the overview</h2>
-              <p>The server requires a recent authenticator check for part of this overview.</p>
-              <Link className="button" href="/account?stepUp=dashboard">
-                Verify authenticator
-              </Link>
-            </>
-          ) : errorCode === 'UNAUTHORIZED' ? (
+          {errorCode === 'UNAUTHORIZED' ? (
             <>
               <h2>Your session has ended</h2>
               <Link className="button" href="/sign-in">

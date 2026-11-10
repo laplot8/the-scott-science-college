@@ -51,8 +51,6 @@ export function syntheticAccount(role: RoleName): Awaited<ReturnType<typeof sess
     email: 'component@example.invalid',
     displayName: 'Synthetic Morgan Example',
     roles: [role],
-    needsMfa: false,
-    mfaEnabled: true,
     expiresAt: new Date(Date.now() + 3600000).toISOString(),
     csrf: 'SYNTHETIC_COMPONENT_ONLY_NOT_A_CREDENTIAL',
     actions: [...grants[role]],

@@ -82,9 +82,6 @@ export async function actor(
   const assignments = effectiveFinanceAssignments(storedAssignments);
   if (!assignments.length)
     throw new AppError('UNAUTHORIZED', 401, 'Your account has no active role.');
-  const privileged = assignments.some((a) => a.roleId === 'Principal' || a.roleId === 'Clerk');
-  const needsMfa =
-    (privileged && !user.mfaEncrypted) || (!!user.mfaEncrypted && !session.mfaVerifiedAt);
   if (touch) {
     session.idleExpiresAt = new Date(
       Math.min(session.expiresAt.getTime(), now.getTime() + 30 * 60 * 1000),
@@ -101,7 +98,7 @@ export async function actor(
       { session: tx },
     );
   }
-  return { user, session, assignments, privileged, needsMfa };
+  return { user, session, assignments };
 }
 export async function authorize(
   context: Context,
@@ -122,44 +119,11 @@ export async function authorize(
     throw new AppError(code, 403, message);
   };
   let allowed = false;
-  if (resource.schoolId !== SCHOOL || a.needsMfa)
-    await deny(
-      'FORBIDDEN',
-      a.needsMfa ? 'Complete multi-factor verification first.' : 'Access denied.',
-    );
+  if (resource.schoolId !== SCHOOL) await deny('FORBIDDEN', 'Access denied.');
   if (action === 'finance.approve' && !resource.proposerId)
     await deny('APPROVAL_CONTEXT_REQUIRED', 'The verified proposal owner is required.');
   if (action === 'finance.approve' && resource.proposerId === a.user._id)
     await deny('SELF_APPROVAL_DENIED', 'A different authorized person must approve.');
-  if (
-    [
-      'identity.manage',
-      'roles.manage',
-      'finance.approve',
-      'payroll.review',
-      'expense.review',
-      'replacement.manage',
-      'replacement.verify',
-      'registry.manage',
-      'registry.guardian',
-      'schedule.manage',
-      'schedule.publish',
-      'attendance.correct.review',
-      'attendance.employee.verify',
-      'attendance.policy',
-      'learning.policy',
-      'notice.review',
-      'ticket.configure',
-      'communication.dispatch',
-      'assessment.review',
-      'assessment.policy',
-      'leave.review',
-      'report.release',
-    ].includes(action) &&
-    a.privileged &&
-    (!a.session.mfaVerifiedAt || Date.now() - a.session.mfaVerifiedAt.getTime() > 5 * 60 * 1000)
-  )
-    await deny('MFA_REQUIRED', 'Verify your authenticator again for this action.');
   const field = resource.classification ?? 'basic';
   const date = resource.effectiveDate ?? localDate();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError('INVALID_DATE', 400);
@@ -191,14 +155,8 @@ export async function authorize(
   ) {
     const owner = await ownerFinanceAssignment(db, a, options.tx);
     if (owner?.permissions.includes(action)) {
-      const verifiedAt = a.session.mfaVerifiedAt;
-      if (
-        !a.user.mfaEncrypted ||
-        !verifiedAt ||
-        verifiedAt < owner.validFrom ||
-        Date.now() - verifiedAt.getTime() > 5 * 60 * 1000
-      )
-        await deny('MFA_REQUIRED', 'Verify your authenticator again for this action.');
+      if (a.session.createdAt < owner.validFrom)
+        await deny('FORBIDDEN', 'Sign in again to use your delegated financial permissions.');
       allowed = true;
     }
   }
@@ -230,8 +188,6 @@ export function accountDto(a: Actor) {
     email: a.user.email,
     displayName: a.user.displayName,
     roles: a.assignments.map((r) => r.roleId),
-    needsMfa: a.needsMfa,
-    mfaEnabled: !!a.user.mfaEncrypted,
     expiresAt: new Date(
       Math.min(a.session.expiresAt.getTime(), a.session.idleExpiresAt.getTime()),
     ).toISOString(),

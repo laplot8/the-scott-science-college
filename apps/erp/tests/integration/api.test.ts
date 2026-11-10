@@ -109,11 +109,13 @@ it('cross-origin mutations and missing CSRF fail before state changes', async ()
   expect((await call('logout', 'POST', {}, p, { 'x-csrf-token': '' })).status).toBe(403);
   expect((await call('session', 'GET', undefined, p)).status).toBe(200);
 });
-it('unverified Principal cannot reach role management even with manipulated request body', async () => {
-  const f = await makeIdentity('Principal');
+it('password-only sign-in does not grant a limited Principal role management', async () => {
+  const f = await makeIdentity('Principal', { actions: ['profile.read'] });
   const response = await call('login', 'POST', { email: f.email, password: f.password });
   const body = await response.json();
-  expect(body.data.needsMfa).toBe(true);
+  expect(response.status).toBe(200);
+  expect(body.data.roles).toEqual(['Principal']);
+  expect(body.data.actions).not.toContain('identity.manage');
   const token = response.headers.get('set-cookie')!.split(';')[0].split('=')[1];
   const req = new NextRequest('https://127.0.0.2:3443/api/identity/accounts', {
     headers: { cookie: `${cookieName()}=${token}` },
