@@ -292,6 +292,11 @@ test('sign-in is responsive, keyboard accessible, labelled and displays real err
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/sign-in');
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
+    const backToWebsite = page.getByRole('link', { name: 'Back to Website', exact: true });
+    await expect(backToWebsite).toBeVisible();
+    await expect(backToWebsite).toHaveAttribute('href', /^https?:\/\/[^?]+$/);
+    const box = await backToWebsite.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

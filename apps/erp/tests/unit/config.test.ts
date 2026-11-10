@@ -11,9 +11,17 @@ describe('local trust boundary', () => {
     { ERP_APP_ORIGIN: 'https://localhost:3443' },
     { ERP_MONGODB_URI: 'mongodb://127.0.0.1:27018/scott_local' },
     { ERP_AI_PROVIDER: 'external' },
+    { ERP_PUBLIC_WEBSITE_URL: 'javascript:alert(1)' },
+    { ERP_PUBLIC_WEBSITE_URL: 'http://evil.example/' },
   ])
     it(`rejects ${Object.keys(patch)[0]}`, () =>
       expect(() => validateConfig({ ...process.env, ...patch })).toThrow());
+  it('accepts a trusted local preview website URL when configured', () => {
+    expect(
+      validateConfig({ ...process.env, ERP_PUBLIC_WEBSITE_URL: 'http://127.0.0.1:4720/' })
+        .ERP_PUBLIC_WEBSITE_URL,
+    ).toBe('http://127.0.0.1:4720/');
+  });
 });
 it('refuses operator/migration credentials in the runtime', () => {
   const uri = new URL(process.env.ERP_MONGODB_URI!);

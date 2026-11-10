@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import collegeLogo from '../../assets/reports/college-logo.png';
+import { HeaderWebsiteLink } from '@/components/header-website-link';
+import { resolvePublicWebsiteUrl } from '@/lib/public-website-url';
 import './globals.css';
 import './teacher-presentation.css';
 import './student-presentation.css';
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = 'force-dynamic';
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const websiteUrl = resolvePublicWebsiteUrl();
   return (
     <html lang="en">
       <body>
@@ -29,7 +32,10 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
               SCOTT <span>Science College · Private ERP</span>
             </span>
           </Link>
-          <span className="badge">Local synthetic demonstration</span>
+          <div className="header-actions">
+            <span className="badge">Local synthetic demonstration</span>
+            <HeaderWebsiteLink href={websiteUrl} />
+          </div>
         </header>
         <main id="main">
           <noscript>

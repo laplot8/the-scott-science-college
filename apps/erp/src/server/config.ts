@@ -1,8 +1,10 @@
 import 'server-only';
 import { z } from 'zod';
+import { resolvePublicWebsiteUrl } from '@/lib/public-website-url';
 const configSchema = z.object({
   ERP_MODE: z.enum(['DEMO', 'LOCAL_TEST']),
   ERP_APP_ORIGIN: z.enum(['https://127.0.0.2:3443', 'https://127.0.0.2:3444']),
+  ERP_PUBLIC_WEBSITE_URL: z.string().trim().min(1).optional(),
   ERP_DATABASE_NAME: z.string().regex(/^scott_erp_(demo|test_[a-z0-9_]+)$/),
   ERP_MONGODB_URI: z.string().min(1),
   ERP_SESSION_SECRET: z.string().regex(/^[a-f0-9]{96}$/),
@@ -17,6 +19,9 @@ export function validateConfig(input: NodeJS.ProcessEnv) {
   const parsed = configSchema.safeParse(input);
   if (!parsed.success) throw new Error('ERP_CONFIGURATION_INVALID');
   const c = parsed.data;
+  if (c.ERP_PUBLIC_WEBSITE_URL && !resolvePublicWebsiteUrl(input)) {
+    throw new Error('ERP_CONFIGURATION_INVALID');
+  }
   const u = new URL(c.ERP_MONGODB_URI);
   if (
     u.protocol !== 'mongodb:' ||

@@ -15,13 +15,22 @@ const shapes: Record<string, string> = {
   '/accounts': 'M16 21v-2c0-3-8-3-8 0v2 M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M19 11v6 M16 14h6',
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'M6 6l12 12 M18 6L6 18',
+  back: 'M19 12H5 M12 19l-7-7 7-7',
 };
-export function WorkspaceIcon({ href }: { href: string }) {
+export function WorkspaceIcon({
+  href,
+  size = 18,
+  className = 'workspace-icon',
+}: {
+  href: string;
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
-      className="workspace-icon"
-      width="18"
-      height="18"
+      className={className}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
