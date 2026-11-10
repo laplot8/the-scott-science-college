@@ -3282,12 +3282,7 @@ figcaption {
   margin: 0 0 48px;
 }
 .source-laboratory .image-wrapper {
-  height: 360px;
-  aspect-ratio: auto !important;
   border-radius: var(--card-radius);
-}
-.source-laboratory img {
-  object-fit: cover;
 }
 .source-laboratory figcaption,
 .source-promotion figcaption {
@@ -3323,9 +3318,6 @@ figcaption {
   .source-promotion {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .source-laboratory .image-wrapper {
-    height: 240px;
   }
 }
 .scholarship-note {

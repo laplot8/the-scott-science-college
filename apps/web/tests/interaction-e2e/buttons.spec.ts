@@ -17,7 +17,7 @@ async function guard(page: Page) {
     // The tracking status GET updates a rate bucket; it is deliberately excluded.
     if (!['GET', 'HEAD'].includes(request.method()) || url.pathname.includes('/tracking'))
       throw Error('Interaction regression attempted a non-read-only request.');
-    return url.origin === 'http://127.0.0.1:4640' || url.protocol === 'data:'
+    return url.origin === 'http://127.0.0.1:4600' || url.protocol === 'data:'
       ? route.continue()
       : route.abort();
   });
@@ -199,7 +199,7 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1440, 1536]) {
   });
 }
 
-test('navigation, mobile dialog, carousel keyboard and Portal entrypoint remain functional', async ({
+test('navigation, mobile dialog, carousel keyboard and Portal status remain functional', async ({
   page,
 }) => {
   await page.goto('/');
@@ -211,12 +211,16 @@ test('navigation, mobile dialog, carousel keyboard and Portal entrypoint remain 
   await expect(
     page.getByRole('link', { name: 'Get admissions guidance', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('.desktop-admission')).toHaveAttribute('href', '/portal');
+  await page.locator('.desktop-admission').click();
+  await expect(page).toHaveURL('/portal');
+  await expect(page.getByRole('heading', { name: 'Portal is still in progress.' })).toBeVisible();
+  await expect(page.locator('main form, main input')).toHaveCount(0);
   const credit = page.getByRole('link', { name: /Hantalyze/ });
   await expect(credit).toHaveAttribute('href', 'https://hantalyze.com');
   await expect(credit).toHaveAttribute('target', '_blank');
   await expect(credit).toHaveAttribute('rel', /noopener/);
-  await page.goto('/');
+  await page.getByRole('link', { name: 'Return home', exact: true }).click();
+  await expect(page).toHaveURL('/');
   const next = page.getByRole('button', { name: 'Next slide', exact: true });
   await next.hover();
   await settle(page);
@@ -259,11 +263,11 @@ test('public form controls and no-JavaScript navigation retain their existing co
   try {
     const nojs = await context.newPage();
     await guard(nojs);
-    await nojs.goto('http://127.0.0.1:4640');
+    await nojs.goto('http://127.0.0.1:4600');
     const link = nojs.locator('.home-photo-actions .button').first();
     await expect(link).toHaveAttribute('href', '/academics');
     await link.click();
-    await expect(nojs).toHaveURL('http://127.0.0.1:4640/academics');
+    await expect(nojs).toHaveURL('http://127.0.0.1:4600/academics');
   } finally {
     await context.close();
   }
@@ -282,7 +286,7 @@ test('touch pressed feedback and reduced motion preserve readable controls', asy
   try {
     const page = await context.newPage();
     await guard(page);
-    await page.goto('http://127.0.0.1:4640');
+    await page.goto('http://127.0.0.1:4600');
     await settle(page);
     expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
     const primary = page.locator('.home-photo-actions .button').first();

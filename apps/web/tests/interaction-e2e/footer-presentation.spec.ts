@@ -203,11 +203,11 @@ for (const width of [390, 1440]) {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 }
-test('footer destinations and contact strings remain identical on Home, Academics and About', async ({
+test('footer destinations and contact strings remain identical on Home, Academics and Portal', async ({
   page,
 }) => {
   let baseline: Array<{ text: string; href: string | null }> | undefined;
-  for (const path of ['/', '/academics', '/about']) {
+  for (const path of ['/', '/academics', '/portal']) {
     await page.goto(path);
     const footer = page.locator('.site-footer');
     const links = await footer.locator('a').evaluateAll((items) =>

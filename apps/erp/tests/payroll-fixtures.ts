@@ -7,6 +7,12 @@ import type { Occurrence } from '@/server/scheduling/schema';
 import { attendanceFixture } from './attendance-fixtures';
 import { updatePolicy, recordEmployee, verifyEmployee } from '@/server/attendance/service';
 import { guardTestDatabase } from './fixtures';
+const payrollPeriod = {
+  start: '2026-09-01',
+  end: '2026-10-01',
+  workDate: '2026-09-30',
+};
+
 export async function payrollFixture(
   admin: Context,
   clerk: Context,
@@ -31,7 +37,7 @@ export async function payrollFixture(
     );
     return row.id;
   }
-  const staffAttendanceId = await attendance(f.staffId, '2026-09-30', 'Present'),
+  const staffAttendanceId = await attendance(f.staffId, payrollPeriod.workDate, 'Present'),
     absenceId = await attendance(f.teacherId, '2026-10-19', 'Absent');
   await attendance(f.free, '2026-10-19', 'Present');
   const occurrence = await db
@@ -44,6 +50,7 @@ export async function payrollFixture(
   if (!user) throw Error('PAYROLL_FREE_ACCOUNT_MISSING');
   return {
     ...f,
+    payrollPeriod,
     staffAttendanceId,
     absenceId,
     replacementLessonId: occurrence._id,

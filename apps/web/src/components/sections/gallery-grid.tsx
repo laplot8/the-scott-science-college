@@ -58,21 +58,20 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
                   sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   priority={index < 2}
                 />
-                <button
-                  type="button"
-                  className="gallery-open-visual"
-                  aria-label={`Open photograph ${index + 1} of ${photos.length} on this page: ${item.title}`}
-                  onClick={(event) => {
-                    trigger.current = event.currentTarget;
-                    setActive(index);
-                  }}
-                >
-                  <span className="gallery-expand">
-                    <Expand size={18} aria-hidden />
-                    <span>View photograph</span>
-                  </span>
-                </button>
+                <span className="gallery-expand" aria-hidden="true">
+                  <Expand size={18} aria-hidden />
+                  <span>View photograph</span>
+                </span>
               </div>
+              <button
+                type="button"
+                className="gallery-open-visual"
+                aria-label={`Open photograph ${index + 1} of ${photos.length} on this page: ${item.title}`}
+                onClick={(event) => {
+                  trigger.current = event.currentTarget;
+                  setActive(index);
+                }}
+              />
               <figcaption>
                 <span className="eyebrow">{item.albumTitle}</span>
                 <h3>{item.title}</h3>

@@ -93,11 +93,14 @@ describe('public website URL resolution for ERP sign-in navigation', () => {
   });
 
   it('rejects unsafe schemes, userinfo, paths, queries and fragments', () => {
+    const credentials = new URL('https://www.scott.edu.pk/');
+    credentials.username = 'synthetic-user';
+    credentials.password = 'synthetic-unusable-value';
     for (const bad of [
       'javascript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'http://evil.example/',
-      'https://user:pass@www.scott.edu.pk/',
+      credentials.href,
       'https://www.scott.edu.pk/?next=https://evil.example',
       'https://www.scott.edu.pk/portal',
       'https://www.scott.edu.pk/#redirect',

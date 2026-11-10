@@ -27,16 +27,43 @@ export const metadata = pageMetadata(
 export default async function Home() {
   const [data, media] = await Promise.all([getPublicSite(), getSourceMedia()]);
   const slides: CampusSlide[] = [];
-  if (data.hero)
-    slides.push({
-      image: data.hero,
+  const usedSlides = new Set<string>();
+  const addSlide = (slide: CampusSlide) => {
+    if (usedSlides.has(slide.image.src)) return;
+    usedSlides.add(slide.image.src);
+    slides.push(slide);
+  };
+
+  // Lead with an authentic full-frame campus photograph (never cropped promotional flyers or the lab image).
+  const customHero =
+    data.hero && data.hero.src !== media.promotion?.src && data.hero.src !== media.laboratory?.src
+      ? data.hero
+      : undefined;
+  const leadHeroImage =
+    customHero ??
+    media.community ??
+    media.courtyard ??
+    media.campusEvent ??
+    data.albums.find(
+      (album) =>
+        album.image &&
+        album.image.src !== media.laboratory?.src &&
+        album.image.src !== media.promotion?.src,
+    )?.image;
+
+  if (leadHeroImage) {
+    addSlide({
+      image: leadHeroImage,
       label: 'Life at Scott',
-      heading: data.home?.heroCaption ?? 'A closer look at college life.',
+      heading:
+        (leadHeroImage.src === data.hero?.src ? data.home?.heroCaption : undefined) ??
+        'A closer look at college life.',
       href: '/gallery',
       action: 'Explore the gallery',
     });
-  if (media.laboratory)
-    slides.push({
+  }
+  if (media.laboratory) {
+    addSlide({
       image: media.laboratory,
       fit: 'contain',
       label: 'Academics',
@@ -44,21 +71,32 @@ export default async function Home() {
       href: '/academics',
       action: 'Explore programs',
     });
-  if (media.community)
-    slides.push({
-      image: media.community,
-      label: 'Your next chapter',
+  }
+  const thirdHeroImage = [
+    media.courtyard,
+    media.campusEvent,
+    media.community,
+    ...data.albums.map((album) => album.image),
+  ].find((image) => image && !usedSlides.has(image.src) && image.src !== media.promotion?.src);
+  if (thirdHeroImage) {
+    addSlide({
+      image: thirdHeroImage,
+      label: 'Campus life',
       heading: 'Begin with a conversation.',
       href: '/admissions',
       action: 'Admissions guidance',
     });
-  if (data.news.find((item) => item.image)) {
-    const article = data.news.find((item) => item.image)!;
-    slides.push({
-      image: article.image!,
+  }
+  const newsWithImage = data.news.find(
+    (item) =>
+      item.image && !usedSlides.has(item.image.src) && item.image.src !== media.promotion?.src,
+  );
+  if (newsWithImage?.image) {
+    addSlide({
+      image: newsWithImage.image,
       label: 'From the college',
-      heading: article.title,
-      href: `/news/${article.slug}`,
+      heading: newsWithImage.title,
+      href: `/news/${newsWithImage.slug}`,
       action: 'Read the update',
     });
   }
@@ -91,34 +129,33 @@ export default async function Home() {
               </div>
               <div className="home-hero-introduction">
                 <p>Explore your academic interests at The Scott Science College in Wahndo.</p>
+                <div
+                  className="button-row home-photo-actions"
+                  role="group"
+                  aria-label="Explore your next step"
+                >
+                  <Button asChild appearance="institutional">
+                    <Link href="/academics">
+                      Explore Programs <ArrowUpRight size={18} aria-hidden />
+                    </Link>
+                  </Button>
+                  <Button asChild appearance="institutional" variant="outline">
+                    <Link href="/admissions">
+                      Admissions <ArrowUpRight size={18} aria-hidden />
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
             <div className="home-hero-stage">
               {slides.length ? (
                 <CampusCarousel
                   slides={slides}
-                  autoplay
                   imageSizes="(max-width: 767px) calc(100vw - 40px), (max-width: 903px) calc(100vw - 64px), (max-width: 1023px) 840px, (max-width: 1454px) calc(56.544vw - 25px), (max-width: 1487px) calc(62vw - 104px), 818px"
                 />
               ) : (
                 <AcademicGraphic />
               )}
-              <div
-                className="button-row home-photo-actions"
-                role="group"
-                aria-label="Explore your next step"
-              >
-                <Button asChild appearance="institutional">
-                  <Link href="/academics">
-                    Explore Programs <ArrowUpRight size={18} aria-hidden />
-                  </Link>
-                </Button>
-                <Button asChild appearance="institutional" variant="outline">
-                  <Link href="/admissions">
-                    Admissions <ArrowUpRight size={18} aria-hidden />
-                  </Link>
-                </Button>
-              </div>
             </div>
           </div>
         </div>
@@ -134,9 +171,11 @@ export default async function Home() {
               {data.home?.introduction ??
                 'Choosing a college starts with understanding your options. Discover academic information, follow college updates, and speak with Scott about the questions that shape your decision.'}
             </p>
-            <Link className="text-link" href="/about">
-              Get to know the college <ArrowUpRight size={18} aria-hidden />
-            </Link>
+            <Button asChild appearance="institutional" variant="outline">
+              <Link href="/about">
+                Get to know the college <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
           </div>
         </div>
         {data.home?.features.length ? (
@@ -177,6 +216,7 @@ export default async function Home() {
           title="Find your direction."
           href="/academics"
           linkLabel="All programs"
+          actionAppearance="institutional"
           description="Start with the subjects and possibilities that interest you."
         />
         {data.unavailable ? (
@@ -207,6 +247,7 @@ export default async function Home() {
           title="Get a closer look."
           href="/gallery"
           linkLabel="Explore the gallery"
+          actionAppearance="institutional"
         />
         {data.unavailable ? (
           <RetryPanel title="Campus photographs are temporarily unavailable" />
@@ -293,39 +334,32 @@ export default async function Home() {
           </div>
         </div>
       </SectionContainer>
-      <SectionContainer className="home-faq">
-        <div className="faq-layout">
-          <div>
+      <section className="section home-inquiry" aria-labelledby="home-inquiry-title">
+        <div className="shell inquiry-composition">
+          <div className="inquiry-intro">
             <p className="eyebrow">A little clarity</p>
-            <h2>
-              Questions are
-              <br />a good beginning.
-            </h2>
-            <Link href="/faq" className="text-link">
-              More guidance
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </div>
-          <FaqPreview />
-        </div>
-      </SectionContainer>
-      <div className="shell">
-        <div className="contact-callout">
-          <div>
-            <p className="eyebrow">Let’s talk</p>
-            <h2>What would you like to know?</h2>
+            <h2 id="home-inquiry-title">Questions are a good beginning.</h2>
             <p>
               Program questions, admissions guidance, or planning a visit. Start a conversation.
             </p>
+            <Button asChild appearance="institutional">
+              <Link href="/contact">
+                Contact Scott <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
           </div>
-          <Button asChild appearance="institutional" variant="outline">
-            <Link href="/contact">
-              Contact Scott
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </Button>
+          <div className="inquiry-guidance">
+            <p className="eyebrow">Helpful next steps</p>
+            <h3>Find a starting point.</h3>
+            <FaqPreview />
+            <Button asChild appearance="institutional" variant="outline">
+              <Link href="/faq">
+                More guidance <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </section>
     </>
   );
 }

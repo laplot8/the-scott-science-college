@@ -16,6 +16,7 @@ type F = {
   free: string;
   replacementLessonId: string;
   prefix: string;
+  payrollPeriod: { start: string; end: string; workDate: string };
 };
 const fixture = () =>
   (JSON.parse(readFileSync('../../.local/erp/e2e-fixtures.json', 'utf8')) as { payroll: F })
@@ -32,6 +33,7 @@ test('approved contract and verified attendance drive payroll, independent appro
 }) => {
   const f = fixture();
   await signInDemo(page, f.clerk);
+  await page.locator('summary').getByText('Fees & salary', { exact: true }).click();
   await page.getByRole('link', { name: 'Salary & Khata', exact: true }).click();
   await page
     .getByLabel('Employee search (name, DEMO code or UUID)', { exact: true })
@@ -39,8 +41,10 @@ test('approved contract and verified attendance drive payroll, independent appro
   await page.getByRole('button', { name: 'Find payroll employees', exact: true }).click();
   await page.getByText('Propose synthetic salary contract version', { exact: true }).click();
   await page.getByLabel('Contract employee', { exact: true }).selectOption(f.staffId);
-  await page.getByLabel('Contract effective start', { exact: true }).fill('2026-09-01');
-  await page.getByLabel('Contract effective end (exclusive)', { exact: true }).fill('2026-10-01');
+  await page.getByLabel('Contract effective start', { exact: true }).fill(f.payrollPeriod.start);
+  await page
+    .getByLabel('Contract effective end (exclusive)', { exact: true })
+    .fill(f.payrollPeriod.end);
   await page.getByLabel('Monthly base PKR', { exact: true }).fill('100000.00');
   await page.getByLabel('Monthly allowances PKR', { exact: true }).fill('1000.00');
   await page.getByLabel('Fixed monthly deductions PKR', { exact: true }).fill('100.00');
@@ -49,7 +53,7 @@ test('approved contract and verified attendance drive payroll, independent appro
     .selectOption('NoDeduction');
   await page
     .getByLabel('Explicit synthetic work dates (YYYY-MM-DD, one per line)', { exact: true })
-    .fill('2026-09-30');
+    .fill(f.payrollPeriod.workDate);
   await page
     .getByLabel('Contract proposal reason', { exact: true })
     .fill('Synthetic browser salary contract');
@@ -75,8 +79,8 @@ test('approved contract and verified attendance drive payroll, independent appro
   await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
   await page.getByRole('button', { name: 'Payroll runs', exact: true }).click();
   await page.getByText('Prepare verified monthly payroll', { exact: true }).click();
-  await page.getByLabel('Payroll month start', { exact: true }).fill('2026-09-01');
-  await page.getByLabel('Payroll month end (exclusive)', { exact: true }).fill('2026-10-01');
+  await page.getByLabel('Payroll month start', { exact: true }).fill(f.payrollPeriod.start);
+  await page.getByLabel('Payroll month end (exclusive)', { exact: true }).fill(f.payrollPeriod.end);
   await page.locator(`input[name="personIds"][value="${f.staffId}"]`).check();
   await page
     .getByLabel('Payroll preparation reason', { exact: true })

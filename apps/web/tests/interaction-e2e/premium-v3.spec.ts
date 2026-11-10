@@ -9,7 +9,7 @@ async function guard(page: Page) {
     const request = route.request(),
       url = new URL(request.url());
     return ['GET', 'HEAD'].includes(request.method()) &&
-      url.origin === 'http://127.0.0.1:4640' &&
+      url.origin === 'http://127.0.0.1:4600' &&
       !/\/api\/.*(track|auth|submission|inquir|follow-up)/i.test(url.pathname)
       ? route.continue()
       : route.abort();
@@ -61,7 +61,7 @@ test('V3 real academic and photographic card hover, focus and photograph navigat
   await card.locator('.card-media').scrollIntoViewIfNeeded();
   const photo = (await card.locator('.card-media').boundingBox())!;
   await page.mouse.click(photo.x + photo.width / 2, photo.y + photo.height / 2);
-  await expect(page).toHaveURL(`http://127.0.0.1:4640${href}`);
+  await expect(page).toHaveURL(`http://127.0.0.1:4600${href}`);
 });
 test('V3 stretched card keeps failed-image recovery as a separate usable control', async ({
   page,
@@ -74,7 +74,7 @@ test('V3 stretched card keeps failed-image recovery as a separate usable control
   await expect(retry).toBeVisible();
   expect(await retry.evaluate((el) => el.closest('a') === null)).toBe(true);
   await retry.click();
-  await expect(page).toHaveURL('http://127.0.0.1:4640/');
+  await expect(page).toHaveURL('http://127.0.0.1:4600/');
   await expect(card.locator('a')).toHaveCount(1);
 });
 test('V3 progressive entrances animate once without hiding content or shifting layout', async ({
@@ -179,12 +179,12 @@ test('V3 reduced motion and no-JavaScript keep content, images and real actions 
   try {
     const plain = await ctx.newPage();
     await guard(plain);
-    await plain.goto('http://127.0.0.1:4640/');
+    await plain.goto('http://127.0.0.1:4600/');
     await expect(plain.locator('.home-story')).toContainText('Learning with purpose.');
     await expect(plain.locator('.home-gallery .gallery-card').first()).toBeVisible();
     await expect(plain.locator('.campus-slide[data-active] img')).toBeVisible();
     await plain.locator('.home-photo-actions a').first().click();
-    await expect(plain).toHaveURL('http://127.0.0.1:4640/academics');
+    await expect(plain).toHaveURL('http://127.0.0.1:4600/academics');
   } finally {
     await ctx.close();
   }
@@ -198,11 +198,15 @@ test('V3 public surfaces are consistent while informational people and studio st
   ).toBe('rgba(0, 0, 0, 0)');
   for (const route of ['/about', '/faculty']) {
     await page.goto(route);
-    // Fresh integration fixture has no approved people; synthetic unit cases cover cards.
-    await expect(page.locator('.people-profile')).toHaveCount(0);
-    await expect(
-      page.getByRole('heading', { name: /profiles.*(confirmation|confirmed)/i }),
-    ).toBeVisible();
+    const profile = page.locator('.people-profile').first();
+    await profile.scrollIntoViewIfNeeded();
+    await ready(page);
+    const before = await profile.evaluate((el) => getComputedStyle(el).boxShadow);
+    await profile.hover();
+    await ready(page);
+    expect(await profile.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(before);
+    expect(await profile.evaluate((el) => getComputedStyle(el).cursor)).toBe('auto');
+    await expect(profile.locator('a')).toHaveCount(0);
   }
   await page.goto('/studio');
   await ready(page);
@@ -236,6 +240,7 @@ test('V3 all major public layouts reflow and preserve readable enlarged text', a
       '/faq',
       '/news',
       '/careers',
+      '/portal',
       '/privacy',
       '/terms',
       '/admissions/apply',
@@ -286,12 +291,12 @@ test('V3 short-height mobile menu, touch actions and disclosure remain usable', 
   try {
     const touch = await context.newPage();
     await guard(touch);
-    await touch.goto('http://127.0.0.1:4640/');
+    await touch.goto('http://127.0.0.1:4600/');
     await touch
       .locator('.home-photo-actions')
       .getByRole('link', { name: 'Admissions', exact: true })
       .tap();
-    await expect(touch).toHaveURL('http://127.0.0.1:4640/admissions');
+    await expect(touch).toHaveURL('http://127.0.0.1:4600/admissions');
   } finally {
     await context.close();
   }

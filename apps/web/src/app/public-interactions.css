@@ -124,30 +124,6 @@
     padding-inline: 16px;
   }
 }
-/* These articles contain links, but their bodies are not clickable. */
-:is(.home-programs .academic-card, .home-gallery .gallery-card, .home-news .editorial-card) {
-  border-color: var(--border);
-  box-shadow: none;
-}
-:is(.home-gallery .gallery-card, .home-news .editorial-card) .card-media img {
-  transform: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  :is(.home-programs .academic-card, .home-gallery .gallery-card, .home-news .editorial-card):has(
-    a:hover
-  ) {
-    border-color: var(--border-interactive);
-    box-shadow: var(--shadow-card);
-  }
-}
-:is(
-  .home-programs .academic-card,
-  .home-gallery .gallery-card,
-  .home-news .editorial-card
-):focus-within {
-  border-color: var(--border-interactive);
-  box-shadow: var(--shadow-card);
-}
 @media (prefers-reduced-motion: reduce) {
   .button.button-institutional,
   .button.button-institutional svg {

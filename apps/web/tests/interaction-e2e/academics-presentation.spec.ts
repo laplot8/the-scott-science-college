@@ -352,6 +352,7 @@ test('Academics preserves legacy redirect and unknown/private program 404 bounda
 test('Academics card and category keyboard focus retain reduced-motion behavior', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/academics');
   await ready(page);
   await page.getByRole('searchbox').focus();
@@ -370,20 +371,27 @@ test('Academics card and category keyboard focus retain reduced-motion behavior'
   expect(await card.evaluate((e) => getComputedStyle(e).borderRadius)).toBe('18px');
   await card.screenshot({ path: resolve(evidence, 'card-keyboard-focus.png') });
 });
-test('Academics normal-motion feedback remains confined to genuine links', async ({ page }) => {
+test('Academics hover and navigation work across the single program link surface', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/academics');
   await ready(page);
   const card = page.locator('.academic-card').first();
+  const link = card.getByRole('link');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute('href', '/contact?program=f-sc-pre-medical#inquiry');
   await card.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(700);
-  await card.locator('h3').hover();
-  expect(await card.evaluate((e) => getComputedStyle(e).transform)).toBe('none');
-  await card.locator('a').hover();
+  const box = await card.boundingBox();
+  expect(box).not.toBeNull();
+  const point = { x: box!.x + box!.width - 10, y: box!.y + 10 };
+  await page.mouse.move(point.x, point.y);
   await expect
     .poll(() => card.evaluate((e) => getComputedStyle(e).transform))
     .toBe('matrix(1, 0, 0, 1, 0, -3)');
   await card.screenshot({ path: resolve(evidence, 'card-hover.png') });
+  await page.mouse.click(point.x, point.y);
+  await expect(page).toHaveURL(/\/contact\?program=f-sc-pre-medical#inquiry$/);
 });
 test('Academics enlarged text and 400-percent-equivalent narrow reflow do not clip', async ({
   page,

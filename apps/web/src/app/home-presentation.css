@@ -2,7 +2,7 @@
 main:has(> .home-hero--v3) {
   --home-content-max: 1360px;
   --home-gutter: clamp(20px, 4.4vw, 64px);
-  --home-section-space: 64px;
+  --home-section-space: clamp(54px, 5.4vw, 78px);
 }
 main:has(> .home-hero--v3) .shell {
   width: min(var(--home-content-max), calc(100% - 2 * var(--home-gutter)));
@@ -14,8 +14,8 @@ main:has(> .home-hero--v3) > .section {
 .home-hero--v3 .hero-grid {
   grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
   align-items: center;
-  gap: 40px;
-  padding-block: 36px 52px;
+  gap: clamp(32px, 4vw, 62px);
+  padding-block: clamp(32px, 4vw, 56px) clamp(34px, 4.3vw, 60px);
 }
 .home-hero--v3 .hero-copy,
 .home-hero--v3 .home-hero-stage {
@@ -31,16 +31,18 @@ main:has(> .home-hero--v3) > .section {
   margin: 0;
   max-width: none;
   text-wrap: balance;
+  font-size: clamp(3rem, 4.35vw, 4.6rem);
 }
 .home-hero--v3 h1 span {
   display: block;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .home-hero--v3 .home-hero-introduction {
   margin-top: 24px;
 }
 .home-hero--v3 .home-hero-introduction > p {
   margin: 0;
+  max-width: 39ch;
   line-height: 1.7;
 }
 .home-hero--v3 .home-hero-stage {
@@ -53,11 +55,17 @@ main:has(> .home-hero--v3) > .section {
   align-self: start;
   padding-top: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: white;
+  border: 1px solid var(--public-card-border, var(--border));
+  border-radius: 22px;
+  background: var(--surface-raised);
+  box-shadow: var(--public-card-shadow, var(--shadow-small));
+}
+.home-hero--v3 .campus-carousel .campus-slide-media[data-fit='contain'],
+.home-hero--v3 .campus-carousel .campus-slide-media[data-fit='contain'] .image-wrapper {
+  background: var(--paper);
 }
 .home-hero--v3 .campus-carousel figcaption {
+  border-top: 1px solid #e6ecee;
   padding: 16px 22px 8px;
   background: white;
 }
@@ -99,15 +107,18 @@ main:has(> .home-hero--v3) > .section {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 24px;
 }
 .home-photo-actions > .button {
   min-height: 52px;
+  white-space: nowrap;
 }
 .home-story .home-story-introduction {
   display: grid;
   grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
   gap: 40px;
+}
+.home-story .home-story-introduction:has(+ .learning-layout) {
   padding-bottom: 36px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 36px;
@@ -122,7 +133,7 @@ main:has(> .home-hero--v3) > .section {
   max-width: 16ch;
 }
 .home-story .home-story-introduction p:not(.eyebrow) {
-  max-width: 62ch;
+  max-width: 58ch;
   margin-top: 0;
   line-height: 1.75;
 }
@@ -141,7 +152,8 @@ main:has(> .home-hero--v3) > .section {
 }
 .home-story .learning-photograph .image-wrapper {
   aspect-ratio: 16 / 9 !important;
-  border-radius: 16px;
+  border: 1px solid var(--public-card-border, var(--border));
+  border-radius: var(--public-card-radius, 18px);
   background: var(--paper);
 }
 .home-story .learning-photograph img {
@@ -170,10 +182,32 @@ main:has(> .home-hero--v3) > .section {
 .home-programs .section-heading {
   align-items: end;
 }
+.home-programs .section-heading,
+.home-gallery .section-heading {
+  gap: 18px 32px;
+}
+.home-programs .program-card-brief {
+  min-height: 246px;
+}
+.home-programs .academic-card .academic-card-content {
+  gap: 12px;
+}
+.home-programs .academic-card .academic-card-content > :is(h3, p) {
+  margin-block: 0;
+}
+.home-programs .academic-card h3 {
+  text-wrap: balance;
+}
+.home-gallery .gallery-card .card-content h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 500;
+}
 .home-gallery .gallery-card .card-media {
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   background: var(--paper);
+  border-bottom: 1px solid #e6ecee;
 }
 .home-gallery .gallery-card .card-media .image-wrapper {
   height: 100%;
@@ -181,17 +215,98 @@ main:has(> .home-hero--v3) > .section {
 .home-gallery .gallery-card .card-media img {
   object-fit: contain;
 }
+main:has(> .home-hero--v3) > .home-admissions {
+  padding-bottom: 0;
+}
+main:has(> .home-hero--v3) > .home-inquiry {
+  padding-top: clamp(24px, 3.5vw, 50px);
+}
 .home-admissions .admissions-callout {
-  border-radius: 20px;
-  padding: 36px;
+  gap: clamp(18px, 3vw, 40px);
+  padding: clamp(22px, 3vw, 36px);
+  background: var(--pale-blue);
+  border: 1px solid var(--public-card-border, var(--border));
 }
 .home-admissions .admissions-callout h2 {
-  font-size: var(--type-h2);
+  max-width: none;
+  color: var(--navy);
+  font-size: clamp(1.85rem, 3vw, 2.65rem);
 }
-.home-faq .faq-layout {
-  grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
-  gap: 40px;
-  align-items: start;
+.home-admissions .admissions-callout p {
+  color: var(--muted);
+}
+main:has(> .home-hero--v3) .home-admissions .admissions-callout .eyebrow {
+  color: var(--blue);
+}
+.home-admissions .admissions-callout .button.button-institutional {
+  --action-background: var(--surface-raised);
+  --action-border: var(--border-interactive);
+  --action-hover-background: var(--pale-blue);
+  --action-hover-border: var(--blue);
+  --focus-ring: 3px solid var(--blue);
+}
+.inquiry-composition {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  overflow: hidden;
+  border: 1px solid var(--public-card-border, var(--border));
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--public-card-shadow, var(--shadow-small));
+}
+.inquiry-intro,
+.inquiry-guidance {
+  min-width: 0;
+  padding: clamp(26px, 4vw, 60px);
+}
+.inquiry-intro {
+  background: var(--navy);
+  color: var(--surface-raised);
+}
+.inquiry-intro .eyebrow {
+  color: #c9e0ed;
+}
+.inquiry-intro h2 {
+  max-width: 17ch;
+  margin: 10px 0 14px;
+  color: inherit;
+  text-wrap: balance;
+}
+.inquiry-intro p:not(.eyebrow) {
+  max-width: 37ch;
+  margin-bottom: 22px;
+  color: #e4edf1;
+}
+.inquiry-intro .button.button-institutional {
+  --action-background: var(--surface-raised);
+  --action-foreground: var(--navy);
+  --action-border: var(--surface-raised);
+  --action-hover-background: var(--pale-blue);
+  --action-hover-foreground: var(--navy);
+  --action-hover-border: var(--pale-blue);
+  --focus-ring: 3px solid var(--surface-raised);
+}
+.inquiry-guidance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.inquiry-guidance h3 {
+  margin: 10px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 500;
+}
+.inquiry-guidance > p:not(.eyebrow) {
+  max-width: 36ch;
+  margin: 0;
+}
+.inquiry-guidance .accordion {
+  width: 100%;
+}
+.inquiry-guidance > .button {
+  margin-top: 20px;
 }
 @media (max-width: 1023px) {
   main:has(> .home-hero--v3) {
@@ -205,8 +320,8 @@ main:has(> .home-hero--v3) > .section {
   }
   .home-hero--v3 .hero-copy {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
     align-items: center;
   }
   .home-hero--v3 .home-hero-introduction {
@@ -218,8 +333,7 @@ main:has(> .home-hero--v3) > .section {
     margin-inline: auto;
   }
   .home-story .home-story-introduction,
-  .home-story .learning-layout,
-  .home-faq .faq-layout {
+  .home-story .learning-layout {
     gap: 28px;
   }
 }
@@ -229,8 +343,8 @@ main:has(> .home-hero--v3) > .section {
     --home-section-space: 40px;
   }
   .home-hero--v3 .hero-grid {
-    gap: 12px;
-    padding-block: 18px 32px;
+    gap: 20px;
+    padding-block: 22px 34px;
   }
   .home-hero--v3 .hero-copy {
     display: block;
@@ -238,8 +352,11 @@ main:has(> .home-hero--v3) > .section {
   .home-hero--v3 .hero-eyebrow {
     margin-bottom: 10px;
   }
+  .home-hero--v3 h1 {
+    font-size: clamp(2rem, 8.4vw, 3.35rem);
+  }
   .home-hero--v3 h1 span {
-    margin-top: 0;
+    margin-top: 4px;
   }
   .home-hero--v3 .home-hero-introduction {
     margin-top: 12px;
@@ -259,65 +376,85 @@ main:has(> .home-hero--v3) > .section {
     margin: 0;
   }
   .home-hero--v3 .home-photo-actions {
-    margin-top: 10px;
+    margin-top: 16px;
   }
   .home-photo-actions > .button {
     flex: 1 0 auto;
     padding-inline: 16px;
   }
   .home-story .home-story-introduction,
-  .home-story .learning-layout,
-  .home-faq .faq-layout {
+  .home-story .learning-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .home-story .home-story-introduction {
+  .home-story .home-story-introduction:has(+ .learning-layout) {
     padding-bottom: 28px;
     margin-bottom: 28px;
   }
   .home-story .home-story-introduction h2 {
     max-width: none;
   }
-  .home-admissions .admissions-callout {
-    padding: 24px;
+  .inquiry-composition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inquiry-intro h2 {
+    max-width: 17ch;
   }
 }
 
-/* Home-only rotation: stable stacked frames, with the existing manual defaults elsewhere. */
-.home-hero--v3 .campus-carousel[data-autoplay] {
+/* Stable photo frames and restrained carousel controls. */
+.home-hero--v3 .campus-carousel {
   position: relative;
 }
-.home-hero--v3 .campus-carousel[data-autoplay] .campus-slide {
-  transition:
-    opacity 600ms ease-in-out,
-    visibility 600ms;
+/* Keep the outgoing photograph painted until its replacement has faded in.
+   Captions switch at full contrast and stay in the shared layout grid. */
+.home-hero--v3 .campus-carousel .campus-slide {
+  opacity: 1;
+  transition: visibility 0s 600ms;
 }
-.home-hero--v3 .campus-carousel[data-autoplay] .carousel-controls {
+.home-hero--v3 .campus-carousel .campus-slide[data-active] {
+  z-index: 1;
+  transition: none;
+}
+.home-hero--v3 .campus-carousel .campus-slide-media {
+  opacity: 0;
+  transition: opacity 0s 600ms;
+}
+.home-hero--v3 .campus-carousel .campus-slide[data-active] .campus-slide-media {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-standard);
+}
+.home-hero--v3 .campus-carousel .campus-slide:not([data-active]) figcaption {
+  visibility: hidden;
+}
+.home-hero--v3 .campus-carousel .carousel-rotation {
+  --action-radius: 50%;
+  --action-background: var(--surface-raised);
+  --action-border: var(--border);
+  --action-hover-background: var(--pale-blue);
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+.home-hero--v3 .campus-carousel .carousel-controls {
   justify-content: center;
   gap: 2px;
   padding-inline: 4px;
 }
-.home-hero--v3 .campus-carousel[data-autoplay] .carousel-controls .button {
+.home-hero--v3 .campus-carousel .carousel-controls .button {
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
   min-height: 44px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-hero--v3 .campus-carousel[data-autoplay] .campus-slide,
-  .home-hero--v3 .campus-carousel[data-autoplay] .carousel-dots span {
+  .home-hero--v3 .campus-carousel .campus-slide,
+  .home-hero--v3
+    .campus-carousel
+    :is(.campus-slide, .campus-slide[data-active])
+    .campus-slide-media,
+  .home-hero--v3 .campus-carousel .carousel-dots span {
     transition: none;
-  }
-}
-
-@media (max-width: 359px) {
-  .home-hero--v3 .campus-carousel[data-autoplay] .carousel-toggle {
-    position: absolute;
-    inset-block-start: 8px;
-    inset-inline-end: 8px;
-    z-index: 2;
-    background: var(--paper);
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px #15364a14;
   }
 }

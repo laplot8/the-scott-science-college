@@ -29,6 +29,8 @@ export default async function AboutPage() {
     getSourceMedia(),
   ]);
   const c = data.content;
+  const aboutHeroImage = data.image ?? media.courtyard ?? media.campusEvent ?? media.community;
+  const communityImage = media.community?.src === aboutHeroImage?.src ? undefined : media.community;
   const structured = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
@@ -47,7 +49,7 @@ export default async function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }}
       />
-      <section className="about-hero surface">
+      <section className="about-hero about-editorial-hero surface">
         <div className="shell">
           <Breadcrumbs items={[{ label: 'About' }]} />
           <div className="about-hero-grid">
@@ -59,25 +61,29 @@ export default async function AboutPage() {
                   'Get to know the college, explore academic information and find the right person to answer your questions.'}
               </p>
               {c?.location && <p>{c.location}</p>}
-              <Button asChild>
+              <Button asChild appearance="institutional">
                 <Link href="/academics">
                   Explore academics <ArrowUpRight size={18} aria-hidden />
                 </Link>
               </Button>
             </div>
             <figure className="about-visual">
-              {data.image ? (
-                <ImageWrapper {...data.image} priority sizes="(max-width: 767px) 100vw, 42vw" />
+              {aboutHeroImage ? (
+                <ImageWrapper
+                  {...aboutHeroImage}
+                  priority
+                  sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 48vw, 648px"
+                />
               ) : (
                 <AcademicGraphic />
               )}
-              {(data.image ? c?.campusCaption : true) && (
-                <figcaption>
-                  {data.image
-                    ? c?.campusCaption
+              <figcaption className="about-hero-caption">
+                {data.image
+                  ? (c?.campusCaption ?? 'A view of Scott College.')
+                  : aboutHeroImage
+                    ? 'Campus life at The Scott Science College.'
                     : 'An illustration of discovery. Campus photography awaits approval.'}
-                </figcaption>
-              )}
+              </figcaption>
             </figure>
           </div>
         </div>
@@ -100,11 +106,7 @@ export default async function AboutPage() {
         <div className="narrative-row">
           <div>
             <p className="eyebrow">01 / Our story</p>
-            <h2>
-              A closer look
-              <br />
-              at Scott.
-            </h2>
+            <h2>A closer look at Scott.</h2>
             {c?.establishedYear && <p>Established {c.establishedYear}</p>}
           </div>
           <div className="narrative-copy">
@@ -119,9 +121,11 @@ export default async function AboutPage() {
                   In the meantime, explore academic information or get in touch with a question
                   about the college.
                 </p>
-                <Link href="/contact" className="text-link">
-                  Contact the college <ArrowUpRight size={18} aria-hidden />
-                </Link>
+                <Button asChild appearance="institutional" variant="outline">
+                  <Link href="/contact">
+                    Contact the college <ArrowUpRight size={18} aria-hidden />
+                  </Link>
+                </Button>
               </>
             )}
           </div>
@@ -160,33 +164,30 @@ export default async function AboutPage() {
         )}
       </SectionContainer>
       <SectionContainer id="environment">
-        {media.laboratory && (
-          <figure className="source-laboratory">
-            <ImageWrapper
-              {...media.laboratory}
-              alt="Scott students carrying out practical laboratory work and using a microscope"
-            />
-            <figcaption>Practical learning at Scott.</figcaption>
-          </figure>
-        )}
-        <div className="narrative-row">
-          <div>
+        <div className="about-environment-layout" data-with-photo={Boolean(media.laboratory)}>
+          <div className="about-environment-copy">
             <p className="eyebrow">03 / Academic environment</p>
-            <h2>
-              Where learning
-              <br />
-              takes shape.
-            </h2>
-          </div>
-          <div className="narrative-copy">
+            <h2>Where learning takes shape.</h2>
             <p className="prose">
               {c?.environment ??
                 'Campus and facilities information will be added after review. Contact the college for current information or to ask about a visit.'}
             </p>
-            <Link href="/academics" className="text-link">
-              View academic information <ArrowUpRight size={18} aria-hidden />
-            </Link>
+            <Button asChild appearance="institutional" variant="outline">
+              <Link href="/academics">
+                View academic information <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
           </div>
+          {media.laboratory && (
+            <figure className="source-laboratory">
+              <ImageWrapper
+                {...media.laboratory}
+                alt="Scott students carrying out practical laboratory work and using a microscope"
+                sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 50vw, 680px"
+              />
+              <figcaption>Practical learning at Scott.</figcaption>
+            </figure>
+          )}
         </div>
         {!!c?.facilities.length && (
           <div className="grid-3 about-values">
@@ -205,16 +206,8 @@ export default async function AboutPage() {
           description="Meet the people supporting the college and its academic community."
           href="/faculty"
           linkLabel="Explore faculty"
+          actionAppearance="institutional"
         />
-        {media.community && (
-          <figure className="source-community">
-            <ImageWrapper
-              {...media.community}
-              alt="Group portrait of the Scott college community"
-            />
-            <figcaption>The Scott college community.</figcaption>
-          </figure>
-        )}
         {data.profiles.length ? (
           groups.map((group) => {
             const profiles = data.profiles.filter((v) => v.group === group.key);
@@ -242,6 +235,29 @@ export default async function AboutPage() {
           </EmptyState>
         )}
       </SectionContainer>
+      {communityImage && (
+        <SectionContainer className="about-community">
+          <div className="about-community-layout">
+            <div>
+              <p className="eyebrow">Life at Scott</p>
+              <h2>The Scott college community.</h2>
+              <Button asChild appearance="institutional" variant="outline">
+                <Link href="/gallery">
+                  Explore the gallery <ArrowUpRight size={18} aria-hidden />
+                </Link>
+              </Button>
+            </div>
+            <figure className="source-community">
+              <ImageWrapper
+                {...communityImage}
+                alt="Group portrait of the Scott college community"
+                sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 54vw, 720px"
+              />
+              <figcaption>The Scott college community.</figcaption>
+            </figure>
+          </div>
+        </SectionContainer>
+      )}
       {c?.commitment && (
         <SectionContainer>
           <div className="narrative-row">

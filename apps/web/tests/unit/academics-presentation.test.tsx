@@ -9,7 +9,7 @@ vi.mock('@/repositories/programs', () => ({
 }));
 vi.mock('@/repositories/public-site', () => ({ approvedSetting: source.setting }));
 vi.mock('@/lib/seo', () => ({ pageMetadata: () => ({}), collectionMetadata: () => ({}) }));
-vi.mock('@/lib/env', () => ({ env: () => ({ APP_URL: 'http://127.0.0.1:4640' }) }));
+vi.mock('@/lib/env', () => ({ env: () => ({ APP_URL: 'http://127.0.0.1:4600' }) }));
 vi.mock('@/components/sections/reactive-collection', () => ({
   ReactiveCollection: ({
     children,

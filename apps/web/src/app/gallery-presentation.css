@@ -26,6 +26,9 @@
   border-radius: 14px;
   min-height: 44px;
 }
+.gallery-hub--premium :is(.gallery-filter .button, .pagination a) {
+  min-height: 44px;
+}
 .gallery-albums {
   margin-bottom: 16px;
   border-block: 1px solid var(--border);
@@ -59,6 +62,7 @@
   color: var(--navy);
   background: var(--surface-raised);
   transition:
+    transform 220ms var(--ease-out),
     border-color 220ms var(--ease-out),
     box-shadow 220ms var(--ease-out);
 }
@@ -75,6 +79,7 @@
 .gallery-albums .card-media img {
   object-fit: contain;
   transform: none;
+  transition: transform 220ms var(--ease-out);
 }
 .gallery-album-label {
   display: grid;
@@ -109,7 +114,7 @@
 .gallery-grid--premium .gallery-photo img {
   object-fit: contain;
   transform: none;
-  transition: none;
+  transition: transform 220ms var(--ease-out);
 }
 .gallery-grid--premium figcaption {
   padding: 20px 24px;
@@ -119,23 +124,68 @@
   margin-block: 8px;
 }
 .gallery-grid--premium .gallery-expand {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 1;
+  pointer-events: none;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface-raised);
+  background: #ffffffed;
   transition:
     background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
     box-shadow 220ms var(--ease-out);
 }
-.gallery-grid--premium .gallery-open-visual:active .gallery-expand,
-.gallery-album-link:active {
-  background: var(--pale-blue);
+.gallery-album-link:active,
+.gallery-grid--premium figure:active {
+  transform: translateY(0);
   box-shadow: var(--shadow-small);
 }
-.gallery-grid--premium figure:hover {
-  border-color: var(--border);
-  box-shadow: none;
+.gallery-grid--premium figure {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
 }
-.gallery-grid--premium figure:has(.gallery-open-visual:focus-visible) {
+.gallery-grid--premium figure:has(.image-fallback) .gallery-open-visual {
+  visibility: hidden;
+  pointer-events: none;
+}
+.gallery-grid--premium .image-fallback button {
+  position: relative;
+  z-index: 3;
+}
+.gallery-grid--premium .gallery-open-visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 16px;
+  z-index: 2;
+  cursor: zoom-in;
+}
+@media (hover: hover) {
+  .gallery-grid--premium figure:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-interactive);
+    box-shadow: var(--shadow-card);
+  }
+  .gallery-grid--premium figure:hover .gallery-expand {
+    background: var(--pale-blue);
+    border-color: #b8cdd6;
+  }
+  .gallery-grid--premium figure:hover .gallery-photo img {
+    transform: scale(1.03);
+  }
+}
+.gallery-grid--premium figure:focus-within {
+  transform: translateY(-2px);
   border-color: var(--blue);
   box-shadow: var(--shadow-card);
 }
@@ -171,13 +221,13 @@
   outline-offset: 1px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .gallery-grid--premium figure:has(.gallery-open-visual:hover),
   .gallery-album-link:hover {
     border-color: var(--border-interactive);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--public-card-raised);
+    transform: translateY(-3px);
   }
-  .gallery-grid--premium .gallery-open-visual:hover .gallery-expand {
-    background: var(--pale-blue);
+  .gallery-album-link:hover .card-media img {
+    transform: scale(1.04);
   }
 }
 @media (max-width: 1023px) {
@@ -187,8 +237,33 @@
   }
 }
 @media (max-width: 767px) {
+  .gallery-hero--premium {
+    padding-block: 12px;
+  }
+  .gallery-hero--premium .breadcrumbs {
+    margin-bottom: 8px;
+  }
   .gallery-hero--premium .news-hero-inner {
     gap: 12px;
+  }
+  .gallery-hero--premium .news-hero-inner h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  .gallery-hub--premium {
+    padding-top: 12px;
+  }
+  .gallery-hub--premium .news-filters {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .gallery-albums {
+    margin-bottom: 8px;
+  }
+  .gallery-hub--premium .news-results-heading {
+    margin-bottom: 12px;
+  }
+  .gallery-hub--premium .news-results-heading h2 {
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
   }
   .gallery-grid--premium {
     grid-template-columns: minmax(0, 1fr);
@@ -198,7 +273,8 @@
     padding: 16px 20px;
   }
   .gallery-hub--premium .gallery-filter {
-    padding: 16px;
+    gap: 8px;
+    padding: 12px;
   }
   .gallery-lightbox--premium .lightbox-controls .button {
     padding-inline: 10px;

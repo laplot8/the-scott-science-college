@@ -40,6 +40,7 @@ body:not(:has(.studio-workspace)) .academic-card-content > .text-link {
 }
 body:not(:has(.studio-workspace)) .editorial-card {
   overflow: visible;
+  cursor: pointer;
 }
 body:not(:has(.studio-workspace)) .editorial-card > .card-media {
   overflow: hidden;
@@ -51,40 +52,167 @@ body:not(:has(.studio-workspace)) .editorial-card .card-content {
 body:not(:has(.studio-workspace)) .editorial-card .card-content h3 {
   line-height: 1.3;
 }
-/* Stretch the one real title link, keeping image recovery buttons separate and usable. */
-body:not(:has(.studio-workspace)) .editorial-card-link::after {
+/* Stretch the single card title link so the entire card surface (image, text, padding) is interactive. */
+body:not(:has(.studio-workspace)) .editorial-card-link::after,
+body:not(:has(.studio-workspace)) .news-story h3 a::after,
+body:not(:has(.studio-workspace)) .explore-card h3 a::after,
+body:not(:has(.studio-workspace)) .pinned-notices article h3 a::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: var(--public-card-radius);
+  z-index: 1;
 }
-body:not(:has(.studio-workspace)) .editorial-card .image-fallback button {
+body:not(:has(.studio-workspace)) .editorial-card .image-fallback button,
+body:not(:has(.studio-workspace)) .news-story .text-link,
+body:not(:has(.studio-workspace)) .vacancy-card .text-link {
   position: relative;
   z-index: 2;
 }
-body:not(:has(.studio-workspace)) .editorial-card-link:focus-visible {
+body:not(:has(.studio-workspace))
+  :is(
+    .editorial-card-link,
+    .news-story h3 a,
+    .explore-card h3 a,
+    .pinned-notices article h3 a
+  ):focus-visible {
   outline: none;
 }
-body:not(:has(.studio-workspace)) .editorial-card-link:focus-visible::after {
+body:not(:has(.studio-workspace))
+  :is(
+    .editorial-card-link,
+    .news-story h3 a,
+    .explore-card h3 a,
+    .pinned-notices article h3 a
+  ):focus-visible::after {
   outline: 3px solid var(--blue);
   outline-offset: 4px;
 }
 body:not(:has(.studio-workspace)) .editorial-card .card-media img {
   transform: none;
+  transition: transform var(--public-feedback-duration) var(--ease-out);
+}
+/* Full-card hover: entire surface (image, text, padding, background) responds uniformly */
+@media (hover: hover) {
+  body:not(:has(.studio-workspace))
+    :is(
+      .editorial-card,
+      .academic-card,
+      .vacancy-card,
+      .explore-card,
+      .pinned-notices article
+    ):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--public-card-raised);
+    border-color: var(--border-interactive);
+  }
+  body:not(:has(.studio-workspace)) .editorial-card:hover .card-media img {
+    transform: scale(1.03);
+  }
+  body:not(:has(.studio-workspace))
+    :is(.editorial-card, .explore-card, .vacancy-card, .pinned-notices article):hover
+    :is(.editorial-card-link, h3 a, .text-link)
+    svg,
+  body:not(:has(.studio-workspace)) .academic-card:hover .text-link svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Keyboard focus-within & active press state on cards */
+body:not(:has(.studio-workspace))
+  :is(
+    .editorial-card,
+    .academic-card,
+    .vacancy-card,
+    .explore-card,
+    .pinned-notices article
+  ):focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--public-card-raised);
+  border-color: var(--blue);
+}
+body:not(:has(.studio-workspace)) .editorial-card:focus-within .card-media img {
+  transform: scale(1.03);
+}
+body:not(:has(.studio-workspace))
+  :is(
+    .editorial-card,
+    .academic-card,
+    .vacancy-card,
+    .explore-card,
+    .pinned-notices article
+  ):active {
+  transform: translateY(0);
+  box-shadow: var(--public-card-shadow);
+  border-color: var(--blue);
+}
+body:not(:has(.studio-workspace)) .explore-card {
+  cursor: pointer;
+}
+body:not(:has(.studio-workspace)) .explore-card h3 a:hover {
+  text-decoration: none;
+}
+
+/* Academic card full-surface clickability */
+body:not(:has(.studio-workspace)) .academic-card {
+  position: relative;
+  cursor: pointer;
+}
+body:not(:has(.studio-workspace)) .academic-card .text-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--public-card-radius);
+  z-index: 1;
+}
+body:not(:has(.studio-workspace)) .academic-card .text-link:focus-visible {
+  outline: none;
+}
+body:not(:has(.studio-workspace)) .academic-card .text-link:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+/* Vacancy card full-surface clickability */
+body:not(:has(.studio-workspace)) .vacancy-card {
+  position: relative;
+  cursor: pointer;
+}
+body:not(:has(.studio-workspace)) .vacancy-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--public-card-radius);
+  z-index: 1;
+}
+body:not(:has(.studio-workspace)) .vacancy-card h3 a:focus-visible {
+  outline: none;
+}
+body:not(:has(.studio-workspace)) .vacancy-card h3 a:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
 }
 body:not(:has(.studio-workspace))
   :is(
     .people-profile,
-    .purpose-grid > div,
+    .purpose-grid > article,
     .about-values .feature-card,
     .contact-form-panel,
     .visit-card,
     .empty-state,
     .notice,
-    .card
+    .card,
+    .admissions-selected,
+    .admissions-after,
+    .scholarship-note,
+    .admissions-status,
+    .pinned-notices
   ) {
   border-color: var(--public-card-border);
   border-radius: 16px;
+}
+body:not(:has(.studio-workspace)) .purpose-grid > article {
+  box-shadow: var(--public-card-shadow);
 }
 body:not(:has(.studio-workspace)) .people-profile {
   box-shadow: var(--public-card-shadow);
@@ -94,26 +222,18 @@ body:not(:has(.studio-workspace)) .people-profile:hover {
   box-shadow: var(--public-card-shadow);
   transform: none;
 }
-body:not(:has(.studio-workspace)) :is(.gallery-grid--premium figure, .gallery-album-link) {
-  border-color: var(--public-card-border);
-  box-shadow: var(--public-card-shadow);
-  transition:
-    transform var(--public-feedback-duration) var(--ease-out),
-    border-color var(--public-feedback-duration) var(--ease-out),
-    box-shadow var(--public-feedback-duration) var(--ease-out);
-}
-body:not(:has(.studio-workspace)) .gallery-grid--premium figure:hover {
-  border-color: var(--public-card-border);
-  box-shadow: var(--public-card-shadow);
-}
 body:not(:has(.studio-workspace))
   :is(.directory-filters, .program-search, .gallery-filter, .news-search) {
   border-radius: 16px;
   border-color: var(--public-card-border);
 }
+body:not(:has(.studio-workspace)) :is(.news-filters a, .faq-categories a, .pagination a) {
+  border-radius: 14px;
+}
 body:not(:has(.studio-workspace))
   :is(.admissions-steps > li, .admissions-checklist, .contact-pending) {
   border-radius: 16px;
+  box-shadow: var(--public-card-shadow);
 }
 body:not(:has(.studio-workspace)) .accordion {
   border-color: var(--public-card-border);
@@ -255,32 +375,6 @@ body:not(:has(.studio-workspace)) .site-footer .footer-bottom {
     padding: 12px 0 56px;
   }
 }
-body:not(:has(.studio-workspace))
-  :is(.academic-card, .editorial-card, .vacancy-card, .explore-card):has(a:focus-visible),
-body:not(:has(.studio-workspace))
-  .gallery-grid--premium
-  figure:has(.gallery-open-visual:focus-visible),
-body:not(:has(.studio-workspace)) .gallery-album-link:focus-visible {
-  border-color: var(--blue);
-  box-shadow: var(--public-card-raised);
-}
-@media (hover: hover) and (pointer: fine) {
-  body:not(:has(.studio-workspace))
-    :is(.academic-card, .editorial-card, .vacancy-card, .explore-card):has(a:hover),
-  body:not(:has(.studio-workspace)) .gallery-grid--premium figure:has(.gallery-open-visual:hover),
-  body:not(:has(.studio-workspace)) .gallery-album-link:hover {
-    border-color: var(--border-interactive);
-    box-shadow: var(--public-card-raised);
-    transform: translateY(-3px);
-  }
-}
-body:not(:has(.studio-workspace)) .editorial-card:has(.editorial-card-link:active),
-body:not(:has(.studio-workspace)) .gallery-album-link:active,
-body:not(:has(.studio-workspace)) .gallery-grid--premium figure:has(.gallery-open-visual:active) {
-  transform: translateY(0);
-  box-shadow: var(--public-card-shadow);
-  border-color: var(--blue);
-}
 @media (max-width: 767px) {
   body:not(:has(.studio-workspace)) :is(.academic-card-content, .editorial-card .card-content) {
     padding: 20px;
@@ -289,30 +383,6 @@ body:not(:has(.studio-workspace)) .gallery-grid--premium figure:has(.gallery-ope
     gap: 16px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  body:not(:has(.studio-workspace))
-    :is(
-      .academic-card,
-      .editorial-card,
-      .vacancy-card,
-      .explore-card,
-      .gallery-grid--premium figure,
-      .gallery-album-link
-    ),
-  body:not(:has(.studio-workspace))
-    :is(
-      .academic-card,
-      .editorial-card,
-      .vacancy-card,
-      .explore-card,
-      .gallery-grid--premium figure,
-      .gallery-album-link
-    ):is(:hover, :active, :focus-within) {
-    transform: none !important;
-    transition: none;
-  }
-}
-
 /* Academics V4: page-owned composition; shared V3 cards and tokens stay intact. */
 body:not(:has(.studio-workspace)) .academics-hero {
   padding-block: 20px 32px;
@@ -376,6 +446,9 @@ body:not(:has(.studio-workspace)) .academics-hub .program-search {
 body:not(:has(.studio-workspace)) .academics-hub .program-search label {
   margin: 0;
   font-size: 0.875rem;
+}
+body:not(:has(.studio-workspace)) .academics-hub .program-search .button {
+  min-height: 44px;
 }
 body:not(:has(.studio-workspace)) .academics-hub .program-search .field {
   min-width: 0;
@@ -486,5 +559,278 @@ body:not(:has(.studio-workspace)) .academics-hub .program-guidance .button {
     grid-template-columns: minmax(0, 1fr);
     padding: 24px;
     gap: 20px;
+  }
+}
+
+/* ================================================================
+   PREMIUM REDESIGN v4 — Full-card hover, gallery mobile, gallery album hover
+   ================================================================ */
+
+/* Home dark admissions callout eyebrow high contrast */
+body:not(:has(.studio-workspace)) .home-admissions .eyebrow {
+  color: #c9e0ed;
+}
+
+/* Admissions status callout crisp card framing */
+body:not(:has(.studio-workspace)) .admissions-status {
+  padding: 24px 28px;
+  background: var(--surface-raised);
+  border: 1px solid var(--public-card-border);
+  border-left: 3px solid var(--blue);
+  box-shadow: var(--public-card-shadow);
+}
+@media (max-width: 767px) {
+  body:not(:has(.studio-workspace)) .admissions-status {
+    padding: 20px;
+  }
+}
+
+/* About hero & Admissions hero: cohesive image framing and borders */
+body:not(:has(.studio-workspace)) .admissions-visual {
+  border-radius: 20px;
+  overflow: hidden;
+}
+body:not(:has(.studio-workspace)) .about-visual .image-wrapper,
+body:not(:has(.studio-workspace)) .admissions-visual .image-wrapper,
+body:not(:has(.studio-workspace)) .source-laboratory .image-wrapper,
+body:not(:has(.studio-workspace)) .source-community .image-wrapper {
+  border-radius: 18px;
+  border: 1px solid var(--public-card-border);
+  box-shadow: var(--public-card-shadow);
+  overflow: hidden;
+}
+body:not(:has(.studio-workspace)) .about-hero .button {
+  margin-top: 8px;
+}
+
+/* Contact layout: tighter first-screen rhythm on desktop and mobile */
+body:not(:has(.studio-workspace)) .contact-layout {
+  padding-block: 44px 56px;
+  gap: 56px;
+}
+body:not(:has(.studio-workspace)) .contact-info h2 {
+  margin-block: 12px 20px;
+}
+body:not(:has(.studio-workspace)) .campus-map {
+  border-radius: 14px;
+}
+@media (max-width: 767px) {
+  body:not(:has(.studio-workspace)) .contact-layout {
+    padding-block: 32px 48px;
+    gap: 32px;
+  }
+}
+
+/* News & pinned notices consistent surface */
+body:not(:has(.studio-workspace)) .pinned-notices article {
+  position: relative;
+  padding: 20px;
+  border: 1px solid var(--public-card-border);
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: var(--public-card-shadow);
+  cursor: pointer;
+  transition:
+    transform var(--public-feedback-duration) var(--ease-out),
+    border-color var(--public-feedback-duration) var(--ease-out),
+    box-shadow var(--public-feedback-duration) var(--ease-out);
+}
+
+/* Cleaner hero eyebrow dot */
+body:not(:has(.studio-workspace)) .hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body:not(:has(.studio-workspace)) .hero-eyebrow span[aria-hidden] {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  flex-shrink: 0;
+}
+
+/* The About index lives in document flow, leaving fragment space to the site header. */
+.about-index {
+  background: var(--paper);
+  border-block: 1px solid var(--border);
+}
+.about-index .shell {
+  column-gap: clamp(12px, 3vw, 36px);
+}
+.about-index a {
+  color: var(--navy);
+}
+.about-index + #story {
+  padding-top: clamp(38px, 6vw, 76px);
+}
+.about-hero-caption {
+  padding-inline: 6px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* About story and photography share a single editorial rhythm. */
+.about-editorial-hero {
+  padding-block: clamp(18px, 2.3vw, 34px) clamp(30px, 4.4vw, 62px);
+}
+.about-editorial-hero .about-hero-grid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 5vw, 72px);
+}
+.about-editorial-hero .about-hero-grid h1 {
+  font-size: clamp(2.6rem, 5.8vw, 5.5rem);
+  text-wrap: balance;
+}
+.about-editorial-hero .about-visual .image-wrapper {
+  background: var(--paper);
+}
+.about-editorial-hero .about-visual img {
+  object-fit: contain;
+}
+.about-index .shell {
+  justify-content: space-between;
+}
+.about-index a {
+  text-underline-offset: 5px;
+}
+.about-index a:hover {
+  color: var(--blue);
+}
+#story .narrative-row {
+  align-items: start;
+  gap: clamp(18px, 6vw, 76px);
+}
+#story .narrative-row h2 {
+  max-width: 17ch;
+  text-wrap: balance;
+}
+#story .narrative-copy {
+  max-width: 58ch;
+  padding-inline-start: clamp(16px, 3vw, 36px);
+  border-inline-start: 2px solid var(--border);
+}
+#purpose .purpose-grid {
+  gap: clamp(14px, 2vw, 28px);
+}
+#purpose .purpose-grid > article {
+  padding: clamp(22px, 3vw, 40px);
+}
+#purpose .purpose-grid > article:nth-child(2) {
+  background: var(--paper);
+}
+#purpose .purpose-grid h3 {
+  margin-block: 10px 16px;
+}
+.about-environment-layout,
+.about-community-layout {
+  display: grid;
+  align-items: center;
+  gap: clamp(22px, 4vw, 60px);
+}
+.about-environment-layout[data-with-photo='true'],
+.about-community-layout {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.about-environment-copy,
+.about-community-layout > div {
+  max-width: 50ch;
+}
+.about-environment-layout h2,
+.about-community-layout h2 {
+  max-width: 19ch;
+  text-wrap: balance;
+}
+.about-environment-layout .source-laboratory,
+.about-community-layout .source-community {
+  margin: 0;
+  min-width: 0;
+}
+.about-environment-layout .source-laboratory .image-wrapper {
+  height: auto;
+}
+.about-environment-layout .source-laboratory img,
+.about-community-layout .source-community img {
+  object-fit: contain;
+}
+#leadership .empty-state {
+  padding: clamp(22px, 3.6vw, 46px);
+  border-inline-start: 3px solid var(--blue);
+}
+#leadership .empty-state h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.3vw, 1.9rem);
+}
+.about-community {
+  background: var(--paper);
+}
+.about-community-layout .button {
+  margin-top: 16px;
+}
+#next-step .explore-card h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 500;
+}
+#next-step .explore-card > svg {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--pale-blue);
+}
+@media (max-width: 767px) {
+  .about-editorial-hero .about-hero-grid,
+  .about-environment-layout[data-with-photo='true'],
+  .about-community-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-index .shell {
+    justify-content: flex-start;
+  }
+}
+
+/* Smooth image transitions in campus carousel */
+body:not(:has(.studio-workspace)) .campus-slide .image-wrapper img {
+  transition: none; /* Carousel manages its own transitions via opacity */
+}
+
+/* Admissions callout & contact card polish */
+body:not(:has(.studio-workspace)) .admissions-callout {
+  border-radius: 20px;
+}
+body:not(:has(.studio-workspace)) :is(.contact-form-panel, .visit-card) {
+  box-shadow: var(--public-card-shadow);
+}
+
+/* Reduced motion support across all premium cards */
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has(.studio-workspace))
+    :is(
+      .editorial-card,
+      .academic-card,
+      .vacancy-card,
+      .explore-card,
+      .pinned-notices article,
+      .gallery-album-link,
+      .gallery-grid--premium figure
+    ) {
+    transform: none !important;
+    transition: none !important;
+  }
+  body:not(:has(.studio-workspace))
+    :is(
+      .editorial-card,
+      .academic-card,
+      .vacancy-card,
+      .explore-card,
+      .pinned-notices article,
+      .gallery-album-link,
+      .gallery-grid--premium figure
+    )
+    :is(img, svg) {
+    transform: none !important;
+    transition: none !important;
   }
 }

@@ -70,6 +70,7 @@ export default async function Admissions({
     );
   }
   const { content, status, programs, image } = data;
+  const admissionsHeroImage = image ?? media.campusEvent ?? media.courtyard ?? media.community;
   const selected =
     typeof query.program === 'string' ? programs.find((v) => v.slug === query.program) : undefined;
   const inquiry = admissionInquiryHref(selected?.slug),
@@ -117,11 +118,22 @@ export default async function Admissions({
               />
             </div>
             <div className="admissions-visual">
-              {image ? (
+              {admissionsHeroImage ? (
                 <figure>
-                  <ImageWrapper {...image} priority sizes="(max-width: 767px) 100vw, 42vw" />
+                  <ImageWrapper
+                    {...admissionsHeroImage}
+                    priority
+                    sizes="(max-width: 767px) calc(100vw - 40px), 42vw"
+                  />
                   <figcaption>
-                    {[content?.imageCaption, image.credit].filter(Boolean).join(' · ')}
+                    {[
+                      image
+                        ? content?.imageCaption
+                        : 'Student life at The Scott Science College, Wahndo.',
+                      admissionsHeroImage.credit,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </figcaption>
                 </figure>
               ) : (

@@ -2,6 +2,8 @@ import dotenv from 'dotenv';
 import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { vi } from 'vitest';
+import * as policy from '../src/server/identity/policy';
 dotenv.config({ path: '.env.e2e.local', quiet: true, override: true });
 const { config } = await import('../src/server/config');
 const { database, connection } = await import('../src/server/db');
@@ -71,12 +73,17 @@ try {
     supportAdmin = await makeIdentity('Principal', { mfa: true });
   const feeClerk = await makeIdentity('Clerk', { mfa: true }),
     feeReviewer = await makeFinanceOwner(['finance.approve']);
-  const payrollOperator = await signedIdentity('Clerk'),
-    payrollSources = await payrollFixture(
-      registryAdmin.context,
-      payrollOperator.context,
-      attendance,
-    );
+  const payrollOperator = await signedIdentity('Clerk');
+  const payrollSources = await (async () => {
+    // Use the civil day of the historical payroll scenario only while creating its
+    // attendance rows. Sessions, MFA, and all requests to the built app use live time.
+    const civilDay = vi.spyOn(policy, 'localDate').mockReturnValue('2026-10-20');
+    try {
+      return await payrollFixture(registryAdmin.context, payrollOperator.context, attendance);
+    } finally {
+      civilDay.mockRestore();
+    }
+  })();
   const payrollOutsider = await makeIdentity('Student');
   const payrollClerk = await makeIdentity('Clerk', { mfa: true }),
     payrollReviewer = await makeFinanceOwner(['payroll.review']),

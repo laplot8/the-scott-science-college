@@ -31,27 +31,20 @@ const carousel = (page: Page) => page.getByRole('region', { name: 'Explore Scott
 const current = (page: Page) => carousel(page).locator('.campus-slide[data-active]');
 async function load(page: Page) {
   await page.goto('/');
-  await expect(carousel(page).getByRole('button', { name: 'Pause slideshow' })).toBeVisible();
+  await expect(carousel(page).getByRole('button', { name: 'Next slide' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll<HTMLImageElement>('.campus-carousel img')].every(
-      (i) => i.complete && i.naturalWidth > 0,
-    ),
-  );
-}
-async function clocked(page: Page) {
-  await load(page);
-  await carousel(page).getByRole('button', { name: 'Pause slideshow' }).click();
-  await carousel(page)
-    .getByRole('button', { name: /^Show slide 1:/ })
-    .click();
-  await page.clock.install();
-  await carousel(page).getByRole('button', { name: 'Play slideshow' }).click();
-  await page.getByRole('heading', { level: 1 }).evaluate((el) => {
-    (el as HTMLElement).tabIndex = -1;
-    (el as HTMLElement).focus();
-  });
-  await page.mouse.move(1, 1);
+  await expect
+    .poll(() =>
+      carousel(page)
+        .locator('img')
+        .evaluateAll((images) =>
+          images.every(
+            (image) =>
+              image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+          ),
+        ),
+    )
+    .toBe(true);
 }
 for (const width of [320, 360, 390, 768, 1024, 1440]) {
   test(`Home slideshow responsive framing and accessible controls at ${width}px`, async ({
@@ -60,10 +53,6 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
     await load(page);
     await carousel(page).getByRole('button', { name: 'Pause slideshow' }).click();
-    await carousel(page)
-      .getByRole('button', { name: /^Show slide 1:/ })
-      .click();
-    await page.waitForTimeout(650);
     const metrics = await carousel(page).evaluate((el) => {
       const rect = (element: Element) => {
         const r = element.getBoundingClientRect();
@@ -80,11 +69,15 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
           hidden: slide.getAttribute('aria-hidden'),
           inert: slide.hasAttribute('inert'),
         })),
-        controls: [...el.querySelectorAll('.carousel-controls button')].map((button) => ({
-          name: button.getAttribute('aria-label'),
-          ...rect(button),
-        })),
-        transition: getComputedStyle(el.querySelector('.campus-slide')!).transitionDuration,
+        controls: [...el.querySelectorAll('.carousel-rotation, .carousel-controls button')].map(
+          (button) => ({
+            name: button.getAttribute('aria-label'),
+            ...rect(button),
+          }),
+        ),
+        transition: getComputedStyle(
+          el.querySelector('.campus-slide[data-active] .campus-slide-media')!,
+        ).transitionDuration,
         destinations: [...el.querySelectorAll('figcaption a')].map((link) =>
           link.getAttribute('href'),
         ),
@@ -107,9 +100,24 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     }
     for (const slide of metrics.slides)
       expect(Math.abs(slide.media.width / slide.media.height - 16 / 9)).toBeLessThan(0.001);
-    expect(metrics.transition).toBe('0.6s, 0.6s');
+    expect(metrics.transition).toBe('0.6s');
     expect(metrics.destinations).toEqual(['/gallery', '/academics', '/admissions']);
+    expect(metrics.images).toHaveLength(2);
     expect(metrics.images.every((image) => image.decoded)).toBe(true);
+    await carousel(page)
+      .getByRole('button', { name: /^Show slide 3:/ })
+      .click();
+    await expect(current(page).locator('img')).toBeVisible();
+    await expect
+      .poll(() =>
+        current(page)
+          .locator('img')
+          .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await carousel(page)
+      .getByRole('button', { name: /^Show slide 1:/ })
+      .click();
     await test.info().attach('layout', {
       body: JSON.stringify(metrics, null, 2),
       contentType: 'application/json',
@@ -133,75 +141,89 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     }
   });
 }
-test('three-second automatic loop is silent and holds stable geometry', async ({ page }) => {
-  await clocked(page);
-  const box = await carousel(page).boundingBox();
-  await page.clock.runFor(2999);
+for (const width of [390, 1440]) {
+  test(`autoplay advances at three seconds without changing geometry at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 950 });
+    const start = new Date('2026-11-10T12:00:00Z');
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await load(page);
+    const box = await carousel(page).boundingBox();
+    await page.clock.runFor(2999);
+    await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
+    await page.clock.runFor(1);
+    await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
+    await page.clock.runFor(3000);
+    await expect(current(page)).toHaveAttribute('aria-label', /^3 of 3:/);
+    await page.clock.runFor(3000);
+    await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
+    await expect(carousel(page).getByRole('status')).toHaveAttribute('aria-live', 'off');
+    expect(await carousel(page).boundingBox()).toEqual(box);
+  });
+}
+
+test('hover holds rotation, and keyboard focus requires explicit restart', async ({ page }) => {
+  const start = new Date('2026-11-10T12:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  await load(page);
+  await carousel(page).dispatchEvent('pointerover', { pointerType: 'mouse' });
+  await page.clock.runFor(6000);
   await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await page.clock.runFor(1);
-  await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
-  await page.clock.runFor(3000);
-  await expect(current(page)).toHaveAttribute('aria-label', /^3 of 3:/);
-  await page.clock.runFor(3000);
+  await carousel(page).dispatchEvent('pointerout', { pointerType: 'mouse' });
+  await carousel(page).focus();
+  await expect(carousel(page).getByRole('button', { name: 'Play slideshow' })).toBeVisible();
+  await page.clock.runFor(6000);
   await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  expect(await carousel(page).boundingBox()).toEqual(box);
-  await expect(carousel(page).getByRole('status')).toHaveText(/1 of 3:/); // Only the manual reset was announced.
-});
-test('manual arrows and current dot restart a full interval', async ({ page }) => {
-  await clocked(page);
-  await page.clock.runFor(2500);
-  await carousel(page).getByRole('button', { name: 'Next slide' }).click();
-  await page.mouse.move(1, 1);
-  await page.getByRole('heading', { level: 1 }).focus();
-  await page.clock.runFor(2999);
-  await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
-  await page.clock.runFor(1);
-  await expect(current(page)).toHaveAttribute('aria-label', /^3 of 3:/);
   await carousel(page)
-    .getByRole('button', { name: /^Show slide 3:/ })
-    .click();
-  await page.mouse.move(1, 1);
-  await page.getByRole('heading', { level: 1 }).focus();
-  await page.clock.runFor(2999);
-  await expect(current(page)).toHaveAttribute('aria-label', /^3 of 3:/);
-  await page.clock.runFor(1);
-  await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
+    .getByRole('button', { name: 'Play slideshow' })
+    .evaluate((button) => (button as HTMLButtonElement).click());
+  await page.clock.runFor(3000);
+  await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
 });
-test('Pause persists, hover and focus suspend, and Play resumes without moving focus', async ({
+
+test('Previous and Next wrap, dots select directly, and changes are announced', async ({
   page,
 }) => {
-  await clocked(page);
-  await carousel(page).hover();
-  await page.clock.runFor(9000);
-  await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await page.mouse.move(1, 1);
+  await load(page);
   const next = carousel(page).getByRole('button', { name: 'Next slide' });
-  await next.focus();
-  await page.clock.runFor(9000);
-  await expect(next).toBeFocused();
+  await carousel(page).getByRole('button', { name: 'Previous slide' }).click();
+  await expect(current(page)).toHaveAttribute('aria-label', /^3 of 3:/);
+  await next.click();
   await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await carousel(page).getByRole('button', { name: 'Pause slideshow' }).click();
-  await page.mouse.move(1, 1);
-  await page.getByRole('heading', { level: 1 }).focus();
-  await page.clock.runFor(9000);
-  await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await carousel(page).getByRole('button', { name: 'Play slideshow' }).click();
-  await page.mouse.move(1, 1);
-  await page.getByRole('heading', { level: 1 }).focus();
-  await page.clock.runFor(3000);
+  const second = carousel(page).getByRole('button', { name: /^Show slide 2:/ });
+  await second.click();
+  await expect(second).toHaveAttribute('aria-current', 'true');
   await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
+  await expect(carousel(page).getByRole('status')).toHaveText(/2 of 3:/);
+  await expect(second).toBeFocused();
 });
-test('reduced motion disables rotation and animation while keyboard controls remain usable', async ({
+test('keyboard navigation keeps focus visible when a slide link becomes inert', async ({
+  page,
+}) => {
+  await load(page);
+  await current(page).getByRole('link').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
+  await expect(carousel(page)).toBeFocused();
+  await expect(current(page).getByRole('link')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(carousel(page).getByRole('button', { name: 'Play slideshow' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(current(page).getByRole('link')).toBeFocused();
+  expect(await page.locator(':focus').evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+});
+test('reduced motion disables animation while keyboard controls remain usable', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const play = carousel(page).getByRole('button', { name: 'Play slideshow' });
-  await expect(play).toBeDisabled();
-  await page.clock.install();
-  await page.clock.runFor(15000);
+  await load(page);
+  await expect(carousel(page).getByRole('button', { name: /slideshow/ })).toHaveCount(0);
+  await page.waitForTimeout(3100);
   await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  expect(await current(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+  await expect(current(page).locator('.campus-slide-media')).toHaveCSS('transition-duration', '0s');
   await carousel(page).getByRole('button', { name: 'Next slide' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
@@ -210,25 +232,45 @@ test('reduced motion disables rotation and animation while keyboard controls rem
   expect(await page.locator(':focus').evaluate((el) => el.matches(':focus-visible'))).toBe(true);
   await carousel(page).screenshot({ path: resolve(evidence, 'keyboard-focus.png') });
 });
-test('visibility handler cancels hidden-tab rotation and resumes without catching up', async ({
-  page,
-}) => {
-  await clocked(page);
-  await page.clock.runFor(2500);
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
-    document.dispatchEvent(new Event('visibilitychange'));
+test('visibility changes and time do not advance a manually selected slide', async ({ page }) => {
+  await page.clock.install();
+  await load(page);
+  await carousel(page).getByRole('button', { name: 'Next slide' }).click();
+  for (const state of ['hidden', 'visible']) {
+    await page.evaluate((visibilityState) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: visibilityState,
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await page.clock.runFor(30_000);
+    await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
+  }
+});
+test.describe('touch navigation', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('a horizontal swipe advances, and a dot remains tappable', async ({ page, context }) => {
+    await load(page);
+    const image = current(page).locator('.campus-slide-media');
+    await image.scrollIntoViewIfNeeded();
+    const box = await image.boundingBox();
+    expect(box).not.toBeNull();
+    const x = Math.round(box!.x + box!.width * 0.7);
+    const y = Math.round(box!.y + box!.height * 0.5);
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: x - 90, y }],
+    });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
+    await carousel(page)
+      .getByRole('button', { name: /^Show slide 1:/ })
+      .tap();
+    await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
   });
-  await page.clock.runFor(30000);
-  await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await page.evaluate(() => {
-    Reflect.deleteProperty(document, 'visibilityState');
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.clock.runFor(2999);
-  await expect(current(page)).toHaveAttribute('aria-label', /^1 of 3:/);
-  await page.clock.runFor(1);
-  await expect(current(page)).toHaveAttribute('aria-label', /^2 of 3:/);
 });
 test('server-rendered first photograph and destination remain usable without JavaScript', async ({
   browser,

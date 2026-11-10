@@ -1,8 +1,8 @@
 import { z } from '@/lib/validation/runtime';
-import { erpPortalOrigins } from '@/lib/portal';
+import { portalSignInUrl } from '@/lib/portal';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  ERP_PORTAL_ORIGIN: z.enum(erpPortalOrigins).optional(),
+  ERP_PORTAL_ORIGIN: z.string().optional(),
   APP_URL: z.url().default('http://localhost:3000'),
   LOCAL_CONTAINER_STAGING: z
     .enum(['true', 'false'])
@@ -46,6 +46,7 @@ export function validateEnvironment(input: Record<string, string | undefined>) {
         [...new Set(result.error.issues.map((i) => i.path.join('.')))].join(', '),
     );
   const value = result.data;
+  portalSignInUrl(value.ERP_PORTAL_ORIGIN, value.APP_URL);
   const local =
     ['localhost', '127.0.0.1', '[::1]'].includes(new URL(value.APP_URL).hostname) &&
     (['localhost', '127.0.0.1', '::1'].includes(value.SMTP_HOST) ||

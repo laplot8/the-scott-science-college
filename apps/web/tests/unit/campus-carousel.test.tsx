@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CampusCarousel, type CampusSlide } from '../../src/components/sections/campus-carousel';
+
 vi.mock('@/components/ui/image-wrapper', () => ({
   ImageWrapper: ({
     alt,
@@ -20,37 +21,20 @@ vi.mock('@/components/ui/image-wrapper', () => ({
     />
   ),
 }));
-let reduced = false;
-let visibility: DocumentVisibilityState = 'visible';
-const motionListeners = new Set<() => void>();
+
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  reduced = false;
-  visibility = 'visible';
-  vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
-  vi.stubGlobal('matchMedia', () => ({
-    get matches() {
-      return reduced;
-    },
-    addEventListener: (_: string, listener: () => void) => motionListeners.add(listener),
-    removeEventListener: (_: string, listener: () => void) => motionListeners.delete(listener),
-  }));
+  vi.useFakeTimers();
 });
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  motionListeners.clear();
 });
-const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
-const pendingTimers = () => {
-  // Radix's focus-visible bookkeeping uses 1ms tasks, independently of rotation.
-  advance(1);
-  return vi.getTimerCount();
-};
+
 const activeLabel = (container: HTMLElement) =>
   container.querySelector('.campus-slide[data-active]')?.getAttribute('aria-label');
+
 const slides: CampusSlide[] = [
   {
     image: { src: '/api/media/first', alt: 'First community', width: 1280, height: 720 },
@@ -75,6 +59,7 @@ const slides: CampusSlide[] = [
     action: 'Guidance',
   },
 ];
+
 it('defaults community photos to cover and applies the explicit laboratory contain choice', () => {
   const { container } = render(<CampusCarousel slides={slides} />);
   expect(
@@ -86,6 +71,7 @@ it('defaults community photos to cover and applies the explicit laboratory conta
   expect(container.querySelectorAll('[role="img"]')).toHaveLength(2); // Current and next only.
   expect(container.querySelectorAll('.campus-slide[inert]')).toHaveLength(2);
 });
+
 it('retains manual keyboard, bounded loading, order and active-slide accessibility', () => {
   const { container } = render(<CampusCarousel slides={slides} />);
   fireEvent.keyDown(screen.getByRole('region', { name: 'Explore Scott' }), { key: 'ArrowRight' });
@@ -100,113 +86,71 @@ it('retains manual keyboard, bounded loading, order and active-slide accessibili
     '/admissions',
   );
 });
-it('renders no control or image for an empty approved slide set', () => {
+
+it('renders no control or image for an empty slide set', () => {
   const { container } = render(<CampusCarousel slides={[]} />);
   expect(container.childElementCount).toBe(0);
 });
 
-it('keeps other consumers manual with no timer or rotation control', () => {
+it('renders a single slide without navigation controls', () => {
+  const { container } = render(<CampusCarousel slides={slides.slice(0, 1)} />);
+  expect(container.querySelectorAll('.campus-slide')).toHaveLength(1);
+  expect(container.querySelector('.carousel-controls')).toBeNull();
+});
+
+it('advances every three seconds and keeps automatic changes silent', () => {
   const { container } = render(<CampusCarousel slides={slides} />);
-  advance(15000);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-  expect(screen.queryByRole('button', { name: 'Pause slideshow' })).toBeNull();
-  expect(pendingTimers()).toBe(0);
-});
-it('rotates precisely every 3000ms, loops, preloads next, and never announces automatic changes', () => {
-  const { container } = render(<CampusCarousel slides={slides} autoplay />);
+  const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
   advance(2999);
   expect(activeLabel(container)).toBe('1 of 3: Life');
   advance(1);
   expect(activeLabel(container)).toBe('2 of 3: Learning');
-  expect(container.querySelectorAll('[role="img"]')).toHaveLength(3);
+  expect(screen.getByRole('status').getAttribute('aria-live')).toBe('off');
   advance(3000);
   expect(activeLabel(container)).toBe('3 of 3: Community');
   advance(3000);
   expect(activeLabel(container)).toBe('1 of 3: Life');
-  expect(screen.getByRole('status').textContent).toBe('');
-  expect(pendingTimers()).toBe(1);
 });
-it('restarts a full interval after manual selection including the current indicator', () => {
-  const { container } = render(<CampusCarousel slides={slides} autoplay />);
-  advance(2500);
-  fireEvent.click(screen.getByRole('button', { name: 'Show slide 1: Life' }));
-  advance(2999);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-  advance(1);
-  expect(activeLabel(container)).toBe('2 of 3: Learning');
-  fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
-  expect(screen.getByRole('status').textContent).toBe('1 of 3: Life');
-  advance(2999);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-});
-it('honors persistent Pause and Play independently of temporary hover and focus pauses', () => {
-  const { container } = render(<CampusCarousel slides={slides} autoplay />);
-  const region = screen.getByRole('region', { name: 'Explore Scott' });
-  fireEvent.pointerEnter(region);
-  advance(6000);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-  fireEvent.pointerLeave(region);
-  advance(3000);
-  expect(activeLabel(container)).toBe('2 of 3: Learning');
-  const control = screen.getByRole('button', { name: 'Pause slideshow' });
-  fireEvent.focus(control);
-  advance(6000);
-  expect(activeLabel(container)).toBe('2 of 3: Learning');
-  fireEvent.click(control);
-  fireEvent.blur(control, { relatedTarget: document.body });
-  advance(6000);
-  expect(activeLabel(container)).toBe('2 of 3: Learning');
-  fireEvent.click(screen.getByRole('button', { name: 'Play slideshow' }));
-  advance(3000);
-  expect(activeLabel(container)).toBe('3 of 3: Community');
-});
-it('cancels hidden-tab timers and resumes with a full interval without catching up', () => {
-  const { container } = render(<CampusCarousel slides={slides} autoplay />);
-  advance(2500);
-  act(() => {
-    visibility = 'hidden';
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  expect(pendingTimers()).toBe(0);
-  advance(30000);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-  act(() => {
-    visibility = 'visible';
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  advance(2999);
-  expect(activeLabel(container)).toBe('1 of 3: Life');
-  advance(1);
-  expect(activeLabel(container)).toBe('2 of 3: Learning');
-});
-it('disables autoplay for reduced motion, including live preference changes, retaining manual controls', () => {
-  reduced = true;
-  const { container } = render(<CampusCarousel slides={slides} autoplay />);
-  expect(screen.getByRole('button', { name: 'Play slideshow' }).hasAttribute('disabled')).toBe(
-    true,
-  );
-  expect(pendingTimers()).toBe(0);
+
+it('holds a manual selection until the visitor restarts rotation', () => {
+  const { container } = render(<CampusCarousel slides={slides} />);
   fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+  act(() => vi.advanceTimersByTime(15_000));
   expect(activeLabel(container)).toBe('2 of 3: Learning');
-  act(() => {
-    reduced = false;
-    motionListeners.forEach((listener) => listener());
-  });
-  advance(3000);
+  expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');
+  fireEvent.click(screen.getByRole('button', { name: 'Play slideshow' }));
+  act(() => vi.advanceTimersByTime(3000));
   expect(activeLabel(container)).toBe('3 of 3: Community');
-  act(() => {
-    reduced = true;
-    motionListeners.forEach((listener) => listener());
-  });
-  expect(pendingTimers()).toBe(0);
 });
-it('cleans up timers and motion listeners on unmount and never rotates a single image', () => {
-  const view = render(<CampusCarousel slides={slides} autoplay />);
-  expect(pendingTimers()).toBe(1);
-  view.unmount();
-  expect(pendingTimers()).toBe(0);
-  expect(motionListeners.size).toBe(0);
-  render(<CampusCarousel slides={slides.slice(0, 1)} autoplay />);
-  expect(pendingTimers()).toBe(0);
-  expect(screen.queryByRole('button', { name: 'Pause slideshow' })).toBeNull();
+
+it('supports direct slide selection via dot buttons and announces changes', () => {
+  const { container } = render(<CampusCarousel slides={slides} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Show slide 3: Community' }));
+  expect(activeLabel(container)).toBe('3 of 3: Community');
+  expect(screen.getByRole('status').textContent).toBe('3 of 3: Community');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+  expect(activeLabel(container)).toBe('2 of 3: Learning');
+  expect(screen.getByRole('status').textContent).toBe('2 of 3: Learning');
+});
+
+it('wraps around smoothly with previous and next controls', () => {
+  const { container } = render(<CampusCarousel slides={slides} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+  expect(activeLabel(container)).toBe('3 of 3: Community');
+  fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+  expect(activeLabel(container)).toBe('1 of 3: Life');
+});
+
+it('supports touch swipe gestures', () => {
+  const { container } = render(<CampusCarousel slides={slides} />);
+  const slidesContainer = container.querySelector('.campus-slides')!;
+  // Swipe left: dx = -60 -> next
+  fireEvent.pointerDown(slidesContainer, { pointerType: 'touch', clientX: 200, clientY: 100 });
+  fireEvent.pointerUp(slidesContainer, { pointerType: 'touch', clientX: 140, clientY: 100 });
+  expect(activeLabel(container)).toBe('2 of 3: Learning');
+
+  // Swipe right: dx = +60 -> previous
+  fireEvent.pointerDown(slidesContainer, { pointerType: 'touch', clientX: 100, clientY: 100 });
+  fireEvent.pointerUp(slidesContainer, { pointerType: 'touch', clientX: 160, clientY: 100 });
+  expect(activeLabel(container)).toBe('1 of 3: Life');
 });

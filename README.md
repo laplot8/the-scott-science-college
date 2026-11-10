@@ -4,11 +4,9 @@ Public institutional website and secured website editorial studio, built with Ne
 
 **This repository is maintained for private development, local demonstration and evaluation. Production deployment is not currently authorized.**
 
-The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. `/portal` remains an informational development-status page. The separate local ERP lives in `apps/erp`, with independent identity and data; its later academic/financial modules remain unimplemented. Real intake and institutional/legal approvals retain their existing gates.
+The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. The separate ERP in `apps/erp` provides five role workspaces and their authorized operational modules. The applications use independent sessions, identities and databases.
 
-20 October 2026: owner-authorized ERP01–02 are complete locally. Read [ERP reports and architecture](docs/erp/README.md) and [local setup](apps/erp/README.md). Existing website commands and functionality are preserved. ERP runs separately at `https://127.0.0.2:3443` with a local self-signed certificate and mandatory privileged MFA. No deployment, real import or external messaging is authorized.
-
-Subsequent authorized03–04 are also complete locally: governed synthetic registry/enrollment, guardian consent/import preview and verified versioned timetables/replacement availability. [Phase03 report](docs/erp/prompt-03-validation.md) and [Phase04 report](docs/erp/prompt-04-validation.md) record actual tests, exact files and limitations.05 onward remains planned; no production or institutional policy approval follows.
+The public `/portal` entry redirects to the configured ERP sign-in when enabled and shows the development-status page otherwise. ERP sign-in can link back to the configured Website homepage. See the [Website and ERP integration guide](docs/WEBSITE_ERP_INTEGRATION.md) for local startup, QA isolation and deployment prerequisites. Institutional approval and real intake remain separately governed.
 
 ## Stack and prerequisites
 
@@ -16,7 +14,7 @@ Versions come from the current manifests and lockfile:
 
 - Node.js 24 LTS: `>=24.18.0 <25`.
 - pnpm 11.25.0 (`>=11 <12`); use the pinned lockfile.
-- Next.js 16.4.0 App Router, React 19.3.0, TypeScript 6.0.3.
+- Next.js 16.4.3 App Router, React 19.3.0, TypeScript 6.0.3.
 - Tailwind CSS 4.3.3, Radix primitives, Lucide and the shared institutional design system.
 - MongoDB/Mongoose 9.11.2, React Hook Form/Zod, SMTP through local Mailpit.
 - Vitest/React Testing Library, Playwright, ESLint and Prettier.

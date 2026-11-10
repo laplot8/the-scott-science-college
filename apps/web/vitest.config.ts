@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 export default defineConfig({
   test: {
+    include: ['tests/{unit,integration}/**/*.test.{ts,tsx,mts,js,mjs}'],
     environment: 'node',
     setupFiles: ['tests/setup.ts'],
     testTimeout: 20000,

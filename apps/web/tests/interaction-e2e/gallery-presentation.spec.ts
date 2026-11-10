@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => {
       url = new URL(request.url());
     if (!['GET', 'HEAD'].includes(request.method()) || url.pathname.includes('/tracking'))
       throw Error('Gallery regression refused a mutation or tracking request.');
-    if (url.origin !== 'http://127.0.0.1:4640' && url.protocol !== 'data:') return route.abort();
+    if (url.origin !== 'http://127.0.0.1:4600' && url.protocol !== 'data:') return route.abort();
     requests.push({ method: request.method(), path: url.pathname });
     return route.continue();
   });

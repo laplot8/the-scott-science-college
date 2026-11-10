@@ -9,6 +9,7 @@ import {
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ContentCard } from '@/lib/content/contracts';
+import { Button } from './button';
 import { CardMedia } from './card-media';
 import { AcademicProgramCard } from '@/components/sections/program-card';
 export const TextField = (p: ComponentProps<'input'>) => (
@@ -90,12 +91,14 @@ export function SectionHeading({
   description,
   href,
   linkLabel,
+  actionAppearance,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   href?: string;
   linkLabel?: string;
+  actionAppearance?: 'institutional';
 }) {
   return (
     <div className="section-heading">
@@ -104,12 +107,20 @@ export function SectionHeading({
         <h2>{title}</h2>
         {description && <p>{description}</p>}
       </div>
-      {href && (
-        <Link className="text-link" href={href}>
-          {linkLabel ?? 'Explore'}
-          <ArrowUpRight size={18} aria-hidden />
-        </Link>
-      )}
+      {href &&
+        (actionAppearance ? (
+          <Button asChild appearance={actionAppearance} variant="outline">
+            <Link href={href}>
+              {linkLabel ?? 'Explore'}
+              <ArrowUpRight size={18} aria-hidden />
+            </Link>
+          </Button>
+        ) : (
+          <Link className="text-link" href={href}>
+            {linkLabel ?? 'Explore'}
+            <ArrowUpRight size={18} aria-hidden />
+          </Link>
+        ))}
     </div>
   );
 }
