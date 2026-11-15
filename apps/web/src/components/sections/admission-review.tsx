@@ -3,7 +3,7 @@ import { clientFetch } from '@/lib/client-request';
 
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { FormField, TextField, Textarea, Select } from '@/components/ui/primitives';
+import { FormField, TextField, Textarea, Select, RequiredNote } from '@/components/ui/primitives';
 import { applicationStatuses } from '@/lib/admissions/contracts';
 import type { admissionReview } from '@/services/admission-review';
 import type { Success, Failure } from '@/types/api';
@@ -70,8 +70,9 @@ export function AdmissionReview() {
       >
         <fieldset disabled={!ready || busy} className="inquiry-fields">
           <legend className="sr-only">Application status management</legend>
-          <FormField id="review-reference" label="Application reference">
-            <TextField id="review-reference" name="reference" maxLength={39} required />
+          <RequiredNote />
+          <FormField id="review-reference" label="Application reference" required>
+            <TextField id="review-reference" name="reference" maxLength={39} required aria-required="true" />
           </FormField>
           <Button type="submit" value="load" loading={busy}>
             Load application
@@ -84,8 +85,8 @@ export function AdmissionReview() {
                 Received {new Date(record.receivedAt).toLocaleDateString('en-PK')} · Retention
                 review due {new Date(record.retentionReviewAt).toLocaleDateString('en-PK')}
               </p>
-              <FormField id="review-status" label="Applicant-visible status">
-                <Select id="review-status" name="status" defaultValue={record.status}>
+              <FormField id="review-status" label="Applicant-visible status" required>
+                <Select id="review-status" name="status" defaultValue={record.status} required aria-required="true">
                   {Object.entries(applicationStatuses).map(([key, title]) => (
                     <option key={key} value={key}>
                       {title}

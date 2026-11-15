@@ -12,10 +12,10 @@ main:has(> .home-hero--v3) > .section {
   padding-block: var(--home-section-space);
 }
 .home-hero--v3 .hero-grid {
-  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
   align-items: center;
-  gap: clamp(32px, 4vw, 62px);
-  padding-block: clamp(32px, 4vw, 56px) clamp(34px, 4.3vw, 60px);
+  gap: clamp(28px, 3.5vw, 56px);
+  padding-block: clamp(16px, 2.2vw, 28px) clamp(24px, 3vw, 42px);
 }
 .home-hero--v3 .hero-copy,
 .home-hero--v3 .home-hero-stage {
@@ -25,25 +25,26 @@ main:has(> .home-hero--v3) > .section {
   display: block;
 }
 .home-hero--v3 .hero-eyebrow {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .home-hero--v3 h1 {
   margin: 0;
   max-width: none;
   text-wrap: balance;
-  font-size: clamp(3rem, 4.35vw, 4.6rem);
+  font-size: clamp(2.75rem, 4vw, 4.25rem);
+  line-height: 1.08;
 }
 .home-hero--v3 h1 span {
   display: block;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .home-hero--v3 .home-hero-introduction {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 .home-hero--v3 .home-hero-introduction > p {
   margin: 0;
   max-width: 39ch;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 .home-hero--v3 .home-hero-stage {
   display: flex;
@@ -85,23 +86,115 @@ main:has(> .home-hero--v3) > .section {
 .home-hero--v3 .campus-carousel .carousel-action {
   --focus-ring: 3px solid var(--blue);
 }
-.home-hero--v3 .carousel-controls {
-  border-top: 1px solid var(--border);
+.home-hero--v3 .carousel-controls,
+.campus-carousel .carousel-controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 16 / 9;
+  display: block;
+  pointer-events: none;
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  background: white;
+  padding: 0;
+  min-height: 0;
+  z-index: 3;
+}
+.home-hero--v3 .carousel-controls :is(.carousel-control-prev, .carousel-control-next),
+.campus-carousel .carousel-controls :is(.carousel-control-prev, .carousel-control-next) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(15, 38, 58, 0.16);
+  display: grid;
+  place-items: center;
+  transition: all 180ms var(--ease-out);
+  cursor: pointer;
+  padding: 0;
 }
-.home-hero--v3 .carousel-controls .button {
-  color: var(--navy);
+.home-hero--v3 .carousel-controls .carousel-control-prev,
+.campus-carousel .carousel-controls .carousel-control-prev {
+  left: 14px;
 }
-.home-hero--v3 .carousel-controls .button:hover {
-  background: var(--pale-blue);
+.home-hero--v3 .carousel-controls .carousel-control-next,
+.campus-carousel .carousel-controls .carousel-control-next {
+  right: 14px;
 }
-.home-hero--v3 .carousel-dots span {
-  background: var(--border-interactive);
+.home-hero--v3 .carousel-controls :is(.carousel-control-prev, .carousel-control-next):hover,
+.campus-carousel .carousel-controls :is(.carousel-control-prev, .carousel-control-next):hover {
+  background: #ffffff;
+  color: var(--blue);
+  box-shadow: 0 6px 16px rgba(15, 38, 58, 0.24);
+  transform: translateY(-50%) scale(1.06);
 }
-.home-hero--v3 .carousel-dots [aria-current] span {
-  background: var(--blue);
+.home-hero--v3 .carousel-controls :is(.carousel-control-prev, .carousel-control-next):active,
+.campus-carousel .carousel-controls :is(.carousel-control-prev, .carousel-control-next):active {
+  transform: translateY(-50%) scale(0.96);
+}
+.home-hero--v3 .carousel-dots,
+.campus-carousel .carousel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(12, 30, 48, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+.home-hero--v3 .carousel-dots button,
+.campus-carousel .carousel-dots button {
+  width: 14px;
+  min-height: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.home-hero--v3 .carousel-dots span,
+.campus-carousel .carousel-dots span {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: all 220ms var(--ease-out);
+}
+.home-hero--v3 .carousel-dots button:hover span,
+.campus-carousel .carousel-dots button:hover span {
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.15);
+}
+.home-hero--v3 .carousel-dots [aria-current] span,
+.campus-carousel .carousel-dots [aria-current] span {
+  background: #ffffff;
+  width: 12px;
+  border-radius: 9999px;
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 .home-hero--v3 .home-photo-actions {
   display: flex;
@@ -437,16 +530,11 @@ main:has(> .home-hero--v3) .home-admissions .admissions-callout .eyebrow {
   inset-block-start: 12px;
   inset-inline-end: 12px;
 }
-.home-hero--v3 .campus-carousel .carousel-controls {
-  justify-content: center;
-  gap: 2px;
-  padding-inline: 4px;
-}
-.home-hero--v3 .campus-carousel .carousel-controls .button {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+.home-hero--v3 .campus-carousel figcaption {
+  border-top: 1px solid #e6ecee;
+  padding: 18px 24px 16px;
+  background: white;
+  border-radius: 0 0 22px 22px;
 }
 @media (prefers-reduced-motion: reduce) {
   .home-hero--v3 .campus-carousel .campus-slide,

@@ -63,14 +63,15 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
     if (req.method === 'GET') {
       if (path === 'view')
         return ok(await payrollView(context, Object.fromEntries(req.nextUrl.searchParams)));
-      if (path === 'replacements') return ok(await replacementView(context));
+      if (path === 'replacements')
+        return ok(await replacementView(context, Object.fromEntries(req.nextUrl.searchParams)));
       if (path === 'expenses') return ok(await expenseView(context));
       if (path === 'summary')
         return ok(await financialSummary(context, Object.fromEntries(req.nextUrl.searchParams)));
       if (p.length === 2 && p[0] === 'payslips')
         return download(
           await payslip(context, p[1]),
-          'synthetic-own-payslip.txt',
+          'payslip.txt',
           'text/plain; charset=utf-8',
         );
       if (p.length === 3 && p[0] === 'expenses' && p[2] === 'files')

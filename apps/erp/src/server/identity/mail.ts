@@ -30,21 +30,45 @@ export async function dispatchResetMail(id?: string) {
       email: string;
       token: string;
     };
-    if (!/\.(test|invalid)$/.test(payload.email)) throw new Error('EXTERNAL_DESTINATION_DISABLED');
     const c = config();
+    if (!/\.(test|invalid)$/.test(payload.email) && c.ERP_EXTERNAL_SENDS_ENABLED !== 'true') {
+      throw new Error('EXTERNAL_DESTINATION_DISABLED');
+    }
+    const isSecurePort = c.ERP_MAIL_PORT === 465 || c.ERP_MAIL_SECURE === 'true';
     const transport = nodemailer.createTransport({
       host: c.ERP_MAIL_HOST,
       port: c.ERP_MAIL_PORT,
-      secure: false,
-      connectionTimeout: 3000,
-      socketTimeout: 5000,
+      secure: isSecurePort,
+      ...(c.ERP_MAIL_USER && c.ERP_MAIL_PASSWORD
+        ? {
+            auth: {
+              user: c.ERP_MAIL_USER,
+              pass: c.ERP_MAIL_PASSWORD,
+            },
+          }
+        : {}),
+      requireTLS: c.ERP_MODE === 'PRODUCTION',
+      connectionTimeout: 5000,
+      socketTimeout: 10000,
     });
+    const fromAddress =
+      c.ERP_MODE === 'PRODUCTION'
+        ? 'Scott College ERP <no-reply@scottcollege.edu.pk>'
+        : 'Scott ERP <erp@scott.test>';
+    const messageDomain =
+      c.ERP_MODE === 'PRODUCTION' ? 'scottcollege.edu.pk' : 'erp.scott.test';
     await transport.sendMail({
-      from: 'Scott ERP <erp@scott.test>',
+      from: fromAddress,
       to: payload.email,
-      subject: 'Local Scott ERP password reset',
-      messageId: `<${job.id}@erp.scott.test>`,
-      text: `Synthetic local ERP only. This link expires in 15 minutes.\n${c.ERP_APP_ORIGIN}/reset-password#token=${payload.token}`,
+      subject:
+        c.ERP_MODE === 'PRODUCTION'
+          ? 'The Scott Science College ERP Password Reset'
+          : 'Local Scott ERP password reset',
+      messageId: `<${job.id}@${messageDomain}>`,
+      text:
+        c.ERP_MODE === 'PRODUCTION'
+          ? `A password reset was requested for your Scott College ERP account. This link expires in 15 minutes.\n${c.ERP_APP_ORIGIN}/reset-password#token=${payload.token}\nIf you did not request this reset, please contact the IT Administrator immediately.`
+          : `Synthetic local ERP only. This link expires in 15 minutes.\n${c.ERP_APP_ORIGIN}/reset-password#token=${payload.token}`,
     });
     await db.collection('outboxEvents').updateOne(
       { _id: job._id, lease, state: 'Processing' },

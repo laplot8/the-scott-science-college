@@ -1,10 +1,17 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import type { PublicContact } from '@/lib/content/contracts';
 import { ArrowUpRight } from 'lucide-react';
 import { CollegeBrand } from './college-brand';
 import type { ApprovedImage } from '@/repositories/media';
 export function Footer({ contact, logo }: { contact: PublicContact | null; logo?: ApprovedImage }) {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/studio')) {
+    return null;
+  }
   return (
     <footer className="site-footer">
       <div className="shell">

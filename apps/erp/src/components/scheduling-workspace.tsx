@@ -540,7 +540,7 @@ export function SchedulingWorkspace({
                         editSetting?.data.kind === 'TeacherEligibility' && editSetting.data.verified
                       }
                     />
-                    Verified synthetic evidence
+                    Verified evidence &amp; qualifications
                   </label>
                 </>
               )}
@@ -580,7 +580,7 @@ export function SchedulingWorkspace({
                 <caption>Scheduling settings</caption>
                 <thead>
                   <tr>
-                    <th>Identifier/type</th>
+                    <th>Code / Type</th>
                     <th>Name/status</th>
                     <th>Action</th>
                   </tr>

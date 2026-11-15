@@ -118,14 +118,9 @@ test('approved contract and verified attendance drive payroll, independent appro
   await reviewer.close();
   await page.getByRole('button', { name: 'Refresh salary and finance', exact: true }).click();
   await run.getByText('Record payroll payment', { exact: true }).click();
-  await run.getByLabel('Payroll payment date', { exact: true }).fill(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Karachi',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date()),
-  );
+  await run
+    .getByLabel('Payroll payment date', { exact: true })
+    .fill(process.env.ERP_SCENARIO_DATE || '2026-10-20');
   await run
     .getByLabel('Payroll payment DEMO reference', { exact: true })
     .fill(`DEMO-BROWSER-PAY-${f.prefix}`);

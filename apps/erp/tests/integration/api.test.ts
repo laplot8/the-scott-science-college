@@ -182,7 +182,7 @@ it('request reset gives the same public outcome for missing and known accounts',
     const r = await call('password/request-reset', 'POST', { email });
     expect(r.status).toBe(202);
     expect((await r.json()).data.message).toBe(
-      'If an enabled synthetic account exists, reset instructions are queued for the local mail sink.',
+      'If an enabled test account exists, a reset request has been recorded for local delivery.',
     );
   }
 });

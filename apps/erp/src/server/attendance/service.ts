@@ -710,7 +710,7 @@ export async function attendanceView(context: Context) {
             ],
           }),
     })
-    .sort({ date: -1 })
+    .sort({ date: -1, createdAt: -1 })
     .limit(100)
     .toArray();
   if (!full) {
@@ -755,7 +755,7 @@ export async function attendanceView(context: Context) {
           ? { $or: [{ ownerId: a.user._id }, { submittedBy: a.user._id }] }
           : { ownerId: a.user._id }),
     })
-    .sort({ date: -1 })
+    .sort({ date: -1, createdAt: -1 })
     .limit(100)
     .toArray();
   const leaves = await db
@@ -788,7 +788,7 @@ export async function attendanceView(context: Context) {
       versionId: { $in: vs.map((v) => v._id) },
       ...(full ? {} : { teacherUserId: a.user._id }),
     })
-    .sort({ date: -1 })
+    .sort({ date: -1, createdAt: -1 })
     .limit(100)
     .toArray();
   if (!full) {
@@ -813,16 +813,27 @@ export async function attendanceView(context: Context) {
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
+  const employeePersonIds = [...new Set(employees.map((e) => e.personId))];
   const names =
     full ||
     a.assignments.some((r) => r.grants.some((g) => g.action === 'attendance.employee.record'))
       ? await db
           .collection<RegistryRecord>('registryRecords')
-          .find({ schoolId: SCHOOL, active: true, 'data.kind': { $in: ['Teacher', 'Staff'] } })
+          .find({
+            schoolId: SCHOOL,
+            active: true,
+            $or: [
+              { 'data.kind': { $in: ['Teacher', 'Staff'] } },
+              { _id: { $in: employeePersonIds } },
+            ],
+          })
           .sort({ createdAt: -1 })
-          .limit(100)
+          .limit(200)
           .toArray()
-      : [];
+      : await db
+          .collection<RegistryRecord>('registryRecords')
+          .find({ schoolId: SCHOOL, active: true, _id: { $in: employeePersonIds } })
+          .toArray();
   const currentPolicy = await db
     .collection<AttendancePolicy>('attendancePolicies')
     .findOne({ schoolId: SCHOOL, active: true });

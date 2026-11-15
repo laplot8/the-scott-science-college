@@ -326,8 +326,8 @@ export function ActionWorkspace({ csrf }: { csrf: string }) {
           )}
           {['createDiaryDraft', 'draftNotice', 'prepareOfficeRequest'].includes(selected) && (
             <>
-              <Field name="title" label="Synthetic action title" required />
-              <Field name="body" label="Synthetic action details">
+              <Field name="title" label="Action title" required />
+              <Field name="body" label="Action details">
                 <textarea name="body" required minLength={10} maxLength={6000} />
               </Field>
             </>

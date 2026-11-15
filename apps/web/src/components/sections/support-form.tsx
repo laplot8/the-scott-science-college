@@ -10,6 +10,8 @@ import {
   Checkbox,
   FileUpload,
   Select,
+  RequiredIndicator,
+  RequiredNote,
 } from '@/components/ui/primitives';
 import { Alert } from '@/components/ui/alert';
 import { useToast } from '@/components/ui/toast-provider';
@@ -20,6 +22,7 @@ export function SupportForm({ local }: { local: boolean }) {
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState(''),
     [failed, setFailed] = useState(false),
+    [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}),
     retry = useRef({ hash: '', key: '' }),
     flight = useRef(false),
     notify = useToast();
@@ -28,14 +31,43 @@ export function SupportForm({ local }: { local: boolean }) {
       method="post"
       action="/api/support"
       className="inquiry-form"
+      noValidate
       onSubmit={async (event) => {
         event.preventDefault();
         if (flight.current) return;
-        flight.current = true;
-        setBusy(true);
         setMessage('');
         const form = new FormData(event.currentTarget);
         form.set('consent', form.get('consent') === 'on' ? 'true' : 'false');
+
+        const newErrors: Record<string, string> = {};
+        const subject = String(form.get('subject') ?? '').trim();
+        const messageVal = String(form.get('message') ?? '').trim();
+        const emailVal = String(form.get('email') ?? '').trim();
+        const consentVal = form.get('consent') === 'true';
+
+        if (!subject || subject.length < 5) {
+          newErrors.subject = 'Enter a subject of at least 5 characters.';
+        }
+        if (!messageVal || messageVal.length < 20) {
+          newErrors.message = 'Please provide at least 20 characters describing what happened.';
+        }
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          newErrors.email = 'Enter a valid email address.';
+        }
+        if (!consentVal) {
+          newErrors.consent = 'Please confirm agreement to submit this report.';
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+          setFieldErrors(newErrors);
+          const firstKey = Object.keys(newErrors)[0];
+          document.getElementById(`ticket-${firstKey}`)?.focus();
+          return;
+        }
+
+        setFieldErrors({});
+        flight.current = true;
+        setBusy(true);
         try {
           const result = await privateFormRequest('/api/support', form, retry);
           if (!result.success) {
@@ -45,6 +77,13 @@ export function SupportForm({ local }: { local: boolean }) {
                 .flat()
                 .join(' ')}`,
             );
+            if (result.error.fields) {
+              const mapped: Record<string, string> = {};
+              for (const [k, v] of Object.entries(result.error.fields)) {
+                mapped[k] = v[0];
+              }
+              setFieldErrors(mapped);
+            }
             return;
           }
           setFailed(false);
@@ -69,7 +108,8 @@ export function SupportForm({ local }: { local: boolean }) {
       </noscript>
       <fieldset disabled={busy || !ready} className="inquiry-fields">
         <legend>Report a website problem</legend>
-        <FormField id="ticket-category" label="Category">
+        <RequiredNote />
+        <FormField id="ticket-category" label="Category" required error={fieldErrors.category}>
           <Select id="ticket-category" name="category" required>
             {Object.entries(ticketCategories).map(([value, label]) => (
               <option key={value} value={value}>
@@ -78,12 +118,23 @@ export function SupportForm({ local }: { local: boolean }) {
             ))}
           </Select>
         </FormField>
-        <FormField id="ticket-subject" label="Short subject">
-          <TextField id="ticket-subject" name="subject" required minLength={5} maxLength={160} />
+        <FormField id="ticket-subject" label="Short subject" required error={fieldErrors.subject}>
+          <TextField
+            id="ticket-subject"
+            name="subject"
+            required
+            minLength={5}
+            maxLength={160}
+            onChange={() => {
+              if (fieldErrors.subject) setFieldErrors((p) => ({ ...p, subject: '' }));
+            }}
+          />
         </FormField>
         <FormField
           id="ticket-message"
           label="What happened?"
+          required
+          error={fieldErrors.message}
           hint="Include the page path and steps, without passwords, identity documents or private academic or employment details. 20–4,000 characters."
         >
           <Textarea
@@ -93,6 +144,9 @@ export function SupportForm({ local }: { local: boolean }) {
             minLength={20}
             maxLength={4000}
             rows={6}
+            onChange={() => {
+              if (fieldErrors.message) setFieldErrors((p) => ({ ...p, message: '' }));
+            }}
             aria-describedby="ticket-message-hint"
           />
         </FormField>
@@ -102,6 +156,8 @@ export function SupportForm({ local }: { local: boolean }) {
         <FormField
           id="ticket-email"
           label="Email for private follow-up"
+          required
+          error={fieldErrors.email}
           hint="An email address is required to receive the secure link. Your name can be omitted."
         >
           <TextField
@@ -111,6 +167,9 @@ export function SupportForm({ local }: { local: boolean }) {
             required
             maxLength={254}
             autoComplete="email"
+            onChange={() => {
+              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+            }}
             aria-describedby="ticket-email-hint"
           />
         </FormField>
@@ -133,11 +192,25 @@ export function SupportForm({ local }: { local: boolean }) {
           <label htmlFor="ticket-website">Website</label>
           <input id="ticket-website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <label className="consent-line">
-          <Checkbox name="consent" required /> I understand that this website report and contact
-          information are stored privately for authorized support staff, and I agree to receive
-          ticket emails. I have excluded sensitive student or employee complaint details.
+        <label htmlFor="ticket-consent" className="consent-line">
+          <Checkbox
+            id="ticket-consent"
+            name="consent"
+            required
+            aria-invalid={!!fieldErrors.consent}
+            onChange={() => {
+              if (fieldErrors.consent) setFieldErrors((p) => ({ ...p, consent: '' }));
+            }}
+          />{' '}
+          I understand that this website report and contact information are stored privately for
+          authorized support staff, and I agree to receive ticket emails. I have excluded sensitive
+          student or employee complaint details. <RequiredIndicator />
         </label>
+        {fieldErrors.consent && (
+          <p id="ticket-consent-error" className="error" role="alert">
+            {fieldErrors.consent}
+          </p>
+        )}
         {local && (
           <p className="notice">
             Local development: synthetic reports only. Email is captured in Mailpit; files receive

@@ -83,7 +83,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
       return new NextResponse(template, {
         headers: {
           'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="synthetic-student-template.csv"',
+          'Content-Disposition': 'attachment; filename="student-template.csv"',
         },
       });
     }

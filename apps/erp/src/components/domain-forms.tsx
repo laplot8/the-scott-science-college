@@ -35,30 +35,47 @@ export async function domainApi<T>(
   key?: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(`/api/${area}/${path}`, {
-    method,
-    credentials: 'same-origin',
-    signal: signal
-      ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
-      : AbortSignal.timeout(20000),
-    headers: {
-      ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
-      ...(key ? { 'Idempotency-Key': key } : {}),
-    },
-    ...(input === undefined ? {} : { body: JSON.stringify(input) }),
-  });
-  const body = (await response.json()) as {
-    ok: boolean;
-    data: T;
-    error?: { message: string; code?: string };
-  };
+  const timeout = AbortSignal.timeout(20000);
+  let response: Response;
+  try {
+    response = await fetch(`/api/${area}/${path}`, {
+      method,
+      credentials: 'same-origin',
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      headers: {
+        ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+        ...(key ? { 'Idempotency-Key': key } : {}),
+      },
+      ...(input === undefined ? {} : { body: JSON.stringify(input) }),
+    });
+  } catch (error) {
+    // Caller-initiated cancellation is not a failed authorization or business action.
+    if (signal?.aborted) throw error;
+    throw new DomainRequestError(
+      timeout.aborted
+        ? 'The request timed out. Check the current record before retrying.'
+        : 'Cannot reach the ERP service. Check your connection and try again.',
+      timeout.aborted ? 'TIMEOUT' : 'NETWORK_UNAVAILABLE',
+      0,
+    );
+  }
+  let body: { ok: boolean; data: T; error?: { message: string; code?: string } };
+  try {
+    body = await response.json();
+  } catch {
+    throw new DomainRequestError('The service returned an unreadable response. Try again.', 'INVALID_RESPONSE', response.status);
+  }
+  if (!body || typeof body !== 'object' || typeof body.ok !== 'boolean')
+    throw new DomainRequestError('The service returned an incomplete response.', 'INVALID_RESPONSE', response.status);
   if (!response.ok || !body.ok)
     throw new DomainRequestError(
-      body.error?.message ?? 'Request failed. Try again.',
-      body.error?.code ?? '',
+      typeof body.error?.message === 'string' ? body.error.message : 'Request failed. Try again.',
+      typeof body.error?.code === 'string' ? body.error.code : '',
       response.status,
     );
+  if (!Object.prototype.hasOwnProperty.call(body, 'data'))
+    throw new DomainRequestError('The service returned an incomplete response.', 'INVALID_RESPONSE', response.status);
   return body.data;
 }
 export function useDomainAction(area: string, csrf: string) {
@@ -66,12 +83,15 @@ export function useDomainAction(area: string, csrf: string) {
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
   const pending = useRef<{ signature: string; key: string } | null>(null);
+  const inFlight = useRef(false);
   async function run<T>(
     path: string,
     input: unknown,
     method = 'POST',
     success = 'Saved with audit history.',
   ) {
+    if (inFlight.current) return undefined;
+    inFlight.current = true;
     setBusy(true);
     setError('');
     setMessage('');
@@ -87,6 +107,7 @@ export function useDomainAction(area: string, csrf: string) {
       setError(e instanceof Error ? e.message : 'Request failed.');
       return undefined;
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -133,20 +154,29 @@ export function Field({
         <div className="field-label">
           <label htmlFor={id}>{label}</label>
           <span className="field-required" aria-hidden="true">
-            (required)
+            <span className="field-required-asterisk">*</span> (required)
           </span>
         </div>
       ) : (
         <label htmlFor={id}>{label}</label>
       )}
       {children ? (
-        isValidElement<{ id?: string }>(children) ? (
-          cloneElement(children, { id })
+        isValidElement<{ id?: string; 'aria-label'?: string }>(children) ? (
+          cloneElement(children, {
+            id,
+            'aria-label': (children.props as { 'aria-label'?: string })['aria-label'] || label,
+          })
         ) : (
           children
         )
       ) : (
-        <input id={id} name={name} {...props} />
+        <input
+          id={id}
+          name={name}
+          aria-label={label}
+          aria-required={required || undefined}
+          {...props}
+        />
       )}
     </div>
   );

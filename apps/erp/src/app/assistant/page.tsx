@@ -10,7 +10,12 @@ export default async function Assistant() {
       </WorkspaceShell>
     );
   return (
-    <WorkspaceShell me={me} title="ERP assistant" eyebrow="PRIVATE SYNTHETIC READ ASSISTANT">
+    <WorkspaceShell
+      me={me}
+      title="ERP assistant"
+      eyebrow="COLLEGE ERP ASSISTANT"
+      guide="Ask questions in natural language to quickly find your academic and administrative records."
+    >
       <AssistantWorkspace csrf={me.csrf} />
     </WorkspaceShell>
   );

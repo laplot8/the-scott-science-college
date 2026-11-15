@@ -55,6 +55,8 @@ export default async function NewsPage({ searchParams }: Props) {
       <SectionContainer className="news-hub">
         <ReactiveCollection
           summary={hub ? `${hub.total} updates found` : 'News is temporarily unavailable'}
+          paginationFocusTargetId="news-grid-start"
+          paginationScrollBehavior="smooth"
         >
           <form
             action="/news"
@@ -152,7 +154,7 @@ export default async function NewsPage({ searchParams }: Props) {
                 </aside>
               )}
               {hub.featured && <NewsStory item={hub.featured} featured />}
-              <div className="news-results-heading">
+              <div id="news-grid-start" tabIndex={-1} className="news-results-heading">
                 <h2>{filtered ? 'Search results' : 'Latest updates'}</h2>
                 <p>
                   {hub.total} {hub.total === 1 ? 'article' : 'articles'}

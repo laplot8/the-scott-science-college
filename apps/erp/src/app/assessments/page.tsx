@@ -9,7 +9,8 @@ export default async function Assessments() {
     <WorkspaceShell
       me={me}
       title="Tests, examinations and results"
-      eyebrow="SYNTHETIC LOCAL ASSESSMENTS"
+      eyebrow="ACADEMIC ASSESSMENTS & EXAMS"
+      guide="Record test marks, view published results, and manage exam grading schemes."
     >
       <AcademicWorkspaceFrame actions={me.actions} current="/assessments">
         <AssessmentWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} />

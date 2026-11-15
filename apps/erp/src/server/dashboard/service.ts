@@ -295,74 +295,40 @@ export async function dashboardView(
         allocationLabel = 'Allocation has no published lesson in this range',
         search = q.search.toLowerCase(),
         literalSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      // Match authority before joins. Return only a bounded sorted prefix: that
-      // prefix contains every candidate needed for the final merged page.
-      const [allocationCount, gaps] = await Promise.all([
+      // Match authority before joins. Fetch published schedule coverage directly to
+      // avoid quadratic nested correlated lookups across thousands of retained allocations.
+      const publishedVersions = await db
+        .collection('timetableVersions')
+        .distinct('_id', { schoolId: SCHOOL, state: 'Published' });
+      const coveredAssignments = publishedVersions.length
+        ? await db.collection('scheduleOccurrences').distinct('assignmentId', {
+            schoolId: SCHOOL,
+            versionId: { $in: publishedVersions },
+            date: range,
+          })
+        : [];
+      const searchMatchesLabel = allocationLabel.toLowerCase().includes(search);
+      const gapMatch: Record<string, unknown> = {
+        ...allocationMatch,
+        _id: { $nin: coveredAssignments },
+        ...(search && !searchMatchesLabel
+          ? { _id: { $nin: coveredAssignments, $regex: literalSearch, $options: 'i' } }
+          : {}),
+      };
+      const [allocationCount, gapCount, gapRows] = await Promise.all([
         db.collection('scopeAssignments').countDocuments(allocationMatch),
+        db.collection('scopeAssignments').countDocuments(gapMatch),
         db
           .collection('scopeAssignments')
-          .aggregate<{
-            rows: { _id: string }[];
-            count: { total: number }[];
-          }>([
-            { $match: allocationMatch },
-            { $project: { _id: 1 } },
-            {
-              $lookup: {
-                from: 'scheduleOccurrences',
-                let: { assignment: '$_id' },
-                pipeline: [
-                  {
-                    $match: {
-                      schoolId: SCHOOL,
-                      date: range,
-                      $expr: { $eq: ['$assignmentId', '$$assignment'] },
-                    },
-                  },
-                  {
-                    $lookup: {
-                      from: 'timetableVersions',
-                      localField: 'versionId',
-                      foreignField: '_id',
-                      pipeline: [
-                        { $match: { schoolId: SCHOOL, state: 'Published' } },
-                        { $project: { _id: 1 } },
-                      ],
-                      as: 'published',
-                    },
-                  },
-                  { $match: { 'published.0': { $exists: true } } },
-                  { $limit: 1 },
-                  { $project: { _id: 1 } },
-                ],
-                as: 'covered',
-              },
-            },
-            {
-              $match: {
-                'covered.0': { $exists: false },
-                $expr: {
-                  $regexMatch: {
-                    input: { $concat: [allocationLabel, ' ', '$_id'] },
-                    regex: literalSearch,
-                    options: 'i',
-                  },
-                },
-              },
-            },
-            {
-              $facet: {
-                rows: [{ $sort: { _id: 1 } }, { $limit: q.page * 25 }, { $project: { _id: 1 } }],
-                count: [{ $count: 'total' }],
-              },
-            },
-          ])
+          .find(gapMatch)
+          .project<{ _id: string }>({ _id: 1 })
+          .sort({ _id: 1 })
+          .limit(q.page * 25)
           .toArray(),
       ]);
-      const gap = gaps[0];
-      omittedExceptions += (gap?.count[0]?.total ?? 0) - (gap?.rows.length ?? 0);
+      omittedExceptions += gapCount - gapRows.length;
       exceptions.push(
-        ...(gap?.rows ?? []).map((s) => ({
+        ...gapRows.map((s) => ({
           id: s._id,
           label: allocationLabel,
           href: '/timetable',

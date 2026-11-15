@@ -12,8 +12,8 @@ import './staff-presentation.css';
 import './operational-polish.css';
 import './principal-premium.css';
 export const metadata: Metadata = {
-  title: { default: 'Scott ERP · Local development', template: '%s · Scott ERP' },
-  description: 'Private local College Management ERP',
+  title: { default: 'The Scott Science College · ERP', template: '%s · The Scott Science College' },
+  description: 'The Scott Science College - College Management ERP',
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
             </span>
           </Link>
           <div className="header-actions">
-            <span className="badge">Local synthetic demonstration</span>
+            <span className="badge">Institutional Portal</span>
             <HeaderWebsiteLink href={websiteUrl} />
           </div>
         </header>
@@ -46,7 +46,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
           </noscript>
           {children}
         </main>
-        <footer>Private ERP · Asia/Karachi · Institutional policies pending approval</footer>
+        <footer>The Scott Science College · Management Portal · Asia/Karachi</footer>
       </body>
     </html>
   );

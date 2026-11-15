@@ -10,44 +10,71 @@ dotenv.config({ path: resolve(app, process.env.ERP_ENV_FILE ?? '.env.local'), qu
 const mode = process.argv[2];
 process.env.NODE_ENV ??= mode === 'start' ? 'production' : 'development';
 const origin = new URL(process.env.ERP_APP_ORIGIN ?? '');
-if (
-  origin.hostname !== '127.0.0.2' ||
-  origin.protocol !== 'https:' ||
-  !['3443', '3444'].includes(origin.port)
-)
-  throw new Error('ERP_ORIGIN_REFUSED');
+const isProdOrStaging = ['PRODUCTION', 'STAGING'].includes(process.env.ERP_MODE ?? '');
+if (isProdOrStaging) {
+  if (origin.protocol !== 'https:') throw new Error('ERP_ORIGIN_REFUSED');
+} else {
+  if (
+    origin.hostname !== '127.0.0.2' ||
+    origin.protocol !== 'https:' ||
+    !['3443', '3444'].includes(origin.port)
+  )
+    throw new Error('ERP_ORIGIN_REFUSED');
+}
+const bindHost = isProdOrStaging ? (process.env.ERP_BIND_HOST ?? '0.0.0.0') : '127.0.0.2';
+const listenPort = isProdOrStaging
+  ? parseInt(process.env.PORT || origin.port || '3443', 10)
+  : Number(origin.port);
 const hintPort = origin.port === '3444' ? 3101 : 3100;
-async function assertFree(port) {
+async function assertFree(port, host = '127.0.0.2') {
   await new Promise((ok, fail) => {
     const s = net.createServer();
     s.once('error', fail);
-    s.listen(port, '127.0.0.2', () => s.close(ok));
+    s.listen(port, host, () => s.close(ok));
   });
 }
-await assertFree(hintPort);
-await assertFree(Number(origin.port));
+if (!isProdOrStaging) {
+  await assertFree(hintPort, '127.0.0.2');
+  await assertFree(listenPort, '127.0.0.2');
+}
 let handler;
-const secure = createHttpsServer(
-  {
-    key: readFileSync(resolve(local, 'tls/key.pem')),
-    cert: readFileSync(resolve(local, 'tls/cert.pem')),
-  },
-  (req, res) => {
-    if (req.headers.host !== origin.host) {
-      res.writeHead(421).end();
-      return;
+const tlsTerminatedByProxy = isProdOrStaging && process.env.ERP_TLS_TERMINATED_BY_PROXY === 'true';
+const certPath = process.env.ERP_TLS_CERT ? resolve(process.env.ERP_TLS_CERT) : resolve(local, 'tls/cert.pem');
+const keyPath = process.env.ERP_TLS_KEY ? resolve(process.env.ERP_TLS_KEY) : resolve(local, 'tls/key.pem');
+
+const requestListener = (req, res) => {
+  if (!isProdOrStaging && req.headers.host !== origin.host) {
+    res.writeHead(421).end();
+    return;
+  }
+  handler(req, res).catch((err) => {
+    if (err?.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+      console.error('Request handler error:', err?.message || err);
     }
-    void handler(req, res);
-  },
-);
+  });
+};
+
+const server = tlsTerminatedByProxy
+  ? createHttpServer(requestListener)
+  : createHttpsServer(
+      {
+        key: readFileSync(keyPath),
+        cert: readFileSync(certPath),
+      },
+      requestListener,
+    );
+server.on('clientError', (err, socket) => {
+  if (err.code === 'ECONNRESET' || !socket.writable) return;
+  socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
+});
 const { default: next } = await import('next');
 const application = next({
   dev: mode !== 'start',
   webpack: mode !== 'start',
   dir: app,
-  hostname: '127.0.0.2',
-  port: Number(origin.port),
-  httpServer: secure,
+  hostname: bindHost,
+  port: listenPort,
+  httpServer: server,
 });
 await application.prepare();
 handler = application.getRequestHandler();
@@ -56,8 +83,10 @@ const hint = createHttpServer((req, res) => {
     .writeHead(403, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' })
     .end('Use the separate ERP HTTPS origin.');
 });
-await new Promise((r) => hint.listen(hintPort, '127.0.0.2', r));
-await new Promise((r) => secure.listen(Number(origin.port), '127.0.0.2', r));
+if (!isProdOrStaging) {
+  await new Promise((r) => hint.listen(hintPort, '127.0.0.2', r));
+}
+await new Promise((r) => server.listen(listenPort, bindHost, r));
 const worker = spawn(
   process.execPath,
   ['--conditions=react-server', '--import', 'tsx', 'scripts/worker.ts', '--watch'],
@@ -72,8 +101,8 @@ console.log(
 );
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
-    secure.close();
-    hint.close();
+    server.close();
+    if (!isProdOrStaging) hint.close();
     worker.kill();
     void application.close().then(() => process.exit(0));
   });

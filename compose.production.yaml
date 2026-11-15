@@ -1,0 +1,85 @@
+# ==============================================================================
+# The Scott Science College — Production Reference Docker Compose
+# ==============================================================================
+# Architecture:
+# - Independent Web Container (apps/web): Public Website & Private Studio
+# - Independent ERP Container (apps/erp): Private Role-Scoped Management ERP
+# - Antivirus Daemon (clamav): Live file scanning over RFC-compliant zINSTREAM protocol
+# - External/Managed MongoDB & SMTP dependencies connected securely via environment
+# ==============================================================================
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    container_name: scott-web-production
+    restart: always
+    env_file: apps/web/.env.production.local
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - web-media-data:/app/media
+    networks:
+      - scott-internal-network
+    depends_on:
+      clamav:
+        condition: service_healthy
+
+  erp:
+    build:
+      context: .
+      dockerfile: apps/erp/Dockerfile.production
+    container_name: scott-erp-production
+    restart: always
+    env_file: apps/erp/.env.production.local
+    environment:
+      NODE_ENV: production
+      PORT: 3443
+      HOSTNAME: 0.0.0.0
+      ERP_MODE: PRODUCTION
+      ERP_ANTIVIRUS_PROVIDER: clamav
+      ERP_CLAMAV_HOST: clamav
+      ERP_CLAMAV_PORT: 3310
+    ports:
+      - '127.0.0.1:3443:3443'
+    volumes:
+      - erp-private-files:/app/private-files
+    networks:
+      - scott-internal-network
+    depends_on:
+      clamav:
+        condition: service_healthy
+
+  clamav:
+    image: clamav/clamav:1.4
+    container_name: scott-clamav
+    restart: always
+    environment:
+      CLAMAV_NO_FRESHCLAM: 'false'
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks:
+      - scott-internal-network
+    healthcheck:
+      test: ['CMD', 'clamdscan', '--ping', '3']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  scott-internal-network:
+    driver: bridge
+
+volumes:
+  web-media-data:
+    driver: local
+  erp-private-files:
+    driver: local
+  clamav-db:
+    driver: local

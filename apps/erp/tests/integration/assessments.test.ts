@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server';
 import { GET, POST } from '@/app/api/assessments/[...segments]/route';
 import { database, connection } from '@/server/db';
 import { login, csrf } from '@/server/identity/auth';
+import { encrypt, newMfaSecret } from '@/server/identity/crypto';
 import { cookieName } from '@/server/identity/cookies';
 import {
   createAssessment,
@@ -19,6 +20,7 @@ import {
   resultSheet,
 } from '@/server/assessments/service';
 import type { Assessment, Mark, Publication, GradeScheme } from '@/server/assessments/schema';
+import type { User, Session } from '@/server/identity/types';
 import { createRecord, enroll } from '@/server/registry/service';
 import { signedIdentity, makeIdentity, guardTestDatabase, scopeFor } from '../fixtures';
 import { assessmentFixture } from '../assessment-fixtures';
@@ -46,11 +48,12 @@ const input = () => ({
 });
 beforeAll(async () => {
   await guardTestDatabase();
+  const db = await database();
+  await db.collection<Assessment>('assessments').updateMany({ schoolId: 'scott-local-demo', state: 'InReview' }, { $set: { state: 'Draft' } });
   admin = await signedIdentity('Principal');
   f = await assessmentFixture(admin.context);
   teacher = await login(f.attendanceTeacher.email, f.attendanceTeacher.password, key());
-  const db = await database(),
-    pw = (await makeIdentity('Student')).password,
+  const pw = (await makeIdentity('Student')).password,
     a = await db.collection<{ _id: string; email: string }>('users').findOne({ _id: f.aUser }),
     b = await db.collection<{ _id: string; email: string }>('users').findOne({ _id: f.bUser });
   student = await login(a!.email, pw, key());
@@ -410,6 +413,15 @@ it('combined author Principal cannot self-review; Principal summary omits privat
       .collection<{ _id: string; grants: unknown[] }>('roles')
       .findOne({ _id: 'Principal' }),
     assignmentId = key();
+  const secret = newMfaSecret();
+  await db.collection<User>('users').updateOne(
+    { _id: a.user._id },
+    { $set: { mfaEncrypted: encrypt(secret), mfaCounter: -1 } },
+  );
+  await db.collection<Session>('sessions').updateOne(
+    { _id: teacher.context.tokenHash },
+    { $set: { mfaVerifiedAt: new Date() } },
+  );
   await db.collection<{ _id: string }>('roleAssignments').insertOne({
     _id: assignmentId,
     schoolId: 'scott-local-demo',
@@ -428,6 +440,14 @@ it('combined author Principal cannot self-review; Principal summary omits privat
     await db
       .collection<{ _id: string }>('roleAssignments')
       .updateOne({ _id: assignmentId }, { $set: { enabled: false } });
+    await db.collection<User>('users').updateOne(
+      { _id: a.user._id },
+      { $unset: { mfaEncrypted: '', mfaCounter: '' } },
+    );
+    await db.collection<Session>('sessions').updateOne(
+      { _id: teacher.context.tokenHash },
+      { $unset: { mfaVerifiedAt: '' } },
+    );
   }
   await reviewAssessment(admin.context, id, { version: 12, decision: 'Return', reason }, key());
   const v = await assessmentView(admin.context);

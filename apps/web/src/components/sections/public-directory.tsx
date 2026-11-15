@@ -93,13 +93,15 @@ export async function PublicDirectory({
               ? `${data.total} ${faculty ? 'profiles' : 'opportunities'} found`
               : 'Directory temporarily unavailable'
           }
+          paginationFocusTargetId="directory-title"
+          paginationScrollBehavior="smooth"
         >
           <div className="section-heading">
             <div>
               <p className="eyebrow">
                 {faculty ? 'Academic community' : 'Make an informed next step'}
               </p>
-              <h2 id="directory-title">
+              <h2 id="directory-title" tabIndex={-1}>
                 {faculty ? 'Get to know our people.' : 'Current opportunities.'}
               </h2>
             </div>

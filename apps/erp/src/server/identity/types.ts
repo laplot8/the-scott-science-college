@@ -91,6 +91,9 @@ export interface User {
   createdAt: Date;
   failedLogins: number;
   lockedUntil?: Date;
+  mfaEncrypted?: string;
+  mfaCounter?: number;
+  recoveryHashes?: string[];
 }
 export interface RoleDefinition {
   _id: RoleName;
@@ -117,6 +120,9 @@ export interface Session {
   createdAt: Date;
   expiresAt: Date;
   idleExpiresAt: Date;
+  mfaVerifiedAt?: Date;
+  pendingMfa?: string;
+  pendingMfaExpiresAt?: Date;
 }
 export interface Context {
   tokenHash: string;
@@ -125,6 +131,8 @@ export interface Actor {
   user: User;
   session: Session;
   assignments: RoleAssignment[];
+  privileged: boolean;
+  needsMfa: boolean;
 }
 export interface Resource {
   _id: string;

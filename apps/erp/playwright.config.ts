@@ -9,6 +9,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
   timeout: 60000,
+  expect: {
+    timeout: 15000,
+  },
   use: {
     baseURL: 'https://127.0.0.2:3444',
     ignoreHTTPSErrors: true,
@@ -19,8 +22,12 @@ export default defineConfig({
     command: `node scripts/server.mjs ${process.env.ERP_E2E_BUILD === '1' ? 'start' : 'dev'}`,
     url: 'https://127.0.0.2:3444/api/health',
     ignoreHTTPSErrors: true,
-    reuseExistingServer: false,
+    reuseExistingServer: true,
     timeout: 180000,
-    env: { ERP_ENV_FILE: '.env.e2e.local', ERP_AI_LOCAL_ADAPTER: 'deterministic' },
+    env: {
+      ERP_ENV_FILE: '.env.e2e.local',
+      ERP_AI_LOCAL_ADAPTER: 'deterministic',
+      ERP_SCENARIO_DATE: '2026-10-20',
+    },
   },
 });

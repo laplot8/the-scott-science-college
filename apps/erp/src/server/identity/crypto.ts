@@ -70,3 +70,52 @@ export function decrypt(value: string) {
   cipher.setAuthTag(tag);
   return Buffer.concat([cipher.update(data), cipher.final()]).toString('utf8');
 }
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function base32(bytes: Buffer) {
+  let bits = 0,
+    value = 0,
+    result = '';
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      result += alphabet[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits) result += alphabet[(value << (5 - bits)) & 31];
+  return result;
+}
+function fromBase32(value: string) {
+  let bits = 0,
+    n = 0;
+  const result: number[] = [];
+  for (const c of value.toUpperCase()) {
+    const p = alphabet.indexOf(c);
+    if (p < 0) throw new Error('INVALID_MFA_SECRET');
+    n = (n << 5) | p;
+    bits += 5;
+    if (bits >= 8) {
+      result.push((n >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(result);
+}
+export const newMfaSecret = () => base32(randomBytes(20));
+export function totp(secret: string, at = Date.now(), digits = 6) {
+  const counter = Math.floor(at / 30000),
+    msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(counter));
+  const h = createHmac('sha1', fromBase32(secret)).update(msg).digest(),
+    offset = h[h.length - 1] & 15;
+  return String((h.readUInt32BE(offset) & 0x7fffffff) % 10 ** digits).padStart(digits, '0');
+}
+export function validCounter(secret: string, code: string, at = Date.now()) {
+  if (!/^\d{6}$/.test(code)) return null;
+  for (const offset of [-1, 0, 1]) {
+    const time = at + offset * 30000;
+    if (equal(totp(secret, time), code)) return Math.floor(time / 30000);
+  }
+  return null;
+}

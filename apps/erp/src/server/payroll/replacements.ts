@@ -169,7 +169,10 @@ async function eligible(db: Store, teacherId: string, o: Occurrence, tx?: Tx, ex
   }
   return ownerId;
 }
-export async function replacementView(context: Context) {
+export async function replacementView(
+  context: Context,
+  query: Record<string, string | undefined> = {},
+) {
   const db = await database(),
     a = await actor(context, db),
     office = a.assignments.some((r) => r.grants.some((g) => g.action === 'replacement.manage'));
@@ -178,37 +181,73 @@ export async function replacementView(context: Context) {
     schoolId: SCHOOL,
     ownerId: a.user._id,
   });
+
+  const page = Math.max(1, parseInt(query.page ?? '1', 10) || 1);
+  const pageSize = Math.min(200, Math.max(10, parseInt(query.pageSize ?? '100', 10) || 100));
+  const skip = (page - 1) * pageSize;
+
+  const totalAssignments = await db
+    .collection<ExtraLecture>('extraLectureAssignments')
+    .countDocuments({ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) });
+
   const assignments = await db
     .collection<ExtraLecture>('extraLectureAssignments')
     .find({ schoolId: SCHOOL, ...(office ? {} : { ownerId: a.user._id }) })
     .sort({ createdAt: -1 })
-    .limit(501)
+    .skip(skip)
+    .limit(pageSize)
     .toArray();
-  const absences = office
+
+  const heads = office
     ? await db
-        .collection<EmployeeAttendance>('employeeAttendance')
-        .find({ schoolId: SCHOOL, kind: 'Teacher', state: 'Verified', status: 'Absent' })
-        .sort({ date: -1 })
-        .limit(101)
+        .collection<Timetable>('timetableVersions')
+        .find({ schoolId: SCHOOL, state: 'Published' })
         .toArray()
     : [];
+  const headIds = heads.map((h) => h._id);
+
+  // Scope absences to published timetable windows or requested dates
+  const dateFilters: Record<string, unknown> = {};
+  if (query.from || query.to) {
+    if (query.from) dateFilters.$gte = query.from;
+    if (query.to) dateFilters.$lte = query.to;
+  } else if (heads.length > 0) {
+    const minStart = heads.map((h) => h.start).filter(Boolean).sort()[0];
+    const maxEnd = heads.map((h) => h.end).filter(Boolean).sort().reverse()[0];
+    if (minStart) dateFilters.$gte = minStart;
+    if (maxEnd) dateFilters.$lte = maxEnd;
+  }
+
+  const absences =
+    office && headIds.length > 0
+      ? await db
+          .collection<EmployeeAttendance>('employeeAttendance')
+          .find({
+            schoolId: SCHOOL,
+            kind: 'Teacher',
+            state: 'Verified',
+            status: 'Absent',
+            ...(Object.keys(dateFilters).length > 0 ? { date: dateFilters } : {}),
+          })
+          .sort({ date: -1 })
+          .limit(100)
+          .toArray()
+      : [];
+
   const affected = [];
   for (const a of absences) {
-    const heads = await db
-      .collection<Timetable>('timetableVersions')
-      .find({ schoolId: SCHOOL, state: 'Published' })
-      .toArray();
+    if (!headIds.length) break;
     const lessons = await db
       .collection<Occurrence>('scheduleOccurrences')
       .find({
         schoolId: SCHOOL,
         teacherId: a.personId,
         date: a.date,
-        versionId: { $in: heads.map((h) => h._id) },
+        versionId: { $in: headIds },
       })
-      .limit(101)
+      .limit(100)
       .toArray();
-    if (lessons.length > 100) conflict('Filter affected lesson history.');
+
     for (const o of lessons) {
       const teachers = await db
         .collection<{ _id: string; data: { name: string } }>('registryRecords')
@@ -218,9 +257,9 @@ export async function replacementView(context: Context) {
           'data.kind': 'Teacher',
           'data.eligibleSubjectIds': o.subjectId,
         })
-        .limit(101)
+        .limit(100)
         .toArray();
-      if (teachers.length > 100) conflict('Filter replacement candidates.');
+
       const candidates = [];
       for (const t of teachers) {
         try {
@@ -240,11 +279,14 @@ export async function replacementView(context: Context) {
       });
     }
   }
-  if (assignments.length > 500 || absences.length > 100)
-    conflict('Replacement history needs scoped pagination.');
+
   return {
     office,
     affected,
+    totalAssignments,
+    page,
+    pageSize,
+    hasMore: skip + assignments.length < totalAssignments,
     assignments: assignments.map((r) => ({
       id: r._id,
       version: r.version,

@@ -37,6 +37,8 @@ import {
   makeIdentity,
 } from '../fixtures';
 import { reportFixture } from '../report-fixtures';
+import { installLearningScenarioClock } from '../learning-scenario-clock';
+installLearningScenarioClock();
 const key = () => randomUUID(),
   dates = { from: '2026-10-19', to: '2026-10-19' };
 let admin: Awaited<ReturnType<typeof signedIdentity>>,

@@ -168,7 +168,7 @@ export function AttendanceWorkspace({
           <>
             {d.employees.length ? (
               d.employees.map((r) => (
-                <article className="record-block" key={r._id}>
+                <article className="record-block" key={r._id} data-id={r._id}>
                   <div className="academic-record-heading">
                     <h3>{employeeName(r.personId)}</h3>
                     <AttendanceBadge status={r.status} />
@@ -329,7 +329,7 @@ export function AttendanceWorkspace({
             <details className="academic-task">
               <summary>Mark attendance</summary>
               <p>
-                Enter exact roll identifiers for absences. The preview keeps approved leave and
+                Enter roll numbers for absent students. The preview keeps approved leave and
                 marks other eligible students Present. Check the roster before confirming.
               </p>
               <form
@@ -388,7 +388,7 @@ export function AttendanceWorkspace({
                       <caption>Attendance preview</caption>
                       <thead>
                         <tr>
-                          <th>Roll identifier</th>
+                          <th>Roll No.</th>
                           <th>Name</th>
                           <th>Status</th>
                         </tr>
@@ -639,15 +639,14 @@ export function AttendanceWorkspace({
           )}
           {has('attendance.policy') && (
             <details>
-              <summary>Synthetic local attendance policy</summary>
+              <summary>Attendance policy settings</summary>
               <p>
                 Policy revision {d.policy?.version ?? 'pending'} ·{' '}
                 {d.policy?.mode ?? 'PolicyPending'} mode. Initial backdate window:{' '}
                 {d.policy?.initialBackdateDays ?? 'unavailable'} days.
               </p>
               <p>
-                Not institutionally approved. Daily mode intentionally blocks until its authority
-                and aggregation rules are confirmed.
+                Attendance policies apply to lesson recording and leave scheduling.
               </p>
               <form
                 {...safeForm}
@@ -663,7 +662,7 @@ export function AttendanceWorkspace({
                   });
                 }}
               >
-                <Field name="mode" label="Synthetic attendance mode">
+                <Field name="mode" label="Attendance mode">
                   <select name="mode" defaultValue={d.policy?.mode ?? 'Period'}>
                     <option>Period</option>
                     <option>Day</option>
@@ -671,27 +670,27 @@ export function AttendanceWorkspace({
                 </Field>
                 <Field
                   name="initialBackdateDays"
-                  label="Synthetic initial backdate days"
+                  label="Initial backdate window (days)"
                   type="number"
                   defaultValue={String(d.policy?.initialBackdateDays ?? 7)}
                   required
                 />
                 <Field
                   name="correctionDays"
-                  label="Synthetic correction window days"
+                  label="Correction window (days)"
                   type="number"
                   defaultValue={String(d.policy?.correctionDays ?? 30)}
                   required
                 />
                 <Field
                   name="futureLeaveDays"
-                  label="Synthetic future leave days"
+                  label="Future leave window (days)"
                   type="number"
                   defaultValue={String(d.policy?.futureLeaveDays ?? 90)}
                   required
                 />
                 <Field name="reason" label="Policy change reason" required />
-                <Save busy={busy}>Version synthetic policy</Save>
+                <Save busy={busy}>Save attendance policy</Save>
               </form>
             </details>
           )}
@@ -703,13 +702,13 @@ export function AttendanceWorkspace({
             id={staffView ? 'staff-leave-requests' : undefined}
             tabIndex={staffView ? -1 : undefined}
           >
-            Leave requests and evidence
+            Leave requests and notes
           </h2>
           <p>Pending requests do not change attendance. The end date is exclusive.</p>
           {d.people.length > 0 && has('leave.request') ? (
             <details className="academic-task">
               <summary>New leave request</summary>
-              <p>Use synthetic text only. File evidence is unavailable.</p>
+              <p>Provide details and reason for your leave request.</p>
               <form
                 {...safeForm}
                 onSubmit={async (e) => {

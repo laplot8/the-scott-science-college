@@ -674,21 +674,43 @@ body:not(:has(.studio-workspace)) .hero-eyebrow span[aria-hidden] {
 
 /* About story and photography share a single editorial rhythm. */
 .about-editorial-hero {
-  padding-block: clamp(18px, 2.3vw, 34px) clamp(30px, 4.4vw, 62px);
+  padding-block: clamp(12px, 1.6vw, 22px) clamp(20px, 2.8vw, 38px);
 }
 .about-editorial-hero .about-hero-grid {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding-top: 8px;
 }
 .about-editorial-hero .about-hero-grid h1 {
-  font-size: clamp(2.6rem, 5.8vw, 5.5rem);
+  font-size: clamp(2.5rem, 4.8vw, 4.2rem);
   text-wrap: balance;
+  line-height: 1.08;
+  margin-block: 8px 16px;
+}
+.about-editorial-hero .about-visual {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  max-width: 100%;
 }
 .about-editorial-hero .about-visual .image-wrapper {
-  background: var(--paper);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-small);
+  overflow: hidden;
+  max-height: min(400px, 46vh);
+  width: auto;
+  margin-inline: auto;
 }
 .about-editorial-hero .about-visual img {
   object-fit: contain;
+  max-height: min(400px, 46vh);
+  width: auto;
+  height: auto;
+  display: block;
 }
 .about-index .shell {
   justify-content: space-between;

@@ -31,9 +31,9 @@ try {
   const a = await makeIdentity('Student'),
     b = await makeIdentity('Student'),
     teacher = await makeIdentity('Teacher'),
-    clerk = await makeIdentity('Clerk'),
+    clerk = await makeIdentity('Clerk', { mfa: true }),
     principal = await makeIdentity('Principal'),
-    limited = await makeIdentity('Principal', { actions: ['profile.read'] }),
+    limited = await makeIdentity('Principal', { mfa: true, actions: ['profile.read'] }),
     staff = await makeIdentity('Staff');
   await scopeFor(teacher.id);
   const own = await protectedFile(a.id),
@@ -60,23 +60,23 @@ try {
     b: registryB.id,
     teacher: registryTeacher.id,
   });
-  const browserAdmin = await makeIdentity('Principal'),
-    previewAdmin = await makeIdentity('Principal');
+  const browserAdmin = await makeIdentity('Principal', { mfa: true }),
+    previewAdmin = await makeIdentity('Principal', { mfa: true });
   const scheduling = await schedulingFixture(registryAdmin.context, registry);
   const attendance = await attendanceFixture(registryAdmin.context, scheduling);
   const assessments = await assessmentFixture(registryAdmin.context, attendance),
-    assessmentReviewer = await makeIdentity('Principal'),
-    correctionReviewer = await makeIdentity('Principal');
+    assessmentReviewer = await makeIdentity('Principal', { mfa: true }),
+    correctionReviewer = await makeIdentity('Principal', { mfa: true });
   const learningOutsider = await makeIdentity('Student');
-  const noticeReviewer = await makeIdentity('Principal'),
-    supportClerk = await makeIdentity('Clerk'),
-    supportAdmin = await makeIdentity('Principal');
-  const feeClerk = await makeIdentity('Clerk'),
+  const noticeReviewer = await makeIdentity('Principal', { mfa: true }),
+    supportClerk = await makeIdentity('Clerk', { mfa: true }),
+    supportAdmin = await makeIdentity('Principal', { mfa: true });
+  const feeClerk = await makeIdentity('Clerk', { mfa: true }),
     feeReviewer = await makeFinanceOwner(['finance.approve']);
   const payrollOperator = await signedIdentity('Clerk');
   const payrollSources = await (async () => {
     // Use the civil day of the historical payroll scenario only while creating its
-    // attendance rows. Sessions and all requests to the built app use live time.
+    // attendance rows. Sessions, MFA, and all requests to the built app use live time.
     const civilDay = vi.spyOn(policy, 'localDate').mockReturnValue('2026-10-20');
     try {
       return await payrollFixture(registryAdmin.context, payrollOperator.context, attendance);
@@ -85,11 +85,11 @@ try {
     }
   })();
   const payrollOutsider = await makeIdentity('Student');
-  const payrollClerk = await makeIdentity('Clerk'),
+  const payrollClerk = await makeIdentity('Clerk', { mfa: true }),
     payrollReviewer = await makeFinanceOwner(['payroll.review']),
-    replacementAssigner = await makeIdentity('Principal'),
-    replacementVerifier = await makeIdentity('Principal'),
-    expenseClerk = await makeIdentity('Clerk'),
+    replacementAssigner = await makeIdentity('Principal', { mfa: true }),
+    replacementVerifier = await makeIdentity('Principal', { mfa: true }),
+    expenseClerk = await makeIdentity('Clerk', { mfa: true }),
     expenseReviewer = await makeFinanceOwner(['expense.review', 'finance.summary']);
   const { createRecord, enroll } = await import('../src/server/registry/service');
   // One published school timetable per interval: reuse its other assigned lesson.
@@ -145,25 +145,30 @@ try {
     },
     randomUUID(),
   );
-  const attendanceReviewer = await makeIdentity('Principal'),
-    attendanceClerk = await makeIdentity('Clerk');
-  const scheduler = await makeIdentity('Principal'),
-    settingsAdmin = await makeIdentity('Principal'),
-    candidateAdmin = await makeIdentity('Principal'),
-    scheduleClerk = await makeIdentity('Clerk');
+  const attendanceReviewer = await makeIdentity('Principal', { mfa: true }),
+    attendanceClerk = await makeIdentity('Clerk', { mfa: true });
+  const scheduler = await makeIdentity('Principal', { mfa: true }),
+    settingsAdmin = await makeIdentity('Principal', { mfa: true }),
+    candidateAdmin = await makeIdentity('Principal', { mfa: true }),
+    scheduleClerk = await makeIdentity('Clerk', { mfa: true });
   await mkdir(resolve(output, '..'), { recursive: true });
   const dashboard = {
     Student: await makeIdentity('Student'),
     Teacher: await makeIdentity('Teacher'),
-    Clerk: await makeIdentity('Clerk'),
-    Principal: await makeIdentity('Principal'),
+    Clerk: await makeIdentity('Clerk', { mfa: true }),
+    Principal: await makeIdentity('Principal', { mfa: true }),
     Staff: await makeIdentity('Staff'),
+  };
+  const uiux = {
+    principal: await makeIdentity('Principal', { mfa: true }),
+    admin: await makeIdentity('Principal', { mfa: true }),
+    clerk: await makeIdentity('Clerk', { mfa: true }),
   };
   const assistant = {
     student: await makeIdentity('Student'),
     teacher: attendance.attendanceTeacher,
-    clerk: await makeIdentity('Clerk'),
-    principal: await makeIdentity('Principal'),
+    clerk: await makeIdentity('Clerk', { mfa: true }),
+    principal: await makeIdentity('Principal', { mfa: true }),
     staff: await makeIdentity('Staff'),
     sectionId: registry.sectionB,
     subjectId: registry.subjectId,
@@ -210,8 +215,8 @@ try {
   });
   const reportSources = {
     teacher: registryTeacher,
-    reviewer: await makeIdentity('Principal'),
-    clerk: await makeIdentity('Clerk'),
+    reviewer: await makeIdentity('Principal', { mfa: true }),
+    clerk: await makeIdentity('Clerk', { mfa: true }),
     student: assistant.student,
     peer: learningOutsider,
     studentId: assistantProfile.id,
@@ -227,6 +232,7 @@ try {
       actions: actionSources,
       reports: reportSources,
       dashboard,
+      uiux,
       assistant: { ...assistant, studentId: assistantProfile.id },
       b,
       teacher,

@@ -59,6 +59,8 @@ export const loginSchema = z
   .object({
     email: z.email().transform((v) => v.toLowerCase()),
     password: z.string().min(1).max(128),
+    totpCode: z.string().trim().regex(/^\d{6}$/).optional(),
+    recoveryCode: z.string().trim().min(8).max(32).optional(),
   })
   .strict();
 export const paginationSchema = z

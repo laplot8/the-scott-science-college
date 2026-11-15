@@ -6,6 +6,7 @@ export function WorkspaceShell({
   me,
   title,
   eyebrow = 'PRIVATE COLLEGE WORKSPACE',
+  guide,
   principalDashboard = false,
   roleDashboard = false,
   children,
@@ -13,6 +14,7 @@ export function WorkspaceShell({
   me: Awaited<ReturnType<typeof sessionView>>;
   title: string;
   eyebrow?: string;
+  guide?: string;
   principalDashboard?: boolean;
   roleDashboard?: boolean;
   children: ReactNode;
@@ -43,6 +45,7 @@ export function WorkspaceShell({
             </div>
             <p className="eyebrow">{eyebrow}</p>
             <h1>{title}</h1>
+            {guide && <p className="workspace-guide">{guide}</p>}
           </div>
         )}
         <div className="workspace-body">{children}</div>

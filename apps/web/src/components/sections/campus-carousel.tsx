@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageWrapper } from '@/components/ui/image-wrapper';
 import { Button } from '@/components/ui/button';
 import { useClientReady } from '@/components/ui/use-client-ready';
@@ -45,14 +45,12 @@ export function CampusCarousel({
   const ready = useClientReady();
   const [active, setActive] = useState(0);
   const [visited, setVisited] = useState([0, 1]);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const prefersReducedMotion = useSyncExternalStore(subscribeToMotion, reducedMotion, never);
   const pageVisible = useSyncExternalStore(subscribeToVisibility, visiblePage, never);
   const canRotate = ready && slides.length > 1 && !prefersReducedMotion;
-  const rotationEnabled = canRotate && !paused;
-  const rotating = rotationEnabled && !hovered && pageVisible;
+  const rotating = canRotate && !hovered && pageVisible;
   const slideCount = slides.length;
 
   useEffect(() => {
@@ -67,7 +65,6 @@ export function CampusCarousel({
 
   function move(index: number) {
     const next = (index + slideCount) % slideCount;
-    setPaused(true);
     setActive(next);
     setVisited((previous) => [...new Set([...previous, next, (next + 1) % slideCount])]);
   }
@@ -84,9 +81,6 @@ export function CampusCarousel({
         if (event.pointerType === 'mouse') setHovered(true);
       }}
       onPointerLeave={() => setHovered(false)}
-      onFocusCapture={(event) => {
-        if (event.target.matches(':focus-visible')) setPaused(true);
-      }}
       onKeyDown={(event) => {
         if (slides.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
           event.preventDefault();
@@ -98,18 +92,7 @@ export function CampusCarousel({
         }
       }}
     >
-      {canRotate && (
-        <Button
-          appearance="institutional"
-          size="icon"
-          variant="text"
-          className="carousel-rotation"
-          aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-        </Button>
-      )}
+
       <div
         className="campus-slides"
         onPointerDown={(event) => {
@@ -200,7 +183,7 @@ export function CampusCarousel({
       <span
         className="sr-only"
         role="status"
-        aria-live={rotationEnabled ? 'off' : 'polite'}
+        aria-live={canRotate ? 'off' : 'polite'}
         aria-atomic="true"
       >
         {`${active + 1} of ${slideCount}: ${slides[active].label}`}

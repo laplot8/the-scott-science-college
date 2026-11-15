@@ -4,6 +4,7 @@ const shapes: Record<string, string> = {
   '/assistant': 'M5 5h14v11H9l-4 4z M9 9h6 M9 12h4',
   '/reports': 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
   '/registry': 'M4 4h16v16H4z M8 4v16 M11 8h6 M11 12h6 M11 16h4',
+  '/academics': 'M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5',
   '/timetable': 'M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16 M8 14h2 M14 14h2',
   '/attendance': 'M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6',
   '/learning': 'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',

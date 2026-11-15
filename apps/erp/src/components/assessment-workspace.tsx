@@ -148,7 +148,7 @@ export function AssessmentWorkspace({
             </Field>
             <Field name="termId" label="Assessment term">
               <select name="termId" required>
-                <option value="">Choose an existing synthetic term</option>
+                <option value="">Choose an academic term</option>
                 {d.terms.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name} · {t.start} to {t.end}
@@ -165,12 +165,12 @@ export function AssessmentWorkspace({
             </Field>
             <Field name="title" label="Synthetic assessment title" required />
             <Field name="maximum" label="Maximum points" required />
-            <Field name="schemeId" label="Configured synthetic grading version">
+            <Field name="schemeId" label="Grading scheme">
               <select name="schemeId">
                 <option value="">No grading; raw points/status only</option>
                 {d.schemes.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} v{s.version} — synthetic
+                    {s.name} v{s.version}
                   </option>
                 ))}
               </select>
@@ -236,7 +236,7 @@ export function AssessmentWorkspace({
                   <caption>Source marks for {a.title}</caption>
                   <thead>
                     <tr>
-                      <th>Student identifier</th>
+                      <th>Student / Roll No.</th>
                       <th>State / points</th>
                       <th>Recorded remark</th>
                       <th>Revision</th>
@@ -284,7 +284,7 @@ export function AssessmentWorkspace({
                   >
                     <Field name="studentId" label={`Student for ${a.title}`}>
                       <select name="studentId" required>
-                        <option value="">Choose a stable student identifier</option>
+                        <option value="">Choose a student</option>
                         {a.marks.map((m) => (
                           <option key={m.studentId} value={m.studentId}>
                             {m.code} · {m.name}
@@ -381,10 +381,9 @@ export function AssessmentWorkspace({
       </details>
       {actions.includes('assessment.policy') && (
         <details className="academic-task">
-          <summary>Synthetic grading and reviewer policy</summary>
+          <summary>Grading scheme and review policy</summary>
           <p>
-            Scheme versions are immutable. Create a new version record for changed thresholds;
-            published snapshots remain reproducible. Live policy approval is pending.
+            Scheme versions are reproducible and preserved. Create a new version for changed thresholds.
           </p>
           <form
             {...safeForm}
@@ -410,16 +409,16 @@ export function AssessmentWorkspace({
               }
             }}
           >
-            <Field name="name" label="Synthetic scheme name" required />
+            <Field name="name" label="Grading scheme name" required />
             <Field name="bands" label="Grade bands LABEL,minimum basis points">
               <textarea
                 name="bands"
                 required
-                placeholder="Enter explicitly chosen demo bands; final threshold must be0"
+                placeholder="Enter grade bands; final threshold must be 0"
               />
             </Field>
             <Field name="reason" label="Scheme reason" required />
-            <Save busy={busy}>Create immutable synthetic scheme</Save>
+            <Save busy={busy}>Create grading scheme</Save>
           </form>
           <form
             {...safeForm}
@@ -437,14 +436,14 @@ export function AssessmentWorkspace({
           >
             <Field
               name="editDays"
-              label="Synthetic assessment edit days"
+              label="Assessment edit window (days)"
               type="number"
               required
               defaultValue={String(d.policy?.editDays)}
             />
             <Field
               name="correctionDays"
-              label="Synthetic correction days"
+              label="Correction window (days)"
               type="number"
               required
               defaultValue={String(d.policy?.correctionDays)}
@@ -455,10 +454,10 @@ export function AssessmentWorkspace({
                 type="checkbox"
                 defaultChecked={d.policy?.allowNotRecorded}
               />
-              Allow explicitly labelled NotRecorded publication in synthetic demo
+              Allow explicitly labelled NotRecorded publication in assessment policy
             </label>
             <Field name="reason" label="Assessment policy reason" required />
-            <Save busy={busy}>Version synthetic assessment policy</Save>
+            <Save busy={busy}>Save assessment policy</Save>
           </form>
         </details>
       )}

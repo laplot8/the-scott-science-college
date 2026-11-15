@@ -46,7 +46,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
           {
             headers: {
               'Content-Type': 'text/csv; charset=utf-8',
-              'Content-Disposition': 'attachment; filename="synthetic-own-results.csv"',
+              'Content-Disposition': 'attachment; filename="academic-results.csv"',
               'Cache-Control': 'private, no-store',
               'X-Content-Type-Options': 'nosniff',
             },

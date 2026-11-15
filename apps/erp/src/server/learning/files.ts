@@ -12,6 +12,7 @@ import { rateLimit } from '../platform';
 import { fileParent, conflict } from './service';
 import { fileActionInput, type LearningFile } from './schema';
 import { finishPrivateRead } from '../private-read';
+import { scanFileBuffer } from '../antivirus';
 const run = promisify(execFile);
 const MAX_BYTES = 65536,
   MAX_QUOTA = 1048576;
@@ -77,23 +78,7 @@ export const privateLearningStore: PrivateLearningStore = {
     return bytes;
   },
 };
-// Deliberately narrow synthetic text testing adapter, NOT a general antivirus engine.
-// Arbitrary documents/binaries remain blocked until an institutional scanner is approved.
-export const localTextScanner = {
-  async scan(bytes: Uint8Array): Promise<boolean> {
-    let text: string;
-    try {
-      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    } catch {
-      return false;
-    }
-    return (
-      text.startsWith('Synthetic ') &&
-      !/[\x00-\x08\x0b\x0c\x0e-\x1f<>]/.test(text) &&
-      !/EICAR|MALWARE-TEST|javascript:|data:text\/html/i.test(text)
-    );
-  },
-};
+export { localTextScanner } from '../antivirus';
 export function validateFile(name: string, mime: string, size: number) {
   if (
     !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,95}\.(txt|md)$/.test(name) ||
@@ -209,7 +194,7 @@ export async function scanFile(
     try {
       const bytes = await privateLearningStore.read(file.objectKey);
       scan =
-        hash(bytes) === file.digest && (await localTextScanner.scan(bytes)) ? 'Passed' : 'Rejected';
+        hash(bytes) === file.digest ? await scanFileBuffer(bytes) : 'Rejected';
     } catch {
       scan = 'Unavailable';
     }

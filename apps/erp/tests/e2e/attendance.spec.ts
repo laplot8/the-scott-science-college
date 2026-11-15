@@ -143,10 +143,8 @@ test('Office entry needs independent Principal verification and creates blocked/
   await page.goto('/attendance');
   await page.getByRole('button', { name: 'Employee attendance', exact: true }).click();
   const pending = page
-    .locator('article')
-    .filter({ hasText: 'PendingVerification' })
-    .filter({ hasText: 'Synthetic TEACHER-B' })
-    .last();
+    .locator(`article[data-id="${row._id}"]`)
+    .filter({ hasText: 'PendingVerification' });
   await pending
     .getByLabel('Employee verification review reason', { exact: true })
     .fill('Independent synthetic employee review');

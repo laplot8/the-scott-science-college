@@ -114,6 +114,31 @@ export function RouteScroll() {
         return;
       const url = new URL(link.href);
       if (
+        url.origin === location.origin &&
+        url.pathname === location.pathname &&
+        url.hash &&
+        !url.pathname.startsWith('/studio')
+      ) {
+        const id = decodeURIComponent(url.hash.slice(1));
+        const target = document.getElementById(id);
+        if (target) {
+          event.preventDefault();
+          const prefersReduced =
+            window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+          target.scrollIntoView({
+            block: 'start',
+            behavior: prefersReduced ? 'instant' : 'smooth',
+          });
+          history.pushState(
+            { ...history.state, scottHashAnchor: id },
+            '',
+            `${location.pathname}${location.search}${url.hash}`,
+          );
+          target.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (
         url.origin !== location.origin ||
         url.pathname === location.pathname ||
         url.hash ||

@@ -8,7 +8,7 @@ import { useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-for
 import { z } from '@/lib/validation/runtime';
 import { ArrowRight, Check, FileCheck2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FormField, TextField, Select, Checkbox } from '@/components/ui/primitives';
+import { FormField, TextField, Select, Checkbox, RequiredIndicator, RequiredNote } from '@/components/ui/primitives';
 import {
   applicantSchema,
   guardianSchema,
@@ -113,7 +113,15 @@ export function AdmissionApplicationForm({
     setErrors(list);
     for (const issue of list)
       form.setError(issue.path as FieldPath<Values>, { message: issue.message });
-    requestAnimationFrame(() => summary.current?.focus());
+    requestAnimationFrame(() => {
+      const first = list[0];
+      const el = first ? document.getElementById(`apply-${first.path}`) : null;
+      if (el) {
+        el.focus();
+      } else {
+        summary.current?.focus();
+      }
+    });
   }
   function advance() {
     form.clearErrors();
@@ -205,14 +213,18 @@ export function AdmissionApplicationForm({
       maxLength?: number;
       min?: number;
       max?: number;
+      required?: boolean;
     } = {},
   ) {
     const error = form.getFieldState(path, form.formState).error?.message,
-      id = `apply-${path}`;
+      id = `apply-${path}`,
+      isRequired = props.required ?? true;
     return (
-      <FormField key={path} id={id} label={label} error={error}>
+      <FormField key={path} id={id} label={label} error={error} required={isRequired}>
         <TextField
           id={id}
+          required={isRequired}
+          aria-required={isRequired}
           {...props}
           {...form.register(path, { valueAsNumber: props.type === 'number' })}
           aria-invalid={!!error}
@@ -329,6 +341,7 @@ export function AdmissionApplicationForm({
           <legend className="sr-only">{steps[step]}</legend>
           {step === 0 && (
             <>
+              <RequiredNote />
               <p>
                 Use an email inbox you can access. You’ll need it to verify your tracking requests.
               </p>
@@ -355,14 +368,17 @@ export function AdmissionApplicationForm({
           )}
           {step === 1 && (
             <>
+              <RequiredNote />
               <p>
                 Share these details only with the person’s permission. Read the approved guardian
                 statement at review.
               </p>
               {input('guardian.name', 'Parent or guardian full name', { maxLength: 100 })}
-              <FormField id="apply-guardian.relationship" label="Relationship">
+              <FormField id="apply-guardian.relationship" label="Relationship" required>
                 <Select
                   id="apply-guardian.relationship"
+                  required
+                  aria-required="true"
                   {...form.register('guardian.relationship')}
                 >
                   <option value="parent">Parent</option>
@@ -378,13 +394,17 @@ export function AdmissionApplicationForm({
           )}
           {step === 2 && (
             <>
+              <RequiredNote />
               <FormField
                 id="apply-programSlug"
                 label="Program"
+                required
                 error={form.formState.errors.programSlug?.message}
               >
                 <Select
                   id="apply-programSlug"
+                  required
+                  aria-required="true"
                   {...form.register('programSlug', {
                     onChange: () => form.setValue('combination', ''),
                   })}
@@ -404,9 +424,10 @@ export function AdmissionApplicationForm({
                     <FormField
                       id="apply-combination"
                       label="Approved subject combination"
+                      required
                       error={form.formState.errors.combination?.message}
                     >
-                      <Select id="apply-combination" {...form.register('combination')}>
+                      <Select id="apply-combination" required aria-required="true" {...form.register('combination')}>
                         <option value="">Choose a combination</option>
                         {chosen.combinations.map((v) => (
                           <option key={v} value={v}>
@@ -434,6 +455,7 @@ export function AdmissionApplicationForm({
           )}
           {step === 3 && (
             <>
+              <RequiredNote />
               <p>Enter completed examinations only. No document uploads are requested.</p>
               {records.fields.map((row, index) => (
                 <fieldset className="academic-record" key={row.id}>
@@ -482,6 +504,7 @@ export function AdmissionApplicationForm({
           )}
           {step === 4 && (
             <>
+              <RequiredNote />
               <p>Check your entries. Use Previous to make changes before submitting.</p>
               <dl className="application-review">
                 <div>
@@ -530,13 +553,13 @@ export function AdmissionApplicationForm({
                 <p className="preserve-lines">{policy.guardianConsent}</p>
               </section>
               <label className="approval-check" htmlFor="apply-consent">
-                <Checkbox id="apply-consent" {...form.register('consent')} /> I have read the
-                application privacy notice and consent to this application being processed.
+                <Checkbox id="apply-consent" required aria-required="true" {...form.register('consent')} /> I have read the
+                application privacy notice and consent to this application being processed. <RequiredIndicator />
               </label>
               <label className="approval-check" htmlFor="apply-guardianConsent">
-                <Checkbox id="apply-guardianConsent" {...form.register('guardianConsent')} /> I
+                <Checkbox id="apply-guardianConsent" required aria-required="true" {...form.register('guardianConsent')} /> I
                 confirm the guardian consent statement and that I have permission to share these
-                details.
+                details. <RequiredIndicator />
               </label>
             </>
           )}

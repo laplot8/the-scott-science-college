@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ZodError, z } from 'zod';
 import { AppError, errorResponse, jsonInput, requestId, requireOrigin } from '@/server/http';
 import {
+  beginMfa,
   changePassword,
   checkCsrf,
   completeReset,
@@ -10,8 +11,10 @@ import {
   login,
   logout,
   passwordSchema,
+  recoverMfa,
   requestReset,
   sessionView,
+  verifyMfa,
 } from '@/server/identity/auth';
 import {
   createAccount,
@@ -36,8 +39,15 @@ async function handle(
       method = request.method;
     const ok = (data: unknown, status = 200) =>
       NextResponse.json({ ok: true, data, requestId: id }, { status });
-    async function setSession(result: { token: string; context: Context }) {
-      const response = ok(await sessionView(result.context));
+    async function setSession(result: {
+      token: string;
+      context: Context;
+      recoveryCodes?: string[];
+    }) {
+      const view = await sessionView(result.context);
+      const response = ok(
+        result.recoveryCodes ? { ...view, recoveryCodes: result.recoveryCodes } : view,
+      );
       response.cookies.set(cookieName(), result.token, cookieOptions);
       return response;
     }
@@ -64,7 +74,7 @@ async function handle(
       return ok(
         {
           message:
-            'If an enabled synthetic account exists, reset instructions are queued for the local mail sink.',
+            'If an enabled test account exists, a reset request has been recorded for local delivery.',
         },
         202,
       );
@@ -94,6 +104,24 @@ async function handle(
       const response = ok({ signedOut: true });
       response.cookies.set(cookieName(), '', { ...cookieOptions, maxAge: 0 });
       return response;
+    }
+    if (method === 'POST' && path === 'mfa/enroll') {
+      const input = z
+        .object({ password: z.string().min(1).max(128) })
+        .strict()
+        .parse(await jsonInput(request));
+      return ok(await beginMfa(context, input.password, id));
+    }
+    if (method === 'POST' && ['mfa/confirm', 'mfa/verify', 'mfa/recover'].includes(path)) {
+      const input = z
+        .object({ code: z.string().trim().min(6).max(40) })
+        .strict()
+        .parse(await jsonInput(request));
+      return await setSession(
+        path === 'mfa/recover'
+          ? await recoverMfa(context, input.code, id)
+          : await verifyMfa(context, input.code, id, path === 'mfa/confirm'),
+      );
     }
     if (method === 'POST' && path === 'password/change') {
       const input = z

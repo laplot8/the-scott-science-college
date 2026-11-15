@@ -1,19 +1,19 @@
 import Link from 'next/link';
+
 export default function Home() {
   return (
     <section className="panel">
-      <p className="eyebrow">LOCAL ERP</p>
-      <h1>A separate workspace for college operations.</h1>
+      <p className="eyebrow">COLLEGE OPERATIONS</p>
+      <h1>A dedicated workspace for college administration.</h1>
       <p>
-        The private application has its own authentication, permissions and local infrastructure.
-        Registry and timetable workflows support synthetic local records. Attendance, results and
-        financial modules follow their development phases.
+        The Scott Science College private management portal provides dedicated role-based
+        access for academic, administrative, and institutional operations.
       </p>
       <div className="actions">
         <Link className="button" href="/sign-in">
           Sign in to ERP
         </Link>
-        <Link href="/api/health">Check local readiness</Link>
+        <Link href="/api/health">System Status</Link>
       </div>
     </section>
   );

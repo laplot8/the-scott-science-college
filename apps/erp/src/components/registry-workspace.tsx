@@ -682,7 +682,7 @@ export function RegistryWorkspace({
                           type="checkbox"
                           defaultChecked={edit?.eligibilityVerified === true}
                         />
-                        I verified this synthetic eligibility assertion
+                        I verified this eligibility requirement
                       </label>
                     </>
                   )}
@@ -1167,7 +1167,7 @@ export function RegistryWorkspace({
       {manage && view === 'csv' && (
         <section className="registry-card">
           <h2>Student CSV preview</h2>
-          <p>Validate synthetic rows. The preview writes zero records.</p>
+          <p>Validate records before upload. The preview verifies data without writing records.</p>
           <a className="button secondary" href="/api/registry/template" download>
             Download synthetic CSV template
           </a>

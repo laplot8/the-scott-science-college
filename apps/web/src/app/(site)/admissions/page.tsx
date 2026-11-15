@@ -18,6 +18,7 @@ import { env } from '@/lib/env';
 import { Breadcrumbs, EmptyState, Select } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { ImageWrapper } from '@/components/ui/image-wrapper';
+import { Accordion } from '@/components/ui/accordion';
 import { RetryPanel } from '@/components/ui/site-feedback';
 import { AcademicGraphic } from '@/components/sections/academic-graphic';
 import { getSourceMedia } from '@/repositories/source-media';
@@ -424,39 +425,56 @@ export default async function Admissions({
         </div>
         <div id="admissions-faq">
           <h2>Good questions to ask.</h2>
-          <div className="faq-stack">
-            {content?.faqs.map((faq, index) => (
-              <details key={index}>
-                <summary>{faq.question}</summary>
-                <p className="preserve-lines">{faq.answer}</p>
-              </details>
-            ))}
-            <details>
-              <summary>Can I apply online now?</summary>
-              <p>
-                Check application availability before preparing an online application. Online intake
-                requires an open approved program and the college’s approved application and consent
-                policy.
-              </p>
-              <Link href={apply}>Check application availability</Link>
-            </details>
-            <details>
-              <summary>How do I follow up on an application?</summary>
-              <p>
-                Use your application reference and application email to follow up. A one-time email
-                code is required before a private status can be shown.
-              </p>
-              <Link href="/admissions/track">Application follow-up</Link>
-            </details>
-            <details>
-              <summary>Can I get help with the website or my questions?</summary>
-              <p>
-                Yes. Send a question through the contact form and describe the help you need. Avoid
-                including identity documents or private academic records.
-              </p>
-              <Link href={inquiry}>Ask for help</Link>
-            </details>
-          </div>
+          <Accordion
+            className="faq-stack"
+            items={[
+              ...(content?.faqs ?? []).map((faq, index) => ({
+                id: `admissions-faq-${index}`,
+                title: faq.question,
+                content: <p className="preserve-lines">{faq.answer}</p>,
+              })),
+              {
+                id: 'admissions-faq-online-apply',
+                title: 'Can I apply online now?',
+                content: (
+                  <>
+                    <p>
+                      Check application availability before preparing an online application. Online intake
+                      requires an open approved program and the college’s approved application and consent
+                      policy.
+                    </p>
+                    <Link href={apply}>Check application availability</Link>
+                  </>
+                ),
+              },
+              {
+                id: 'admissions-faq-follow-up',
+                title: 'How do I follow up on an application?',
+                content: (
+                  <>
+                    <p>
+                      Use your application reference and application email to follow up. A one-time email
+                      code is required before a private status can be shown.
+                    </p>
+                    <Link href="/admissions/track">Application follow-up</Link>
+                  </>
+                ),
+              },
+              {
+                id: 'admissions-faq-help',
+                title: 'Can I get help with the website or my questions?',
+                content: (
+                  <>
+                    <p>
+                      Yes. Send a question through the contact form and describe the help you need. Avoid
+                      including identity documents or private academic records.
+                    </p>
+                    <Link href={inquiry}>Ask for help</Link>
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
       {media.promotion && (
@@ -492,11 +510,19 @@ export default async function Admissions({
               We’ll start there.
             </h2>
           </div>
-          <Button asChild>
-            <Link href={inquiry}>
-              Ask a Question <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </Button>
+          <div className="admissions-closing-actions">
+            <Button asChild>
+              <Link href={inquiry}>
+                Ask a Question <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
+            <p className="admissions-faq-footer-callout">
+              <span>Have questions about admissions?</span>{' '}
+              <Link href="/faq?category=admissions" className="text-link">
+                View Admission FAQs <ArrowRight size={16} aria-hidden />
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </>

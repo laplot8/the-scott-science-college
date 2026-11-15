@@ -379,6 +379,23 @@ fieldset {
   font-size: 18px;
   overflow-wrap: anywhere;
 }
+.mfa-enrollment-card {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mfa-qr-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: fit-content;
+  box-shadow: 0 2px 10px rgba(21, 54, 74, 0.05);
+}
 section + section {
   margin-top: 36px;
   border-top: 1px solid var(--border);
@@ -1564,6 +1581,19 @@ tbody tr:hover {
   font-weight: 400;
   white-space: nowrap;
 }
+.field-required-asterisk,
+.required-asterisk {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+.workspace-guide {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 4px 0 16px;
+  max-width: 680px;
+}
 .workspace-body .dashboard-guide {
   font-size: 14px;
   line-height: 1.55;
@@ -1618,4 +1648,180 @@ tbody tr:hover {
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
+}
+
+/* ==========================================================================
+   Sign-in Viewport Optimization
+   Ensures the complete sign-in interface (header, card, form, button, link,
+   and footer) fits cleanly inside one desktop viewport (1080p, 900p, 768p)
+   without vertical scrolling, while preserving natural scroll on mobile.
+   ========================================================================== */
+body:has(.sign-in-panel) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body:has(.sign-in-panel) header {
+  min-height: clamp(52px, 7vh, 64px);
+  padding: 4px 0;
+  flex-shrink: 0;
+}
+
+body:has(.sign-in-panel) header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+
+body:has(.sign-in-panel) header .brand img {
+  width: auto;
+  height: 38px;
+}
+
+body:has(.sign-in-panel) main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(8px, 1.5vh, 16px) 0;
+  min-height: 0;
+}
+
+body:has(.sign-in-panel) footer {
+  padding: clamp(6px, 1vh, 10px) 0 clamp(8px, 1.2vh, 14px);
+  flex-shrink: 0;
+}
+
+.sign-in-panel {
+  margin: 0 auto;
+  max-width: 520px;
+  width: 100%;
+  padding: clamp(20px, 2.8vh, 32px) clamp(24px, 3.2vw, 36px);
+  border-radius: 12px;
+}
+
+.sign-in-panel .eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.sign-in-panel h1 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.15;
+  margin: 4px 0 8px;
+}
+
+.sign-in-panel .sign-in-intro {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.sign-in-panel form {
+  max-width: 100%;
+}
+
+.sign-in-panel form label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.sign-in-panel form label:first-of-type {
+  margin-top: 0;
+}
+
+.sign-in-panel form input {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.sign-in-panel form button {
+  min-height: 40px;
+  padding: 9px 20px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.sign-in-panel form p {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+@media (max-height: 580px), (max-width: 640px) {
+  body:has(.sign-in-panel) {
+    min-height: 100%;
+    display: block;
+  }
+  body:has(.sign-in-panel) main {
+    display: block;
+    padding: 16px 0;
+  }
+  .sign-in-panel {
+    margin: 16px auto;
+  }
+}
+
+/* ==========================================================================
+   Micro-interactions & UX Polish
+   ========================================================================== */
+.role-dashboard-metric,
+.principal-kpi {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.role-dashboard-metric:hover,
+.principal-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(21, 54, 74, 0.08);
+}
+
+.dashboard-tasks .dashboard-journeys a {
+  transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+.dashboard-tasks .dashboard-journeys a:hover {
+  color: var(--accent);
+  padding-left: 4px;
+}
+
+summary {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+summary:hover {
+  color: var(--accent);
+}
+
+button:not(:disabled) {
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.table-wrap table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-dashboard-metric,
+  .principal-kpi,
+  .dashboard-tasks .dashboard-journeys a,
+  summary,
+  button:not(:disabled),
+  .table-wrap table tbody tr {
+    transition: none !important;
+    transform: none !important;
+  }
 }

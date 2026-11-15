@@ -1,11 +1,14 @@
 'use client';
 import { clientFetch } from '@/lib/client-request';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { FormField, TextField, Textarea, Select } from '@/components/ui/primitives';
+import { FormField, TextField, Textarea, Select, RequiredNote } from '@/components/ui/primitives';
 import { Alert } from '@/components/ui/alert';
 import { useToast } from '@/components/ui/toast-provider';
+import { StudioStatusBadge } from '@/components/studio/studio-status-badge';
+import { Mail } from 'lucide-react';
+
 type Summary = { reference: string; subject: string; status: string; createdAt: string };
 type Detail = Summary & {
   name: string;
@@ -15,19 +18,42 @@ type Detail = Summary & {
   version: number;
   history: { at: string; actorId: string; status: string; note: string }[];
 };
+
 export function InquiryDesk() {
-  const [items, setItems] = useState<Summary[]>([]),
-    [detail, setDetail] = useState<Detail | null>(null),
-    [status, setStatus] = useState(''),
-    [reviewStatus, setReviewStatus] = useState('received'),
-    [note, setNote] = useState(''),
-    [page, setPage] = useState(1),
-    [total, setTotal] = useState(0),
-    [reference, setReference] = useState(''),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [loaded, setLoaded] = useState(false),
-    notify = useToast();
+  const [items, setItems] = useState<Summary[]>([]);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [status, setStatus] = useState('');
+  const [reviewStatus, setReviewStatus] = useState('received');
+  const [note, setNote] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [reference, setReference] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const notify = useToast();
+
+  useEffect(() => {
+    let ignore = false;
+    clientFetch('/api/editor/inquiries?page=1')
+      .then((res) => res.json())
+      .then((result) => {
+        if (!ignore && result.success) {
+          setItems(result.data.items);
+          setTotal(result.data.total);
+          setPage(1);
+          setLoaded(true);
+        }
+      })
+      .catch((error) => {
+        if (ignore) return;
+        setError(error instanceof Error ? error.message : 'Could not load records. Please retry.');
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   async function load(ref = '', next = page) {
     setBusy(true);
     try {
@@ -54,80 +80,203 @@ export function InquiryDesk() {
       setBusy(false);
     }
   }
+
   return (
-    <section className="private-desk">
-      <p>
-        Confidential website inquiries. Opening details is audited. Internal notes are not emailed
-        to the sender. Retention or disposal requires the approved operator process.
-      </p>
-      <form
-        method="post"
-        className="directory-filters"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void load(reference, 1);
-        }}
-      >
-        <FormField id="inquiry-status" label="Filter inquiry status">
-          <Select id="inquiry-status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            {['', 'received', 'in-review', 'closed'].map((v) => (
-              <option key={v} value={v}>
-                {v || 'All statuses'}
-              </option>
+    <section className="private-desk" style={{ maxWidth: 1100, margin: '0 auto' }}>
+      <div className="studio-card" style={{ padding: 24, marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 8,
+              background: '#e0f2fe',
+              color: 'var(--studio-blue)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Mail size={20} />
+          </div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--studio-navy)' }}>
+              Confidential Website Inquiries
+            </h2>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--studio-text-subtle)' }}>
+              General admission inquiries, campus visit requests, and contact messages.
+            </p>
+          </div>
+        </div>
+
+        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
+          Confidential website inquiries. Opening details is audited. Internal notes are not emailed
+          to the sender. Retention or disposal requires the approved operator process.
+        </p>
+
+        <form
+          method="post"
+          className="directory-filters"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void load(reference, 1);
+          }}
+          style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}
+        >
+          <div style={{ flex: '1 1 200px' }}>
+            <FormField id="inquiry-status" label="Filter inquiry status">
+              <Select id="inquiry-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                {['', 'received', 'in-review', 'closed'].map((v) => (
+                  <option key={v} value={v}>
+                    {v ? v.charAt(0).toUpperCase() + v.slice(1) : 'All statuses'}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+
+          <div style={{ flex: '1 1 280px' }}>
+            <FormField id="inquiry-ref" label="Known inquiry reference (optional)">
+              <TextField
+                id="inquiry-ref"
+                value={reference}
+                maxLength={50}
+                onChange={(e) => setReference(e.target.value)}
+                placeholder="e.g. SC-..."
+              />
+            </FormField>
+          </div>
+
+          <Button disabled={busy}>Load inquiries</Button>
+        </form>
+      </div>
+
+      {loaded && !items.length && (
+        <div className="studio-card" style={{ padding: 32, textAlign: 'center', color: 'var(--studio-text-subtle)' }}>
+          <p style={{ margin: 0 }}>No matching inquiries found.</p>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="studio-card" style={{ padding: 20, marginBottom: 24 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: '1rem', color: 'var(--studio-navy)' }}>
+            Inquiry Records ({total} total)
+          </h3>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {items.map((row) => (
+              <li
+                key={row.reference}
+                style={{
+                  borderBottom: '1px solid var(--studio-border)',
+                  padding: '8px 0',
+                }}
+              >
+                <Button
+                  variant="text"
+                  disabled={busy}
+                  onClick={() => void load(row.reference)}
+                  style={{
+                    textAlign: 'left',
+                    width: '100%',
+                    justifyContent: 'flex-start',
+                    fontSize: '0.88rem',
+                    color: detail?.reference === row.reference ? 'var(--studio-blue)' : 'var(--studio-navy)',
+                    fontWeight: detail?.reference === row.reference ? 600 : 400,
+                  }}
+                >
+                  {row.subject || 'Website inquiry'} · {row.status} · {row.reference}
+                </Button>
+              </li>
             ))}
-          </Select>
-        </FormField>
-        <FormField id="inquiry-ref" label="Known inquiry reference (optional)">
-          <TextField
-            id="inquiry-ref"
-            value={reference}
-            maxLength={50}
-            onChange={(e) => setReference(e.target.value)}
-          />
-        </FormField>
-        <Button disabled={busy}>Load inquiries</Button>
-      </form>
-      {loaded && !items.length && <p>No matching inquiries.</p>}
-      <ul>
-        {items.map((row) => (
-          <li key={row.reference}>
-            <Button variant="text" disabled={busy} onClick={() => void load(row.reference)}>
-              {row.subject || 'Website inquiry'} · {row.status} · {row.reference}
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {page > 1 && (
-        <Button disabled={busy} onClick={() => void load('', page - 1)}>
-          Previous inquiries
-        </Button>
+          </ul>
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+            {page > 1 && (
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => void load('', page - 1)}>
+                Previous inquiries
+              </Button>
+            )}
+            {page * 20 < total && (
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => void load('', page + 1)}>
+                Next inquiries
+              </Button>
+            )}
+          </div>
+        </div>
       )}
-      {page * 20 < total && (
-        <Button disabled={busy} onClick={() => void load('', page + 1)}>
-          Next inquiries
-        </Button>
-      )}
+
       {error && (
-        <Alert title="Inquiry request failed" tone="error">
-          <p>{error}</p>
-        </Alert>
+        <div style={{ marginBottom: 20 }}>
+          <Alert title="Inquiry request failed" tone="error">
+            <p>{error}</p>
+          </Alert>
+        </div>
       )}
+
       {detail && (
-        <article className="card">
-          <h2>{detail.subject || 'Website inquiry'}</h2>
-          <p>{detail.reference}</p>
-          <dl>
-            <dt>Name</dt>
-            <dd>{detail.name}</dd>
-            <dt>Email</dt>
-            <dd>{detail.email}</dd>
-            <dt>Phone</dt>
-            <dd>{detail.phone || 'Not supplied'}</dd>
+        <article className="card studio-card" style={{ padding: 24, marginBottom: 24 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 16,
+              paddingBottom: 12,
+              borderBottom: '1px solid var(--studio-border)',
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--studio-navy)' }}>
+                {detail.subject || 'Website inquiry'}
+              </h2>
+              <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: 'var(--studio-text-subtle)' }}>
+                {detail.reference}
+              </p>
+            </div>
+            <StudioStatusBadge state={detail.status} />
+          </div>
+
+          <dl
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '120px 1fr',
+              gap: '8px 16px',
+              fontSize: '0.86rem',
+              margin: '0 0 16px',
+              background: '#f8fafc',
+              padding: 16,
+              borderRadius: 8,
+            }}
+          >
+            <dt style={{ fontWeight: 600, color: 'var(--studio-text-muted)' }}>Name</dt>
+            <dd style={{ margin: 0 }}>{detail.name}</dd>
+            <dt style={{ fontWeight: 600, color: 'var(--studio-text-muted)' }}>Email</dt>
+            <dd style={{ margin: 0 }}>{detail.email}</dd>
+            <dt style={{ fontWeight: 600, color: 'var(--studio-text-muted)' }}>Phone</dt>
+            <dd style={{ margin: 0 }}>{detail.phone || 'Not supplied'}</dd>
           </dl>
-          <p className="preserve-lines">{detail.message}</p>
+
+          <h3 style={{ fontSize: '0.94rem', color: 'var(--studio-navy)', margin: '16px 0 8px' }}>
+            Sender Message
+          </h3>
+          <p
+            className="preserve-lines"
+            style={{
+              background: '#fff',
+              border: '1px solid var(--studio-border)',
+              borderRadius: 8,
+              padding: 14,
+              fontSize: '0.88rem',
+              lineHeight: 1.5,
+            }}
+          >
+            {detail.message}
+          </p>
+
           <form
             method="post"
             className="inquiry-form"
+            style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--studio-border)' }}
             onSubmit={async (e) => {
               e.preventDefault();
               setBusy(true);
@@ -163,12 +312,18 @@ export function InquiryDesk() {
               }
             }}
           >
-            <fieldset className="inquiry-fields" disabled={busy}>
-              <legend>Internal review</legend>
-              <FormField id="review-inquiry-status" label="Review status">
+            <fieldset disabled={busy} className="inquiry-fields" style={{ border: 'none', padding: 0, margin: 0 }}>
+              <legend style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--studio-navy)', marginBottom: 12 }}>
+                Internal review
+              </legend>
+              <RequiredNote />
+
+              <FormField id="review-inquiry-status" label="Review status" required>
                 <Select
                   id="review-inquiry-status"
                   value={reviewStatus}
+                  required
+                  aria-required="true"
                   onChange={(e) => setReviewStatus(e.target.value)}
                 >
                   {['received', 'in-review', 'closed'].map((v) => (
@@ -178,24 +333,37 @@ export function InquiryDesk() {
                   ))}
                 </Select>
               </FormField>
-              <FormField id="inquiry-note" label="Internal inquiry note">
-                <Textarea
-                  id="inquiry-note"
-                  maxLength={2000}
-                  rows={4}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-              </FormField>
-              <Button>Save inquiry review</Button>
+
+              <div style={{ marginTop: 14 }}>
+                <FormField id="inquiry-note" label="Internal inquiry note">
+                  <Textarea
+                    id="inquiry-note"
+                    maxLength={2000}
+                    rows={4}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Add private staff review notes..."
+                  />
+                </FormField>
+              </div>
+
+              <div style={{ marginTop: 16 }}>
+                <Button>Save inquiry review</Button>
+              </div>
             </fieldset>
           </form>
-          <h3>Review history</h3>
-          <ol>
+
+          <h3 style={{ fontSize: '0.94rem', color: 'var(--studio-navy)', margin: '24px 0 10px' }}>
+            Review history
+          </h3>
+          <ol style={{ paddingLeft: 20, margin: 0, fontSize: '0.84rem' }}>
             {detail.history.map((h, i) => (
-              <li key={i}>
-                {h.at} · {h.status} · editor {h.actorId}
-                <p className="preserve-lines">{h.note}</p>
+              <li key={i} style={{ marginBottom: 12 }}>
+                <span style={{ color: 'var(--studio-text-subtle)' }}>{h.at}</span> ·{' '}
+                <strong>{h.status}</strong> · editor {h.actorId}
+                <p className="preserve-lines" style={{ margin: '4px 0 0', color: 'var(--studio-navy)' }}>
+                  {h.note}
+                </p>
               </li>
             ))}
           </ol>

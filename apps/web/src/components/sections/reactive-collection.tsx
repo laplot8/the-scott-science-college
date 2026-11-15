@@ -9,10 +9,12 @@ export function ReactiveCollection({
   children,
   summary,
   paginationFocusTargetId,
+  paginationScrollBehavior = 'instant',
 }: {
   children: ReactNode;
   summary: string;
   paginationFocusTargetId?: string;
+  paginationScrollBehavior?: ScrollBehavior;
 }) {
   const router = useRouter();
   const ready = useClientReady();
@@ -79,8 +81,12 @@ export function ReactiveCollection({
     const target = document.getElementById(arrival.target);
     if (!target || !region.current?.contains(target)) return;
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [serialized, pathname, pending, paginationFocusTargetId]);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const behavior = prefersReduced ? 'instant' : paginationScrollBehavior;
+    target.scrollIntoView({ block: 'start', behavior });
+  }, [serialized, pathname, pending, paginationFocusTargetId, paginationScrollBehavior]);
 
   function navigate(query: URLSearchParams, replace: boolean, pagination = false) {
     if (timer.current) clearTimeout(timer.current);

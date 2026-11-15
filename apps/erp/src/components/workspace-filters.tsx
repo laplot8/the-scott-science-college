@@ -75,11 +75,9 @@ export function SearchField({
         onKeyDown={(e) => {
           if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
           clearTimeout(timer.current);
-          // Form-backed consumers submit their current fields through the native form event.
-          if (!e.currentTarget.form) {
-            e.preventDefault();
-            commit(e.currentTarget.value);
-          }
+          // Filter search is URL-based; never submit a form action with stale filter state.
+          e.preventDefault();
+          commit(e.currentTarget.value);
         }}
       />
     </Field>

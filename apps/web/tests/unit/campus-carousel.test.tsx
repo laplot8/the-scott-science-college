@@ -112,15 +112,14 @@ it('advances every three seconds and keeps automatic changes silent', () => {
   expect(activeLabel(container)).toBe('1 of 3: Life');
 });
 
-it('holds a manual selection until the visitor restarts rotation', () => {
+it('advances automatically after manual selection without permanent pause', () => {
   const { container } = render(<CampusCarousel slides={slides} />);
   fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
-  act(() => vi.advanceTimersByTime(15_000));
   expect(activeLabel(container)).toBe('2 of 3: Learning');
-  expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');
-  fireEvent.click(screen.getByRole('button', { name: 'Play slideshow' }));
   act(() => vi.advanceTimersByTime(3000));
   expect(activeLabel(container)).toBe('3 of 3: Community');
+  act(() => vi.advanceTimersByTime(3000));
+  expect(activeLabel(container)).toBe('1 of 3: Life');
 });
 
 it('supports direct slide selection via dot buttons and announces changes', () => {

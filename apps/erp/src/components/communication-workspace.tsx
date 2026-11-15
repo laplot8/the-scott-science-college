@@ -142,7 +142,7 @@ export function CommunicationWorkspace({
         <NotificationsWorkspace csrf={csrf} />
       ) : (
         <>
-          {!compose && <Feedback error={action.error || view.error} message={action.message} />}
+          <Feedback error={action.error || view.error} message={action.message} />
           {view.loading && !d && <p role="status">Loading communications…</p>}
           {!d && view.error && (
             <section className="office-panel">
@@ -322,6 +322,7 @@ export function CommunicationWorkspace({
                   run={run}
                   saved={() => {
                     setNoticeFilter('');
+                    setCompose(null);
                     dialog.current?.close();
                   }}
                 />
@@ -345,6 +346,7 @@ export function CommunicationWorkspace({
                     ) {
                       setCategory('');
                       setTicketFilter('');
+                      setCompose(null);
                       dialog.current?.close();
                       if (d.ticketPage > 1) router.push(href('support'));
                     }

@@ -13,7 +13,8 @@ export default async function Registry() {
     <WorkspaceShell
       me={me}
       title={staffView ? 'My profile' : 'Academic registry'}
-      eyebrow="SYNTHETIC LOCAL REGISTRY"
+      eyebrow="STUDENTS & STAFF REGISTRY"
+      guide="Browse student profiles, class rosters, staff records, and contact details."
     >
       <RegistryWorkspace
         staffPresentation={staffView}

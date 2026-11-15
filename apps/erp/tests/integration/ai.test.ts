@@ -3,6 +3,7 @@ import { beforeAll, afterAll, afterEach, it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { database, connection } from '@/server/db';
+import { installLearningScenarioClock } from '../learning-scenario-clock';
 import { SCHOOL, type User } from '@/server/identity/types';
 import { login, csrf } from '@/server/identity/auth';
 import { cookieName } from '@/server/identity/cookies';
@@ -46,6 +47,7 @@ const ask = (tool: string, extra = {}) => ({
   ...dates,
   ...extra,
 });
+installLearningScenarioClock();
 beforeAll(async () => {
   await guardTestDatabase();
   await beginIdentityFixtureBatch();

@@ -121,8 +121,7 @@ it('leads the home hero carousel with authentic campus photography over promotio
   expect(firstImg?.getAttribute('src')).not.toContain(encodeURIComponent(promo.src));
   expect(slides[0]?.querySelector('.campus-slide-media')?.getAttribute('data-fit')).toBe('cover');
   expect(slides[1]?.querySelector('.campus-slide-media')?.getAttribute('data-fit')).toBe('contain');
-  expect(screen.getByRole('button', { name: 'Pause slideshow' })).toBeTruthy();
-  expect(screen.getAllByRole('button', { name: /^(Pause|Play) slideshow$/ })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: /^(Pause|Play) slideshow$/ })).toBeNull();
 });
 
 it('uses a distinct campus fallback when the courtyard is already the first slide', async () => {

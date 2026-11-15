@@ -3,6 +3,8 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { WorkspaceShell } from './workspace-shell';
+import { domainApi } from './domain-forms';
+import { QRCode } from './qr-code';
 import type { sessionView } from '@/server/identity/auth';
 type Me = Awaited<ReturnType<typeof sessionView>>;
 let resetToken = '';
@@ -31,25 +33,13 @@ function useHydrated() {
     () => false,
   );
 }
-async function api<T>(
+function api<T>(
   path: string,
   input?: unknown,
   csrf?: string,
   method = input === undefined ? 'GET' : 'POST',
 ): Promise<T> {
-  const response = await fetch(`/api/identity/${path}`, {
-    method,
-    credentials: 'same-origin',
-    headers: {
-      ...(input !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
-    },
-    ...(input !== undefined ? { body: JSON.stringify(input) } : {}),
-  });
-  const body = (await response.json()) as { ok: boolean; data: T; error?: { message: string } };
-  if (!response.ok || !body.ok)
-    throw new Error(body.error?.message ?? 'Request failed. Please try again.');
-  return body.data;
+  return domainApi<T>('identity', path, input, csrf, method);
 }
 function Feedback({ error, message }: { error: string; message: string }) {
   return (
@@ -78,12 +68,12 @@ export function SignInForm() {
     setBusy(true);
     setError('');
     try {
-      await api('login', {
+      const me = await api<Me>('login', {
         email: data.get('email'),
         password: data.get('password'),
       });
       clearResetToken();
-      router.replace('/dashboard');
+      router.replace(me.needsMfa ? '/account' : '/dashboard');
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -93,7 +83,7 @@ export function SignInForm() {
   return (
     <form method="post" action="/api/identity/form-unavailable" onSubmit={submit}>
       <Feedback error={error} message="" />
-      <label htmlFor="email">Synthetic account email</label>
+      <label htmlFor="email">Account email</label>
       <input
         id="email"
         name="email"
@@ -155,7 +145,7 @@ export function ResetForm({ complete = false }: { complete?: boolean }) {
       <Feedback error={error} message={message} />
       {complete ? (
         <>
-          <p>Open the expiring link from the local mail sink.</p>
+          <p>Open the expiring link sent to your email.</p>
           <label htmlFor="new-password">New password</label>
           <input
             id="new-password"
@@ -172,7 +162,7 @@ export function ResetForm({ complete = false }: { complete?: boolean }) {
         </>
       ) : (
         <>
-          <label htmlFor="reset-email">Synthetic account email</label>
+          <label htmlFor="reset-email">Account email</label>
           <input id="reset-email" name="email" type="email" required autoComplete="username" />
         </>
       )}
@@ -185,21 +175,31 @@ export function ResetForm({ complete = false }: { complete?: boolean }) {
     </form>
   );
 }
-export function AccountSecurity({ initial }: { initial: Me }) {
+export function AccountSecurity({
+  initial,
+  dashboardStepUp = false,
+}: {
+  initial: Me;
+  dashboardStepUp?: boolean;
+}) {
   const hydrated = useHydrated();
+  const router = useRouter();
+  const [dashboardVerified, setDashboardVerified] = useState(false);
   const [me, setMe] = useState(initial),
+    [enrollment, setEnrollment] = useState<{ secret: string; uri: string } | null>(null),
+    [codes, setCodes] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
-  async function changePassword(data: {
-    currentPassword: FormDataEntryValue | null;
-    password: FormDataEntryValue | null;
-  }) {
+  async function action(path: string, data: unknown) {
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      setMe(await api<Me>('password/change', data, me.csrf));
+      const result = await api<Me & { recoveryCodes?: string[] }>(path, data, me.csrf);
+      if (result.csrf) setMe(result);
+      else setMe(await api<Me>('session'));
+      if (result.recoveryCodes) setCodes(result.recoveryCodes);
       setMessage('Saved securely.');
       return true;
     } catch (e) {
@@ -209,57 +209,222 @@ export function AccountSecurity({ initial }: { initial: Me }) {
       setBusy(false);
     }
   }
+  async function mfaSubmit(e: FormEvent<HTMLFormElement>, path: string) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const success = await action(path, { code: new FormData(form).get('code') });
+    if (success) {
+      setEnrollment(null);
+      form.reset();
+      setDashboardVerified(true);
+      setMessage(
+        'Authenticator verified. You can return to Dashboard; permissions are checked again there.',
+      );
+      router.refresh();
+    }
+  }
   return (
-    <WorkspaceShell me={me} title="Account & security" eyebrow="PRIVATE ACCOUNT">
+    <WorkspaceShell
+      me={me}
+      title="Account & security"
+      eyebrow="PRIVATE ACCOUNT"
+      guide="Manage your personal account settings and password."
+    >
       <h2>{me.displayName}</h2>
       <p>
         {me.email} · {me.roles.join(', ')}
       </p>
       <Feedback error={error} message={message} />
-      <Link className="button" href="/dashboard" prefetch={false}>
-        Continue to Dashboard
-      </Link>
-      <section aria-labelledby="password-title">
-        <h2 id="password-title">Change password</h2>
-        <p>Use 15–128 characters. Other sessions and outstanding reset links will be revoked.</p>
-        <form
-          method="post"
-          action="/api/identity/form-unavailable"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget,
-              data = new FormData(form);
-            if (
-              await changePassword({
-                currentPassword: data.get('current'),
-                password: data.get('password'),
-              })
-            )
-              form.reset();
-          }}
-        >
-          <label htmlFor="current-password">Current password</label>
-          <input
-            id="current-password"
-            name="current"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-          />
-          <label htmlFor="changed-password">New password</label>
-          <input
-            id="changed-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={15}
-            maxLength={128}
-            required
-          />
-          <button disabled={!hydrated || busy}>Change password</button>
-        </form>
+      {me.needsMfa && (
+        <p className="status">
+          Protected access is locked until you complete MFA. Only your own security settings are
+          available.
+        </p>
+      )}
+      {dashboardStepUp && !dashboardVerified && (
+        <div className="status">
+          <p>
+            Your dashboard requested a fresh authenticator code for its access-review summary. Being
+            signed in and having recently verified MFA are separate checks.
+          </p>
+          <p>Enter a new, unused code below, then continue to Dashboard. No permissions change.</p>
+        </div>
+      )}
+      {!me.needsMfa && (!dashboardStepUp || dashboardVerified) && (
+        <div className="status">
+          <p>
+            Protected access is unlocked. Your assigned pages are available; each action still
+            checks your permissions.
+          </p>
+          <Link className="button" href="/dashboard" prefetch={false}>
+            Continue to Dashboard
+          </Link>
+        </div>
+      )}
+      <section aria-labelledby="mfa-title">
+        <h2 id="mfa-title">Multi-factor authentication</h2>
+        <p>
+          {me.mfaEnabled
+            ? me.needsMfa
+              ? 'Enter a single-use authenticator code to unlock protected access. Use a saved recovery code if you lose your device.'
+              : 'MFA is verified for this session. Verify again only when a sensitive action requests a fresh code. Codes are single-use.'
+            : 'Add a time-based authenticator. Clerk and Principal accounts must enroll before privileged access.'}
+        </p>
+        {!me.mfaEnabled && !enrollment && (
+          <form
+            method="post"
+            action="/api/identity/form-unavailable"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const password = new FormData(form).get('password');
+              setBusy(true);
+              setError('');
+              try {
+                setEnrollment(await api('mfa/enroll', { password }, me.csrf));
+                form.reset();
+              } catch (e) {
+                setError((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <label htmlFor="mfa-password">Confirm current password</label>
+            <input
+              id="mfa-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              maxLength={128}
+              required
+            />
+            <button disabled={!hydrated || busy}>Set up authenticator</button>
+          </form>
+        )}
+        {enrollment && (
+          <div className="mfa-enrollment-card">
+            <p>
+              Scan this QR code with your authenticator app (such as Google Authenticator, Microsoft
+              Authenticator, or 1Password):
+            </p>
+            <div className="mfa-qr-container">
+              <QRCode
+                value={enrollment.uri}
+                size={200}
+                alt="Scott ERP Authenticator Setup QR Code"
+              />
+            </div>
+            <p>
+              Or add this manual key to your authenticator as a time-based account named Scott ERP if
+              your camera cannot scan:
+            </p>
+            <code className="secret">{enrollment.secret}</code>
+            <small>SHA1 · 6 digits · 30 seconds. Setup expires in 10 minutes.</small>
+          </div>
+        )}
+        {(me.mfaEnabled || enrollment) && (
+          <form
+            method="post"
+            action="/api/identity/form-unavailable"
+            onSubmit={(e) => void mfaSubmit(e, enrollment ? 'mfa/confirm' : 'mfa/verify')}
+          >
+            <label htmlFor="mfa-code">Authenticator code</label>
+            <input
+              id="mfa-code"
+              name="code"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              minLength={6}
+              maxLength={6}
+              autoComplete="one-time-code"
+              required
+            />
+            <button disabled={!hydrated || busy}>
+              {enrollment
+                ? 'Confirm enrollment'
+                : me.needsMfa
+                  ? 'Verify authenticator'
+                  : 'Verify again for a sensitive action'}
+            </button>
+          </form>
+        )}
+        {me.mfaEnabled && (
+          <form
+            method="post"
+            action="/api/identity/form-unavailable"
+            onSubmit={(e) => void mfaSubmit(e, 'mfa/recover')}
+          >
+            <label htmlFor="recovery-code">Recovery code</label>
+            <input
+              id="recovery-code"
+              name="code"
+              autoComplete="off"
+              minLength={24}
+              maxLength={24}
+              required
+            />
+            <button disabled={!hydrated || busy}>Use recovery code</button>
+          </form>
+        )}
+        {codes.length > 0 && (
+          <div className="status">
+            <h3>Save your recovery codes now</h3>
+            <p>Each code works once after password sign-in. They will not be shown again.</p>
+            <ul>
+              {codes.map((c) => (
+                <li key={c}>
+                  <code>{c}</code>
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => setCodes([])}>I saved these codes</button>
+          </div>
+        )}
       </section>
+      {!me.needsMfa && (
+        <section aria-labelledby="password-title">
+          <h2 id="password-title">Change password</h2>
+          <p>Use 15–128 characters. Other sessions and outstanding reset links will be revoked.</p>
+          <form
+            method="post"
+            action="/api/identity/form-unavailable"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget,
+                data = new FormData(form);
+              if (
+                await action('password/change', {
+                  currentPassword: data.get('current'),
+                  password: data.get('password'),
+                })
+              )
+                form.reset();
+            }}
+          >
+            <label htmlFor="current-password">Current password</label>
+            <input
+              id="current-password"
+              name="current"
+              type="password"
+              autoComplete="current-password"
+              required
+              maxLength={128}
+            />
+            <label htmlFor="changed-password">New password</label>
+            <input
+              id="changed-password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={15}
+              maxLength={128}
+              required
+            />
+            <button disabled={!hydrated || busy}>Change password</button>
+          </form>
+        </section>
+      )}
     </WorkspaceShell>
   );
 }
@@ -310,7 +475,7 @@ export function AccountManager({ me }: { me: Me }) {
         },
         me.csrf,
       );
-      setMessage('Synthetic account created. Deliver its password privately.');
+      setMessage('Account created. Deliver its initial credentials securely.');
       form.reset();
       await refresh();
     } catch (e) {
@@ -320,18 +485,23 @@ export function AccountManager({ me }: { me: Me }) {
     }
   }
   return (
-    <WorkspaceShell me={me} title="Manage synthetic accounts" eyebrow="PRIVATE ACCOUNT">
+    <WorkspaceShell
+      me={me}
+      title="Manage user accounts"
+      eyebrow="USER ACCOUNTS"
+      guide="Manage authorized system accounts and assigned user roles."
+    >
       <Feedback error={error} message={message} />
       <p>
-        Local synthetic identities only. No student academic or financial records are created here.
+        Manage authorized user accounts and assigned roles. Student and guardian access is provisioned through the student registry.
       </p>
-      <h2>Create a demo account</h2>
+      <h2>Create an account</h2>
       <form method="post" action="/api/identity/form-unavailable" onSubmit={submit}>
         <label htmlFor="display-name">Display name</label>
         <input id="display-name" name="displayName" required minLength={2} maxLength={80} />
-        <label htmlFor="account-email">Synthetic email</label>
+        <label htmlFor="account-email">Email address</label>
         <input id="account-email" name="email" type="email" required />
-        <small>Use a .test or .invalid address.</small>
+        <small>Institutional or authorized email address.</small>
         <label htmlFor="initial-password">Initial password</label>
         <input
           id="initial-password"
@@ -350,9 +520,9 @@ export function AccountManager({ me }: { me: Me }) {
         </select>
         <button disabled={!hydrated || busy}>Create account</button>
       </form>
-      <h2>Latest demo accounts</h2>
+      <h2>Active accounts</h2>
       {!rows.length && !error && <p role="status">Loading accounts…</p>}
-      <div className="table-wrap" tabIndex={0} role="region" aria-label="Demo accounts">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="User accounts">
         <table>
           <thead>
             <tr>

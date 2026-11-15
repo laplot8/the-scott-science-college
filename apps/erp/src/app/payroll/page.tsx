@@ -18,7 +18,8 @@ export default async function Payroll() {
       title={
         me.actions.includes('payroll.office') ? 'Payroll and expenses' : 'My salary and payslips'
       }
-      eyebrow="SYNTHETIC LOCAL HR & FINANCE"
+      eyebrow="STAFF PAYROLL & KHATA"
+      guide="View monthly salary statements, approved payslips, and office khata records."
     >
       <PayrollWorkspace
         staffPresentation={staffView}

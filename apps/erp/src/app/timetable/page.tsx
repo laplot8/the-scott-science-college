@@ -7,7 +7,12 @@ import '../academic-premium.css';
 export default async function Timetable() {
   const me = await moduleSession(['schedule.read']);
   return (
-    <WorkspaceShell me={me} title="Class timetable" eyebrow="SYNTHETIC LOCAL SCHEDULING">
+    <WorkspaceShell
+      me={me}
+      title="Class timetable"
+      eyebrow="CLASS TIMETABLES & SCHEDULE"
+      guide="View published weekly schedules, room allocations, and period timings."
+    >
       <AcademicWorkspaceFrame actions={me.actions} current="/timetable">
         <SchedulingWorkspace
           csrf={me.csrf}

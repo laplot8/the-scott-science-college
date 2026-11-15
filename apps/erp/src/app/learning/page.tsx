@@ -9,7 +9,8 @@ export default async function Learning() {
     <WorkspaceShell
       me={me}
       title="Diary, homework and materials"
-      eyebrow="SYNTHETIC LOCAL ACADEMIC WORK"
+      eyebrow="CLASS DIARY & HOMEWORK"
+      guide="View daily class diaries, homework assignments, and manage student submissions."
     >
       <AcademicWorkspaceFrame actions={me.actions} current="/learning">
         <LearningWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} />

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import mongoose from 'mongoose';
-import { signInDemo as signIn, type DemoLogin as Identity } from './helpers';
+import { signInDemo as signIn, mfaCode, type DemoLogin as Identity } from './helpers';
 type Fixtures = {
   a: Identity;
   b: Identity;
@@ -49,22 +49,30 @@ test('Teacher can download assigned scope but not unrelated class or subject', a
   await page.goto('/accounts');
   await expect(page).toHaveURL(/\/forbidden$/);
 });
-test('Principal signs in with a password, creates, disables, enables and changes demo account role', async ({
+test('Principal enrolls MFA then creates, disables, enables and changes demo account role', async ({
   page,
 }) => {
   const f = fixtures();
   await signIn(page, f.principal);
+  await expect(page.getByText('Protected access is locked', { exact: false })).toBeVisible();
+  expect((await page.request.get('/api/identity/accounts')).status()).toBe(403);
+  await page.getByLabel('Confirm current password').fill(f.principal.password);
+  await page.getByRole('button', { name: 'Set up authenticator' }).click();
+  const secret = await page.locator('code.secret').innerText();
+  await page.getByLabel('Authenticator code', { exact: true }).fill(mfaCode(secret));
+  await page.getByRole('button', { name: 'Confirm enrollment' }).click();
+  await expect(page.getByRole('heading', { name: 'Save your recovery codes now' })).toBeVisible();
+  await page.getByRole('button', { name: 'I saved these codes' }).click();
   expect((await page.request.get('/api/identity/accounts')).status()).toBe(200);
-  await page.getByText('Account', { exact: true }).click();
-  await page.getByRole('link', { name: 'Manage demo accounts' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manage synthetic accounts');
+  await page.goto('/accounts');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manage user accounts');
   const email = `browser-${randomBytes(6).toString('hex')}@synthetic.test`;
   await page.getByLabel('Display name', { exact: true }).fill('Synthetic Browser Account');
-  await page.getByLabel('Synthetic email', { exact: true }).fill(email);
+  await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByLabel('Initial password', { exact: true }).fill(randomBytes(20).toString('hex'));
   await page.getByLabel('Initial role', { exact: true }).selectOption('Student');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Synthetic account created.');
+  await expect(page.getByRole('status')).toContainText('Account created.');
   const row = page.getByRole('row').filter({ hasText: email });
   await row.getByRole('button', { name: 'Disable', exact: true }).click();
   await expect(row.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
@@ -135,9 +143,11 @@ test('local-mail reset link, fragment cleanup, password change and replay protec
 }) => {
   const f = fixtures();
   await page.goto('/forgot-password');
-  await page.getByLabel('Synthetic account email', { exact: true }).fill(f.b.email);
+  await page.getByLabel(/Account email/i).fill(f.b.email);
   await page.getByRole('button', { name: 'Request reset link' }).click();
-  await expect(page.getByRole('status')).toContainText('queued for the local mail sink');
+  await expect(page.getByRole('status')).toContainText(
+    /reset request has been recorded|reset instructions have been dispatched/,
+  );
   let mailId = '';
   await expect
     .poll(
@@ -175,18 +185,22 @@ test('local-mail reset link, fragment cleanup, password change and replay protec
     ).status(),
   ).toBe(400);
 });
-test('Clerk signs in without an authenticator and retired endpoints are unavailable', async ({
-  page,
-}) => {
-  await signIn(page, fixtures().clerk);
+test('recovery code succeeds once and preserves privileged verification', async ({ page }) => {
+  const f = fixtures();
+  await signIn(page, f.clerk, false);
+  await page.getByLabel('Recovery code', { exact: true }).fill(f.clerk.recovery!);
+  await page.getByRole('button', { name: 'Use recovery code' }).click();
+  await expect(page.getByRole('status')).toContainText(/Authenticator verified|Saved securely/);
   const me = (await (await page.request.get('/api/identity/session')).json()).data;
-  for (const action of ['enroll', 'confirm', 'verify', 'recover']) {
-    const response = await page.request.post(`/api/identity/mfa/${action}`, {
-      headers: { origin: 'https://127.0.0.2:3444', 'x-csrf-token': me.csrf },
-      data: {},
-    });
-    expect(response.status()).toBe(404);
-  }
+  expect(me.needsMfa).toBe(false);
+  expect(
+    (
+      await page.request.post('/api/identity/mfa/recover', {
+        headers: { origin: 'https://127.0.0.2:3444', 'x-csrf-token': me.csrf },
+        data: { code: f.clerk.recovery },
+      })
+    ).status(),
+  ).toBe(400);
 });
 test('idle expiry is denied by API and protected deep link redirects to sign-in', async ({
   page,
@@ -283,7 +297,7 @@ test('sign-in is responsive, keyboard accessible, labelled and displays real err
     ).violations.map((v) => v.id);
   });
   expect(violations).toEqual([]);
-  await page.getByLabel('Synthetic account email', { exact: true }).fill('missing@synthetic.test');
+  await page.getByLabel(/Account email/i).fill('missing@synthetic.test');
   await page.getByLabel('Password', { exact: true }).fill('invalid-synthetic-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.locator('form [role="alert"]')).toContainText('Unable to sign in');

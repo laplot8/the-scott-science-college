@@ -96,7 +96,7 @@ export function SessionNavigation({ me }: { me: Me }) {
         label: 'Account',
         links: [
           ['/account', 'Account & security', true],
-          ['/accounts', 'Manage demo accounts', has('identity.manage')],
+          ['/accounts', 'Manage user accounts', has('identity.manage')],
         ],
       },
     ] as const;
@@ -198,9 +198,9 @@ export function SessionNavigation({ me }: { me: Me }) {
           </p>
         )}
         <p className="sidebar-note">
-          Private access · Asia/Karachi
+          The Scott Science College
           <br />
-          Synthetic records only
+          College Management ERP
         </p>
       </div>
     </>

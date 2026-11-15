@@ -132,7 +132,7 @@ describe('dashboard presentation preserves source values and real navigation', (
 describe('account presentation reflects the password-only session', () => {
   for (const role of reviewRoles)
     it(`offers ${role} dashboard navigation and password management`, () => {
-      const me = syntheticAccount(role);
+      const me = { ...syntheticAccount(role), mfaEnabled: false };
       const html = renderToStaticMarkup(<AccountSecurity initial={me} />);
       expect(html).toMatch(/href="\/dashboard"[^>]*>Continue to Dashboard<\/a>/);
       expect(html).toContain('Change password');

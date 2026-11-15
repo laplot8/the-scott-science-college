@@ -6,7 +6,8 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { config } from '@/server/config';
 import { database } from '@/server/db';
-import { login } from '@/server/identity/auth';
+import { login, verifyMfa } from '@/server/identity/auth';
+import { totp } from '@/server/identity/crypto';
 import { ownerFinanceActions } from '@/server/identity/finance-access';
 import { SCHOOL, type User } from '@/server/identity/types';
 import { guardTestDatabase, makeIdentity } from './fixtures';
@@ -84,7 +85,7 @@ export async function revokeTestFinanceOwner(userId: string) {
 }
 
 export async function makeFinanceOwner(permissions: readonly OwnerPermission[]) {
-  const identity = await makeIdentity('Clerk');
+  const identity = await makeIdentity('Clerk', { mfa: true });
   await bindTestFinanceOwner(identity.id, permissions);
   return identity;
 }
@@ -93,6 +94,9 @@ export async function signedFinanceOwner(
   permissions: readonly OwnerPermission[] = ownerFinanceActions,
 ) {
   const identity = await makeFinanceOwner(permissions);
-  const session = await login(identity.email, identity.password, randomUUID());
+  let session = await login(identity.email, identity.password, randomUUID());
+  if (identity.secret) {
+    session = await verifyMfa(session.context, totp(identity.secret), randomUUID());
+  }
   return { ...identity, ...session };
 }

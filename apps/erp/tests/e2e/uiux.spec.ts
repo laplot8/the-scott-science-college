@@ -6,12 +6,14 @@ function fixtures() {
     dashboard: Record<string, DemoLogin>;
     registry: { admin: DemoLogin; prefix: string };
     fees: { clerk: DemoLogin; prefix: string };
+    uiux?: { principal: DemoLogin; admin: DemoLogin; clerk: DemoLogin };
   };
 }
 test('authenticated navigation has current-page semantics, keyboard mobile disclosure and reduced-motion support', async ({
   page,
 }) => {
-  await signInDemo(page, fixtures().dashboard.Principal);
+  const f = fixtures();
+  await signInDemo(page, f.uiux?.principal ?? f.dashboard.Principal);
   const nav = page.getByRole('navigation', { name: 'ERP account navigation', exact: true });
   await expect(nav.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
     'aria-current',
@@ -86,7 +88,8 @@ test('registry search debounces actual requests, preserves scroll and restores f
 test('fee read filters survive back and forward without submitting a financial mutation', async ({
   page,
 }) => {
-  await signInDemo(page, fixtures().fees.clerk);
+  const f = fixtures();
+  await signInDemo(page, f.uiux?.clerk ?? f.fees.clerk);
   await page.goto('/fees');
   let writes = 0;
   page.on('request', (r) => {

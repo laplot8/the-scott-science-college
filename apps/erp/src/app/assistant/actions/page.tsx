@@ -13,7 +13,7 @@ export default async function Actions() {
     <WorkspaceShell
       me={me}
       title="Review and confirm an action"
-      eyebrow="PRIVATE SYNTHETIC GUARDED ACTIONS"
+      eyebrow="AUTHORIZED WORKSPACE ACTIONS"
     >
       <ActionWorkspace csrf={me.csrf} />
     </WorkspaceShell>

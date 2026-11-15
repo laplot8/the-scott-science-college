@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FormField, TextField } from '@/components/ui/primitives';
+import { FormField, TextField, RequiredNote } from '@/components/ui/primitives';
 import {
   applicationStatuses,
   trackingStartSchema,
@@ -49,6 +49,7 @@ export function AdmissionTracker() {
     [code, setCode] = useState(''),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(''),
+    [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}),
     [notice, setNotice] = useState(''),
     [status, setStatus] = useState<ApplicantStatus | null>(null);
   const lock = useRef(false),
@@ -91,10 +92,57 @@ export function AdmissionTracker() {
   }, []);
   async function act(action: 'start' | 'verify' | 'refresh' | 'close') {
     if (lock.current) return;
+    setError('');
+    setFieldErrors({});
+    setNotice('');
+
+    if (action === 'start') {
+      const newErrors: Record<string, string> = {};
+      const trimmedRef = reference.trim();
+      const trimmedEmail = email.trim();
+
+      if (!trimmedRef) {
+        newErrors.reference = 'Enter your application reference number.';
+      } else {
+        const refParsed = trackingStartSchema.shape.reference.safeParse(trimmedRef);
+        if (!refParsed.success) {
+          newErrors.reference = 'Enter a valid reference starting with SC- (from your receipt).';
+        }
+      }
+
+      if (!trimmedEmail) {
+        newErrors.email = 'Enter the email address used on your application.';
+      } else {
+        const emailParsed = trackingStartSchema.shape.email.safeParse(trimmedEmail);
+        if (!emailParsed.success) {
+          newErrors.email = 'Enter a valid email address.';
+        }
+      }
+
+      if (Object.keys(newErrors).length > 0) {
+        setFieldErrors(newErrors);
+        const firstKey = Object.keys(newErrors)[0];
+        document.getElementById(`tracking-${firstKey}`)?.focus();
+        return;
+      }
+    } else if (action === 'verify') {
+      const newErrors: Record<string, string> = {};
+      const trimmedCode = code.trim();
+      if (!trimmedCode) {
+        newErrors.code = 'Enter the eight-digit verification code from your email.';
+      } else if (!/^\d{8}$/.test(trimmedCode)) {
+        newErrors.code = 'The verification code must be exactly 8 digits.';
+      }
+
+      if (Object.keys(newErrors).length > 0) {
+        setFieldErrors(newErrors);
+        document.getElementById('tracking-code')?.focus();
+        return;
+      }
+    }
+
     lock.current = true;
     setBusy(true);
-    setError('');
-    setNotice('');
     try {
       if (action === 'start') {
         const parsed = trackingStartSchema.safeParse({
@@ -225,6 +273,7 @@ export function AdmissionTracker() {
             <fieldset disabled={!ready || busy} className="inquiry-fields">
               <legend className="sr-only">Verify application email</legend>
               <h2>{challenge ? 'Check your email.' : 'Let’s find your next step.'}</h2>
+              <RequiredNote />
               {challenge ? (
                 <>
                   <p>
@@ -234,17 +283,29 @@ export function AdmissionTracker() {
                   <FormField
                     id="tracking-code"
                     label="Email verification code"
+                    required
+                    error={fieldErrors.code}
                     hint="Eight digits. No need to race a countdown."
                   >
                     <TextField
                       id="tracking-code"
                       value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                      onChange={(e) => {
+                        setCode(e.target.value);
+                        if (fieldErrors.code) setFieldErrors((prev) => ({ ...prev, code: '' }));
+                      }}
                       inputMode="numeric"
                       autoComplete="one-time-code"
                       pattern="[0-9]{8}"
                       maxLength={8}
-                      aria-describedby="tracking-code-hint"
+                      required
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.code}
+                      aria-describedby={
+                        fieldErrors.code
+                          ? 'tracking-code-error'
+                          : 'tracking-code-hint'
+                      }
                     />
                   </FormField>
                   <Button type="submit" loading={busy}>
@@ -258,6 +319,7 @@ export function AdmissionTracker() {
                       setCode('');
                       setNotice('');
                       setError('');
+                      setFieldErrors({});
                     }}
                   >
                     Change details or request a new code
@@ -268,26 +330,51 @@ export function AdmissionTracker() {
                   <FormField
                     id="tracking-reference"
                     label="Application reference"
+                    required
+                    error={fieldErrors.reference}
                     hint="Copy the full SC- reference from your receipt."
                   >
                     <TextField
                       id="tracking-reference"
                       value={reference}
-                      onChange={(e) => setReference(e.target.value)}
+                      onChange={(e) => {
+                        setReference(e.target.value);
+                        if (fieldErrors.reference)
+                          setFieldErrors((prev) => ({ ...prev, reference: '' }));
+                      }}
                       maxLength={39}
                       autoComplete="off"
                       spellCheck={false}
-                      aria-describedby="tracking-reference-hint"
+                      required
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.reference}
+                      aria-describedby={
+                        fieldErrors.reference
+                          ? 'tracking-reference-error'
+                          : 'tracking-reference-hint'
+                      }
                     />
                   </FormField>
-                  <FormField id="tracking-email" label="Application email">
+                  <FormField
+                    id="tracking-email"
+                    label="Application email"
+                    required
+                    error={fieldErrors.email}
+                  >
                     <TextField
                       id="tracking-email"
                       type="email"
                       autoComplete="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
+                      }}
                       maxLength={254}
+                      required
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.email}
+                      aria-describedby={fieldErrors.email ? 'tracking-email-error' : undefined}
                     />
                   </FormField>
                   <Button type="submit" loading={busy}>

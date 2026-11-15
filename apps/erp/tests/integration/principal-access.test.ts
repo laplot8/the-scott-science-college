@@ -52,13 +52,13 @@ import {
   signedFinanceOwner,
 } from '../finance-owner-fixture';
 
-const period = '2026-04-01';
+let period = '2026-04-03';
 const reason = 'Synthetic Principal access regression';
 const amount = '9876543';
 const salary = '8765432';
 const expense = '7654321';
 const fileMarker = 'Synthetic protected expense evidence with exact monetary value ' + expense;
-const dateQuery = '?from=' + period + '&to=' + period;
+let dateQuery = '?from=' + period + '&to=' + period;
 type Signed = Pick<Awaited<ReturnType<typeof login>>, 'token' | 'context'>;
 let principal: Signed,
   limited: Signed,
@@ -72,7 +72,7 @@ let ownerId: string,
   f: Awaited<ReturnType<typeof academicFixture>>,
   chargeId: string,
   planId: string;
-let paidReceipt: string, payrollLine: string, expenseId: string, expenseFile: string;
+let paidReceipt: string, payrollLine: string, runId: string, expenseId: string, expenseFile: string;
 
 function request(
   path: string,
@@ -147,6 +147,19 @@ const approval = { version: 1, decision: 'Approved', reason };
 beforeAll(async () => {
   await guardTestDatabase();
   await beginIdentityFixtureBatch();
+  const db = await database();
+  const existing = new Set(await db.collection('payrollLedger').distinct('date'));
+  for (let month = 4; month <= 12; month++) {
+    for (let day = 1; day <= 28; day++) {
+      const candidate = `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      if (!existing.has(candidate)) {
+        period = candidate;
+        dateQuery = '?from=' + period + '&to=' + period;
+        break;
+      }
+    }
+    if (!existing.has(period)) break;
+  }
   principal = await signedIdentity('Principal');
   limited = await signedIdentity('Principal', { actions: ['profile.read'] });
   const mixedAccount = await signedIdentity('Principal', {
@@ -197,9 +210,8 @@ beforeAll(async () => {
       randomUUID(),
     )
   ).id;
-  const db = await database();
   payrollLine = randomUUID();
-  const runId = randomUUID();
+  runId = randomUUID();
   await db.collection<PayrollLine>('payrollLines').insertOne({
     _id: payrollLine,
     schoolId: SCHOOL,
@@ -346,14 +358,14 @@ it('returns only dated payment statuses and treats refunds, credits and voids ac
   const db = await database();
   const anotherSchool = randomUUID();
   await db
-    .collection<{ _id: string; schoolId: string; active: boolean; data: { kind: string } }>(
+    .collection<{ _id: string; schoolId: string; active: boolean; data: { kind: string; code?: string } }>(
       'registryRecords',
     )
     .insertOne({
       _id: anotherSchool,
       schoolId: 'synthetic-other-school',
       active: true,
-      data: { kind: 'Student' },
+      data: { kind: 'Student', code: `STUDENT-${anotherSchool}` },
     });
   await denied(await getStatus(principal, anotherSchool), 404);
   await denied(
@@ -772,4 +784,9 @@ it('blocks direct and follow-up assistant finance reads, previews and revoked ow
   await denied(
     await payroll(request('/api/payroll/summary' + dateQuery, owner), segments('summary')),
   );
+});
+
+afterAll(async () => {
+  const db = await database();
+  await db.collection('registryRecords').deleteMany({ schoolId: 'synthetic-other-school' });
 });

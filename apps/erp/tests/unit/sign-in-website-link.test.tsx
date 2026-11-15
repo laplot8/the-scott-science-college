@@ -139,7 +139,7 @@ describe('HeaderWebsiteLink and sign-in header placement', () => {
       </Layout>,
     );
     expect(signInHtml).toContain('SCOTT');
-    expect(signInHtml).toContain('Local synthetic demonstration');
+    expect(signInHtml).toContain('Institutional Portal');
     expect(signInHtml).toContain('Back to Website');
     expect(signInHtml).toContain('class="header-actions"');
 
@@ -149,7 +149,7 @@ describe('HeaderWebsiteLink and sign-in header placement', () => {
         <p>Dashboard</p>
       </Layout>,
     );
-    expect(dashboardHtml).toContain('Local synthetic demonstration');
+    expect(dashboardHtml).toContain('Institutional Portal');
     expect(dashboardHtml).not.toContain('Back to Website');
   });
 });

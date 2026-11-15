@@ -27,19 +27,42 @@ export const Checkbox = (p: ComponentProps<'input'>) => (
 export const FileUpload = (p: Omit<ComponentProps<'input'>, 'type'>) => (
   <input {...p} type="file" className={cn('field', p.className)} />
 );
+export function RequiredIndicator({ className }: { className?: string }) {
+  return (
+    <span className={cn('required-indicator', className)} aria-hidden="true">
+      *
+    </span>
+  );
+}
+export function RequiredNote({ className }: { className?: string }) {
+  return (
+    <p className={cn('required-note', className)}>
+      Fields marked <RequiredIndicator /> are required.
+    </p>
+  );
+}
 export function FormField({
   id,
   label,
   hint,
   error,
+  required,
+  className,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  required?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
+  const isRequired =
+    required ??
+    (isValidElement(children) &&
+      Boolean((children as ReactElement<{ required?: boolean }>).props?.required));
+
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<ComponentProps<'input'>>, {
         'aria-describedby':
@@ -51,11 +74,21 @@ export function FormField({
             .filter(Boolean)
             .join(' ') || undefined,
         ...(error ? { 'aria-invalid': true as const } : {}),
+        ...(isRequired
+          ? {
+              'aria-required': true as const,
+              'aria-label':
+                (children as ReactElement<ComponentProps<'input'>>).props['aria-label'] ?? label,
+            }
+          : {}),
       })
     : children;
   return (
-    <div className="form-field">
-      <label htmlFor={id}>{label}</label>
+    <div className={cn('form-field', className)}>
+      <label htmlFor={id}>
+        {label}
+        {isRequired && <> <RequiredIndicator /></>}
+      </label>
       {control}
       {hint && (
         <p id={`${id}-hint`} className="field-hint">
@@ -63,7 +96,7 @@ export function FormField({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="error">
+        <p id={`${id}-error`} className="error" role="alert">
           {error}
         </p>
       )}

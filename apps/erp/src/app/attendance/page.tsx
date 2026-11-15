@@ -11,7 +11,8 @@ export default async function Attendance() {
     <WorkspaceShell
       me={me}
       title={staffView ? 'My attendance and leave' : 'Attendance and leave'}
-      eyebrow="SYNTHETIC LOCAL ATTENDANCE"
+      eyebrow="ATTENDANCE & LEAVE RECORDS"
+      guide="View and record attendance for classes and staff, or submit and review leave requests."
     >
       <div className="academic-premium attendance-premium">
         <AttendanceWorkspace

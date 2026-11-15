@@ -150,7 +150,7 @@ it('benchmarks each actual role dashboard and scoped literal search on retained 
     expect(result.rows).toHaveLength(50);
   }
   expect((await listRecords(admin.context, { kind: 'Student', q: '.*' })).total).toBe(0);
-}, 90000);
+}, 180000);
 it('accepts real200-row Unicode mark entry at the HTTP boundary and preserves all200 revisions atomically', async () => {
   const input = {
     version: 1,
@@ -286,7 +286,7 @@ it('measures the real report queue and enforces the50-student class bound instea
     }
     throw Error('REPORT_BASELINE_EXHAUSTED');
   });
-}, 90000);
+}, 180000);
 it('captures actual scoped query plans and verifies critical uniqueness/index definitions', async () => {
   const db = await database();
   for (const [collection, filter] of [

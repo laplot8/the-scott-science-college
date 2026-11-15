@@ -107,3 +107,12 @@ it('retains guidance during a content outage without claiming intake availabilit
   expect(screen.getByText(/Application availability cannot be checked right now/)).toBeTruthy();
   expect(screen.queryByText(/Online applications are currently unavailable/)).toBeNull();
 });
+
+it('renders the elegant View Admission FAQs link pointing to /faq?category=admissions at the bottom of the page', async () => {
+  vi.mocked(getAdmissions).mockResolvedValue(data('open', true));
+  render(await Admissions({ searchParams: Promise.resolve({}) }));
+  const faqLink = screen.getByRole('link', { name: /View Admission FAQs/i });
+  expect(faqLink).toBeTruthy();
+  expect(faqLink.getAttribute('href')).toBe('/faq?category=admissions');
+  expect(screen.getByText(/Have questions about admissions\?/i)).toBeTruthy();
+});

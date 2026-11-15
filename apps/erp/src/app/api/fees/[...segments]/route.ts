@@ -40,7 +40,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
         return new NextResponse(await feeReceipt(context, p[0]), {
           headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="synthetic-fee-receipt.txt"',
+            'Content-Disposition': 'attachment; filename="fee-receipt.txt"',
             'Cache-Control': 'private, no-store',
             'X-Content-Type-Options': 'nosniff',
           },

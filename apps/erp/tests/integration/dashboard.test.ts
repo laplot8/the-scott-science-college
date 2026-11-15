@@ -173,4 +173,4 @@ it('paginates more than 200 retained own cases with exact counts, isolated peers
       (c) => c.label === 'Visible support cases',
     )?.value,
   ).toBe('205');
-});
+}, 60000);

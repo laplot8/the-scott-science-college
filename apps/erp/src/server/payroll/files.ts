@@ -6,7 +6,8 @@ import { actor, authorize, idSchema } from '../identity/policy';
 import { SCHOOL, type Context } from '../identity/types';
 import { AppError } from '../http';
 import { rateLimit } from '../platform';
-import { privateLearningStore, localTextScanner, validateFile } from '../learning/files';
+import { privateLearningStore, validateFile } from '../learning/files';
+import { scanFileBuffer } from '../antivirus';
 import { expenseRecord } from './expenses';
 import { conflict } from './service';
 import { finishPrivateRead } from '../private-read';
@@ -125,7 +126,7 @@ export async function scanExpenseFile(
     try {
       const bytes = await privateLearningStore.read(f.objectKey);
       scan =
-        hash(bytes) === f.digest && (await localTextScanner.scan(bytes)) ? 'Passed' : 'Rejected';
+        hash(bytes) === f.digest ? await scanFileBuffer(bytes) : 'Rejected';
     } catch {
       scan = 'Unavailable';
     }

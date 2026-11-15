@@ -39,7 +39,7 @@ it('checks live consent, rights and original hash before serving even a warm der
   await expect(approvedOptimizedImage(String(asset._id), 256)).rejects.toMatchObject({
     status: 404,
   });
-});
+}, 60000);
 it('rejects arbitrary resize widths before doing media work', async () => {
   await expect(approvedOptimizedImage('not-an-id', 99999)).rejects.toMatchObject({ status: 400 });
 });

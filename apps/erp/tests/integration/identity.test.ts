@@ -4,13 +4,16 @@ import { randomUUID } from 'node:crypto';
 import { connection, database } from '@/server/db';
 import { actor, authorize } from '@/server/identity/policy';
 import {
+  beginMfa,
   changePassword,
   completeReset,
   contextFromToken,
   login,
   logout,
+  recoverMfa,
   requestReset,
   sessionView,
+  verifyMfa,
 } from '@/server/identity/auth';
 import {
   createAccount,
@@ -18,7 +21,7 @@ import {
   readProtected,
   updateAccount,
 } from '@/server/identity/accounts';
-import { digest, opaqueToken } from '@/server/identity/crypto';
+import { digest, opaqueToken, totp } from '@/server/identity/crypto';
 import { dispatchResetMail } from '@/server/identity/mail';
 import { SCHOOL, type User, type Session, type ScopeAssignment } from '@/server/identity/types';
 import {
@@ -390,4 +393,56 @@ it('account creation is authorized, schema validated and audit contains no crede
   const user = await (await database()).collection<User>('users').findOne({ _id: created.id });
   expect(user?.passwordHash).not.toContain(input.password);
   expect(() => contextFromToken('website-token')).toThrow();
+});
+
+it('enforces privileged MFA enrollment, TOTP verification, single-use replay defense, and recovery codes', async () => {
+  // 1. Privileged account without MFA has needsMfa = true and cannot perform privileged actions
+  const f = await makeIdentity('Principal', { mfa: false });
+  const loginResult = await login(f.email, f.password, requestId());
+  const viewBefore = await sessionView(loginResult.context);
+  expect(viewBefore.needsMfa).toBe(true);
+  expect(viewBefore.mfaEnabled).toBe(false);
+
+  await expect(
+    authorize(loginResult.context, 'identity.manage', { _id: SCHOOL, schoolId: SCHOOL }),
+  ).rejects.toMatchObject({
+    status: 403,
+    message: 'Complete multi-factor verification first.',
+  });
+
+  // 2. Begin MFA enrollment returns secret and otpauth URI
+  const enrollment = await beginMfa(loginResult.context, f.password, requestId());
+  expect(enrollment.secret).toBeTruthy();
+  expect(enrollment.uri).toContain('otpauth://totp/');
+
+  // 3. Confirm enrollment with valid TOTP code
+  const code = totp(enrollment.secret);
+  const enrolledResult = await verifyMfa(loginResult.context, code, requestId(), true);
+  expect(enrolledResult.recoveryCodes).toHaveLength(8);
+  const viewEnrolled = await sessionView(enrolledResult.context);
+  expect(viewEnrolled.needsMfa).toBe(false);
+  expect(viewEnrolled.mfaEnabled).toBe(true);
+
+  // 4. Privileged actions are now authorized
+  const actorAfter = await authorize(enrolledResult.context, 'identity.manage', {
+    _id: SCHOOL,
+    schoolId: SCHOOL,
+  });
+  expect(actorAfter.user._id).toBe(f.id);
+
+  // 5. Replaying the exact same TOTP code in the same window is rejected
+  await expect(verifyMfa(enrolledResult.context, code, requestId(), false)).rejects.toMatchObject({
+    status: 400,
+  });
+
+  // 6. Emergency recovery code works and cannot be reused
+  const recoveryCode = enrolledResult.recoveryCodes![0];
+  const recovered = await recoverMfa(enrolledResult.context, recoveryCode, requestId());
+  const viewRecovered = await sessionView(recovered.context);
+  expect(viewRecovered.needsMfa).toBe(false);
+
+  // Reusing the same recovery code must fail
+  await expect(recoverMfa(recovered.context, recoveryCode, requestId())).rejects.toMatchObject({
+    status: 400,
+  });
 });

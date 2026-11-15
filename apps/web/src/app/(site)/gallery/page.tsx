@@ -62,6 +62,8 @@ export default async function GalleryPage({
               ? `${hub.total} photographs found in ${hub.matchingAlbums.length} albums`
               : 'Gallery temporarily unavailable'
           }
+          paginationFocusTargetId="gallery-grid-start"
+          paginationScrollBehavior="smooth"
         >
           {!parsed.success && (
             <p className="error" role="alert">
@@ -173,7 +175,7 @@ export default async function GalleryPage({
             <RetryPanel title="The gallery is temporarily unavailable" />
           ) : hub.items.length ? (
             <>
-              <div className="news-results-heading">
+              <div id="gallery-grid-start" tabIndex={-1} className="news-results-heading">
                 <h2>
                   {query.album
                     ? (hub.albums.find((v) => v.slug === query.album)?.title ?? 'Photographs')
