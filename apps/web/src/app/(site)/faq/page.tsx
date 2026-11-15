@@ -4,6 +4,7 @@ import { approvedFaqs } from '@/repositories/website-records';
 import { faqCategories, helpfulLinks } from '@/lib/content/website-records';
 import { TextField, Select, FormField, EmptyState } from '@/components/ui/primitives';
 import { PageIntro } from '@/components/ui/page-intro';
+import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { RetryPanel } from '@/components/ui/site-feedback';
 import { pageMetadata } from '@/lib/seo';
@@ -119,15 +120,13 @@ export default async function FaqPage({ searchParams }: Props) {
                   aria-labelledby={`category-${category}`}
                 >
                   <h2 id={`category-${category}`}>{label}</h2>
-                  <div className="accordion">
-                    {items.map((item) => (
-                      <details
-                        id={`question-${item.slug}`}
-                        key={item.slug}
-                        open={query.question === item.slug}
-                      >
-                        <summary>{item.title}</summary>
-                        <div className="accordion-body">
+                  <Accordion
+                    items={items.map((item) => ({
+                      id: `question-${item.slug}`,
+                      title: item.title,
+                      defaultOpen: query.question === item.slug,
+                      content: (
+                        <>
                           <p className="preserve-lines">{item.answer}</p>
                           {item.links.map((href) => (
                             <p key={href}>
@@ -137,10 +136,10 @@ export default async function FaqPage({ searchParams }: Props) {
                           <Link href={`/faq?question=${item.slug}#question-${item.slug}`}>
                             Link to this answer
                           </Link>
-                        </div>
-                      </details>
-                    ))}
-                  </div>
+                        </>
+                      ),
+                    }))}
+                  />
                 </section>
               ) : null;
             })

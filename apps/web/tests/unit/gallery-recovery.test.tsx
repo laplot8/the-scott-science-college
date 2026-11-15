@@ -33,3 +33,38 @@ it('keeps thumbnail navigation a single control when its image fails', () => {
   expect(screen.queryByRole('button', { name: 'Retry image' })).toBeNull();
   expect(screen.getByRole('button', { name: 'View photograph 1' })).toBeTruthy();
 });
+
+it('recovers a failed lightbox resource without carrying failure into another photograph', () => {
+  const show = HTMLDialogElement.prototype.showModal;
+  const close = HTMLDialogElement.prototype.close;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+  try {
+    const second: GalleryPhoto = {
+      ...photo,
+      id: 'second-photo',
+      image: { ...photo.image, src: '/second-photo.jpg', alt: 'Second isolated test photograph' },
+    };
+    const { container } = render(<GalleryGrid photos={[photo, second]} />);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open photograph/ })[0]);
+    const stage = container.querySelector('.lightbox-stage')!;
+    fireEvent.error(stage.querySelector('img')!);
+    expect(stage.querySelector('.image-fallback')).toBeTruthy();
+    fireEvent.click(stage.querySelector('button')!);
+    expect(stage.querySelector('img')?.getAttribute('src')).toContain('retry=1');
+    fireEvent.click(screen.getByRole('button', { name: 'Next photograph' }));
+    expect(stage.querySelector('.image-fallback')).toBeNull();
+    expect(stage.querySelector('img')?.getAttribute('alt')).toBe(second.image.alt);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous photograph' }));
+    expect(stage.querySelector('img')?.getAttribute('src')).not.toContain('retry=1');
+    expect(container.querySelector('button button')).toBeNull();
+  } finally {
+    HTMLDialogElement.prototype.showModal = show;
+    HTMLDialogElement.prototype.close = close;
+  }
+});

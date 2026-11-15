@@ -21,6 +21,7 @@ const routes = [
   '/gallery/scott-campus',
   '/gallery/scott-welcome',
   '/contact',
+  '/portal',
   '/admissions',
   '/admissions/apply',
   '/admissions/track',

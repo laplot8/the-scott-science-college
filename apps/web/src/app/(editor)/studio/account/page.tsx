@@ -1,6 +1,7 @@
 import { currentEditor } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { AccountPassword } from '@/components/sections/account-password';
+import { AccountMfa } from '@/components/sections/account-mfa';
 import { Breadcrumbs } from '@/components/ui/primitives';
 export const metadata = {
   title: 'Website editor account',
@@ -18,6 +19,7 @@ export default async function Account() {
         sessions. No public registration or ERP account is created.
       </p>
       <AccountPassword />
+      <AccountMfa initialMfaEnabled={actor.mfaEnabled} />
     </div>
   );
 }

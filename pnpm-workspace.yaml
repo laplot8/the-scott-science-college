@@ -1,5 +1,6 @@
 packages:
   - apps/web
+  - apps/erp
 fetchTimeout: 1800000
 fetchRetries: 2
 networkConcurrency: 8
@@ -11,6 +12,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@playwright/test@1.64.1'
   - lucide-react@1.57.0
-  - nodemailer@10.1.1
+  - nodemailer@10.1.4
   - playwright-core@1.64.1
   - playwright@1.64.1
+overrides:
+  'jsdom>undici': 8.12.3
+  # GHSA-g3hv-75wg-m249: carry forward the Website lint dependency patch.
+  '@typescript-eslint/typescript-estree@8.71.2>minimatch': 11.0.5

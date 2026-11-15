@@ -369,7 +369,10 @@ test.describe.serial('Article and Gallery acceptance in an isolated database', (
         )
         .toBe(true);
     }
-    const trigger = page.getByRole('button', { name: /Open photograph:/ }).first();
+    await expect(
+      page.getByRole('button', { name: /^Open photograph \d+ of 6 on this page: / }),
+    ).toHaveCount(6);
+    const trigger = page.getByRole('button', { name: /^Open photograph 1 of 6 on this page: / });
     await trigger.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

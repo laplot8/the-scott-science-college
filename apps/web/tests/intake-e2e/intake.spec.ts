@@ -92,9 +92,11 @@ test.describe.serial('Application and independent-channel tracking', () => {
       role: 'Admin',
       enabled: true,
     });
+    await mkdir(resolve('../../.local'), { recursive: true, mode: 0o700 });
     await writeFile(
       resolve('../../.local/intake-preview-context.json'),
       JSON.stringify({ uri: process.env.SCOTT_INTAKE_TEST_URI, adminId: String(adminId) }),
+      { mode: 0o600 },
     );
   });
   test.afterAll(async () => {

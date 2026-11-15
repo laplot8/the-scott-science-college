@@ -5,9 +5,11 @@ import { paginationSchema } from '@/lib/validation';
 import { GalleryAlbum, GalleryItem } from '@/models';
 import { editorAlbumDto, editorPhotoDto } from '@/services/gallery-editor';
 import { newsEditorOptions } from '@/repositories/news-editor';
-import { GalleryAlbumEditor, GalleryPhotoEditor } from '@/components/sections/gallery-editor';
+import { GalleryAlbumEditor, GalleryPhotoManager } from '@/components/sections/gallery-editor';
 import { Breadcrumbs, Pagination } from '@/components/ui/primitives';
+
 export const metadata = { title: 'Edit gallery album', robots: { index: false, follow: false } };
+
 export default async function EditAlbum({
   params,
   searchParams,
@@ -22,7 +24,7 @@ export default async function EditAlbum({
   const album = await GalleryAlbum.findById(id);
   if (!album) notFound();
   const parsed = paginationSchema.safeParse(await searchParams);
-  const query = parsed.success ? parsed.data : { page: 1, limit: 20 };
+  const query = parsed.success ? parsed.data : { page: 1, limit: 24 };
   const total = await GalleryItem.countDocuments({ albumId: album._id });
   const pages = Math.max(1, Math.ceil(total / query.limit));
   const page = Math.min(query.page, pages);
@@ -33,6 +35,7 @@ export default async function EditAlbum({
       .limit(query.limit),
     newsEditorOptions(),
   ]);
+
   return (
     <div className="shell page-content">
       <Breadcrumbs
@@ -41,32 +44,23 @@ export default async function EditAlbum({
       <p className="eyebrow">Gallery desk</p>
       <h1>Edit album.</h1>
       <GalleryAlbumEditor key={id} initial={editorAlbumDto(album)} role={actor.role} />
-      <section className="gallery-photo-editors">
-        <h2>Photographs & captions</h2>
-        {!options.images.length && (
-          <p>
-            No approved local photographs are available yet. Photo imports and rights/consent
-            approval must be completed before selection; uploads are still disabled.
-          </p>
-        )}
-        <GalleryPhotoEditor initial={null} albumId={id} role={actor.role} images={options.images} />
-        {photos.map((photo) => (
-          <GalleryPhotoEditor
-            key={photo._id.toString()}
-            initial={editorPhotoDto(photo)}
-            albumId={id}
-            role={actor.role}
-            images={options.images}
-          />
-        ))}
-        {pages > 1 && (
+
+      <GalleryPhotoManager
+        photos={photos.map((photo) => editorPhotoDto(photo))}
+        albumId={id}
+        role={actor.role}
+        images={options.images}
+      />
+
+      {pages > 1 && (
+        <div style={{ marginTop: 24 }}>
           <Pagination
             page={page}
             pages={pages}
             href={(value) => `/studio/gallery/${id}?page=${value}&limit=${query.limit}`}
           />
-        )}
-      </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const thumbnails = useRef<HTMLElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const opened = active !== null;
@@ -21,6 +22,20 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
       closeButton.current?.focus();
     }
   }, [opened]);
+  useEffect(() => {
+    const strip = thumbnails.current;
+    if (active === null || !strip) return;
+    const selected = strip.querySelector<HTMLButtonElement>('[aria-current="true"]');
+    if (!selected) return;
+    const frame = strip.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    // Reveal the nearest edge inside this strip only. Moving focus or using
+    // scrollIntoView here would also scroll the surrounding dialog/page.
+    const left = frame.left + strip.clientLeft + 4;
+    const right = frame.left + strip.clientLeft + strip.clientWidth - 4;
+    if (item.left < left) strip.scrollLeft += item.left - left;
+    else if (item.right > right) strip.scrollLeft += item.right - right;
+  }, [active]);
   function close() {
     dialog.current?.close();
   }
@@ -31,7 +46,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
   }
   return (
     <>
-      <ul className="gallery-grid">
+      <ul className="gallery-grid gallery-grid--premium">
         {photos.map((item, index) => (
           <li key={item.id}>
             <figure>
@@ -43,21 +58,20 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
                   sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   priority={index < 2}
                 />
-                <button
-                  type="button"
-                  className="gallery-open-visual"
-                  aria-label={`Open photograph: ${item.title}`}
-                  onClick={(event) => {
-                    trigger.current = event.currentTarget;
-                    setActive(index);
-                  }}
-                >
-                  <span className="gallery-expand">
-                    <Expand size={18} aria-hidden />
-                    <span>View photograph</span>
-                  </span>
-                </button>
+                <span className="gallery-expand" aria-hidden="true">
+                  <Expand size={18} aria-hidden />
+                  <span>View photograph</span>
+                </span>
               </div>
+              <button
+                type="button"
+                className="gallery-open-visual"
+                aria-label={`Open photograph ${index + 1} of ${photos.length} on this page: ${item.title}`}
+                onClick={(event) => {
+                  trigger.current = event.currentTarget;
+                  setActive(index);
+                }}
+              />
               <figcaption>
                 <span className="eyebrow">{item.albumTitle}</span>
                 <h3>{item.title}</h3>
@@ -73,7 +87,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
       </ul>
       <dialog
         ref={dialog}
-        className="gallery-lightbox"
+        className="gallery-lightbox gallery-lightbox--premium"
         aria-labelledby="lightbox-title"
         aria-describedby="lightbox-help"
         onClose={() => {
@@ -110,6 +124,8 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
             ref={closeButton}
             type="button"
             variant="text"
+            appearance="institutional"
+            size="icon"
             aria-label="Close lightbox"
             onClick={close}
           >
@@ -147,6 +163,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
           <Button
             type="button"
             variant="outline"
+            appearance="institutional"
             aria-label="Previous photograph"
             disabled={photos.length < 2}
             onClick={() => move(-1)}
@@ -159,6 +176,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
           <Button
             type="button"
             variant="outline"
+            appearance="institutional"
             aria-label="Next photograph"
             disabled={photos.length < 2}
             onClick={() => move(1)}
@@ -167,7 +185,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
           </Button>
         </div>
         {photos.length > 1 && (
-          <nav className="lightbox-thumbnails" aria-label="Choose a photograph">
+          <nav ref={thumbnails} className="lightbox-thumbnails" aria-label="Choose a photograph">
             {photos.map((item, index) => (
               <button
                 key={item.id}

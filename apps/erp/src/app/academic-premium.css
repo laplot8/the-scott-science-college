@@ -1,0 +1,415 @@
+/* Scoped to the Academics and Attendance workspaces. */
+.workspace-content:has(.academic-premium) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-content:has(.academic-premium) > .workspace-heading {
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: 16px;
+  background: #15364a;
+  color: white;
+}
+.workspace-content:has(.academic-premium) > .workspace-heading :is(.breadcrumbs, .breadcrumbs a, .workspace-guide) {
+  color: #e3edf3;
+}
+.workspace-content:has(.academic-premium) > .workspace-heading a:focus-visible {
+  outline-color: #bce2f6;
+}
+.workspace-content:has(.academic-premium) > .workspace-heading .eyebrow {
+  display: none;
+}
+.workspace-content:has(.academic-premium) > .workspace-heading .workspace-role {
+  color: #15364a;
+}
+.workspace-content:has(.academic-premium) > .workspace-body {
+  min-inline-size: 0;
+  padding: 12px 0 0;
+}
+.academic-premium {
+  --academic-line: #d9e4ec;
+  --academic-soft: #edf4f8;
+  --academic-muted: #456274;
+  --academic-shadow: 0 5px 18px rgb(21 54 74 / 6%);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.workspace-layout .workspace-body .academic-premium :is(h2, h3, p, dl) {
+  margin-block: 0;
+}
+.workspace-layout .workspace-body .academic-premium h2 {
+  font-size: clamp(1.18rem, 2vw, 1.46rem);
+  line-height: 1.23;
+  letter-spacing: -0.015em;
+}
+.workspace-layout .workspace-body .academic-premium h3 {
+  line-height: 1.23;
+}
+.academic-premium :is(a, button, summary, input, select, textarea, [tabindex='0']):focus-visible {
+  outline: 3px solid #176b9d;
+  outline-offset: 3px;
+}
+.workspace-layout
+  .workspace-body
+  .academic-premium
+  :is(button, select, input:not([type='checkbox']), summary) {
+  min-block-size: 44px;
+}
+.academic-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  padding: 5px;
+  border: 1px solid var(--academic-line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--academic-shadow);
+}
+.workspace-layout .workspace-body .academic-nav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 5px clamp(8px, 1.1vw, 14px);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #15364a;
+  font-size: 0.91rem;
+  font-weight: 650;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.workspace-layout .workspace-body .academic-nav :is(a, button):hover {
+  border-color: #b4d0e1;
+  background: var(--academic-soft);
+  color: #15364a;
+}
+.workspace-layout .workspace-body .academic-nav :is([aria-current='page'], [aria-pressed='true']) {
+  border-color: #15364a;
+  background: #15364a;
+  color: white;
+}
+.academic-overview-heading {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 12px;
+}
+.academic-area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 12px;
+}
+.academic-area {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 8px;
+  padding: clamp(13px, 2vw, 22px);
+  border: 1px solid var(--academic-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--academic-shadow);
+  color: var(--academic-muted);
+  text-decoration: none;
+}
+.academic-area strong {
+  color: #15364a;
+  font-size: 1.17rem;
+}
+.academic-area-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 10px;
+  background: var(--academic-soft);
+  color: #176b9d;
+}
+.academic-area-action {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #17618c;
+  font-weight: 700;
+}
+.academic-area:hover {
+  border-color: #8cb7d1;
+  background: #f9fcfe;
+  text-decoration: none;
+}
+.academic-area:hover .academic-area-action {
+  text-decoration: underline;
+}
+.academic-panel,
+.academic-premium .academic-secondary,
+.academic-premium .learning-summary,
+.academic-premium .teaching-record-summary {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: clamp(12px, 1.9vw, 20px);
+  border: 1px solid var(--academic-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--academic-shadow);
+}
+.academic-record-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 10px;
+}
+.academic-record-heading p {
+  color: var(--academic-muted);
+}
+.academic-premium .academic-task,
+.academic-premium .academic-secondary > details {
+  min-inline-size: 0;
+  padding: 0 11px;
+  border: 1px solid var(--academic-line);
+  border-radius: 11px;
+  background: #f9fbfc;
+}
+.academic-premium :is(.academic-task, .academic-secondary > details) > summary {
+  padding-block: 11px;
+  border-radius: 5px;
+  color: #15364a;
+  font-weight: 700;
+  cursor: pointer;
+}
+.academic-premium :is(.academic-task, .academic-secondary > details)[open] {
+  padding-block-end: 11px;
+}
+.academic-premium :is(.academic-task, .academic-secondary > details)[open] > :not(summary) {
+  margin-block-start: 8px;
+}
+.academic-premium :is(.academic-empty, .teaching-empty) {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--academic-line);
+  border-radius: 11px;
+  background: #faf8f3;
+  color: #314c5e;
+}
+.academic-premium :is(.academic-schedule, .teacher-record-layout, .student-record-layout) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+.academic-premium .learning-teacher,
+.academic-premium .learning-student,
+.attendance-premium .staff-attendance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+.workspace-layout .workspace-body .academic-schedule .schedule-read > form.filter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 7px;
+  margin: 0;
+}
+.workspace-layout .workspace-body .academic-schedule .schedule-read > form.filter-form > .field {
+  grid-column: 1;
+  margin: 0;
+}
+.academic-premium .schedule-filters {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.workspace-layout .workspace-body .academic-schedule .schedule-read > form.filter-form > button {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.academic-premium .academic-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  align-items: end;
+  gap: 8px;
+}
+.academic-premium :is(.academic-filter-fields, .attendance-filters, .learning-filters) .field {
+  margin: 0;
+}
+.academic-premium .schedule-read > .actions,
+.academic-premium .learning-records-panel > .actions {
+  gap: 6px;
+  margin: 0;
+}
+.academic-premium .teaching-day {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.academic-premium .teaching-day.is-empty {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.academic-premium .teaching-day.is-empty .teaching-day-label > span {
+  display: none;
+}
+.academic-premium .teaching-day-lessons {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+.academic-premium .teaching-lesson {
+  box-shadow: none;
+}
+.academic-premium .learning-list {
+  gap: 10px;
+}
+.academic-premium .learning-item {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  border-color: var(--academic-line);
+  border-radius: 12px;
+}
+.academic-premium .learning-item .academic-task {
+  margin-block-start: 1px;
+}
+.academic-premium .table-wrap {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.workspace-layout
+  .workspace-body
+  .academic-premium
+  :is(.attendance-table, .registry-table:not(.student-result-table)) {
+  min-inline-size: 410px;
+}
+.academic-premium :is(.attendance-table, .registry-table) :is(th, td) {
+  white-space: normal;
+}
+.academic-premium .attendance-table small {
+  display: block;
+  color: var(--academic-muted);
+}
+.academic-premium .attendance-navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.academic-premium .attendance-navigation .academic-nav {
+  flex: 1 1 auto;
+}
+.academic-premium .attendance-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  align-items: end;
+}
+.academic-premium .attendance-filters > .field {
+  flex: 0 1 190px;
+  min-inline-size: min(100%, 158px);
+}
+.academic-premium .attendance-overview {
+  display: grid;
+  gap: 8px;
+}
+.academic-premium .attendance-overview dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.academic-premium [data-attendance='Present'] {
+  --attendance-accent: #2c775d;
+  --attendance-tint: #e8f4ed;
+}
+.academic-premium [data-attendance='Absent'] {
+  --attendance-accent: #a23b44;
+  --attendance-tint: #faebed;
+}
+.academic-premium [data-attendance='Leave'] {
+  --attendance-accent: #875a19;
+  --attendance-tint: #fbf2de;
+}
+.academic-premium [data-attendance='NotRecorded'] {
+  --attendance-accent: #46677c;
+  --attendance-tint: #edf4f8;
+}
+.academic-premium .attendance-overview dl > div {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid var(--academic-line);
+  border-radius: 10px;
+  background: var(--attendance-tint);
+}
+.academic-premium .attendance-overview dt {
+  color: #15364a;
+  font-weight: 650;
+}
+.academic-premium .attendance-overview dd {
+  margin: 0;
+  color: #15364a;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+.academic-premium .attendance-distribution {
+  display: flex;
+  gap: 2px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.academic-premium .attendance-distribution > span {
+  flex-basis: 0;
+  background: var(--attendance-accent);
+}
+.academic-premium .academic-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--attendance-tint, var(--academic-soft));
+  color: #15364a;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+.academic-premium .academic-status[data-state='InReview'] {
+  background: #fbf2de;
+}
+@media (max-width: 640px) {
+  .academic-premium .attendance-overview dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-layout
+    .workspace-body
+    .academic-premium
+    :is(.attendance-refresh, .schedule-read .actions button) {
+    min-inline-size: 0;
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .academic-premium :is(a, button, summary) {
+    transition: none;
+  }
+}
+@media print {
+  .academic-premium {
+    display: block;
+  }
+  .academic-premium .academic-panel {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}

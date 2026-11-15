@@ -1,0 +1,354 @@
+/* Reports and Communications share the portal's compact task and record surfaces. */
+.workspace-content:has(.office-premium) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-content:has(.office-premium) > .workspace-heading {
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--surface);
+}
+.workspace-content:has(.office-premium) > .workspace-heading .eyebrow {
+  display: none;
+}
+.workspace-content:has(.office-premium) > .workspace-heading :is(.breadcrumbs, .breadcrumbs a, .workspace-guide) {
+  color: #e3edf3;
+}
+.workspace-content:has(.office-premium) > .workspace-heading a:focus-visible {
+  outline-color: #bce2f6;
+}
+.workspace-content:has(.office-premium) > .workspace-heading .workspace-role {
+  color: var(--ink);
+}
+.workspace-content:has(.office-premium) > .workspace-body {
+  padding: 12px 0 0;
+}
+.office-premium,
+.office-panel,
+.office-list,
+.office-record,
+.office-form,
+.office-detail,
+.office-picker,
+.office-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.office-premium {
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.workspace-layout .workspace-body .office-premium :is(h2, h3, h4, p, dl, ul, ol) {
+  margin-block: 0;
+}
+.workspace-layout .workspace-body .office-premium :is(h2, h3, h4) {
+  line-height: 1.25;
+}
+.office-panel {
+  padding: clamp(12px, 2vw, 21px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.office-panel > .office-heading {
+  margin-block-end: 2px;
+}
+.office-heading,
+.office-actions,
+.office-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.office-heading {
+  justify-content: space-between;
+}
+.office-heading > * {
+  min-inline-size: 0;
+}
+.office-meta {
+  color: var(--muted);
+}
+.workspace-layout .workspace-body .office-premium .office-kicker {
+  color: var(--accent);
+  font-size: 0.73rem;
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.office-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.office-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.office-nav a:hover {
+  background: var(--surface-soft);
+}
+.office-nav a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.office-premium :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.workspace-layout
+  .workspace-body
+  .office-premium
+  :is(button, .office-nav a, .office-link, select, input:not([type='checkbox']), summary) {
+  min-block-size: 44px;
+}
+.office-premium button {
+  max-inline-size: 100%;
+}
+.office-link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
+}
+.office-filters,
+.office-grid,
+.office-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 9px;
+  min-inline-size: 0;
+}
+.office-filters {
+  align-items: end;
+}
+.office-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.office-card,
+.office-record,
+.office-picker,
+.office-review {
+  padding: clamp(11px, 1.5vw, 16px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.office-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  justify-items: start;
+  gap: 8px;
+  background: linear-gradient(160deg, var(--surface), #f7fafc);
+}
+.office-card:hover,
+.office-card:focus-within {
+  border-color: #aec9db;
+  box-shadow: var(--shadow);
+}
+.office-card h3,
+.office-record h3 {
+  color: var(--ink);
+}
+.office-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 35px;
+  block-size: 35px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #eaf3f8;
+  color: var(--accent);
+}
+.office-empty {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.office-empty strong {
+  display: block;
+}
+.office-empty p,
+.office-card p {
+  color: var(--muted);
+}
+.office-record {
+  scroll-margin-block-start: 12px;
+}
+.office-record[data-unread='true'] {
+  border-inline-start: 3px solid var(--accent);
+}
+.office-premium .office-record > .office-link,
+.office-premium .office-record > button {
+  justify-self: start;
+}
+.office-premium .office-record .state-badge {
+  white-space: normal;
+}
+.office-facts div {
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.office-facts dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.office-facts dd {
+  margin: 0;
+}
+.workspace-body .office-premium details {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 10px;
+  background: #f8fafc;
+}
+.workspace-body .office-premium details > summary {
+  align-content: center;
+  padding-block: 8px;
+  font-weight: 650;
+}
+.office-detail {
+  padding-block: 10px;
+}
+.workspace-layout .workspace-body .office-premium :is(form.office-form, .office-form .field) {
+  margin: 0;
+}
+.workspace-layout .workspace-body .office-premium form.office-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.office-form :is(label, .field-label) {
+  margin-block-start: 0;
+}
+.workspace-layout .workspace-body .office-premium .office-form button {
+  margin-block-start: 0;
+}
+.office-premium .office-picker {
+  margin: 0;
+}
+.office-picker legend {
+  padding-inline: 3px;
+  font-weight: 700;
+}
+.office-premium .office-warning {
+  padding: 9px 11px;
+  border: 1px solid #e1cda8;
+  border-radius: 8px;
+  background: #fbf5e9;
+  color: #664218;
+}
+.office-record progress {
+  inline-size: 100%;
+  max-inline-size: 290px;
+  accent-color: var(--accent);
+}
+.office-table-scroll {
+  overflow-x: auto;
+}
+.office-table-scroll th,
+.office-table-scroll td {
+  white-space: nowrap;
+}
+.office-premium .registry-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  inline-size: min(100%, 590px);
+  block-size: 100dvh;
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.office-premium .registry-drawer::backdrop {
+  background: rgb(15 34 46 / 55%);
+}
+.office-premium .registry-drawer-heading {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+.office-premium .registry-drawer-heading > button {
+  flex: 0 0 44px;
+  padding: 0;
+}
+.office-premium .registry-drawer-content {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: clamp(12px, 3vw, 22px);
+}
+.office-premium .registry-drawer :is(h3, input, select, textarea, summary) {
+  scroll-margin-block-start: 70px;
+}
+@media (max-width: 650px) {
+  .office-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .office-premium :is(a, button, summary, input, select) {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+.workspace-layout .workspace-body .office-premium form.office-form[hidden] {
+  display: none;
+}
+.office-clean-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.office-premium .office-picker .check {
+  min-block-size: 44px;
+  margin: 0;
+}
+
+.office-facts time {
+  white-space: nowrap;
+}

@@ -1,0 +1,105 @@
+name: ERP local verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      [
+        'apps/erp/**',
+        'package.json',
+        'pnpm-workspace.yaml',
+        'pnpm-lock.yaml',
+        'scripts/*dependency*',
+        '.github/workflows/erp.yml',
+      ]
+permissions:
+  contents: read
+concurrency:
+  group: erp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  identity:
+    # Preserve Chromium sandboxing on a compatible hosted runner.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.22.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/dependency-exception-policy.test.mjs
+      - run: pnpm audit:dependencies
+      - name: Check ERP pull request destination
+        if: github.event_name == 'pull_request'
+        env:
+          ERP_PR_HEAD: ${{ github.head_ref }}
+          ERP_PR_BASE: ${{ github.base_ref }}
+        run: node apps/erp/scripts/check-pr.mjs
+      - name: Install local-only native dependencies
+        run: |
+          docker pull mongo:8.0
+          mkdir -p "$GITHUB_WORKSPACE/.local/erp"
+          # Keep MongoDB's Noble libraries in its image; the Jammy host cannot run
+          # this binary natively. Only fresh CI ERP storage is mounted, as the
+          # runner user, with unchanged loopback/replica-set/auth arguments.
+          cat > "$RUNNER_TEMP/mongod" <<'MONGOD'
+          #!/bin/bash
+          set -euo pipefail
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/.local/erp,dst=$GITHUB_WORKSPACE/.local/erp" \
+            --entrypoint mongod mongo:8.0 "$@"
+          MONGOD
+          curl --fail --silent --show-error --location https://github.com/axllent/mailpit/releases/download/v1.31.5/mailpit-linux-amd64.tar.gz -o "$RUNNER_TEMP/mailpit.tar.gz"
+          tar -xzf "$RUNNER_TEMP/mailpit.tar.gz" -C "$RUNNER_TEMP" mailpit
+          chmod 700 "$RUNNER_TEMP/mongod" "$RUNNER_TEMP/mailpit"
+      - name: Isolated replica set and mail sink
+        run: pnpm erp:setup
+        env:
+          MONGOD_BINARY: ${{ runner.temp }}/mongod
+          MAILPIT_BINARY: ${{ runner.temp }}/mailpit
+      - run: pnpm erp:db:check
+      - run: pnpm erp:typecheck
+      - run: pnpm erp:lint
+      - run: pnpm erp:test
+      - run: pnpm --filter @scott/erp exec playwright install --with-deps chromium
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: 3.12.16
+      - name: Install isolated PDF assertion tooling
+        run: |
+          python -m venv "$RUNNER_TEMP/erp-report-qa"
+          "$RUNNER_TEMP/erp-report-qa/bin/python" -m pip install --require-hashes --only-binary=:all: -r apps/erp/tests/report-qa-requirements.txt
+          "$RUNNER_TEMP/erp-report-qa/bin/python" -m pip check
+      - run: pnpm erp:test:integration
+        env:
+          ERP_QA_PYTHON: ${{ runner.temp }}/erp-report-qa/bin/python
+      - name: Capture isolated synthetic renderer diagnostics
+        if: ${{ always() && hashFiles('apps/erp/scripts/report-runtime-diagnostics.mjs') != '' }}
+        working-directory: apps/erp
+        run: node scripts/report-runtime-diagnostics.mjs
+      - name: Retain sanitized renderer diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: erp-renderer-${{ github.run_id }}
+          path: docs/evidence/ci-sanitized/erp-renderer.json
+          retention-days: 1
+          if-no-files-found: warn
+      - run: pnpm --filter @scott/erp verify:integrity
+      - run: pnpm --filter @scott/erp backup:drill
+      - run: pnpm --filter @scott/erp security:inventory
+      - run: git diff --exit-code -- docs/erp/security-surface.json
+      - run: pnpm erp:build
+      - run: pnpm erp:test:e2e
+        env:
+          ERP_E2E_BUILD: '1'
+      - run: pnpm setup:local
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build

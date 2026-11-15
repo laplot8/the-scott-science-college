@@ -11,6 +11,8 @@ import {
   Textarea,
   Select,
   Checkbox,
+  RequiredIndicator,
+  RequiredNote,
 } from '@/components/ui/primitives';
 import {
   directorySchemas,
@@ -49,14 +51,16 @@ export function DirectoryEditor({
       .map((v) => v.trim())
       .filter(Boolean);
   const date = (value: FormDataEntryValue | null) => (value ? `${value}:00+05:00` : null);
-  const text = (name: string, label: string, max: number, multiline = false) => (
-    <FormField key={name} id={`${kind}-${name}`} label={label}>
+  const text = (name: string, label: string, max: number, multiline = false, required = false) => (
+    <FormField key={name} id={`${kind}-${name}`} label={label} required={required}>
       {multiline ? (
         <Textarea
           id={`${kind}-${name}`}
           name={name}
           rows={4}
           maxLength={max}
+          required={required}
+          aria-required={required}
           defaultValue={
             Array.isArray(fields[name]) ? fields[name].join('\n') : String(fields[name] ?? '')
           }
@@ -66,6 +70,8 @@ export function DirectoryEditor({
           id={`${kind}-${name}`}
           name={name}
           maxLength={max}
+          required={required}
+          aria-required={required}
           defaultValue={String(fields[name] ?? '')}
         />
       )}
@@ -202,12 +208,13 @@ export function DirectoryEditor({
           <legend className="sr-only">
             {faculty ? 'Faculty profile' : 'Vacancy'} content and approval
           </legend>
-          {text('title', faculty ? 'Verified full name' : 'Vacancy title', 160)}
-          {text('slug', 'URL slug', 160)}
+          <RequiredNote />
+          {text('title', faculty ? 'Verified full name' : 'Vacancy title', 160, false, true)}
+          {text('slug', 'URL slug', 160, false, true)}
           {faculty ? (
             <>
-              {text('position', 'Verified designation', 160)}
-              {text('department', 'Verified department or discipline', 120)}
+              {text('position', 'Verified designation', 160, false, true)}
+              {text('department', 'Verified department or discipline', 120, false, true)}
               {text('specialty', 'Verified specialty (optional)', 200)}
               {text(
                 'qualifications',
@@ -301,9 +308,9 @@ export function DirectoryEditor({
                   ))}
                 </Select>
               </FormField>
-              {text('location', 'Verified campus or location', 200)}
-              {text('summary', 'Verified vacancy summary', 500, true)}
-              {text('description', 'Verified role description', 6000, true)}
+              {text('location', 'Verified campus or location', 200, false, true)}
+              {text('summary', 'Verified vacancy summary', 500, true, true)}
+              {text('description', 'Verified role description', 6000, true, true)}
               {text('requirements', 'Verified requirements (one per line; optional)', 8000, true)}
               {text('applicationGuidance', 'Approved recruitment guidance (optional)', 1500, true)}
               {dateField('closesAt', 'Verified closing date and time')}
@@ -339,7 +346,8 @@ export function DirectoryEditor({
           {role === 'Admin' && (
             <label className="approval-check">
               <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> I
-              confirm management verification, factual accuracy and all required permissions.
+              confirm management verification, factual accuracy and all required permissions.{' '}
+              <RequiredIndicator />
             </label>
           )}
           <div className="editor-actions">

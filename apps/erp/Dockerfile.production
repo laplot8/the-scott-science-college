@@ -1,0 +1,23 @@
+FROM node:24.18.0-bookworm-slim AS dependencies
+WORKDIR /app
+RUN npm install -g pnpm@11.25.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/erp/package.json apps/erp/package.json
+RUN pnpm install --frozen-lockfile
+
+FROM dependencies AS build
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY apps/erp apps/erp
+RUN pnpm --filter @scott/erp build
+
+FROM node:24.18.0-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3443
+COPY --from=build --chown=node:node /app/apps/erp/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/erp/.next/static ./apps/erp/.next/static
+COPY --from=build --chown=node:node /app/apps/erp/public ./apps/erp/public
+RUN mkdir -p /app/private-files && chown node:node /app/private-files
+USER node
+EXPOSE 3443
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 CMD node -e "fetch('http://127.0.0.1:3443/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+CMD ["node", "apps/erp/server.js"]

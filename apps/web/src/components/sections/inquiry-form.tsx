@@ -9,10 +9,32 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/validation/runtime';
 import { contactSchema, contactCategories, supportSchema } from '@/lib/validation';
 import { Button } from '@/components/ui/button';
-import { TextField, Textarea, Select, Checkbox } from '@/components/ui/primitives';
+import { TextField, Textarea, Select, Checkbox, RequiredIndicator, RequiredNote } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast-provider';
 import type { Failure, Success } from '@/types/api';
 const formSchema = contactSchema.extend({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter your full name.')
+    .max(100, 'Name must be 100 characters or fewer.')
+    .refine((v) => !/[<>\u0000-\u0008]/.test(v), 'Use plain text without HTML.'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Enter your email address.')
+    .email('Enter a valid email address.')
+    .max(254)
+    .transform((v) => v.toLowerCase()),
+  message: z
+    .string()
+    .trim()
+    .min(1, 'Enter your message.')
+    .max(4000, 'Message must be 4,000 characters or fewer.')
+    .refine((v) => !/[<>\u0000-\u0008]/.test(v), 'Use plain text without HTML.'),
+  consent: z.literal(true, {
+    error: 'Please confirm that your inquiry and contact details may be stored to respond.',
+  }),
   category: z
     .enum([
       'general',
@@ -126,6 +148,11 @@ export function InquiryForm({
           } finally {
             flight.current = false;
           }
+        }, (invalidErrors) => {
+          const firstError = Object.keys(invalidErrors)[0];
+          if (firstError) {
+            document.getElementById(firstError)?.focus();
+          }
         })(event);
       }}
     >
@@ -161,33 +188,40 @@ export function InquiryForm({
         <legend className="sr-only">
           {kind === 'support' ? 'Website feedback' : 'Contact inquiry'}
         </legend>
+        <RequiredNote />
         <div className="inquiry-two">
           <div>
-            <label htmlFor="name">Name</label>
+            <label htmlFor="name">
+              Name <RequiredIndicator />
+            </label>
             <TextField
               id="name"
               autoComplete="name"
               maxLength={100}
               {...register('name')}
+              aria-required="true"
               aria-invalid={!!errors.name}
               aria-describedby="name-error"
             />
-            <p id="name-error" className="error">
+            <p id="name-error" className="error" role="alert">
               {errors.name?.message}
             </p>
           </div>
           <div>
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="email">
+              Email address <RequiredIndicator />
+            </label>
             <TextField
               id="email"
               type="email"
               autoComplete="email"
               maxLength={254}
               {...register('email')}
+              aria-required="true"
               aria-invalid={!!errors.email}
               aria-describedby="email-error"
             />
-            <p id="email-error" className="error">
+            <p id="email-error" className="error" role="alert">
               {errors.email?.message}
             </p>
           </div>
@@ -206,13 +240,15 @@ export function InquiryForm({
                   aria-invalid={!!errors.phone}
                   aria-describedby="phone-error"
                 />
-                <p id="phone-error" className="error">
+                <p id="phone-error" className="error" role="alert">
                   {errors.phone?.message}
                 </p>
               </div>
               <div>
-                <label htmlFor="category">Inquiry category</label>
-                <Select id="category" {...register('category')}>
+                <label htmlFor="category">
+                  Inquiry category <RequiredIndicator />
+                </label>
+                <Select id="category" {...register('category')} aria-required="true">
                   {Object.entries(contactCategories).map(([key, label]) => (
                     <option key={key} value={key}>
                       {label}
@@ -229,7 +265,7 @@ export function InquiryForm({
               aria-invalid={!!errors.subject}
               aria-describedby="subject-error"
             />
-            <p id="subject-error" className="error">
+            <p id="subject-error" className="error" role="alert">
               {errors.subject?.message}
             </p>
             <div className="form-honeypot" aria-hidden="true">
@@ -240,34 +276,42 @@ export function InquiryForm({
         )}
         {kind === 'support' && (
           <>
-            <label htmlFor="category">Issue category</label>
-            <Select id="category" {...register('category')}>
+            <label htmlFor="category">
+              Issue category <RequiredIndicator />
+            </label>
+            <Select id="category" {...register('category')} aria-required="true">
               <option value="technical">Technical issue</option>
               <option value="accessibility">Accessibility</option>
               <option value="content">Content correction</option>
               <option value="other">Other</option>
             </Select>
-            <label htmlFor="pageUrl">Page path</label>
+            <label htmlFor="pageUrl">
+              Page path <RequiredIndicator />
+            </label>
             <TextField
               id="pageUrl"
               {...register('pageUrl')}
+              aria-required="true"
               aria-invalid={!!errors.pageUrl}
               aria-describedby="path-help path-error"
             />
             <p id="path-help" className="field-hint">
               For example /academics. Include only the path, without personal details.
             </p>
-            <p id="path-error" className="error">
+            <p id="path-error" className="error" role="alert">
               {errors.pageUrl?.message}
             </p>
           </>
         )}
-        <label htmlFor="message">Message</label>
+        <label htmlFor="message">
+          Message <RequiredIndicator />
+        </label>
         <Textarea
           id="message"
           rows={6}
           maxLength={4000}
           {...register('message')}
+          aria-required="true"
           aria-invalid={!!errors.message}
           aria-describedby="message-hint message-error"
         />
@@ -275,19 +319,21 @@ export function InquiryForm({
           Share your question. Please leave out identity documents, marks and other sensitive
           records.
         </p>
-        <p id="message-error" className="error">
+        <p id="message-error" className="error" role="alert">
           {errors.message?.message}
         </p>
         <label htmlFor="consent" className="approval-check">
           <Checkbox
             id="consent"
             {...register('consent')}
+            aria-required="true"
             aria-invalid={!!errors.consent}
             aria-describedby="consent-error"
           />{' '}
-          I agree that my inquiry and contact details may be stored and used to respond.
+          I agree that my inquiry and contact details may be stored and used to respond.{' '}
+          <RequiredIndicator />
         </label>
-        <p id="consent-error" className="error">
+        <p id="consent-error" className="error" role="alert">
           {errors.consent?.message}
         </p>
         <Button type="submit" loading={isSubmitting}>

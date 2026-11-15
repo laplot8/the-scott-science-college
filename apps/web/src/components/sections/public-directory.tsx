@@ -93,13 +93,15 @@ export async function PublicDirectory({
               ? `${data.total} ${faculty ? 'profiles' : 'opportunities'} found`
               : 'Directory temporarily unavailable'
           }
+          paginationFocusTargetId="directory-title"
+          paginationScrollBehavior="smooth"
         >
           <div className="section-heading">
             <div>
               <p className="eyebrow">
                 {faculty ? 'Academic community' : 'Make an informed next step'}
               </p>
-              <h2 id="directory-title">
+              <h2 id="directory-title" tabIndex={-1}>
                 {faculty ? 'Get to know our people.' : 'Current opportunities.'}
               </h2>
             </div>
@@ -238,7 +240,7 @@ export async function PublicDirectory({
               ? 'Ask about teaching, subject choices and academic support as you explore your next step.'
               : 'Ask about the campus and recruitment process where you need clarity. A general inquiry is a question, not a job application. Share documents only through a process confirmed by the college.'}
           </p>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" appearance={faculty ? 'institutional' : undefined}>
             <Link href="/contact?category=general#inquiry">
               Contact the institution <ArrowUpRight size={17} aria-hidden />
             </Link>

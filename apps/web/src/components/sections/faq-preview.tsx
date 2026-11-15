@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { approvedFaqs } from '@/repositories/website-records';
 import { Accordion } from '@/components/ui/accordion';
 import { RetryPanel } from '@/components/ui/site-feedback';
+
 export async function FaqPreview() {
   let items: Awaited<ReturnType<typeof approvedFaqs>> | null;
   try {
@@ -13,6 +14,7 @@ export async function FaqPreview() {
   return items.length ? (
     <Accordion
       items={items.slice(0, 4).map((item) => ({
+        id: `faq-${item.slug}`,
         title: item.title,
         content: (
           <>

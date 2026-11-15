@@ -11,8 +11,8 @@ export function SiteMotion() {
     if (pathname.startsWith('/studio') || !('IntersectionObserver' in window)) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const animations = new Set<Animation>();
-    const tokens = getComputedStyle(document.documentElement);
-    const duration = parseFloat(tokens.getPropertyValue('--duration-reveal')) || 560;
+    const tokens = getComputedStyle(document.body);
+    const duration = parseFloat(tokens.getPropertyValue('--public-reveal-duration')) || 360;
     const easing = tokens.getPropertyValue('--ease-out').trim() || 'ease-out';
     const observer = new IntersectionObserver(
       (entries) => {
@@ -26,10 +26,10 @@ export function SiteMotion() {
           const photographic = !!entry.target.querySelector('img');
           const animation = entry.target.animate(
             [
-              { opacity: photographic ? 1 : 0.7, transform: 'translateY(12px)' },
+              { opacity: photographic ? 1 : 0.7, transform: 'translateY(16px)' },
               { opacity: 1, transform: 'translateY(0)' },
             ],
-            { duration, delay: photographic ? 0 : index * 35, easing, fill: 'backwards' },
+            { duration, delay: photographic ? 0 : index * 60, easing, fill: 'backwards' },
           );
           animations.add(animation);
           animation.onfinish = () => animations.delete(animation);
@@ -39,13 +39,14 @@ export function SiteMotion() {
       { threshold: 0.08, rootMargin: '0px 0px 120px 0px' },
     );
     const selector =
-      '.section-heading, .intro-grid, .narrative-row, .academic-card, .feature-card, .editorial-card, .leadership-profile, .gallery-grid > li, .admissions-steps > li, .contact-callout, .vacancy-card';
+      '[data-reveal], .section-heading, .intro-grid, .narrative-row, .academic-card, .feature-card, .editorial-card, .leadership-profile, .gallery-grid > li, .admissions-steps > li, .contact-callout, .vacancy-card';
     const observed = new WeakSet<Element>();
     function observe(root: Element) {
       const candidates = [...root.querySelectorAll(selector)];
       if (root.matches(selector)) candidates.unshift(root);
       candidates.forEach((element) => {
-        if (observed.has(element)) return;
+        // Animate one containing block, avoiding nested transforms on the same content.
+        if (observed.has(element) || element.parentElement?.closest(selector)) return;
         observed.add(element);
         if (revealed.current.has(element)) return;
         // Above-fold content never delays LCP. Lower sections animate once as they enter.

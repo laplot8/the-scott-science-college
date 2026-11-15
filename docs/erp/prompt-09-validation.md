@@ -1,0 +1,27 @@
+# Prompt09 — local fee accounting validation
+
+Authorized with Prompt10 by owner's “yes continue.” Phase09 precedes10 on `feature/erp-fees`, stacked on communications `cdf4960`. No push, PR, integration, deployment, live policy or real import is authorized. Implementation/accounting basis and explicit limits: [fee-accounting.md](fee-accounting.md). Exact changed-file inventory: [phase-09-files.md](phase-09-files.md).
+
+Implemented: independently approved effective fee plans with components and retained prices; dated explicit charges; exact partial payments, unique references, allocations and protected immutable receipts; pending concession/scholarship/amount adjustment; independently approved full refund/charge void/credit reversal; due-cohort outstanding/overdue and reconciled Principal report; own Student ledger and receipt; UI/API/server grants, audit, transactional source/outbox/idempotency, concurrency fences and additive schema9. Posted source DB roles cannot update/delete.
+
+Actual checks executed:
+
+| Command                                                                   | Result                                                                                                                |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm erp:setup`                                                          | Additive migration9 and scoped runtime privileges applied to three existing local ERP DBs; no reset/bootstrap/import. |
+| `pnpm erp:test`                                                           | 44 unit cases/10files passed, including two exact-money/journal cases.                                                |
+| `pnpm erp:test:integration`                                               | 126 cases/11files passed,86.61s;13 new fee cases.                                                                     |
+| `pnpm --filter @scott/erp exec vitest run tests/integration/fees.test.ts` | Final13 passed, including source/control-journal reconciliation. Repeated cases are not extra tests.                  |
+| `pnpm erp:typecheck`, `pnpm erp:lint`, `pnpm erp:build`                   | Passed strict TS/lint/optimized build,26routes. Readiness now requires schema9.                                       |
+| `ERP_E2E_BUILD=1 pnpm erp:test:e2e`                                       | 36 built-browser cases passed,2.4min. Final fee-only rerun additionally checks axe.                                   |
+| `pnpm test`                                                               | 104 preserved website unit cases/31files passed; apps/web source diff empty.                                          |
+| `pnpm audit:dependencies`                                                 | 0 blocked; only existing exact owner-approved dev braces exception, unchanged expiry15November2026.                   |
+| `node scripts/validate-ci.mjs`, `node scripts/check-public-assets.mjs`    | Four verification-only YAMLs and34 approved assets passed; no CI deployment flow added.                               |
+
+DB evidence covers independent review and self-review denial, pending plan/credit with no effect, dated eligibility, unchanged historical components/new versions, overlapping version rejection, exact concurrent idempotent charge/payment, duplicate references/payload mismatch, overpayment and negative balance rejection, distinct simultaneous payment contention, approved concession once, retained refund receipt, reverse credit and void, due-cohort reconciliation, transfer/withdrawal with historical payments, own/cross-account and Teacher denial, actual Mongo immutable update/delete denials, rollback and invalid date/origin/anonymous API rejection. No external message/provider or cash-bank integration was exercised.
+
+Real browser: Clerk plan form→different Principal review→Clerk charge/payment forms→Student receipt; another Student403. Five widths360/390/768/1024/1440 fit without horizontal overflow. Screenshots are ignored/local under `docs/evidence/erp/phase09/ledger-<width>.png`;390visually inspected. First browser attempt had an ambiguous status test locator, corrected without permission bypass or time increase. Early DB attempts revealed wrong outbox name and required ID; failed financial transactions rolled back. Retained synthetic history was not reset.
+
+Blocked live decisions: P06 fee amounts/overpayment/refund/proration/due calendar/receipt numbering, P08 cash authority/alternate approver, P10 retention and P11 delegation. Local subset rejects unallocated overpayment and partial refunds; percentage adjustments and bank/online payment are absent. Reports are operational and charge-cohort based, not certified accounts or a transaction-date cash book. Large-scale pagination/UAT, hosted CI and production backups remain pending. Next authorized phase is10 after this committed acceptance checkpoint; stop before11.
+
+Final checkpoint: all36 built-browser cases passed in2.4min; final fee-only rerun passed with axe0 serious/critical and allfive widths. Final DB readiness and ERP lint pass. Source audit757files/0failures; redacted source scan0leaks. Scoped formatting initially flagged migration9, mechanically corrected and rechecked. Current file inventory is authoritative; no website diff or preserved branch-head change. No test success is claimed for hosted CI or production.

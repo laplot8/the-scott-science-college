@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ReactiveCollection } from '@/components/sections/reactive-collection';
+import { AdmissionsActions } from '@/components/sections/admissions-actions';
 import {
   ArrowUpRight,
   ArrowRight,
@@ -17,6 +18,7 @@ import { env } from '@/lib/env';
 import { Breadcrumbs, EmptyState, Select } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { ImageWrapper } from '@/components/ui/image-wrapper';
+import { Accordion } from '@/components/ui/accordion';
 import { RetryPanel } from '@/components/ui/site-feedback';
 import { AcademicGraphic } from '@/components/sections/academic-graphic';
 import { getSourceMedia } from '@/repositories/source-media';
@@ -60,17 +62,26 @@ export default async function Admissions({
         <RetryPanel title="Admissions information is temporarily unavailable">
           Please try loading this page again, or send the college a question.
         </RetryPanel>
-        <Button asChild>
-          <Link href={admissionInquiryHref()}>Ask a Question</Link>
-        </Button>
+        <AdmissionsActions
+          inquiryHref={admissionInquiryHref()}
+          applyHref="/admissions/apply"
+          availability="unknown"
+        />
       </div>
     );
   }
   const { content, status, programs, image } = data;
+  const admissionsHeroImage = image ?? media.campusEvent ?? media.courtyard ?? media.community;
   const selected =
     typeof query.program === 'string' ? programs.find((v) => v.slug === query.program) : undefined;
   const inquiry = admissionInquiryHref(selected?.slug),
     apply = `/admissions/apply${selected ? `?program=${selected.slug}` : ''}`;
+  // Presentation follows the existing apply route's gates; that route still enforces them.
+  const onlineApplicationsAvailable = Boolean(
+    status === 'open' &&
+    content?.applicationPolicy.enabled &&
+    programs.some((program) => program.intakeStatus === 'open'),
+  );
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -101,27 +112,29 @@ export default async function Admissions({
               <p className="admissions-current-status">
                 Current intake: <a href="#intake-title">{admissionsLabels[status]}</a>
               </p>
-              <div className="admissions-main-actions" aria-label="Admissions actions">
-                <Button asChild>
-                  <Link href={apply}>
-                    Apply Online <ArrowUpRight size={18} aria-hidden />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/admissions/track">Track Application</Link>
-                </Button>
-                <Link className="text-link" href={inquiry}>
-                  Ask a Question <ArrowUpRight size={17} aria-hidden />
-                </Link>
-              </div>
-              <p className="small-copy">Check current intake and application availability below.</p>
+              <AdmissionsActions
+                inquiryHref={inquiry}
+                applyHref={apply}
+                availability={onlineApplicationsAvailable ? 'available' : 'unavailable'}
+              />
             </div>
             <div className="admissions-visual">
-              {image ? (
+              {admissionsHeroImage ? (
                 <figure>
-                  <ImageWrapper {...image} priority sizes="(max-width: 767px) 100vw, 42vw" />
+                  <ImageWrapper
+                    {...admissionsHeroImage}
+                    priority
+                    sizes="(max-width: 767px) calc(100vw - 40px), 42vw"
+                  />
                   <figcaption>
-                    {[content?.imageCaption, image.credit].filter(Boolean).join(' · ')}
+                    {[
+                      image
+                        ? content?.imageCaption
+                        : 'Student life at The Scott Science College, Wahndo.',
+                      admissionsHeroImage.credit,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </figcaption>
                 </figure>
               ) : (
@@ -412,38 +425,56 @@ export default async function Admissions({
         </div>
         <div id="admissions-faq">
           <h2>Good questions to ask.</h2>
-          <div className="faq-stack">
-            {content?.faqs.map((faq, index) => (
-              <details key={index}>
-                <summary>{faq.question}</summary>
-                <p className="preserve-lines">{faq.answer}</p>
-              </details>
-            ))}
-            <details>
-              <summary>Can I apply online now?</summary>
-              <p>
-                Use Apply Online to check current availability. Online intake requires an open
-                approved program and the college’s approved application and consent policy.
-              </p>
-              <Link href={apply}>Check application availability</Link>
-            </details>
-            <details>
-              <summary>How do I follow up on an application?</summary>
-              <p>
-                Use your application reference and application email in Track Application. A
-                one-time email code is required before a private status can be shown.
-              </p>
-              <Link href="/admissions/track">Application follow-up</Link>
-            </details>
-            <details>
-              <summary>Can I get help with the website or my questions?</summary>
-              <p>
-                Yes. Send a question through the contact form and describe the help you need. Avoid
-                including identity documents or private academic records.
-              </p>
-              <Link href={inquiry}>Ask for help</Link>
-            </details>
-          </div>
+          <Accordion
+            className="faq-stack"
+            items={[
+              ...(content?.faqs ?? []).map((faq, index) => ({
+                id: `admissions-faq-${index}`,
+                title: faq.question,
+                content: <p className="preserve-lines">{faq.answer}</p>,
+              })),
+              {
+                id: 'admissions-faq-online-apply',
+                title: 'Can I apply online now?',
+                content: (
+                  <>
+                    <p>
+                      Check application availability before preparing an online application. Online intake
+                      requires an open approved program and the college’s approved application and consent
+                      policy.
+                    </p>
+                    <Link href={apply}>Check application availability</Link>
+                  </>
+                ),
+              },
+              {
+                id: 'admissions-faq-follow-up',
+                title: 'How do I follow up on an application?',
+                content: (
+                  <>
+                    <p>
+                      Use your application reference and application email to follow up. A one-time email
+                      code is required before a private status can be shown.
+                    </p>
+                    <Link href="/admissions/track">Application follow-up</Link>
+                  </>
+                ),
+              },
+              {
+                id: 'admissions-faq-help',
+                title: 'Can I get help with the website or my questions?',
+                content: (
+                  <>
+                    <p>
+                      Yes. Send a question through the contact form and describe the help you need. Avoid
+                      including identity documents or private academic records.
+                    </p>
+                    <Link href={inquiry}>Ask for help</Link>
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
       {media.promotion && (
@@ -479,11 +510,19 @@ export default async function Admissions({
               We’ll start there.
             </h2>
           </div>
-          <Button asChild>
-            <Link href={inquiry}>
-              Ask a Question <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </Button>
+          <div className="admissions-closing-actions">
+            <Button asChild>
+              <Link href={inquiry}>
+                Ask a Question <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </Button>
+            <p className="admissions-faq-footer-callout">
+              <span>Have questions about admissions?</span>{' '}
+              <Link href="/faq?category=admissions" className="text-link">
+                View Admission FAQs <ArrowRight size={16} aria-hidden />
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </>

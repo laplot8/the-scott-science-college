@@ -138,6 +138,7 @@ test.describe.serial('Faculty and Careers public/editorial workflows', () => {
         })
       ).insertedId,
     );
+    await mkdir(resolve('../../.local'), { recursive: true, mode: 0o700 });
     await writeFile(
       resolve('../../.local/directory-preview-context.json'),
       JSON.stringify({
@@ -145,6 +146,7 @@ test.describe.serial('Faculty and Careers public/editorial workflows', () => {
         adminId: String(adminId),
         assetId,
       }),
+      { mode: 0o600 },
     );
   });
   test.afterAll(async () => {

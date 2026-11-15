@@ -1,0 +1,53 @@
+{
+  "name": "@scott/erp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/server.mjs dev",
+    "start": "node scripts/server.mjs start",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "node scripts/test-browser.mjs",
+    "setup": "node scripts/infra.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "db:check": "node --conditions=react-server --import tsx scripts/db-check.ts",
+    "reset": "node scripts/reset.mjs",
+    "bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap.ts",
+    "worker": "node --conditions=react-server --import tsx scripts/worker.ts",
+    "security:inventory": "node scripts/security-inventory.mjs",
+    "verify:integrity": "node scripts/verify-integrity.mjs",
+    "backup:drill": "node scripts/restore-drill.mjs",
+    "backup:restore": "node scripts/restore-backup.mjs",
+    "demo:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts --synthetic-demo-only",
+    "demo:test": "playwright test --config playwright.demo.config.ts"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "mongoose": "9.11.2",
+    "next": "16.4.3",
+    "nodemailer": "10.1.4",
+    "playwright-core": "1.64.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.0",
+    "dotenv": "18.0.7",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.0.4"
+  }
+}

@@ -4,7 +4,9 @@ Public institutional website and secured website editorial studio, built with Ne
 
 **This repository is maintained for private development, local demonstration and evaluation. Production deployment is not currently authorized.**
 
-The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. `/portal` is an informational development-status page; the future College Management ERP is a separate planned system and is not implemented here. Real intake and institutional/legal approvals retain their existing gates.
+The public site includes Home, About, Academics, Admissions guidance, News, Gallery, Faculty, Careers, FAQ, Contact and website support. `/studio` provides authenticated website content management. The separate ERP in `apps/erp` provides five role workspaces and their authorized operational modules. The applications use independent sessions, identities and databases.
+
+The public `/portal` entry redirects to the configured ERP sign-in when enabled and shows the development-status page otherwise. ERP sign-in can link back to the configured Website homepage. See the [Website and ERP integration guide](docs/WEBSITE_ERP_INTEGRATION.md) for local startup, QA isolation and deployment prerequisites. Institutional approval and real intake remain separately governed.
 
 ## Stack and prerequisites
 
@@ -12,7 +14,7 @@ Versions come from the current manifests and lockfile:
 
 - Node.js 24 LTS: `>=24.18.0 <25`.
 - pnpm 11.25.0 (`>=11 <12`); use the pinned lockfile.
-- Next.js 16.4.0 App Router, React 19.3.0, TypeScript 6.0.3.
+- Next.js 16.4.3 App Router, React 19.3.0, TypeScript 6.0.3.
 - Tailwind CSS 4.3.3, Radix primitives, Lucide and the shared institutional design system.
 - MongoDB/Mongoose 9.11.2, React Hook Form/Zod, SMTP through local Mailpit.
 - Vitest/React Testing Library, Playwright, ESLint and Prettier.

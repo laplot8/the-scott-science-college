@@ -1,0 +1,329 @@
+/* Route-scoped finance workspace and its native record drawers. */
+.workspace-content:has(.finance-premium) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-content:has(.finance-premium) > .workspace-heading {
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: 16px;
+  background: #15364a;
+  color: white;
+}
+.workspace-content:has(.finance-premium) > .workspace-heading .eyebrow {
+  display: none;
+}
+.workspace-content:has(.finance-premium) > .workspace-heading :is(.breadcrumbs, .breadcrumbs a, .workspace-guide) {
+  color: #e3edf3;
+}
+.workspace-content:has(.finance-premium) > .workspace-heading a:focus-visible {
+  outline-color: #bce2f6;
+}
+.workspace-content:has(.finance-premium) > .workspace-heading .workspace-role {
+  color: #15364a;
+}
+.workspace-content:has(.finance-premium) > .workspace-body {
+  min-inline-size: 0;
+  padding: 12px 0 0;
+}
+.finance-premium {
+  --finance-line: #d9e4ec;
+  --finance-blue: #176b9d;
+  --finance-soft: #edf4f8;
+  --finance-muted: #456274;
+  --finance-shadow: 0 5px 18px rgb(21 54 74 / 6%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-inline-size: 0;
+}
+.workspace-layout .workspace-body .finance-premium :is(h2, h3, h4, p, dl) {
+  margin-block: 0;
+}
+.workspace-layout .workspace-body .finance-premium :is(h2, h3, h4) {
+  line-height: 1.25;
+}
+.finance-premium :is(a, button, summary, input, select, textarea, [tabindex='-1']):focus-visible {
+  outline: 3px solid var(--finance-blue);
+  outline-offset: 3px;
+}
+.workspace-layout
+  .workspace-body
+  .finance-premium
+  :is(button, select, input:not([type='checkbox']), summary) {
+  min-block-size: 44px;
+}
+.finance-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 5px;
+  border: 1px solid var(--finance-line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--finance-shadow);
+}
+.workspace-layout .workspace-body .finance-nav > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #15364a;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: start;
+}
+.workspace-layout .workspace-body .finance-nav > button:not(:disabled):hover {
+  border-color: #b4d0e1;
+  background: var(--finance-soft);
+  color: #15364a;
+}
+.workspace-layout .workspace-body .finance-nav > button[aria-pressed='true'] {
+  border-color: #15364a;
+  background: #15364a;
+  color: white;
+}
+.finance-panel,
+.finance-list,
+.finance-ledger,
+.finance-tools,
+.finance-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  min-inline-size: 0;
+}
+.finance-panel {
+  padding: clamp(12px, 1.9vw, 20px);
+  border: 1px solid var(--finance-line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--finance-shadow);
+}
+.finance-record {
+  margin: 0;
+  padding: clamp(11px, 1.5vw, 16px);
+  border: 1px solid var(--finance-line);
+  border-radius: 12px;
+  background: white;
+}
+.finance-record:has(> .finance-record) {
+  background: #f9fbfc;
+}
+.finance-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+}
+.finance-heading > * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.finance-record > button,
+.finance-heading > button {
+  justify-self: start;
+}
+.workspace-layout .workspace-body .finance-premium .finance-kicker {
+  color: var(--finance-muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.finance-premium .finance-task {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--finance-line);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.finance-task > summary {
+  padding-block: 11px;
+  color: #15364a;
+  font-weight: 700;
+  cursor: pointer;
+}
+.finance-task[open] {
+  padding-block-end: 11px;
+}
+.finance-task[open] > :not(summary) {
+  margin-block-start: 8px;
+}
+.finance-premium .finance-empty {
+  padding: 11px 12px;
+  border: 1px solid var(--finance-line);
+  border-radius: 10px;
+  background: #faf8f3;
+  color: #314c5e;
+}
+.finance-money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 7px;
+}
+.finance-money > div {
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--finance-line);
+  border-radius: 8px;
+  background: var(--finance-soft);
+}
+.finance-money dt {
+  color: var(--finance-muted);
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+.finance-money dd {
+  margin: 0;
+  color: #15364a;
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.finance-premium .state-badge {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.finance-audit {
+  display: grid;
+  gap: 6px;
+}
+.finance-audit > div {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr);
+  gap: 8px;
+}
+.finance-audit dt {
+  font-weight: 650;
+}
+.finance-audit dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.finance-audit-list {
+  display: grid;
+  gap: 7px;
+  padding-inline-start: 19px;
+  overflow-wrap: anywhere;
+}
+.finance-text-action {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.workspace-layout
+  .workspace-body
+  .finance-premium
+  :is(form.finance-filters, form.finance-form, .finance-fields) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  align-items: end;
+  gap: 9px;
+  margin: 0;
+}
+.workspace-layout
+  .workspace-body
+  .finance-premium
+  :is(.finance-filters, .finance-form, .finance-fields)
+  > .field {
+  grid-column: auto;
+  margin: 0;
+}
+.workspace-layout
+  .workspace-body
+  .finance-premium
+  :is(.finance-filters, .finance-form)
+  > :is(details, p, fieldset, .check) {
+  grid-column: 1 / -1;
+}
+.workspace-layout .workspace-body .finance-premium :is(.finance-filters, .finance-form) > button {
+  justify-self: start;
+  margin: 0;
+}
+.finance-allocations {
+  min-inline-size: 0;
+  padding: 9px;
+}
+.finance-allocation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 8px;
+  padding-block: 8px;
+  align-items: end;
+}
+.finance-allocation > .field {
+  margin: 0;
+}
+.finance-premium .registry-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  inline-size: min(100%, 600px);
+  block-size: 100dvh;
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--finance-line);
+  border-radius: 0;
+  background: #faf8f3;
+  color: #15364a;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.finance-premium .registry-drawer::backdrop {
+  background: rgb(15 34 46 / 55%);
+}
+.finance-premium .registry-drawer-heading {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--finance-line);
+  background: white;
+}
+.finance-premium .registry-drawer-heading > button {
+  flex: 0 0 44px;
+  padding: 0;
+}
+.finance-premium .registry-drawer-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  padding: clamp(12px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+.finance-premium .registry-drawer-content :is(.finance-money, .finance-record) {
+  min-inline-size: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .finance-premium :is(a, button, summary, input, select) {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+.workspace-layout .workspace-body .finance-premium .finance-record-reference {
+  color: var(--finance-muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}

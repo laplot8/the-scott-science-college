@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Phone, Mail, MapPin, Clock, MessageSquare } from 'lucide-react';
 import { InquiryForm } from '@/components/sections/inquiry-form';
+import { Accordion } from '@/components/ui/accordion';
 import { pageMetadata } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
@@ -198,27 +199,38 @@ export default async function Contact({
           <p>Find the right route for your question.</p>
         </div>
         <div className="faq-stack">
-          <details>
-            <summary>How do I ask about a program?</summary>
-            <p>
-              Explore the <Link href="/academics">Academics page</Link>, then use “Ask About
-              Admission” to include the published program title in your inquiry.
-            </p>
-          </details>
-          <details>
-            <summary>What happens after I send a message?</summary>
-            <p>
-              Your inquiry is saved with a reference. Keep that reference for follow-up. A receipt
-              is sent to your email, or queued if email delivery is temporarily unavailable.
-            </p>
-          </details>
-          <details>
-            <summary>Where do I report a website issue?</summary>
-            <p>
-              Use <Link href="/report-a-problem">Report a Problem</Link> for a broken link,
-              accessibility issue or content correction.
-            </p>
-          </details>
+          <Accordion
+            className="faq-stack"
+            items={[
+              {
+                title: 'How do I ask about a program?',
+                content: (
+                  <p>
+                    Explore the <Link href="/academics">Academics page</Link>, then use “Ask About
+                    Admission” to include the published program title in your inquiry.
+                  </p>
+                ),
+              },
+              {
+                title: 'What happens after I send a message?',
+                content: (
+                  <p>
+                    Your inquiry is saved with a reference. Keep that reference for follow-up. A receipt
+                    is sent to your email, or queued if email delivery is temporarily unavailable.
+                  </p>
+                ),
+              },
+              {
+                title: 'Where do I report a website issue?',
+                content: (
+                  <p>
+                    Use <Link href="/report-a-problem">Report a Problem</Link> for a broken link,
+                    accessibility issue or content correction.
+                  </p>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
     </>

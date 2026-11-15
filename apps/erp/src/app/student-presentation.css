@@ -1,0 +1,298 @@
+/* Student presentation only; authorization and shared/Teacher styles remain unchanged. */
+.student-experience {
+  font-family: 'Scott Portal Sans', 'Segoe UI', Arial, sans-serif;
+  min-width: 0;
+  font-size: 16px;
+}
+.workspace-content:has(.student-experience) .workspace-heading h1,
+.workspace-body .student-experience h2 {
+  font-family: 'Scott Portal Serif', Georgia, serif;
+  font-weight: 600;
+}
+.workspace-body .student-experience h2 {
+  font-size: 24px;
+  line-height: 1.3;
+  margin: 20px 0 12px;
+}
+.workspace-body .student-experience h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 14px 0 8px;
+}
+.student-experience :is(h2, h3, h4, p, li, dd, td) {
+  overflow-wrap: anywhere;
+}
+.student-experience :is(input, select, textarea, button) {
+  font: inherit;
+  font-size: 15px;
+}
+.student-experience :is(button, select, input:not([type='checkbox']), a) {
+  min-height: 44px;
+}
+.student-experience a {
+  display: inline-flex;
+  align-items: center;
+}
+.student-experience :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.student-experience .dashboard-intro h2 {
+  margin-top: 0;
+}
+.workspace-body .student-experience .dashboard-intro p {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.student-dashboard .dashboard-tasks {
+  margin-top: 8px;
+}
+.student-dashboard .dashboard-tasks h2 {
+  margin-top: 0;
+}
+.student-dashboard .dashboard-journeys {
+  margin-block: 8px 20px;
+}
+.student-daily-context {
+  margin-block: 20px;
+}
+.student-daily-context > p {
+  font-size: 14px;
+}
+.student-source-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.student-source-grid > .student-source-panel {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+  background: var(--paper);
+}
+.student-source-panel > h3:first-child {
+  margin-top: 0;
+}
+.student-source-panel .teaching-lesson {
+  border-left: 3px solid #5b9bd3;
+  padding: 12px 0 12px 12px;
+  margin-block: 12px;
+}
+.student-source-panel .teaching-lesson-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+.student-source-panel .teaching-lesson-time span {
+  font-weight: 650;
+}
+.student-source-panel .teaching-record-summary {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+.student-source-panel .teaching-record-summary h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+.student-source-panel .teaching-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.student-source-panel .teaching-counts > div {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.student-source-panel .teaching-counts dd {
+  font-size: 22px;
+}
+.student-source-panel .teaching-deadlines {
+  padding-left: 18px;
+}
+.student-source-panel .teaching-deadlines time {
+  display: block;
+  font-size: 14px;
+}
+.student-dashboard .dashboard-grid article {
+  padding: 14px;
+}
+.student-dashboard .dashboard-grid strong {
+  font-size: 24px;
+}
+.learning-student .learning-summary {
+  margin-block: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+.learning-student .learning-summary h2 {
+  margin-top: 0;
+}
+.learning-student .learning-list {
+  gap: 16px;
+  margin-block: 16px;
+}
+.learning-student .learning-item {
+  padding: 18px;
+  border-radius: 12px;
+  background: white;
+}
+.learning-student .learning-item > h3 {
+  font-size: 21px;
+  margin-block: 10px;
+}
+.learning-student .learning-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+.learning-student .learning-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.learning-student .learning-context dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.learning-student .learning-context dd {
+  margin: 4px 0 0;
+}
+.learning-student .submission {
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid #5b9bd3;
+  border-radius: 10px;
+  background: var(--paper);
+}
+.learning-student .submission h4 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.student-reference {
+  font-size: 14px;
+}
+.learning-student .private-files {
+  padding: 12px;
+  border-radius: 8px;
+}
+.learning-student label.check {
+  min-height: 44px;
+  align-items: center;
+}
+.student-result-summary {
+  padding: 14px 16px;
+  margin-block: 16px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.student-result-summary p {
+  margin-block: 8px;
+}
+.student-results .student-result-region {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.student-results > button {
+  margin-top: 12px;
+}
+.student-results .student-result-table {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.student-results .student-result-table caption {
+  display: block;
+  font-weight: 650;
+  text-align: left;
+  padding-block: 12px;
+}
+.student-results .student-result-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.student-results .student-result-table tbody {
+  display: grid;
+  gap: 16px;
+}
+.student-results .student-result-table tr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+}
+.student-results .student-result-table td {
+  display: block;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  white-space: normal;
+}
+.student-results .student-result-table td:first-child {
+  grid-column: 1 / -1;
+  font-size: 16px;
+}
+.student-results .student-cell-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.student-results .student-result-table a {
+  font-size: 14px;
+}
+.student-empty {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+@media (max-width: 767px) {
+  .student-source-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .student-results .student-result-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    gap: 12px;
+  }
+  .student-results .student-result-table td:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+  .learning-student .learning-item {
+    padding: 14px;
+  }
+  .learning-student .learning-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-student .submission {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-experience :is(a, button, summary, input, select, textarea) {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

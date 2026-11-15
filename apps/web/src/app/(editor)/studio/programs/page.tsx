@@ -2,29 +2,44 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { currentEditor } from '@/lib/auth/session';
 import { Program } from '@/models';
-import { paginationSchema } from '@/lib/validation';
-import { Breadcrumbs, Badge, EmptyState, Pagination } from '@/components/ui/primitives';
+import { Breadcrumbs } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
+import { ProgramDeskTable, type ProgramItemDto } from '@/components/studio/collection-tables';
+
 export const metadata = {
   title: 'Program editorial desk',
   robots: { index: false, follow: false },
 };
-export default async function ProgramDesk({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+
+export default async function ProgramDesk() {
   if (!(await currentEditor())) redirect('/studio');
-  const parsed = paginationSchema.safeParse(await searchParams),
-    query = parsed.success ? parsed.data : { page: 1, limit: 20 };
-  const total = await Program.countDocuments(),
-    pages = Math.max(1, Math.ceil(total / query.limit)),
-    page = Math.min(query.page, pages);
-  const records = await Program.find()
-    .select('title slug state developmentOnly')
+
+  const records = (await Program.find()
+    .select('title slug state developmentOnly category intakeStatus updatedAt')
     .sort({ updatedAt: -1, _id: -1 })
-    .skip((page - 1) * query.limit)
-    .limit(query.limit);
+    .limit(100)
+    .lean()) as Array<{
+    _id: unknown;
+    title: string;
+    slug: string;
+    state: string;
+    developmentOnly?: boolean;
+    category?: string;
+    intakeStatus?: string;
+    updatedAt?: Date | null;
+  }>;
+
+  const items: ProgramItemDto[] = records.map((v) => ({
+    id: String(v._id),
+    title: v.title,
+    slug: v.slug,
+    state: v.state,
+    developmentOnly: !!v.developmentOnly,
+    category: v.category,
+    intakeStatus: v.intakeStatus,
+    updatedAt: v.updatedAt ? new Date(v.updatedAt).toISOString() : null,
+  }));
+
   return (
     <div className="shell page-content">
       <Breadcrumbs items={[{ label: 'Studio', href: '/studio' }, { label: 'Program desk' }]} />
@@ -34,7 +49,8 @@ export default async function ProgramDesk({
         Publish only current college-confirmed offerings. Unknown details stay blank; affiliation
         and intake require evidence.
       </p>
-      <div className="editor-actions">
+
+      <div className="editor-actions" style={{ marginBottom: 24 }}>
         <Button asChild>
           <Link href="/studio/programs/new">Create program</Link>
         </Button>
@@ -42,35 +58,8 @@ export default async function ProgramDesk({
           <Link href="/academics">View Academics</Link>
         </Button>
       </div>
-      {records.length ? (
-        <div className="news-desk-list">
-          {records.map((v) => (
-            <article key={String(v._id)}>
-              <div>
-                <h2>
-                  <Link href={`/studio/programs/${v._id}`}>{v.title}</Link>
-                </h2>
-                <p>/academics · {v.slug}</p>
-              </div>
-              <div>
-                <Badge>{v.state}</Badge>
-                {v.developmentOnly && <span>Development only</span>}
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <EmptyState title="No program drafts yet.">
-          Create a draft to begin a verified listing.
-        </EmptyState>
-      )}
-      {pages > 1 && (
-        <Pagination
-          page={page}
-          pages={pages}
-          href={(value) => `/studio/programs?page=${value}&limit=${query.limit}`}
-        />
-      )}
+
+      <ProgramDeskTable items={items} />
     </div>
   );
 }

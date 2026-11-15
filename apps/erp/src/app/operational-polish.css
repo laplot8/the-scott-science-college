@@ -1,0 +1,623 @@
+/* Shared operational UI. Existing source data, controls and grant checks are unchanged. */
+:root {
+  --erp-ui-font: 'Scott Portal Sans', 'Segoe UI', Arial, sans-serif;
+  --erp-control-radius: 10px;
+  font-family: var(--erp-ui-font);
+}
+body,
+button,
+input,
+select,
+textarea,
+dialog {
+  font-family: var(--erp-ui-font);
+}
+body {
+  line-height: 1.5;
+}
+body :is(.teacher-experience, .student-experience, .clerk-experience, .staff-experience) {
+  font-family: var(--erp-ui-font);
+  font-size: 1rem;
+}
+body .workspace-layout .workspace-content .workspace-heading h1,
+body .workspace-layout .workspace-body :is(h1, h2, h3, h4, h5, h6),
+body .confirmation-dialog :is(h1, h2, h3) {
+  font-family: var(--erp-ui-font);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+body .workspace-layout .workspace-content .workspace-heading h1 {
+  font-size: clamp(1.5rem, 1rem + 1.2vw, 1.875rem);
+}
+body .workspace-layout .workspace-body h2 {
+  font-size: 1.25rem;
+}
+body .workspace-layout .workspace-body h3 {
+  font-size: 1.0625rem;
+}
+body .workspace-layout .workspace-body h4 {
+  font-size: 1rem;
+}
+.workspace-layout .workspace-body p {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.workspace-layout .workspace-body :is(label, .field-label) {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.workspace-layout .workspace-body :is(input, select, textarea, button) {
+  font-family: var(--erp-ui-font);
+  font-size: 1rem;
+}
+.workspace-layout .workspace-body :is(button, .button),
+.confirmation-dialog button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.4;
+  gap: 0.5rem;
+  border-radius: var(--erp-control-radius);
+}
+.workspace-layout .workspace-body :is(.field, fieldset, form, article, section),
+.confirmation-dialog :is(form, fieldset) {
+  min-inline-size: 0;
+}
+.workspace-layout .workspace-body :is(input, select, textarea) {
+  max-inline-size: 100%;
+}
+.workspace-layout .workspace-body :is(.actions, .staff-section-links, .clerk-account-sections),
+.confirmation-dialog .actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+}
+.workspace-layout .workspace-body .actions > * {
+  max-inline-size: 100%;
+}
+.workspace-layout .workspace-body :is(dd, td, th, legend, summary) {
+  overflow-wrap: anywhere;
+}
+.workspace-layout .workspace-body :is(.summary-grid, .dashboard-grid, .staff-salary-components) {
+  font-variant-numeric: tabular-nums;
+}
+.workspace-layout .workspace-body .dashboard-grid article {
+  padding: 1rem;
+  box-shadow: none;
+}
+.workspace-layout .workspace-body .dashboard-grid article p {
+  font-size: 0.8125rem;
+  margin-bottom: 0;
+}
+.workspace-layout .workspace-body .dashboard-grid h3 {
+  font-size: 0.875rem;
+}
+.workspace-layout .workspace-body .dashboard-intro > h2 {
+  margin-top: 0;
+}
+.workspace-layout .workspace-body .dashboard-tasks > h2 {
+  font-size: 1.125rem;
+}
+.workspace-layout .workspace-body .dashboard-more-tasks {
+  margin-block: 0.5rem;
+  padding-inline: 0.75rem;
+  background: var(--surface-soft);
+}
+.workspace-layout .workspace-body .dashboard-more-tasks > summary {
+  min-block-size: 44px;
+  padding-block: 0.625rem;
+  font-size: 0.9375rem;
+}
+.workspace-layout .workspace-body .dashboard-more-tasks .dashboard-journeys {
+  margin-block: 0;
+}
+.workspace-menu .navigation-group :is(a, summary),
+.workspace-account-actions button {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.workspace-role,
+.workspace-heading .breadcrumbs {
+  font-size: 0.8125rem;
+}
+.confirmation-dialog {
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+}
+@media (max-width: 767px) {
+  .workspace-layout .workspace-body .actions > :is(button, .button) {
+    flex: 0 1 auto;
+  }
+  .workspace-layout .workspace-body .staff-facts,
+  .workspace-layout .workspace-body .clerk-facts {
+    gap: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-layout :is(button, a, summary),
+  .confirmation-dialog button {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+
+/* Keep adjacent record actions distinct without changing form behavior. */
+.workspace-layout .workspace-body .learning-item > form + button {
+  margin-block-start: 0.75rem;
+}
+.workspace-layout .workspace-body .dashboard-tasks > .dashboard-journeys {
+  margin-block: 0.25rem;
+}
+
+/* Principal-only hierarchy. Source summaries and all other role presentations are retained. */
+.principal-experience .dashboard-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  align-items: start;
+}
+.principal-experience .dashboard-intro > :not(button) {
+  grid-column: 1;
+}
+.principal-experience .dashboard-intro > button {
+  grid-column: 2;
+  grid-row: 1 / 4;
+}
+.workspace-layout .workspace-body .principal-experience .principal-filter-context {
+  margin-block: 0.75rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.workspace-layout .workspace-body .principal-experience .principal-filter-disclosure,
+.workspace-layout .workspace-body .principal-experience .principal-detail-group {
+  margin-block: 0.75rem;
+  padding-inline: 1rem;
+  border-radius: var(--erp-control-radius);
+  background: var(--surface);
+}
+.workspace-layout
+  .workspace-body
+  .principal-experience
+  :is(.principal-filter-disclosure, .principal-detail-group)
+  > summary {
+  min-block-size: 44px;
+  padding-block: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.principal-experience :is(.principal-attention, .principal-details) {
+  margin-block: 1.5rem;
+}
+.principal-experience .principal-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.principal-experience .principal-queue-grid article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: start;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--erp-control-radius);
+  background: var(--surface);
+}
+.workspace-layout .workspace-body .principal-experience .principal-queue-grid h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.principal-experience .principal-queue-grid h3 a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.principal-experience .principal-queue-grid strong {
+  padding-block-start: 0.25rem;
+  max-inline-size: 12ch;
+  font-size: 1.375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.workspace-layout .workspace-body .principal-experience .principal-queue-grid p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.principal-experience .principal-detail-group .summary :is(h3, strong, p) {
+  overflow-wrap: anywhere;
+}
+.principal-experience
+  :is(
+    .principal-queue-grid a,
+    .principal-detail-group summary,
+    .principal-filter-disclosure summary
+  ):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 767px) {
+  .principal-experience .dashboard-intro,
+  .principal-experience .principal-queue-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .principal-experience .dashboard-intro > button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-block-end: 0.75rem;
+  }
+}
+
+/* Dedicated dashboard layout for the four operational roles. */
+.workspace-layout--role-dashboard {
+  --dashboard-line: #d9e4ec;
+  --dashboard-soft: #edf4f8;
+  --dashboard-shadow: 0 6px 20px rgb(21 54 74 / 6%);
+  align-items: start;
+  gap: clamp(16px, 2vw, 26px);
+}
+.workspace-layout--role-dashboard > .workspace-content.panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.workspace-layout--role-dashboard > .workspace-content > .workspace-body {
+  padding: 0;
+}
+.workspace-layout--role-dashboard .notification-bell > button {
+  border-color: #b9d2e0;
+  background: var(--dashboard-soft);
+  color: var(--ink);
+}
+.workspace-layout--role-dashboard .notification-bell > button:not(:disabled):hover {
+  border-color: var(--accent);
+  background: #e0edf5;
+}
+@media (min-width: 801px) {
+  .workspace-layout--role-dashboard {
+    grid-template-columns: clamp(220px, 18vw, 248px) minmax(0, 1fr);
+  }
+  .workspace-layout--role-dashboard > .workspace-sidebar {
+    border-color: var(--dashboard-line);
+    box-shadow: var(--dashboard-shadow);
+  }
+}
+
+.workspace-body .role-dashboard {
+  --dashboard-line: #d9e4ec;
+  --dashboard-soft: #edf4f8;
+  --dashboard-shadow: 0 6px 20px rgb(21 54 74 / 6%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 16px);
+  color: var(--ink);
+}
+.workspace-layout .workspace-body .role-dashboard :is(h1, h2, h3, p, dl) {
+  margin: 0;
+}
+.workspace-layout .workspace-body .role-dashboard h2 {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.workspace-body
+  .role-dashboard
+  :is(a, button, summary, input, select, [tabindex='0']):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.workspace-body .role-dashboard-welcome {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 22px;
+  padding: clamp(14px, 2.35vw, 32px);
+  border: 1px solid #2b566d;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 100% 0%, #28536b, transparent 64%), var(--ink);
+  box-shadow: var(--dashboard-shadow);
+  color: white;
+}
+.workspace-layout .workspace-body .role-dashboard-welcome h1 {
+  margin-block: 4px;
+  color: inherit;
+  font-size: clamp(1.55rem, 3.1vw, 2.6rem);
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.workspace-layout .workspace-body .role-dashboard-welcome p {
+  color: #e1edf3;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.workspace-layout .workspace-body .role-dashboard-welcome .role-dashboard-kicker {
+  color: #c0e1f0;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.role-dashboard-tools {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.role-dashboard-date {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #e1edf3;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.workspace-layout .workspace-body .role-dashboard-tools button {
+  border: 1px solid #a7bdca;
+  background: rgb(255 255 255 / 9%);
+  color: white;
+  padding: 6px 11px;
+  font-size: 0.86rem;
+}
+.workspace-layout .workspace-body .role-dashboard-tools button:not(:disabled):hover {
+  background: #305a71;
+}
+.workspace-body .role-dashboard-tools button:focus-visible {
+  outline-color: #c0e1f0;
+}
+.role-dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+}
+.role-dashboard-metric {
+  --metric-line: #83aec6;
+  --metric-bg: #e9f3f9;
+  --metric-ink: #17648f;
+  min-inline-size: 0;
+  padding: clamp(8px, 1.4vw, 19px);
+  border: 1px solid var(--dashboard-line);
+  border-block-start: 3px solid var(--metric-line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--dashboard-shadow);
+}
+.role-dashboard-metric[data-tone='teal'] {
+  --metric-line: #77a89f;
+  --metric-bg: #e7f1ee;
+  --metric-ink: #35665e;
+}
+.role-dashboard-metric[data-tone='gold'] {
+  --metric-line: #c69c64;
+  --metric-bg: #f7eddd;
+  --metric-ink: #78551e;
+}
+.role-dashboard-metric[data-tone='slate'] {
+  --metric-line: #96a8bf;
+  --metric-bg: #ecf0f7;
+  --metric-ink: #475f7b;
+}
+.role-dashboard-symbol {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 9px;
+  background: var(--metric-bg, var(--dashboard-soft));
+  color: var(--metric-ink, var(--accent));
+}
+.role-dashboard-metric-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  margin-block-end: 6px;
+}
+.role-dashboard-metric-top strong {
+  font-size: clamp(1.35rem, 2.8vw, 2.15rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.workspace-layout .workspace-body .role-dashboard-metric h2 {
+  font-size: clamp(0.8rem, 1.25vw, 1rem);
+  line-height: 1.2;
+}
+.workspace-layout .workspace-body .role-dashboard-metric p {
+  margin-block-start: 3px;
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.25;
+}
+
+.workspace-body .role-dashboard .dashboard-tasks,
+.workspace-body .role-dashboard :is(.teacher-source-overview, .student-daily-context) {
+  margin: 0;
+  min-inline-size: 0;
+}
+.workspace-body .role-dashboard .dashboard-tasks > .dashboard-journeys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-block: 7px 0;
+}
+.workspace-body .role-dashboard .dashboard-journeys a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 49px;
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.workspace-body .role-dashboard .dashboard-journeys a:hover {
+  border-color: var(--accent);
+  background: var(--dashboard-soft);
+}
+.role-dashboard-arrow {
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-size: 1.3rem;
+}
+.workspace-body .role-dashboard :is(.dashboard-more-tasks, .daily-filters, .daily-source) {
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.workspace-body .role-dashboard .dashboard-more-tasks {
+  margin-block-start: 2px;
+  padding-inline: 2px;
+  border-color: transparent;
+  background: transparent;
+}
+.workspace-body
+  .role-dashboard
+  :is(.dashboard-more-tasks, .daily-filters, .daily-source)
+  > summary {
+  min-block-size: 44px;
+  align-content: center;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+.workspace-body .role-dashboard form.overview-filters:has(> .field) {
+  margin-block: 0 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+
+.workspace-body .role-dashboard :is(.teacher-source-grid, .student-source-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 9px;
+  margin-block-start: 7px;
+}
+.workspace-body .role-dashboard :is(.teacher-source-panel, .student-source-panel, .daily-queue) {
+  display: grid;
+  gap: 5px;
+  padding: clamp(10px, 1.3vw, 17px);
+  border: 1px solid var(--dashboard-line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--dashboard-shadow);
+}
+.role-dashboard .daily-empty {
+  color: var(--muted);
+}
+.role-dashboard .role-dashboard-activity-list {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin-block: 5px;
+}
+.role-dashboard-activity-list li {
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--dashboard-soft);
+}
+.role-dashboard-activity-list li :is(span, time) {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.role-dashboard-learning-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.role-dashboard-learning-counts span,
+.role-dashboard-count {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--dashboard-soft);
+  color: var(--ink);
+  font-size: 0.83rem;
+}
+.role-dashboard .daily-queue-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.role-dashboard .dashboard-exception-tools {
+  margin: 0;
+}
+.role-dashboard .daily-queue-table table {
+  min-inline-size: min(370px, 100%);
+}
+.role-dashboard .daily-queue-table td {
+  vertical-align: top;
+}
+.workspace-body .role-dashboard .daily-source {
+  margin-block-start: 4px;
+}
+.role-dashboard .daily-action-link,
+.role-dashboard-metric-details a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.role-dashboard-metric-details dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px;
+  border-block-start: 1px solid var(--dashboard-line);
+}
+.role-dashboard-metric-details dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.role-dashboard-metric-details dd span {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+@media (max-width: 680px) {
+  .workspace-body .role-dashboard .dashboard-tasks > .dashboard-journeys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-body .role-dashboard :is(.teacher-source-grid, .student-source-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-dashboard-symbol {
+    inline-size: 27px;
+    block-size: 27px;
+  }
+}
+@media (max-width: 350px) {
+  .role-dashboard-metric-top strong {
+    font-size: 1.25rem;
+  }
+  .role-dashboard .role-dashboard-metric-top .role-dashboard-symbol {
+    inline-size: 23px;
+    block-size: 23px;
+  }
+}

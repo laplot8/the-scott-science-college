@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGalleryAlbum } from '@/repositories/gallery';
 import { GalleryGrid } from '@/components/sections/gallery-grid';
+import { ReactiveCollection } from '@/components/sections/reactive-collection';
 import { Breadcrumbs, Pagination } from '@/components/ui/primitives';
 import { galleryCategories, galleryQuerySchema } from '@/lib/content/gallery';
 import { newsDate, slugSchema } from '@/lib/content/news';
@@ -31,25 +32,31 @@ export default async function GalleryAlbumPage({ params, searchParams }: Props) 
   const page = Math.min(query.page, pages);
   const photos = item.photos.slice((page - 1) * query.limit, page * query.limit);
   return (
-    <div className="shell page-content">
+    <div className="shell page-content gallery-album--premium">
       <Breadcrumbs items={[{ label: 'Gallery', href: '/gallery' }, { label: item.title }]} />
-      <header className="gallery-album-heading">
-        <p className="eyebrow">{galleryCategories[item.category]}</p>
-        <h1>{item.title}</h1>
-        {item.description && <p className="lead">{item.description}</p>}
-        {item.date && <time dateTime={item.date}>{newsDate(item.date)}</time>}
-      </header>
-      <GalleryGrid key={page} photos={photos} />
-      {pages > 1 && (
-        <Pagination
-          page={page}
-          pages={pages}
-          href={(value) => `/gallery/${item.slug}?page=${value}&limit=${query.limit}`}
-        />
-      )}
-      <Link href="/gallery" className="text-link">
-        ← All photographs & albums
-      </Link>
+      <ReactiveCollection
+        summary={`${item.photos.length} photographs in ${item.title}`}
+        paginationFocusTargetId="album-grid-start"
+        paginationScrollBehavior="smooth"
+      >
+        <header id="album-grid-start" tabIndex={-1} className="gallery-album-heading">
+          <p className="eyebrow">{galleryCategories[item.category]}</p>
+          <h1>{item.title}</h1>
+          {item.description && <p className="lead">{item.description}</p>}
+          {item.date && <time dateTime={item.date}>{newsDate(item.date)}</time>}
+        </header>
+        <GalleryGrid key={page} photos={photos} />
+        {pages > 1 && (
+          <Pagination
+            page={page}
+            pages={pages}
+            href={(value) => `/gallery/${item.slug}?page=${value}&limit=${query.limit}`}
+          />
+        )}
+        <Link href="/gallery" className="text-link">
+          ← All photographs & albums
+        </Link>
+      </ReactiveCollection>
     </div>
   );
 }

@@ -1,0 +1,24 @@
+Self-hosted, unmodified Latin variable WOFF2 distribution files.
+
+source-serif-4-normal.woff2
+© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.
+Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601
+
+source-serif-4-italic.woff2
+© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.
+Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601
+
+source-sans-3-normal.woff2
+© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’
+Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0
+
+Upstream: https://github.com/adobe-fonts/source-serif
+Upstream: https://github.com/adobe-fonts/source-sans
+Google Fonts variable Latin distributions, served at weights 400–700:
+source-sans-3-normal.woff2 https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2
+SHA-256 587435ca9d90732b8c1ce4958222c6ad3ade2b875500188e1d318efbcb61f4c5
+source-serif-4-italic.woff2 https://fonts.gstatic.com/s/sourceserif4/v15/vEFH2_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US0r6aX2SzxEj.woff2
+SHA-256 4dbf6638832394945c054a76dee4f9ced221d1c52a4ce6a29ecc4195232f966b
+source-serif-4-normal.woff2 https://fonts.gstatic.com/s/sourceserif4/v15/vEFF2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6kDXr4Y3qwzQ.woff2
+SHA-256 8e38e3fbd74dea20aabe0831ffef04c9f30bf6fc5b99b7a2649be0dd8c6d859c
+The accompanying authentic OFL notices and embedded copyright records are retained.

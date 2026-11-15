@@ -1,7 +1,14 @@
 import { defineConfig } from '@playwright/test';
+import { resolve } from 'node:path';
 import base from './playwright.config';
+
+const origin = 'http://127.0.0.1:4400';
+const webServer = !Array.isArray(base.webServer) ? base.webServer : undefined;
+process.env.SCOTT_HOME_REVIEW_ORIGIN = origin;
+process.env.SCOTT_SHARED_TEST_URI = String(webServer?.env?.MONGODB_URI);
 export default defineConfig({
   ...base,
+  globalSetup: './tests/e2e/setup-shared-review.ts',
   timeout: 240000,
   expect: { timeout: 20000 },
   outputDir: './.local/playwright/shared-review',
@@ -14,16 +21,17 @@ export default defineConfig({
       },
     ],
   ],
-  use: { ...base.use, baseURL: 'http://localhost:4400', trace: 'off' },
+  use: { ...base.use, baseURL: origin, trace: 'off' },
   webServer: {
-    ...base.webServer,
+    ...webServer,
     command: 'node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 4400',
-    url: 'http://localhost:4400/',
+    url: origin,
     reuseExistingServer: false,
     timeout: 180000,
     env: {
-      ...(!Array.isArray(base.webServer) ? base.webServer?.env : {}),
-      APP_URL: 'http://localhost:4400',
+      ...webServer?.env,
+      APP_URL: origin,
+      MEDIA_ROOT: resolve(import.meta.dirname, '../../content/public-assets'),
       SCOTT_NEWS_E2E: '1',
       SMTP_HOST: '127.0.0.1',
       SMTP_PORT: '1025',

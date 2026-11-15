@@ -1,9 +1,17 @@
+'use client';
+
 import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import type { PublicContact } from '@/lib/content/contracts';
 import { ArrowUpRight } from 'lucide-react';
 import { CollegeBrand } from './college-brand';
 import type { ApprovedImage } from '@/repositories/media';
 export function Footer({ contact, logo }: { contact: PublicContact | null; logo?: ApprovedImage }) {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/studio')) {
+    return null;
+  }
   return (
     <footer className="site-footer">
       <div className="shell">
@@ -56,6 +64,28 @@ export function Footer({ contact, logo }: { contact: PublicContact | null; logo?
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} The Scott Science College</span>
+          <span className="developer-credit">
+            Designed &amp; Developed by{' '}
+            <a
+              href="https://hantalyze.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Hantalyze (opens in a new tab)"
+            >
+              <span className="developer-credit-logo" aria-hidden="true">
+                <Image
+                  src="/brand/hantalyze-symbol.png"
+                  alt=""
+                  width={1254}
+                  height={1254}
+                  unoptimized
+                  loading="lazy"
+                />
+              </span>
+              <span>Hantalyze</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </span>
         </div>
       </div>
     </footer>

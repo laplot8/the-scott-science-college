@@ -13,7 +13,8 @@ const variants = cva('button', {
       outline: 'button-outline',
       text: 'button-text',
     },
-    size: { sm: 'button-sm', md: '', lg: 'button-lg' },
+    size: { sm: 'button-sm', md: '', lg: 'button-lg', icon: 'button-icon' },
+    appearance: { default: '', institutional: 'button-institutional' },
   },
   defaultVariants: { variant: 'default' },
 });
@@ -21,6 +22,7 @@ export function Button({
   className,
   variant,
   size,
+  appearance,
   loading = false,
   nativeSubmit = false,
   asChild = false,
@@ -40,7 +42,7 @@ export function Button({
   const blocked = disabled || loading || (!asChild && !nativeSubmit && !ready);
   return (
     <Component
-      className={cn(variants({ variant, size, className }))}
+      className={cn(variants({ variant, size, appearance, className }))}
       {...props}
       aria-busy={loading || undefined}
       aria-disabled={(asChild && blocked) || undefined}

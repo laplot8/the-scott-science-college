@@ -15,6 +15,7 @@ import {
 import { RetryPanel } from '@/components/ui/site-feedback';
 import { Button } from '@/components/ui/button';
 import { GalleryGrid } from '@/components/sections/gallery-grid';
+import { ImageWrapper } from '@/components/ui/image-wrapper';
 import { logEvent } from '@/lib/logging';
 import { ReactiveCollection } from '@/components/sections/reactive-collection';
 const baseMetadata = pageMetadata(
@@ -38,7 +39,7 @@ export default async function GalleryPage({
   const filtered = !!(query.q || query.category || query.album);
   return (
     <>
-      <section className="gallery-hero surface">
+      <section className="gallery-hero gallery-hero--premium surface">
         <div className="shell">
           <Breadcrumbs items={[{ label: 'Gallery' }]} />
           <div className="news-hero-inner">
@@ -54,13 +55,15 @@ export default async function GalleryPage({
           </div>
         </div>
       </section>
-      <SectionContainer className="gallery-hub">
+      <SectionContainer className="gallery-hub gallery-hub--premium">
         <ReactiveCollection
           summary={
             hub
               ? `${hub.total} photographs found in ${hub.matchingAlbums.length} albums`
               : 'Gallery temporarily unavailable'
           }
+          paginationFocusTargetId="gallery-grid-start"
+          paginationScrollBehavior="smooth"
         >
           {!parsed.success && (
             <p className="error" role="alert">
@@ -121,7 +124,7 @@ export default async function GalleryPage({
                   </FormField>
                   {query.category && <input type="hidden" name="category" value={query.category} />}
                   {query.limit !== 12 && <input type="hidden" name="limit" value={query.limit} />}
-                  <Button nativeSubmit type="submit">
+                  <Button nativeSubmit type="submit" appearance="institutional">
                     View album
                   </Button>
                   {filtered && (
@@ -142,11 +145,37 @@ export default async function GalleryPage({
               ))}
             </nav>
           )}
+          {!!hub?.albums.length && (
+            <details className="gallery-albums">
+              <summary>Browse {hub.albums.length} albums</summary>
+              <ul>
+                {hub.albums.map((album) => (
+                  <li key={album.slug}>
+                    <Link href={`/gallery/${album.slug}`} className="gallery-album-link">
+                      <div className="card-media">
+                        <ImageWrapper
+                          {...album.image}
+                          sizes="(max-width: 639px) 96px, (max-width: 1023px) 50vw, 25vw"
+                          retryable={false}
+                        />
+                      </div>
+                      <span className="gallery-album-label">
+                        <span className="gallery-album-title">{album.title}</span>
+                        <span>
+                          {album.count} {album.count === 1 ? 'photograph' : 'photographs'}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {!hub ? (
             <RetryPanel title="The gallery is temporarily unavailable" />
           ) : hub.items.length ? (
             <>
-              <div className="news-results-heading">
+              <div id="gallery-grid-start" tabIndex={-1} className="news-results-heading">
                 <h2>
                   {query.album
                     ? (hub.albums.find((v) => v.slug === query.album)?.title ?? 'Photographs')
@@ -179,7 +208,7 @@ export default async function GalleryPage({
                     : 'The gallery is being prepared.'
                 }
                 action={
-                  <Button asChild variant="secondary">
+                  <Button asChild variant="secondary" appearance="institutional">
                     <Link href={filtered ? '/gallery' : '/contact'}>
                       {filtered ? 'View all photographs' : 'Contact the college'}
                     </Link>

@@ -9,6 +9,7 @@ import {
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ContentCard } from '@/lib/content/contracts';
+import { Button } from './button';
 import { CardMedia } from './card-media';
 import { AcademicProgramCard } from '@/components/sections/program-card';
 export const TextField = (p: ComponentProps<'input'>) => (
@@ -26,19 +27,42 @@ export const Checkbox = (p: ComponentProps<'input'>) => (
 export const FileUpload = (p: Omit<ComponentProps<'input'>, 'type'>) => (
   <input {...p} type="file" className={cn('field', p.className)} />
 );
+export function RequiredIndicator({ className }: { className?: string }) {
+  return (
+    <span className={cn('required-indicator', className)} aria-hidden="true">
+      *
+    </span>
+  );
+}
+export function RequiredNote({ className }: { className?: string }) {
+  return (
+    <p className={cn('required-note', className)}>
+      Fields marked <RequiredIndicator /> are required.
+    </p>
+  );
+}
 export function FormField({
   id,
   label,
   hint,
   error,
+  required,
+  className,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  required?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
+  const isRequired =
+    required ??
+    (isValidElement(children) &&
+      Boolean((children as ReactElement<{ required?: boolean }>).props?.required));
+
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<ComponentProps<'input'>>, {
         'aria-describedby':
@@ -50,11 +74,21 @@ export function FormField({
             .filter(Boolean)
             .join(' ') || undefined,
         ...(error ? { 'aria-invalid': true as const } : {}),
+        ...(isRequired
+          ? {
+              'aria-required': true as const,
+              'aria-label':
+                (children as ReactElement<ComponentProps<'input'>>).props['aria-label'] ?? label,
+            }
+          : {}),
       })
     : children;
   return (
-    <div className="form-field">
-      <label htmlFor={id}>{label}</label>
+    <div className={cn('form-field', className)}>
+      <label htmlFor={id}>
+        {label}
+        {isRequired && <> <RequiredIndicator /></>}
+      </label>
       {control}
       {hint && (
         <p id={`${id}-hint`} className="field-hint">
@@ -62,7 +96,7 @@ export function FormField({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="error">
+        <p id={`${id}-error`} className="error" role="alert">
           {error}
         </p>
       )}
@@ -90,12 +124,14 @@ export function SectionHeading({
   description,
   href,
   linkLabel,
+  actionAppearance,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   href?: string;
   linkLabel?: string;
+  actionAppearance?: 'institutional';
 }) {
   return (
     <div className="section-heading">
@@ -104,12 +140,20 @@ export function SectionHeading({
         <h2>{title}</h2>
         {description && <p>{description}</p>}
       </div>
-      {href && (
-        <Link className="text-link" href={href}>
-          {linkLabel ?? 'Explore'}
-          <ArrowUpRight size={18} aria-hidden />
-        </Link>
-      )}
+      {href &&
+        (actionAppearance ? (
+          <Button asChild appearance={actionAppearance} variant="outline">
+            <Link href={href}>
+              {linkLabel ?? 'Explore'}
+              <ArrowUpRight size={18} aria-hidden />
+            </Link>
+          </Button>
+        ) : (
+          <Link className="text-link" href={href}>
+            {linkLabel ?? 'Explore'}
+            <ArrowUpRight size={18} aria-hidden />
+          </Link>
+        ))}
     </div>
   );
 }
@@ -230,7 +274,7 @@ function EditorialCard({
   kind: 'person' | 'program' | 'news' | 'gallery';
 }) {
   return (
-    <article className={`editorial-card ${kind}-card`}>
+    <article className={`editorial-card editorial-card--linked ${kind}-card`}>
       <CardMedia image={item.image} kind={kind} title={item.title} />
       <div className="card-content">
         {item.category && <p className="eyebrow">{item.category}</p>}
@@ -243,7 +287,7 @@ function EditorialCard({
           </time>
         )}
         <h3>
-          <Link href={href}>
+          <Link className="editorial-card-link" href={href}>
             {item.title}
             <ArrowUpRight size={20} aria-hidden />
           </Link>
