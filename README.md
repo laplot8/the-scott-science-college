@@ -135,7 +135,7 @@ The existing `apps/web` workspace is retained. No structural migration or ERP sc
 
 Never commit actual environment files, credentials, private keys/certificates, databases/backups, uploaded documents, operator sessions, inquiry exports, logs or raw audit archives. `.gitignore` excludes runtime/generated data and local chat handoffs. Scan proposed files and Git history for secrets before pushing. Only explicitly approved public media is packaged; live rights/consent checks still govern serving it. Report suspected exposures privately without posting secret values.
 
-GitHub Actions performs source validation only. There are no production deployments, GitHub Pages publishing, registry publishing or production secrets. Domain, hosting, SMTP, scanner, backups and institutional policy/content readiness still need their own authorization and environment validation.
+GitHubb Actions performs source validation only. There are no production deployments, GitHub Pages publishing, registry publishing or production secrets. Domain, hosting, SMTP, scanner, backups and institutional policy/content readiness still need their own authorization and environment validation.
 
 ## Further reading
 
