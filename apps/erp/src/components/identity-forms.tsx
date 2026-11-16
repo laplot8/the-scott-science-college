@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { WorkspaceShell } from './workspace-shell';
 import { domainApi } from './domain-forms';
 import { QRCode } from './qr-code';
+import { useToast } from './toast-provider';
+import { formatFriendlyError } from '@/lib/friendly-error';
 import type { sessionView } from '@/server/identity/auth';
 type Me = Awaited<ReturnType<typeof sessionView>>;
 let resetToken = '';
@@ -185,6 +187,7 @@ export function AccountSecurity({
   const hydrated = useHydrated();
   const router = useRouter();
   const [dashboardVerified, setDashboardVerified] = useState(false);
+  const notify = useToast();
   const [me, setMe] = useState(initial),
     [enrollment, setEnrollment] = useState<{ secret: string; uri: string } | null>(null),
     [codes, setCodes] = useState<string[]>([]),
@@ -201,9 +204,12 @@ export function AccountSecurity({
       else setMe(await api<Me>('session'));
       if (result.recoveryCodes) setCodes(result.recoveryCodes);
       setMessage('Saved securely.');
+      notify('Account settings updated successfully.', 'success');
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      const friendly = formatFriendlyError(e);
+      setError(friendly.message);
+      notify(friendly.message, 'error');
       return false;
     } finally {
       setBusy(false);

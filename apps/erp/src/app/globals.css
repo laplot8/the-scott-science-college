@@ -1825,3 +1825,253 @@ button:not(:disabled):active {
     transform: none !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   FIRST LOGIN SECURITY BANNER
+   -------------------------------------------------------------------------- */
+.first-login-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.06);
+}
+
+.first-login-banner__content {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.first-login-banner__icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.first-login-banner__text strong {
+  display: block;
+  font-size: 14px;
+  color: #92400e;
+  margin-bottom: 2px;
+}
+
+.first-login-banner__text p {
+  margin: 0;
+  font-size: 13px;
+  color: #78350f;
+  line-height: 1.4;
+}
+
+.first-login-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.first-login-banner__btn {
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+
+.first-login-banner__dismiss {
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid #d97706;
+  color: #b45309;
+}
+
+.first-login-banner__dismiss:hover {
+  background: #fef3c7;
+}
+
+@media (max-width: 768px) {
+  .first-login-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .first-login-banner__actions {
+    justify-content: flex-end;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ERP TOAST NOTIFICATION SYSTEM
+   -------------------------------------------------------------------------- */
+.erp-toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  width: calc(100vw - 48px);
+  pointer-events: none;
+}
+
+.erp-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(21, 54, 74, 0.12);
+  animation: erp-toast-slide-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes erp-toast-slide-in {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.erp-toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.erp-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.erp-toast-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.erp-toast-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 3px;
+}
+
+.erp-toast-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.erp-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.erp-toast-action-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.erp-toast-action-btn:hover {
+  filter: brightness(1.1);
+}
+
+.erp-toast-close {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.erp-toast-close:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+/* Tone variants */
+.erp-toast--success {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+.erp-toast--success .erp-toast-icon {
+  background: #22c55e;
+  color: #fff;
+}
+.erp-toast--success .erp-toast-title {
+  color: #15803d;
+}
+
+.erp-toast--error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+.erp-toast--error .erp-toast-icon {
+  background: #ef4444;
+  color: #fff;
+}
+.erp-toast--error .erp-toast-title {
+  color: #b91c1c;
+}
+
+.erp-toast--warning {
+  border-color: #fde047;
+  background: #fefce8;
+}
+.erp-toast--warning .erp-toast-icon {
+  background: #eab308;
+  color: #fff;
+}
+.erp-toast--warning .erp-toast-title {
+  color: #a16207;
+}
+
+.erp-toast--info {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+.erp-toast--info .erp-toast-icon {
+  background: var(--accent);
+  color: #fff;
+}
+.erp-toast--info .erp-toast-title {
+  color: var(--ink);
+}
+

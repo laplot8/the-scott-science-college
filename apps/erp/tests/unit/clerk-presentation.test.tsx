@@ -26,7 +26,10 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('next/link', () => ({
-  default: (p: AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...p} />,
+  default: ({ prefetch: _prefetch, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) => {
+    void _prefetch;
+    return <a {...props} />;
+  },
 }));
 vi.mock('@/components/use-domain-view', () => ({
   useDomainView: (area: string) => ({

@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local', quiet: true });
-const { dispatchResetMail } = await import('../src/server/identity/mail');
+const { dispatchResetMail, dispatchWelcomeMail } = await import('../src/server/identity/mail');
 const { dispatchPendingInternal } = await import('../src/server/communications/delivery');
 const { dispatchReport } = await import('../src/server/reports/worker');
 const { connection } = await import('../src/server/db');
@@ -15,9 +15,10 @@ try {
   do {
     try {
       const didReset = await dispatchResetMail(),
+        didWelcome = await dispatchWelcomeMail(),
         didInternal = await dispatchPendingInternal(),
         didReport = await dispatchReport();
-      if (didReset || didInternal || didReport) {
+      if (didReset || didWelcome || didInternal || didReport) {
         completed++;
         continue;
       }

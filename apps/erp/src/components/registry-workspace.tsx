@@ -17,6 +17,7 @@ import {
   type EnrollmentRow,
 } from './registry-directory';
 import { WorkspaceIcon } from './workspace-icon';
+import { BulkStudentIngestion } from './bulk-student-ingestion';
 
 type Member = { id: string; code: string; name: string; enrollmentId: string };
 type Preview = {
@@ -1219,6 +1220,7 @@ export function RegistryWorkspace({
               </div>
             </>
           )}
+          <BulkStudentIngestion csrf={csrf} />
         </section>
       )}
     </div>

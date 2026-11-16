@@ -13,6 +13,7 @@ export default async function StudioLayout({ children }: { children: ReactNode }
         inquiryAccess: Boolean(user.inquiryAccess),
         recruitmentAccess: Boolean(user.recruitmentAccess),
         supportAccess: Boolean(user.supportAccess),
+        mustChangePassword: Boolean(user.mustChangePassword),
       }
     : null;
 

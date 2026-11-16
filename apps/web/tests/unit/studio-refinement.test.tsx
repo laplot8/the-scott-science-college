@@ -5,8 +5,13 @@ import type { ComponentProps } from 'react';
 import { StudioDataTable } from '@/components/studio/studio-data-table';
 import { MediaPickerModal } from '@/components/studio/media-picker-modal';
 
-// eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-vi.mock('next/image', () => ({ default: (props: ComponentProps<'img'>) => <img {...props} /> }));
+vi.mock('next/image', () => ({
+  default: ({ unoptimized: _unoptimized, ...props }: ComponentProps<'img'> & { unoptimized?: boolean }) => {
+    void _unoptimized;
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...props} alt={props.alt ?? ''} />;
+  },
+}));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it('lets keyboard users open an approved media library, choose an image, and close with Escape', () => {

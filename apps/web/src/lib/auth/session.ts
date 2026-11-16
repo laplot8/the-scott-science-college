@@ -16,7 +16,7 @@ export async function currentEditor() {
   if (!session) return null;
   const user = await EditorialUser.findOne({ _id: session.userId, enabled: true })
     .select(
-      'email displayName role recruitmentAccess supportAccess inquiryAccess credentialVersion mfaEnabled lastStepUpAt',
+      'email displayName role recruitmentAccess supportAccess inquiryAccess credentialVersion mfaEnabled lastStepUpAt mustChangePassword',
     )
     .lean();
   if (!user || (user.credentialVersion ?? 0) !== (session.credentialVersion ?? 0)) return null;
@@ -28,6 +28,7 @@ export async function currentEditor() {
     websiteRole: websiteRole(user.role),
     needsMfa,
     mfaEnabled: Boolean(user.mfaEnabled),
+    mustChangePassword: Boolean(user.mustChangePassword),
     mfaVerifiedAt: session.mfaVerifiedAt,
     sessionId: session._id,
   };

@@ -177,9 +177,17 @@ export async function scanBytes(
           'Upload scanning is unavailable. Please try again later.',
         ),
       );
+    const handleResponse = () => {
+      if (response === 'stream: OK\0') finish();
+      else if (/^stream: .+ FOUND\0$/.test(response)) finish(invalid());
+      else unavailable();
+    };
     socket.setTimeout(10000, unavailable);
     socket.on('error', unavailable);
-    socket.on('end', unavailable);
+    socket.on('end', () => {
+      if (response) handleResponse();
+      else unavailable();
+    });
     socket.on('connect', () => {
       const length = Buffer.alloc(4);
       length.writeUInt32BE(bytes.length);
@@ -189,9 +197,7 @@ export async function scanBytes(
       response += data.toString('utf8');
       if (response.length > 4096) return unavailable();
       if (!response.includes('\0')) return;
-      if (response === 'stream: OK\0') finish();
-      else if (/ FOUND\0$/.test(response)) finish(invalid());
-      else unavailable();
+      handleResponse();
     });
   });
 }

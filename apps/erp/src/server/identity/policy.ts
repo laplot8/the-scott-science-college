@@ -255,6 +255,7 @@ export function accountDto(a: Actor) {
     privileged: a.privileged,
     needsMfa: a.needsMfa,
     mfaEnabled: !!a.user.mfaEncrypted,
+    mustChangePassword: Boolean(a.user.mustChangePassword),
     expiresAt: new Date(
       Math.min(a.session.expiresAt.getTime(), a.session.idleExpiresAt.getTime()),
     ).toISOString(),

@@ -22,6 +22,13 @@ import {
   accountChoices,
 } from '@/server/registry/service';
 import { previewStudents, template } from '@/server/registry/preview';
+import {
+  parseCsv,
+  validateStudentRows,
+  commitBulkStudentImport,
+  getStudentCsvTemplate,
+  type ValidatedStudentRow,
+} from '@/server/registry/bulk';
 import { registryManager } from '@/server/registry/store';
 export const dynamic = 'force-dynamic';
 async function handle(req: NextRequest, { params }: { params: Promise<{ segments: string[] }> }) {
@@ -86,6 +93,25 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
           'Content-Disposition': 'attachment; filename="student-template.csv"',
         },
       });
+    }
+    if (path === 'bulk/template' && req.method === 'GET') {
+      await registryManager(context);
+      return new NextResponse(getStudentCsvTemplate(), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="scott_student_onboarding_template.csv"',
+        },
+      });
+    }
+    if (path === 'bulk/validate' && req.method === 'POST') {
+      await registryManager(context);
+      const input = (await jsonInput(req)) as { csv?: string };
+      const rawRows = parseCsv(input?.csv ?? '');
+      return ok(validateStudentRows(rawRows));
+    }
+    if (path === 'bulk/commit' && req.method === 'POST') {
+      const input = (await jsonInput(req)) as { rows?: ValidatedStudentRow[] };
+      return ok(await commitBulkStudentImport(context, input?.rows ?? [], key), 201);
     }
     throw new AppError('NOT_FOUND', 404);
   } catch (error) {

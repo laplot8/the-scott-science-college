@@ -467,6 +467,7 @@ export const EditorialUser = model(
       recoveryCodes: { type: [String], select: false, default: [] },
       lastMfaStep: { type: Number, default: 0 },
       lastStepUpAt: Date,
+      mustChangePassword: { type: Boolean, default: false },
     },
     { timestamps: true, strict: 'throw' },
   ),

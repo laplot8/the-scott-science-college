@@ -321,7 +321,10 @@ export async function changePassword(
         credentialVersion: a.user.credentialVersion,
         authorizationVersion: a.user.authorizationVersion,
       },
-      { $set: { passwordHash: hash }, $inc: { credentialVersion: 1, fence: 1 } },
+      {
+        $set: { passwordHash: hash, mustChangePassword: false, lastPasswordChange: new Date() },
+        $inc: { credentialVersion: 1, fence: 1 },
+      },
       { session: tx, returnDocument: 'after' },
     );
     if (!updated) throw new AppError('AUTHORIZATION_CHANGED', 409);
@@ -433,7 +436,7 @@ export async function completeReset(token: string, password: string, requestId: 
         credentialVersion: reset.credentialVersion,
       },
       {
-        $set: { passwordHash: hashed, failedLogins: 0 },
+        $set: { passwordHash: hashed, failedLogins: 0, mustChangePassword: false, lastPasswordChange: new Date() },
         $unset: { lockedUntil: '' },
         $inc: { credentialVersion: 1, fence: 1 },
       },

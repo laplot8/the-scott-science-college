@@ -4,6 +4,7 @@ import Image from 'next/image';
 import collegeLogo from '../../assets/reports/college-logo.png';
 import { HeaderWebsiteLink } from '@/components/header-website-link';
 import { resolvePublicWebsiteUrl } from '@/lib/public-website-url';
+import { ToastProvider } from '@/components/toast-provider';
 import './globals.css';
 import './teacher-presentation.css';
 import './student-presentation.css';
@@ -44,7 +45,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
               application is ready.
             </p>
           </noscript>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </main>
         <footer>The Scott Science College · Management Portal · Asia/Karachi</footer>
       </body>

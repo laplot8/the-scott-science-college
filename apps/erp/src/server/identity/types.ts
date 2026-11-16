@@ -94,6 +94,8 @@ export interface User {
   mfaEncrypted?: string;
   mfaCounter?: number;
   recoveryHashes?: string[];
+  mustChangePassword?: boolean;
+  lastPasswordChange?: Date;
 }
 export interface RoleDefinition {
   _id: RoleName;

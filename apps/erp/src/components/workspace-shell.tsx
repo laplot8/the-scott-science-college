@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { sessionView } from '@/server/identity/auth';
 import { SessionNavigation } from './workspace-navigation';
+import { FirstLoginPasswordBanner } from './first-login-banner';
 export function WorkspaceShell({
   me,
   title,
@@ -31,6 +32,7 @@ export function WorkspaceShell({
     >
       <SessionNavigation me={me} />
       <section className="workspace-content panel wide">
+        <FirstLoginPasswordBanner mustChangePassword={me.mustChangePassword} />
         {!principalDashboard && !roleDashboard && (
           <div className="workspace-heading">
             <div className="workspace-topbar">

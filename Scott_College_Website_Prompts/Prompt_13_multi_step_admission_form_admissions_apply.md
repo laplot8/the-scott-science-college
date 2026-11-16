@@ -1,0 +1,13 @@
+# The Scott Science College — Agent Task
+
+Follow `README_READ_FIRST.md` and repo `AGENTS.md`. Do NOT proceed to the next prompt until approved.
+
+## PROMPT 13 — MULTI-STEP ADMISSION FORM `/admissions/apply`
+
+Build a fully functioning, secure and visually exceptional PUBLIC admission application form; this is not a college ERP admin portal. Recreate useful information from the previous website's academic record and program application form without its UX mistakes. Sections should cover applicant identity, guardian/contact details, program/subjects, previous academic record (repeatable rows with exam/board/year/total/obtained), review/consent and submit. Make collection proportionate: CNIC/B-Form, guardian CNIC, gender, religion, birth date or blood group are sensitive or potentially sensitive and must NOT be demanded just because the old site did; require confirmed institutional policy and necessity before enabling them. Use mobile-optimized fields, labels, helper copy, clear progress indication, previous/next buttons, step-specific validation and error summaries.
+
+Validate all data both client- and server-side with shared Zod schemas. Ensure valid Pakistan phone formats and year/date limits, `obtainedMarks <= totalMarks`, approved program-subject combinations, input length constraints. If attachments are approved, build a protected private upload system with MIME + magic-byte checking, server size/count limits, malware-screening plan, inaccessible public URLs and cleanup of orphaned uploads. Ensure keyboard support, rehydration correctness, no loss of filled data when navigating steps, real loading/error/success states, and submission idempotency. Any drafts containing PII must never be stored insecurely in localStorage; secure authenticated draft/resume only if actually implemented.
+
+On final submission: persist to MongoDB, generate a cryptographically unpredictable reference, deliver acknowledgment to locally configured SMTP/Mailpit and display a real receipt state only after a successful database commit. Do not email applicant CNIC, sensitive result attachments or complete applicant record. Add appropriate consent and privacy notice, audit events and retention design. Provide meaningful failure messages and recovery if MongoDB/SMTP fails, avoiding duplicate records on retry. Admin review integration can be added in the website CMS phase, but define required model and workflow now.
+
+ACCEPTANCE: E2E from fill through validation, review, submission, MongoDB persistence, local email and reference; invalid marks and malicious uploads rejected; retries do not create duplicate records; keyboard/mobile accessible; no unapproved PII collection.

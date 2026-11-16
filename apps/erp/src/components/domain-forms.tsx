@@ -8,6 +8,8 @@ import {
   cloneElement,
   type ReactNode,
 } from 'react';
+import { useToast } from './toast-provider';
+import { formatFriendlyError } from '@/lib/friendly-error';
 const subscribe = () => () => {};
 export function useHydrated() {
   return useSyncExternalStore(
@@ -79,6 +81,7 @@ export async function domainApi<T>(
   return body.data;
 }
 export function useDomainAction(area: string, csrf: string) {
+  const notify = useToast();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
@@ -102,9 +105,12 @@ export function useDomainAction(area: string, csrf: string) {
       const result = await domainApi<T>(area, path, input, csrf, method, pending.current.key);
       pending.current = null;
       setMessage(success);
+      notify(success, 'success');
       return result;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Request failed.');
+      const friendly = formatFriendlyError(e);
+      setError(friendly.message);
+      notify(friendly.message, 'error');
       return undefined;
     } finally {
       inFlight.current = false;

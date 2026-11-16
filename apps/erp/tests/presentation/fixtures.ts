@@ -54,6 +54,7 @@ export function syntheticAccount(role: RoleName): Awaited<ReturnType<typeof sess
     privileged: role === 'Principal' || role === 'Clerk',
     needsMfa: false,
     mfaEnabled: true,
+    mustChangePassword: false,
     expiresAt: new Date(Date.now() + 3600000).toISOString(),
     csrf: 'SYNTHETIC_COMPONENT_ONLY_NOT_A_CREDENTIAL',
     actions: [...grants[role]],

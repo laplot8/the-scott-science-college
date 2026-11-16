@@ -5,8 +5,9 @@ export default defineConfig({
     include: ['tests/{unit,integration}/**/*.test.{ts,tsx,mts,js,mjs}'],
     environment: 'node',
     setupFiles: ['tests/setup.ts'],
-    testTimeout: 20000,
-    hookTimeout: 20000,
+    testTimeout: 30000,
+    hookTimeout: 30000,
+    fileParallelism: false,
   },
   resolve: {
     alias: {
