@@ -139,7 +139,11 @@ export function ProgramEditor({
           }
         }}
       >
-        <fieldset disabled={busy || !ready} className="inquiry-fields" style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset
+          disabled={busy || !ready}
+          className="inquiry-fields"
+          style={{ border: 'none', padding: 0, margin: 0 }}
+        >
           <legend className="sr-only">Program details</legend>
 
           <div className="studio-editor-layout">
@@ -278,7 +282,10 @@ export function ProgramEditor({
                 </div>
 
                 <div style={{ marginTop: 16 }}>
-                  <FormField id="program-affiliation" label="Confirmed board / university affiliation">
+                  <FormField
+                    id="program-affiliation"
+                    label="Confirmed board / university affiliation"
+                  >
                     <TextField
                       id="program-affiliation"
                       name="affiliation"
@@ -390,7 +397,10 @@ export function ProgramEditor({
                 </FormField>
 
                 <div style={{ marginTop: 16 }}>
-                  <FormField id="program-seo-description" label="Program SEO description (optional)">
+                  <FormField
+                    id="program-seo-description"
+                    label="Program SEO description (optional)"
+                  >
                     <Textarea
                       id="program-seo-description"
                       name="seoDescription"
@@ -597,8 +607,8 @@ export function ProgramEditor({
                         checked={confirmed}
                         onChange={(e) => setConfirmed(e.target.checked)}
                       />{' '}
-                      I have verified this program’s offering, category and details with the college.{' '}
-                      <RequiredIndicator />
+                      I have verified this program’s offering, category and details with the
+                      college. <RequiredIndicator />
                     </label>
                   </div>
                 )}

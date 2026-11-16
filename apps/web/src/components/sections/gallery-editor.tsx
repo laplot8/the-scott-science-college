@@ -487,7 +487,9 @@ export function GalleryPhotoEditor({
             onSelect={(id, alt) => {
               setSelectedAssetId(id);
               // Auto-fill alt text if blank
-              const altInput = document.getElementById(`photo-alt-${prefix}`) as HTMLInputElement | null;
+              const altInput = document.getElementById(
+                `photo-alt-${prefix}`,
+              ) as HTMLInputElement | null;
               if (altInput && !altInput.value) {
                 altInput.value = alt;
               }
@@ -725,11 +727,7 @@ export function GalleryPhotoManager({
           </p>
         </div>
 
-        <Button
-          type="button"
-          onClick={() => setActivePhoto('new')}
-          disabled={!images.length}
-        >
+        <Button type="button" onClick={() => setActivePhoto('new')} disabled={!images.length}>
           <Plus size={16} style={{ marginRight: 6 }} />
           Add photograph
         </Button>
@@ -804,9 +802,12 @@ export function GalleryPhotoManager({
           }}
         >
           <ImageIcon size={40} style={{ margin: '0 auto 12px', opacity: 0.4 }} />
-          <h4 style={{ margin: '0 0 6px', color: 'var(--studio-navy)' }}>No photographs added yet</h4>
+          <h4 style={{ margin: '0 0 6px', color: 'var(--studio-navy)' }}>
+            No photographs added yet
+          </h4>
           <p style={{ margin: 0, fontSize: '0.85rem' }}>
-            Click &ldquo;Add photograph&rdquo; above to attach approved images and captions to this album.
+            Click &ldquo;Add photograph&rdquo; above to attach approved images and captions to this
+            album.
           </p>
         </div>
       ) : (

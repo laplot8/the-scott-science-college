@@ -436,7 +436,12 @@ export async function completeReset(token: string, password: string, requestId: 
         credentialVersion: reset.credentialVersion,
       },
       {
-        $set: { passwordHash: hashed, failedLogins: 0, mustChangePassword: false, lastPasswordChange: new Date() },
+        $set: {
+          passwordHash: hashed,
+          failedLogins: 0,
+          mustChangePassword: false,
+          lastPasswordChange: new Date(),
+        },
         $unset: { lockedUntil: '' },
         $inc: { credentialVersion: 1, fence: 1 },
       },

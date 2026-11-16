@@ -65,7 +65,11 @@ it('automatically detects required child and renders asterisk', () => {
 });
 
 it('renders standalone RequiredIndicator with aria-hidden', () => {
-  render(<span data-testid="test-label">Name <RequiredIndicator /></span>);
+  render(
+    <span data-testid="test-label">
+      Name <RequiredIndicator />
+    </span>,
+  );
   const indicator = screen.getByTestId('test-label').querySelector('.required-indicator');
   expect(indicator).toBeTruthy();
   expect(indicator?.textContent?.trim()).toBe('*');

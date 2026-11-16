@@ -39,8 +39,12 @@ if (!isProdOrStaging) {
 }
 let handler;
 const tlsTerminatedByProxy = isProdOrStaging && process.env.ERP_TLS_TERMINATED_BY_PROXY === 'true';
-const certPath = process.env.ERP_TLS_CERT ? resolve(process.env.ERP_TLS_CERT) : resolve(local, 'tls/cert.pem');
-const keyPath = process.env.ERP_TLS_KEY ? resolve(process.env.ERP_TLS_KEY) : resolve(local, 'tls/key.pem');
+const certPath = process.env.ERP_TLS_CERT
+  ? resolve(process.env.ERP_TLS_CERT)
+  : resolve(local, 'tls/cert.pem');
+const keyPath = process.env.ERP_TLS_KEY
+  ? resolve(process.env.ERP_TLS_KEY)
+  : resolve(local, 'tls/key.pem');
 
 const requestListener = (req, res) => {
   if (!isProdOrStaging && req.headers.host !== origin.host) {

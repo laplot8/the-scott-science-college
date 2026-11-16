@@ -66,10 +66,18 @@ export async function domainApi<T>(
   try {
     body = await response.json();
   } catch {
-    throw new DomainRequestError('The service returned an unreadable response. Try again.', 'INVALID_RESPONSE', response.status);
+    throw new DomainRequestError(
+      'The service returned an unreadable response. Try again.',
+      'INVALID_RESPONSE',
+      response.status,
+    );
   }
   if (!body || typeof body !== 'object' || typeof body.ok !== 'boolean')
-    throw new DomainRequestError('The service returned an incomplete response.', 'INVALID_RESPONSE', response.status);
+    throw new DomainRequestError(
+      'The service returned an incomplete response.',
+      'INVALID_RESPONSE',
+      response.status,
+    );
   if (!response.ok || !body.ok)
     throw new DomainRequestError(
       typeof body.error?.message === 'string' ? body.error.message : 'Request failed. Try again.',
@@ -77,7 +85,11 @@ export async function domainApi<T>(
       response.status,
     );
   if (!Object.prototype.hasOwnProperty.call(body, 'data'))
-    throw new DomainRequestError('The service returned an incomplete response.', 'INVALID_RESPONSE', response.status);
+    throw new DomainRequestError(
+      'The service returned an incomplete response.',
+      'INVALID_RESPONSE',
+      response.status,
+    );
   return body.data;
 }
 export function useDomainAction(area: string, csrf: string) {

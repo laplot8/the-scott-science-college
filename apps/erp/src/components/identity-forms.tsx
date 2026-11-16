@@ -322,8 +322,8 @@ export function AccountSecurity({
               />
             </div>
             <p>
-              Or add this manual key to your authenticator as a time-based account named Scott ERP if
-              your camera cannot scan:
+              Or add this manual key to your authenticator as a time-based account named Scott ERP
+              if your camera cannot scan:
             </p>
             <code className="secret">{enrollment.secret}</code>
             <small>SHA1 · 6 digits · 30 seconds. Setup expires in 10 minutes.</small>
@@ -499,7 +499,8 @@ export function AccountManager({ me }: { me: Me }) {
     >
       <Feedback error={error} message={message} />
       <p>
-        Manage authorized user accounts and assigned roles. Student and guardian access is provisioned through the student registry.
+        Manage authorized user accounts and assigned roles. Student and guardian access is
+        provisioned through the student registry.
       </p>
       <h2>Create an account</h2>
       <form method="post" action="/api/identity/form-unavailable" onSubmit={submit}>

@@ -62,9 +62,9 @@ export function StudioSidebar({
         onCloseMobile();
       }
       if (event.key !== 'Tab' || !mobileNavRef.current) return;
-      const controls = Array.from(mobileNavRef.current.querySelectorAll<HTMLElement>(
-        'a[href],button:not([disabled])',
-      )).filter((node) => node.getClientRects().length > 0);
+      const controls = Array.from(
+        mobileNavRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled])'),
+      ).filter((node) => node.getClientRects().length > 0);
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -89,9 +89,7 @@ export function StudioSidebar({
   const navGroups = [
     {
       title: 'Overview',
-      items: [
-        { label: 'Overview', href: '/studio', icon: LayoutDashboard },
-      ],
+      items: [{ label: 'Overview', href: '/studio', icon: LayoutDashboard }],
     },
     {
       title: 'Website Content',
@@ -109,15 +107,11 @@ export function StudioSidebar({
       title: 'Admissions & Operations',
       items: [
         { label: 'Admissions', href: '/studio/admissions', icon: ClipboardList },
-        ...(inquiry
-          ? [{ label: 'Inquiries', href: '/studio/inquiries', icon: Inbox }]
-          : []),
+        ...(inquiry ? [{ label: 'Inquiries', href: '/studio/inquiries', icon: Inbox }] : []),
         ...(recruitment
           ? [{ label: 'Recruitment', href: '/studio/recruitment', icon: FileUser }]
           : []),
-        ...(support
-          ? [{ label: 'Support', href: '/studio/support', icon: LifeBuoy }]
-          : []),
+        ...(support ? [{ label: 'Support', href: '/studio/support', icon: LifeBuoy }] : []),
       ],
     },
     {
@@ -126,9 +120,7 @@ export function StudioSidebar({
         { label: 'Settings', href: '/studio/settings', icon: Settings },
         { label: 'Privacy', href: '/studio/legal/privacy', icon: ShieldCheck },
         { label: 'Terms', href: '/studio/legal/terms', icon: FileText },
-        ...(admin
-          ? [{ label: 'Activity', href: '/studio/activity', icon: Activity }]
-          : []),
+        ...(admin ? [{ label: 'Activity', href: '/studio/activity', icon: Activity }] : []),
         { label: 'Account', href: '/studio/account', icon: KeyRound },
       ],
     },
@@ -201,7 +193,9 @@ export function StudioSidebar({
                           <span className="studio-nav-icon">
                             <Icon size={18} />
                           </span>
-                          {!visualCollapsed && <span className="studio-nav-label">{item.label}</span>}
+                          {!visualCollapsed && (
+                            <span className="studio-nav-label">{item.label}</span>
+                          )}
                         </Link>
                       </li>
                     );

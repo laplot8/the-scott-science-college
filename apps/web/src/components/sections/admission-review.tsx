@@ -72,7 +72,13 @@ export function AdmissionReview() {
           <legend className="sr-only">Application status management</legend>
           <RequiredNote />
           <FormField id="review-reference" label="Application reference" required>
-            <TextField id="review-reference" name="reference" maxLength={39} required aria-required="true" />
+            <TextField
+              id="review-reference"
+              name="reference"
+              maxLength={39}
+              required
+              aria-required="true"
+            />
           </FormField>
           <Button type="submit" value="load" loading={busy}>
             Load application
@@ -86,7 +92,13 @@ export function AdmissionReview() {
                 review due {new Date(record.retentionReviewAt).toLocaleDateString('en-PK')}
               </p>
               <FormField id="review-status" label="Applicant-visible status" required>
-                <Select id="review-status" name="status" defaultValue={record.status} required aria-required="true">
+                <Select
+                  id="review-status"
+                  name="status"
+                  defaultValue={record.status}
+                  required
+                  aria-required="true"
+                >
                   {Object.entries(applicationStatuses).map(([key, title]) => (
                     <option key={key} value={key}>
                       {title}

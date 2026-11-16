@@ -23,7 +23,10 @@ export function StudioStatusBadge({
   const sched = Boolean(scheduled || isScheduled);
 
   let badgeNode = (
-    <span className="studio-badge badge-draft" title="Private draft — not visible on public website">
+    <span
+      className="studio-badge badge-draft"
+      title="Private draft — not visible on public website"
+    >
       <FileEdit size={12} />
       <span>Draft</span>
     </span>
@@ -39,7 +42,10 @@ export function StudioStatusBadge({
       );
     } else {
       badgeNode = (
-        <span className="studio-badge badge-published" title="Approved and visible on public website">
+        <span
+          className="studio-badge badge-published"
+          title="Approved and visible on public website"
+        >
           <CheckCircle2 size={12} />
           <span>Published</span>
         </span>

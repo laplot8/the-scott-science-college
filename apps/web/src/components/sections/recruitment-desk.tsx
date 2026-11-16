@@ -88,7 +88,14 @@ export function RecruitmentDesk() {
           </div>
         </div>
 
-        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
+        <p
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
           Confidential recruitment records. Every detail view and CV download is audited. Latest 50
           applications are shown.
         </p>
@@ -130,7 +137,10 @@ export function RecruitmentDesk() {
                     width: '100%',
                     justifyContent: 'flex-start',
                     fontSize: '0.88rem',
-                    color: detail?.reference === row.reference ? 'var(--studio-blue)' : 'var(--studio-navy)',
+                    color:
+                      detail?.reference === row.reference
+                        ? 'var(--studio-blue)'
+                        : 'var(--studio-navy)',
                     fontWeight: detail?.reference === row.reference ? 600 : 400,
                   }}
                 >
@@ -158,7 +168,13 @@ export function RecruitmentDesk() {
               <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--studio-navy)' }}>
                 {detail.vacancyTitle}
               </h2>
-              <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: 'var(--studio-text-subtle)' }}>
+              <p
+                style={{
+                  margin: '2px 0 0',
+                  fontSize: '0.82rem',
+                  color: 'var(--studio-text-subtle)',
+                }}
+              >
                 {detail.reference}
               </p>
             </div>

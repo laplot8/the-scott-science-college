@@ -35,7 +35,11 @@ describe('production and staging runtime boundaries', () => {
     ERP_MODE: 'STAGING',
     ERP_APP_ORIGIN: 'https://staging-erp.scottcollege.edu.pk',
     ERP_DATABASE_NAME: 'scott_erp_staging',
-    ERP_MONGODB_URI: ['mongodb://', 'erp_staging_user:StagingPass123!', '@mongo-staging.internal:27017/scott_erp_staging?replicaSet=rsStaging&authSource=scott_erp_staging&tls=true'].join(''),
+    ERP_MONGODB_URI: [
+      'mongodb://',
+      'erp_staging_user:StagingPass123!',
+      '@mongo-staging.internal:27017/scott_erp_staging?replicaSet=rsStaging&authSource=scott_erp_staging&tls=true',
+    ].join(''),
     ERP_SESSION_SECRET: 'a'.repeat(96),
     ERP_FILE_ROOT: '.local/private-files',
     ERP_MAIL_HOST: 'smtp.staging.local',
@@ -55,7 +59,11 @@ describe('production and staging runtime boundaries', () => {
     ERP_MODE: 'PRODUCTION',
     ERP_APP_ORIGIN: 'https://erp.scottcollege.edu.pk',
     ERP_DATABASE_NAME: 'scott_erp_production',
-    ERP_MONGODB_URI: ['mongodb://', 'erp_prod_user:SuperSecureProdPass987!', '@mongo-prod.internal:27017/scott_erp_production?replicaSet=rsProd&authSource=scott_erp_production&tls=true'].join(''),
+    ERP_MONGODB_URI: [
+      'mongodb://',
+      'erp_prod_user:SuperSecureProdPass987!',
+      '@mongo-prod.internal:27017/scott_erp_production?replicaSet=rsProd&authSource=scott_erp_production&tls=true',
+    ].join(''),
     ERP_MAIL_HOST: 'smtp.sendgrid.net',
     ERP_MAIL_PORT: '465',
     ERP_MAIL_USER: 'apikey',
@@ -78,7 +86,11 @@ describe('production and staging runtime boundaries', () => {
     expect(() =>
       validateConfig({
         ...productionEnv,
-        ERP_MONGODB_URI: ['mongodb://', 'user:pass', '@127.0.0.1:27028/scott_erp_production?tls=true'].join(''),
+        ERP_MONGODB_URI: [
+          'mongodb://',
+          'user:pass',
+          '@127.0.0.1:27028/scott_erp_production?tls=true',
+        ].join(''),
       }),
     ).toThrow();
   });
@@ -87,7 +99,11 @@ describe('production and staging runtime boundaries', () => {
     expect(() =>
       validateConfig({
         ...productionEnv,
-        ERP_MONGODB_URI: ['mongodb://', 'user:pass', '@mongo-prod.internal:27017/scott_erp_production?replicaSet=rsProd'].join(''),
+        ERP_MONGODB_URI: [
+          'mongodb://',
+          'user:pass',
+          '@mongo-prod.internal:27017/scott_erp_production?replicaSet=rsProd',
+        ].join(''),
       }),
     ).toThrow();
   });

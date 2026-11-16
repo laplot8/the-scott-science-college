@@ -88,9 +88,7 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
   };
 
   const handleDropdownKeyDown = (e: React.KeyboardEvent<HTMLDetailsElement>) => {
-    const controls = [
-      ...e.currentTarget.querySelectorAll<HTMLAnchorElement>('.dropdown-panel a'),
-    ];
+    const controls = [...e.currentTarget.querySelectorAll<HTMLAnchorElement>('.dropdown-panel a')];
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       e.currentTarget.open = true;

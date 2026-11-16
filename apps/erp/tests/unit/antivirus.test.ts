@@ -13,7 +13,9 @@ describe('ERP Antivirus Security Architecture', () => {
     expect(await localTextScanner.scan(noPrefix)).toBe(false);
 
     // EICAR / malware signature
-    const eicar = Buffer.from('Synthetic X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*');
+    const eicar = Buffer.from(
+      'Synthetic X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*',
+    );
     expect(await localTextScanner.scan(eicar)).toBe(false);
 
     // HTML / Script injection

@@ -19,8 +19,7 @@ try {
   const emailInput = process.env.ERP_ADMIN_EMAIL ?? (await rl.question('Admin email: '));
   const email = emailSchema.parse(emailInput);
 
-  const displayNameInput =
-    process.env.ERP_ADMIN_NAME ?? (await rl.question('Display name: '));
+  const displayNameInput = process.env.ERP_ADMIN_NAME ?? (await rl.question('Display name: '));
   const displayName = z.string().min(2).max(80).parse(displayNameInput);
 
   const rolePrompt =
@@ -32,11 +31,7 @@ try {
   rl.close();
 
   // Password must be supplied through ERP_ADMIN_PASSWORD environment variable
-  const password = z
-    .string()
-    .min(15)
-    .max(128)
-    .parse(process.env.ERP_ADMIN_PASSWORD);
+  const password = z.string().min(15).max(128).parse(process.env.ERP_ADMIN_PASSWORD);
 
   const db = await database();
   const existingUser = await db.collection<User>('users').findOne({ email: email.toLowerCase() });
@@ -97,7 +92,9 @@ try {
     );
   });
 
-  console.log(`[SUCCESS] Account "${email}" created with role "${roleId}". Credentials were not logged.`);
+  console.log(
+    `[SUCCESS] Account "${email}" created with role "${roleId}". Credentials were not logged.`,
+  );
 } catch (error) {
   console.error('[ERROR]', (error as Error).message);
   process.exitCode = 1;

@@ -215,8 +215,9 @@ export default async function Contact({
                 title: 'What happens after I send a message?',
                 content: (
                   <p>
-                    Your inquiry is saved with a reference. Keep that reference for follow-up. A receipt
-                    is sent to your email, or queued if email delivery is temporarily unavailable.
+                    Your inquiry is saved with a reference. Keep that reference for follow-up. A
+                    receipt is sent to your email, or queued if email delivery is temporarily
+                    unavailable.
                   </p>
                 ),
               },

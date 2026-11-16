@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  parseCsv,
-  validateStudentRows,
-  getStudentCsvTemplate,
-} from '@/server/registry/bulk';
+import { parseCsv, validateStudentRows, getStudentCsvTemplate } from '@/server/registry/bulk';
 import { formatFriendlyError } from '@/lib/friendly-error';
 
 describe('Bulk Student Ingestion Engine', () => {
@@ -66,7 +62,9 @@ describe('ERP Human-Friendly Error Formatter', () => {
   });
 
   it('translates code duplicate errors into plain language', () => {
-    const err = new Error('E11000 duplicate key error collection: scott.registryrecords index: code_1');
+    const err = new Error(
+      'E11000 duplicate key error collection: scott.registryrecords index: code_1',
+    );
     const result = formatFriendlyError(err);
     expect(result.message).toContain('ID code already exists');
   });

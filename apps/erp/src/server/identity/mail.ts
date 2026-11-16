@@ -55,8 +55,7 @@ export async function dispatchResetMail(id?: string) {
       c.ERP_MODE === 'PRODUCTION'
         ? 'Scott College ERP <no-reply@scottcollege.edu.pk>'
         : 'Scott ERP <erp@scott.test>';
-    const messageDomain =
-      c.ERP_MODE === 'PRODUCTION' ? 'scottcollege.edu.pk' : 'erp.scott.test';
+    const messageDomain = c.ERP_MODE === 'PRODUCTION' ? 'scottcollege.edu.pk' : 'erp.scott.test';
     await transport.sendMail({
       from: fromAddress,
       to: payload.email,
@@ -147,8 +146,7 @@ export async function dispatchWelcomeMail(id?: string) {
       c.ERP_MODE === 'PRODUCTION'
         ? 'Scott College ERP <no-reply@scottcollege.edu.pk>'
         : 'Scott ERP <erp@scott.test>';
-    const messageDomain =
-      c.ERP_MODE === 'PRODUCTION' ? 'scottcollege.edu.pk' : 'erp.scott.test';
+    const messageDomain = c.ERP_MODE === 'PRODUCTION' ? 'scottcollege.edu.pk' : 'erp.scott.test';
     await transport.sendMail({
       from: fromAddress,
       to: payload.email,

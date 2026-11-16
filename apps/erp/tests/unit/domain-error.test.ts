@@ -77,16 +77,28 @@ it('retains same-origin GET semantics, abort handling and successful DTO values'
 });
 
 it('rejects malformed JSON as a readable service error rather than throwing a parser exception', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>gateway error</html>', {
-    status: 502, headers: { 'Content-Type': 'text/html' },
-  })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async () =>
+        new Response('<html>gateway error</html>', {
+          status: 502,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+    ),
+  );
   await expect(domainApi('dashboard', '')).rejects.toMatchObject({
-    code: 'INVALID_RESPONSE', status: 502,
+    code: 'INVALID_RESPONSE',
+    status: 502,
   });
 });
 it('rejects success envelopes without data rather than treating missing records as success', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ok: true })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ ok: true })),
+  );
   await expect(domainApi('dashboard', '')).rejects.toMatchObject({
-    code: 'INVALID_RESPONSE', status: 200,
+    code: 'INVALID_RESPONSE',
+    status: 200,
   });
 });

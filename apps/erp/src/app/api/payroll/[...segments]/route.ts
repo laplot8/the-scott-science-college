@@ -69,11 +69,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
       if (path === 'summary')
         return ok(await financialSummary(context, Object.fromEntries(req.nextUrl.searchParams)));
       if (p.length === 2 && p[0] === 'payslips')
-        return download(
-          await payslip(context, p[1]),
-          'payslip.txt',
-          'text/plain; charset=utf-8',
-        );
+        return download(await payslip(context, p[1]), 'payslip.txt', 'text/plain; charset=utf-8');
       if (p.length === 3 && p[0] === 'expenses' && p[2] === 'files')
         return ok(await expenseFileRows(context, p[1]));
       if (p.length === 2 && p[0] === 'files') {

@@ -35,11 +35,11 @@ Configure these variables in `apps/web/.env.production.local` or inject them via
 
 ### 2.2 Database & Storage
 
-| Variable         | Type     | Example / Format                                                                                      | Required | Description                                                                                                                                                      |
-| :--------------- | :------- | :---------------------------------------------------------------------------------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable         | Type     | Example / Format                                                                                                  | Required | Description                                                                                                                                                      |
+| :--------------- | :------- | :---------------------------------------------------------------------------------------------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MONGODB_URI`    | `string` | `mongodb://<db_user_credentials>@host1:27017,host2:27017/scott_web_prod?replicaSet=rs0&authSource=admin&tls=true` | **Yes**  | Dedicated production MongoDB replica set connection URI. Requires authenticated least-privilege credentials.                                                     |
-| `MEDIA_ROOT`     | `path`   | `/var/data/scott-web/media`                                                                           | **Yes**  | Absolute filesystem path for uploaded campus photography, prospectus documents, and approved media. Mode `0700` required.                                        |
-| `SESSION_SECRET` | `string` | 96-character lowercase hex (48 bytes entropy)                                                         | **Yes**  | Secret for signing `__Host-scott_web_session` cookies and CSRF tokens. Generate with: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `MEDIA_ROOT`     | `path`   | `/var/data/scott-web/media`                                                                                       | **Yes**  | Absolute filesystem path for uploaded campus photography, prospectus documents, and approved media. Mode `0700` required.                                        |
+| `SESSION_SECRET` | `string` | 96-character lowercase hex (48 bytes entropy)                                                                     | **Yes**  | Secret for signing `__Host-scott_web_session` cookies and CSRF tokens. Generate with: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 
 ### 2.3 Email & Security Integrations
 
@@ -73,11 +73,11 @@ Configure these variables in `apps/erp/.env.production.local` or inject them via
 
 ### 3.2 Database & Session Security
 
-| Variable             | Type     | Example / Format                                                                                             | Required | Description                                                                                                                |
-| :------------------- | :------- | :----------------------------------------------------------------------------------------------------------- | :------- | :------------------------------------------------------------------------------------------------------------------------- |
+| Variable             | Type     | Example / Format                                                                                                      | Required | Description                                                                                                                |
+| :------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------- | :------- | :------------------------------------------------------------------------------------------------------------------------- |
 | `ERP_MONGODB_URI`    | `string` | `mongodb://<erp_runtime_credentials>@host1:27017,host2:27017/scott_erp_prod?replicaSet=rs0&authSource=admin&tls=true` | **Yes**  | Dedicated TLS replica set URI. The user must be restricted to `scott_erp_prod` with `readWrite` privileges.                |
-| `ERP_SESSION_SECRET` | `string` | 96-character lowercase hex (48 bytes entropy)                                                                | **Yes**  | Cryptographic key for opaque token hashing, field-level encryption, and recovery digests. Must differ from Website secret. |
-| `ERP_FILE_ROOT`      | `path`   | `/var/data/scott-erp/private-files`                                                                          | **Yes**  | Isolated filesystem mount for student submissions, payroll documents, and quarantined receipts. Permissions mode `0700`.   |
+| `ERP_SESSION_SECRET` | `string` | 96-character lowercase hex (48 bytes entropy)                                                                         | **Yes**  | Cryptographic key for opaque token hashing, field-level encryption, and recovery digests. Must differ from Website secret. |
+| `ERP_FILE_ROOT`      | `path`   | `/var/data/scott-erp/private-files`                                                                                   | **Yes**  | Isolated filesystem mount for student submissions, payroll documents, and quarantined receipts. Permissions mode `0700`.   |
 
 ### 3.3 Email, Antivirus & AI Controls
 

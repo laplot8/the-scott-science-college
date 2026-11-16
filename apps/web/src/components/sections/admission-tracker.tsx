@@ -302,9 +302,7 @@ export function AdmissionTracker() {
                       aria-required="true"
                       aria-invalid={!!fieldErrors.code}
                       aria-describedby={
-                        fieldErrors.code
-                          ? 'tracking-code-error'
-                          : 'tracking-code-hint'
+                        fieldErrors.code ? 'tracking-code-error' : 'tracking-code-hint'
                       }
                     />
                   </FormField>

@@ -7,6 +7,7 @@ Follow `README_READ_FIRST.md` and repo `AGENTS.md`. Do NOT proceed to the next p
 Read project rules and approved audit. Scaffold one maintainable Next.js App Router TypeScript web project, with optional `packages/` shared modules only if useful. Do not add unnecessary separate Express services. Set up pnpm lockfile, Node engine constraints, formatting, lint, typecheck, testing configuration, Docker Compose for MongoDB and Mailpit, and copyable `.env.example`. Document separate commands for local host Node development and all-Docker development. No external paid dependency required for the local happy path.
 
 Prefer layout:
+
 - `src/app/(site)/` public pages
 - `src/app/(editor)/studio/` secured website-only editorial tools
 - `src/app/api/` API route handlers

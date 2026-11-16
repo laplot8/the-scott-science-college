@@ -287,8 +287,8 @@ export function NewsEditor({
                   margin: '0 0 16px',
                 }}
               >
-                Drafts and reviews stay private. Saving a published article as a draft removes it from
-                the public site until approved again.
+                Drafts and reviews stay private. Saving a published article as a draft removes it
+                from the public site until approved again.
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -485,8 +485,17 @@ export function NewsEditor({
               </div>
 
               {role === 'Admin' && article && (
-                <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--studio-border)' }}>
-                  <label className="approval-check" style={{ fontSize: '0.82rem', cursor: 'pointer' }}>
+                <div
+                  style={{
+                    marginTop: 14,
+                    paddingTop: 12,
+                    borderTop: '1px solid var(--studio-border)',
+                  }}
+                >
+                  <label
+                    className="approval-check"
+                    style={{ fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
                     <Checkbox
                       checked={confirmed}
                       onChange={(event) => setConfirmed(event.target.checked)}
@@ -598,7 +607,13 @@ export function NewsCategoryCreator() {
       >
         <RequiredNote />
         <FormField id="category-title" label="Category name" required>
-          <TextField id="category-title" name="title" maxLength={80} required aria-required="true" />
+          <TextField
+            id="category-title"
+            name="title"
+            maxLength={80}
+            required
+            aria-required="true"
+          />
         </FormField>
         <FormField id="category-slug" label="Category slug" required>
           <TextField
@@ -611,11 +626,17 @@ export function NewsCategoryCreator() {
           />
         </FormField>
         <FormField id="category-source" label="Category approval reference" required>
-          <TextField id="category-source" name="sourceReference" maxLength={1000} required aria-required="true" />
+          <TextField
+            id="category-source"
+            name="sourceReference"
+            maxLength={1000}
+            required
+            aria-required="true"
+          />
         </FormField>
         <label className="approval-check">
-          <Checkbox name="confirmAccuracy" required aria-required="true" /> I confirm the college has approved this
-          category. <RequiredIndicator />
+          <Checkbox name="confirmAccuracy" required aria-required="true" /> I confirm the college
+          has approved this category. <RequiredIndicator />
         </label>
         <div style={{ marginTop: 12 }}>
           <Button type="submit" loading={busy}>

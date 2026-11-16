@@ -61,9 +61,13 @@ export function AccountMfa({ initialMfaEnabled = false }: AccountMfaProps) {
       if (!result.success) throw new Error(result.error.message);
       setMfaActive(true);
       setSetupData(null);
-      setSuccessMsg('Authenticator application verified and Multi-Factor Authentication is active.');
+      setSuccessMsg(
+        'Authenticator application verified and Multi-Factor Authentication is active.',
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Verification failed. Check your code and try again.');
+      setError(
+        err instanceof Error ? err.message : 'Verification failed. Check your code and try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -73,7 +77,9 @@ export function AccountMfa({ initialMfaEnabled = false }: AccountMfaProps) {
     <div className="inquiry-form narrow mt-8 border-t pt-6">
       <h2 className="text-xl font-bold text-slate-900 mb-2">Two-Factor Authentication (MFA)</h2>
       <p className="text-sm text-slate-600 mb-4">
-        Protect your administrative editorial account using standard Time-based One-Time Passwords (TOTP). Compatible with Google Authenticator, Microsoft Authenticator, Apple Passwords, and Authy.
+        Protect your administrative editorial account using standard Time-based One-Time Passwords
+        (TOTP). Compatible with Google Authenticator, Microsoft Authenticator, Apple Passwords, and
+        Authy.
       </p>
 
       {successMsg && (
@@ -114,13 +120,10 @@ export function AccountMfa({ initialMfaEnabled = false }: AccountMfaProps) {
             <span className="font-semibold text-amber-900">MFA is Required for Administrators</span>
           </div>
           <p className="text-xs text-amber-800 mt-1 mb-3">
-            To publish articles, manage faculty, and access private college inquiries, you must bind an authenticator app.
+            To publish articles, manage faculty, and access private college inquiries, you must bind
+            an authenticator app.
           </p>
-          <Button
-            type="button"
-            onClick={handleStartSetup}
-            disabled={busy || !ready}
-          >
+          <Button type="button" onClick={handleStartSetup} disabled={busy || !ready}>
             {busy ? 'Generating Secret…' : 'Configure Authenticator App'}
           </Button>
         </div>
@@ -133,7 +136,8 @@ export function AccountMfa({ initialMfaEnabled = false }: AccountMfaProps) {
             <div className="space-y-2 text-sm text-slate-700">
               <h3 className="font-semibold text-slate-900 text-base">Scan this QR Code</h3>
               <p>
-                Open your authenticator application (Google Authenticator, Microsoft Authenticator, Authy, or Apple Passwords) and scan the QR code.
+                Open your authenticator application (Google Authenticator, Microsoft Authenticator,
+                Authy, or Apple Passwords) and scan the QR code.
               </p>
               <div className="pt-2">
                 <span className="text-xs font-medium text-slate-500 block">Manual Key Entry:</span>
@@ -147,11 +151,15 @@ export function AccountMfa({ initialMfaEnabled = false }: AccountMfaProps) {
           <div>
             <h4 className="text-sm font-semibold text-slate-900 mb-1">Emergency Recovery Codes</h4>
             <p className="text-xs text-slate-600 mb-2">
-              Save these one-time recovery codes in a secure location. Each code can only be used once if you lose access to your device.
+              Save these one-time recovery codes in a secure location. Each code can only be used
+              once if you lose access to your device.
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-3 rounded border font-mono text-xs text-slate-800 text-center">
               {setupData.recoveryCodes.map((code, i) => (
-                <div key={i} className="py-1 bg-slate-50 rounded border border-slate-100 select-all">
+                <div
+                  key={i}
+                  className="py-1 bg-slate-50 rounded border border-slate-100 select-all"
+                >
                   {code}
                 </div>
               ))}

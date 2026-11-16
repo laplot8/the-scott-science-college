@@ -57,7 +57,10 @@ export function parseCsv(text: string): Record<string, string>[] {
   if (lines.length < 2) return [];
 
   const headers = parseCsvLine(lines[0]).map((h) =>
-    h.toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^_+|_+$/g, ''),
+    h
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_')
+      .replace(/^_+|_+$/g, ''),
   );
 
   const results: Record<string, string>[] = [];
@@ -179,11 +182,13 @@ export function validateStudentRows(rows: Record<string, string | undefined>[]):
  * Generates an atomic sequential student roll number
  */
 export async function getNextStudentRoll(db: Store, year: number, tx?: Tx): Promise<string> {
-  const counter = await db.collection('sequenceCounters').findOneAndUpdate(
-    { _id: `student_roll_${year}` as unknown as undefined },
-    { $inc: { seq: 1 } },
-    { upsert: true, returnDocument: 'after', session: tx },
-  );
+  const counter = await db
+    .collection('sequenceCounters')
+    .findOneAndUpdate(
+      { _id: `student_roll_${year}` as unknown as undefined },
+      { $inc: { seq: 1 } },
+      { upsert: true, returnDocument: 'after', session: tx },
+    );
 
   const seq = (counter as { seq?: number } | null)?.seq ?? 1;
   return `STU-${year}-${String(seq).padStart(4, '0')}`;
@@ -274,7 +279,9 @@ export async function commitBulkStudentImport(
           createdAt: now,
           updatedAt: now,
         };
-        await db.collection<RegistryRecord>('registryRecords').insertOne(recordDoc, { session: tx });
+        await db
+          .collection<RegistryRecord>('registryRecords')
+          .insertOne(recordDoc, { session: tx });
         await change(db, tx, by, recordId, 'Bulk student ingestion', null, recordDoc);
 
         // 4. Queue Welcome Email
@@ -367,5 +374,7 @@ export function getStudentCsvTemplate(): string {
     ],
   ];
 
-  return [headers.join(','), ...examples.map((row) => row.map((val) => `"${val}"`).join(','))].join('\n');
+  return [headers.join(','), ...examples.map((row) => row.map((val) => `"${val}"`).join(','))].join(
+    '\n',
+  );
 }

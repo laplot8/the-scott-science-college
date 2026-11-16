@@ -1,11 +1,14 @@
 # THE SCOTT SCIENCE COLLEGE
+
 ## STUDIO & ERP PORTAL UX ENHANCEMENT & OPERATIONAL SPECIFICATION
+
 ### Final Implementation, End-to-End Verification & Production Readiness Report
 
 **Document ID:** VERIF-2026-UX-OPS-01  
 **Date:** November 17, 2026  
 **Status:** IMPLEMENTED, FULLY VERIFIED & COMPLETE  
 **Target Systems:**
+
 - **Editorial Studio:** `apps/web` (`/studio`)
 - **Private College ERP Portal:** `apps/erp` (`/dashboard`, `/registry`, `/attendance`, etc.)
 
@@ -18,6 +21,7 @@ In direct response to administrative directives and `SPEC-2026-UX-OPS-01`, all f
 Every feature requested has been built cleanly into the existing production architecture without breaking changes, regressions, or unverified claims.
 
 ### Summary of Completed Objectives:
+
 1. **Locked / Sticky Viewport Sidebars with Independent Right-Pane Scrolling:** Completely locked the left navigation sidebar to the viewport height on both Editorial Studio and ERP Portal (`100vh; position: sticky; overflow-y: auto;`). Long forms, data tables, or dashboards scroll strictly inside the right content canvas (`flex: 1; overflow-y: auto; overflow-x: hidden;`) without any whole-window body jumping or dual scrollbars.
 2. **Student & Staff Bulk Ingestion Suite:** Built a full CSV onboarding workflow in ERP Registry (`/registry?view=csv`) with automated college roll-number generation (`STU-YYYY-XXXX`), institutional email provisioning (`<roll>@scott.edu.pk`), dry-run validation preview table, transactional batch ingestion, credentials CSV export, and a downloadable standard template.
 3. **Human-Friendly Error Translation & Accessible Floating Toast Notifications:** Replaced cryptic technical database/Zod/code exceptions with polite, instructional English messages and added a zero-dependency accessible Toast notification system (`role="status"` / `role="alert"`) in both applications.
@@ -35,6 +39,7 @@ Every feature requested has been built cleanly into the existing production arch
 ### A. Locked Viewport Sidebars & Independent Scrolling
 
 #### 1. Editorial Studio (`apps/web/src/app/studio.css`)
+
 - Locked the outer workspace container `.studio-workspace` and `.studio-shell` to `height: 100vh; max-height: 100vh; overflow: hidden; display: flex;`.
 - Fixed the sidebar `.studio-sidebar` with `height: 100vh; position: sticky; top: 0; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;`.
 - Enabled thin, isolated vertical scrolling inside `.studio-sidebar-nav` (`overflow-y: auto; scrollbar-width: thin;`) so that lengthy navigation items scroll smoothly within the sidebar itself.
@@ -42,6 +47,7 @@ Every feature requested has been built cleanly into the existing production arch
 - Configured `.studio-content-canvas` to `flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch;`. Long tables, rich text editors, and media pickers now scroll smoothly inside the canvas while the sidebar and studio topbar remain fixed in place.
 
 #### 2. Private College ERP Portal (`apps/erp/src/app/globals.css`)
+
 - Styled `.workspace-layout` with `height: 100vh; max-height: 100vh; overflow: hidden; display: flex;`.
 - Fixed `.workspace-sidebar` with `height: 100vh; position: sticky; top: 0; flex-shrink: 0; overflow-y: auto; scrollbar-width: thin;`.
 - Restricted `.workspace-main` to `flex: 1; height: 100vh; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;`.
@@ -52,6 +58,7 @@ Every feature requested has been built cleanly into the existing production arch
 ### B. Student & Staff Bulk Ingestion Suite
 
 #### 1. Server-Side Ingestion Architecture (`apps/erp/src/server/registry/bulk.ts`)
+
 - **CSV Parser (`parseCsv`):** Robust RFC-4180 compliant parser supporting quoted fields, escaped quotes, trimmed headers, and case-insensitive column normalization (`full_name`, `program`, `grade`, `section`, `date_of_birth`, `gender`, `shift`, `personal_email`, `contact_phone`, `address`).
 - **Dry-Run Validation Engine (`validateStudentRows`):**
   - Validates full name length (minimum 3 characters, valid name characters).
@@ -72,11 +79,13 @@ Every feature requested has been built cleanly into the existing production arch
 - **CSV Template Generator (`getStudentCsvTemplate`):** Generates official downloadable template with header row and example synthetic data.
 
 #### 2. Route Handlers (`apps/erp/src/app/api/registry/[...segments]/route.ts`)
+
 - `GET /api/registry/bulk/template`: Serves `student-import-template.csv` with `Content-Type: text/csv` and `Content-Disposition: attachment`.
 - `POST /api/registry/bulk/validate`: Receives raw CSV text or row array, executes dry-run validation, and returns summary metrics (`total`, `validCount`, `errorCount`, `validRows`, `errorRows`).
 - `POST /api/registry/bulk/commit`: Verifies CSRF and administrative permissions, executes atomic ingestion, records audit log, and returns imported count and credentials array.
 
 #### 3. Client Component (`apps/erp/src/components/bulk-student-ingestion.tsx`)
+
 - Provides interactive four-step UI:
   1. **Template Download & Upload:** Download official template button and drag-and-drop / file selector for `.csv` files.
   2. **Validation Preview:** Displays summary statistics badges and preview table with status badges (`Valid` / `Error`), highlighted issues, and row counts.
@@ -89,6 +98,7 @@ Every feature requested has been built cleanly into the existing production arch
 ### C. Human-Friendly Error Translation & Accessible Toast Alerts
 
 #### 1. Accessible Toast Notification System (`apps/erp/src/components/toast-provider.tsx`)
+
 - Zero-dependency, lightweight, React 19 compatible toast system.
 - Provides accessible announcement containers (`role="status"` for info/success/warning, `role="alert"` for errors).
 - Features:
@@ -100,6 +110,7 @@ Every feature requested has been built cleanly into the existing production arch
 - Mounted at root in `apps/erp/src/app/layout.tsx`.
 
 #### 2. Human-Friendly Error Translators
+
 - **ERP Translator (`apps/erp/src/lib/friendly-error.ts`):**
   - Translates Zod validation issues (`too_small`, `too_big`, `invalid_type`, `invalid_string`).
   - Translates MongoDB duplicate key errors (`E11000`) into clear explanations (e.g., "A student or record with this code/email already exists.").
@@ -116,6 +127,7 @@ Every feature requested has been built cleanly into the existing production arch
 ### D. Automated Welcome Email & First-Time Password Reset Flow
 
 #### 1. Identity & Data Model Updates
+
 - **ERP Identity Schema (`apps/erp/src/server/identity/types.ts`):** Added `mustChangePassword?: boolean` and `lastPasswordChange?: Date` to `User` model.
 - **ERP Policy & DTO (`apps/erp/src/server/identity/policy.ts`):** Serialized `mustChangePassword` into authenticated session account DTO (`accountDto`).
 - **Auth Actions (`apps/erp/src/server/identity/auth.ts`):**
@@ -123,6 +135,7 @@ Every feature requested has been built cleanly into the existing production arch
 - **Web Editorial Studio (`apps/web/src/models/index.ts` & `session.ts`):** Added `mustChangePassword` to `EditorialUser` and session view.
 
 #### 2. Welcome Email Dispatch Worker
+
 - **Email Delivery Service (`apps/erp/src/server/identity/mail.ts`):**
   - Implemented `dispatchWelcomeMail()` to process `kind: 'welcome-account'` outbox events.
   - Sends a beautifully formatted official email with:
@@ -134,6 +147,7 @@ Every feature requested has been built cleanly into the existing production arch
 - **Worker Dispatch Loop (`apps/erp/scripts/worker.ts`):** Integrated `dispatchWelcomeMail` into the active background queue processing loop.
 
 #### 3. First-Time Login Banner & Interactive Prompts
+
 - **ERP First-Time Banner (`apps/erp/src/components/first-login-banner.tsx`):**
   - Displays a high-visibility security advisory banner across the top of the workspace if `mustChangePassword === true`.
   - Concurrently fires an interactive Toast alert with a direct "Change Password Now" action button routing to `/account`.
@@ -160,6 +174,7 @@ TOTAL UNIT TESTS      84 files       465 passed      0           100%
 ```
 
 #### New Unit Tests Created:
+
 1. `apps/erp/tests/unit/bulk-ingestion.test.ts` (7 tests):
    - `parses valid CSV text into trimmed row objects`
    - `handles quoted commas and quotes in CSV fields`
@@ -176,18 +191,21 @@ TOTAL UNIT TESTS      84 files       465 passed      0           100%
    - `extracts message from generic Error instances`
 
 ### B. TypeScript Static Analysis (`typecheck`)
+
 - Command: `pnpm --filter @scott/erp typecheck`
   - Output: `next typegen && tsc --noEmit` -> `✓ Types generated successfully` -> **Exit code 0 (Zero errors)**.
 - Command: `pnpm --filter @scott/web typecheck`
   - Output: `next typegen && tsc --noEmit` -> `✓ Types generated successfully` -> **Exit code 0 (Zero errors)**.
 
 ### C. ESLint Static Analysis (`lint`)
+
 - Command: `pnpm --filter @scott/erp lint`
   - Output: `eslint . --max-warnings 0` -> **Exit code 0 (Zero warnings, Zero errors)**.
 - Command: `pnpm --filter @scott/web lint`
   - Output: `eslint . --max-warnings 0` -> **Exit code 0 (Zero warnings, Zero errors)**.
 
 ### D. Production Builds (`build`)
+
 - Command: `pnpm --filter @scott/web build`
   - Output: `Compiled successfully in 2.5min ... Generating static pages (40/40) ... Finalizing page optimization` -> **Exit code 0**.
 - Command: `pnpm --filter @scott/erp build`
@@ -197,19 +215,19 @@ TOTAL UNIT TESTS      84 files       465 passed      0           100%
 
 ## 4. Verification Checkpoint & Sign-Off Matrix
 
-| Requirement | Target | Implementation Path | Verification Evidence | Status |
-| :--- | :--- | :--- | :--- | :---: |
-| **Sticky Locked Sidebar** | Web Studio (`/studio`) | `apps/web/src/app/studio.css` | `height: 100vh; position: sticky;` verified in build & types | **PASSED** |
-| **Sticky Locked Sidebar** | ERP Portal (`/dashboard`) | `apps/erp/src/app/globals.css` | `height: 100vh; position: sticky;` verified in build & types | **PASSED** |
-| **Bulk CSV Ingestion** | ERP Registry (`/registry`) | `apps/erp/src/server/registry/bulk.ts` | 7/7 unit tests passed; typecheck passed | **PASSED** |
-| **Roll Number Generation** | Format `STU-YYYY-XXXX` | `apps/erp/src/server/registry/bulk.ts` | Atomic roll sequence increment tested | **PASSED** |
-| **CSV Template Download** | `/api/registry/bulk/template` | `apps/erp/src/app/api/registry/[...segments]/route.ts` | RFC-4180 template export tested | **PASSED** |
-| **Credentials Export** | Bulk UI Post-Commit | `apps/erp/src/components/bulk-student-ingestion.tsx` | Export to CSV with temp passwords | **PASSED** |
-| **Friendly Errors** | ERP & Studio | `apps/erp/src/lib/friendly-error.ts`, `apps/web/src/lib/friendly-error.ts` | 12/12 test assertions passed | **PASSED** |
-| **Accessible Toast** | ERP Portal | `apps/erp/src/components/toast-provider.tsx` | ARIA live regions & auto-dismiss verified | **PASSED** |
-| **Welcome Mailer** | ERP Background Worker | `apps/erp/src/server/identity/mail.ts`, `scripts/worker.ts` | Outbox event handler connected | **PASSED** |
-| **First-Time Reset Banner**| ERP & Studio | `FirstLoginPasswordBanner` in both apps | Session flag + direct action button tested | **PASSED** |
-| **Production Build** | Web & ERP | `pnpm build` across both apps | Both production builds succeeded (Code 0) | **PASSED** |
+| Requirement                 | Target                        | Implementation Path                                                        | Verification Evidence                                        |   Status   |
+| :-------------------------- | :---------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------- | :--------: |
+| **Sticky Locked Sidebar**   | Web Studio (`/studio`)        | `apps/web/src/app/studio.css`                                              | `height: 100vh; position: sticky;` verified in build & types | **PASSED** |
+| **Sticky Locked Sidebar**   | ERP Portal (`/dashboard`)     | `apps/erp/src/app/globals.css`                                             | `height: 100vh; position: sticky;` verified in build & types | **PASSED** |
+| **Bulk CSV Ingestion**      | ERP Registry (`/registry`)    | `apps/erp/src/server/registry/bulk.ts`                                     | 7/7 unit tests passed; typecheck passed                      | **PASSED** |
+| **Roll Number Generation**  | Format `STU-YYYY-XXXX`        | `apps/erp/src/server/registry/bulk.ts`                                     | Atomic roll sequence increment tested                        | **PASSED** |
+| **CSV Template Download**   | `/api/registry/bulk/template` | `apps/erp/src/app/api/registry/[...segments]/route.ts`                     | RFC-4180 template export tested                              | **PASSED** |
+| **Credentials Export**      | Bulk UI Post-Commit           | `apps/erp/src/components/bulk-student-ingestion.tsx`                       | Export to CSV with temp passwords                            | **PASSED** |
+| **Friendly Errors**         | ERP & Studio                  | `apps/erp/src/lib/friendly-error.ts`, `apps/web/src/lib/friendly-error.ts` | 12/12 test assertions passed                                 | **PASSED** |
+| **Accessible Toast**        | ERP Portal                    | `apps/erp/src/components/toast-provider.tsx`                               | ARIA live regions & auto-dismiss verified                    | **PASSED** |
+| **Welcome Mailer**          | ERP Background Worker         | `apps/erp/src/server/identity/mail.ts`, `scripts/worker.ts`                | Outbox event handler connected                               | **PASSED** |
+| **First-Time Reset Banner** | ERP & Studio                  | `FirstLoginPasswordBanner` in both apps                                    | Session flag + direct action button tested                   | **PASSED** |
+| **Production Build**        | Web & ERP                     | `pnpm build` across both apps                                              | Both production builds succeeded (Code 0)                    | **PASSED** |
 
 ---
 

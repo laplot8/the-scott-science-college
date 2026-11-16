@@ -33,7 +33,11 @@ export function validateConfig(input: NodeJS.ProcessEnv) {
   }
 
   // Path traversal guard on file root
-  if (c.ERP_FILE_ROOT.includes('..') || c.ERP_FILE_ROOT.startsWith('/etc') || c.ERP_FILE_ROOT.startsWith('C:\\Windows')) {
+  if (
+    c.ERP_FILE_ROOT.includes('..') ||
+    c.ERP_FILE_ROOT.startsWith('/etc') ||
+    c.ERP_FILE_ROOT.startsWith('C:\\Windows')
+  ) {
     throw new Error('ERP_CONFIGURATION_INVALID');
   }
 
@@ -49,7 +53,10 @@ export function validateConfig(input: NodeJS.ProcessEnv) {
   }
 
   if (c.ERP_MODE === 'DEMO' || c.ERP_MODE === 'LOCAL_TEST') {
-    if (c.ERP_APP_ORIGIN !== 'https://127.0.0.2:3443' && c.ERP_APP_ORIGIN !== 'https://127.0.0.2:3444') {
+    if (
+      c.ERP_APP_ORIGIN !== 'https://127.0.0.2:3443' &&
+      c.ERP_APP_ORIGIN !== 'https://127.0.0.2:3444'
+    ) {
       throw new Error('ERP_CONFIGURATION_INVALID');
     }
     if (!/^scott_erp_(demo|test_[a-z0-9_]+)$/.test(c.ERP_DATABASE_NAME)) {
@@ -90,7 +97,11 @@ export function validateConfig(input: NodeJS.ProcessEnv) {
       if (['localhost', '127.0.0.1', '127.0.0.2'].includes(u.hostname)) {
         throw new Error('ERP_DATABASE_BOUNDARY_INVALID');
       }
-      const hasTls = u.protocol === 'mongodb+srv:' || u.searchParams.get('tls') === 'true' || u.searchParams.get('ssl') === 'true' || u.searchParams.has('tlsCAFile');
+      const hasTls =
+        u.protocol === 'mongodb+srv:' ||
+        u.searchParams.get('tls') === 'true' ||
+        u.searchParams.get('ssl') === 'true' ||
+        u.searchParams.has('tlsCAFile');
       if (!hasTls) {
         throw new Error('ERP_DATABASE_BOUNDARY_INVALID');
       }

@@ -12,11 +12,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Desk({
-  params,
-}: {
-  params: Promise<{ kind: string }>;
-}) {
+export default async function Desk({ params }: { params: Promise<{ kind: string }> }) {
   if (!(await currentEditor())) redirect('/studio');
   const parsed = directoryKindSchema.safeParse((await params).kind);
   if (!parsed.success) notFound();

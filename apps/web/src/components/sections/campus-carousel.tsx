@@ -92,7 +92,6 @@ export function CampusCarousel({
         }
       }}
     >
-
       <div
         className="campus-slides"
         onPointerDown={(event) => {

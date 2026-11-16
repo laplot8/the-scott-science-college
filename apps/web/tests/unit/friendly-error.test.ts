@@ -3,13 +3,17 @@ import { formatFriendlyError } from '@/lib/friendly-error';
 
 describe('Web Studio Human-Friendly Error Formatter', () => {
   it('translates duplicate slug errors into clear guidance', () => {
-    const err = new Error('E11000 duplicate key error collection: scott.websiterecords index: slug_1');
+    const err = new Error(
+      'E11000 duplicate key error collection: scott.websiterecords index: slug_1',
+    );
     const result = formatFriendlyError(err);
     expect(result.message).toContain('URL title already exists');
   });
 
   it('translates duplicate email errors into clear guidance', () => {
-    const err = new Error('E11000 duplicate key error collection: scott.editorialusers index: email_1');
+    const err = new Error(
+      'E11000 duplicate key error collection: scott.editorialusers index: email_1',
+    );
     const result = formatFriendlyError(err);
     expect(result.message).toContain('email address is already registered');
   });

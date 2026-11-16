@@ -8,5 +8,4 @@ The distribution package omits the five original font binaries listed below. The
 - `apps/web/src/app/fonts/source-serif-4-italic.woff2` — SHA-256 of original supplied asset: `4dbf6638832394945c054a76dee4f9ced221d1c52a4ce6a29ecc4195232f966b`
 - `apps/web/src/app/fonts/source-serif-4-normal.woff2` — SHA-256 of original supplied asset: `8e38e3fbd74dea20aabe0831ffef04c9f30bf6fc5b99b7a2649be0dd8c6d859c`
 
-
 Restore assets only from the user's own authorized originals, preserving original relative paths and permissions. This export does not grant rights to any third-party font files.

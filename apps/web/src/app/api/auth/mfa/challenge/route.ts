@@ -8,7 +8,11 @@ import { AppError } from '@/lib/errors';
 
 const challengeSchema = z
   .object({
-    code: z.string().trim().regex(/^\d{6}$/).optional(),
+    code: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/)
+      .optional(),
     recoveryCode: z.string().trim().min(8).max(32).optional(),
   })
   .refine((data) => data.code || data.recoveryCode, {
@@ -23,7 +27,11 @@ export const POST = endpoint(async (request, id) => {
   const input = await body(request, challengeSchema);
   const user = await EditorialUser.findById(actor._id).select('+mfaSecret +recoveryCodes');
   if (!user || !user.mfaSecret) {
-    throw new AppError('VALIDATION_ERROR', 400, 'Multi-factor authentication is not configured for this account.');
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Multi-factor authentication is not configured for this account.',
+    );
   }
 
   const now = new Date();

@@ -53,7 +53,10 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
       // Outside click closes open dropdown
       await aboutSummary.click();
       await expect(aboutPanel).toBeVisible();
-      await page.locator('main').first().click({ position: { x: 50, y: 50 } });
+      await page
+        .locator('main')
+        .first()
+        .click({ position: { x: 50, y: 50 } });
       await expect(aboutPanel).not.toBeVisible();
 
       // Help dropdown contains exactly four items, no Contact Us, and is right-aligned
@@ -61,7 +64,9 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
       await helpSummary.click();
       const helpPanel = helpSummary.locator('..').locator('.dropdown-panel');
       await expect(helpPanel).toBeVisible();
-      await expect(helpPanel.getByRole('link', { name: 'Frequently Asked Questions' })).toBeVisible();
+      await expect(
+        helpPanel.getByRole('link', { name: 'Frequently Asked Questions' }),
+      ).toBeVisible();
       await expect(helpPanel.getByRole('link', { name: 'Report a Problem' })).toBeVisible();
       await expect(helpPanel.getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
       await expect(helpPanel.getByRole('link', { name: 'Terms of Use' })).toBeVisible();
@@ -86,7 +91,9 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
   ];
 
   for (const vp of tabletAndMobileViewports) {
-    test(`mobile accordion navigation drawer functions correctly at ${vp.name}`, async ({ page }) => {
+    test(`mobile accordion navigation drawer functions correctly at ${vp.name}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${origin}/`);
 
@@ -102,7 +109,9 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
       await expect(menuTrigger).toHaveAttribute('aria-expanded', 'true');
 
       // Verify body scroll lock
-      const overflow = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+      const overflow = await page.evaluate(
+        () => getComputedStyle(document.documentElement).overflow,
+      );
       expect(overflow).toBe('hidden');
 
       // Check direct links exist in mobile drawer
@@ -125,7 +134,9 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
       await expect(newsToggle).toBeVisible();
       await expect(helpToggle).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Toggle Academics submenu' })).toHaveCount(0);
-      await expect(dialog.getByRole('button', { name: 'Toggle Admissions submenu' })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Toggle Admissions submenu' })).toHaveCount(
+        0,
+      );
 
       // Expand About accordion: exactly two items
       await aboutToggle.click();
@@ -159,7 +170,9 @@ test.describe('Website Navigation & Responsive Hierarchy', () => {
       await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false');
 
       // Verify body scroll lock released
-      const overflowReleased = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+      const overflowReleased = await page.evaluate(
+        () => getComputedStyle(document.documentElement).overflow,
+      );
       expect(overflowReleased).not.toBe('hidden');
     });
   }

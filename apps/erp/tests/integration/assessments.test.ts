@@ -49,7 +49,9 @@ const input = () => ({
 beforeAll(async () => {
   await guardTestDatabase();
   const db = await database();
-  await db.collection<Assessment>('assessments').updateMany({ schoolId: 'scott-local-demo', state: 'InReview' }, { $set: { state: 'Draft' } });
+  await db
+    .collection<Assessment>('assessments')
+    .updateMany({ schoolId: 'scott-local-demo', state: 'InReview' }, { $set: { state: 'Draft' } });
   admin = await signedIdentity('Principal');
   f = await assessmentFixture(admin.context);
   teacher = await login(f.attendanceTeacher.email, f.attendanceTeacher.password, key());
@@ -414,14 +416,12 @@ it('combined author Principal cannot self-review; Principal summary omits privat
       .findOne({ _id: 'Principal' }),
     assignmentId = key();
   const secret = newMfaSecret();
-  await db.collection<User>('users').updateOne(
-    { _id: a.user._id },
-    { $set: { mfaEncrypted: encrypt(secret), mfaCounter: -1 } },
-  );
-  await db.collection<Session>('sessions').updateOne(
-    { _id: teacher.context.tokenHash },
-    { $set: { mfaVerifiedAt: new Date() } },
-  );
+  await db
+    .collection<User>('users')
+    .updateOne({ _id: a.user._id }, { $set: { mfaEncrypted: encrypt(secret), mfaCounter: -1 } });
+  await db
+    .collection<Session>('sessions')
+    .updateOne({ _id: teacher.context.tokenHash }, { $set: { mfaVerifiedAt: new Date() } });
   await db.collection<{ _id: string }>('roleAssignments').insertOne({
     _id: assignmentId,
     schoolId: 'scott-local-demo',
@@ -440,14 +440,12 @@ it('combined author Principal cannot self-review; Principal summary omits privat
     await db
       .collection<{ _id: string }>('roleAssignments')
       .updateOne({ _id: assignmentId }, { $set: { enabled: false } });
-    await db.collection<User>('users').updateOne(
-      { _id: a.user._id },
-      { $unset: { mfaEncrypted: '', mfaCounter: '' } },
-    );
-    await db.collection<Session>('sessions').updateOne(
-      { _id: teacher.context.tokenHash },
-      { $unset: { mfaVerifiedAt: '' } },
-    );
+    await db
+      .collection<User>('users')
+      .updateOne({ _id: a.user._id }, { $unset: { mfaEncrypted: '', mfaCounter: '' } });
+    await db
+      .collection<Session>('sessions')
+      .updateOne({ _id: teacher.context.tokenHash }, { $unset: { mfaVerifiedAt: '' } });
   }
   await reviewAssessment(admin.context, id, { version: 12, decision: 'Return', reason }, key());
   const v = await assessmentView(admin.context);

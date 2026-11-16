@@ -87,7 +87,12 @@ export function FormField({
     <div className={cn('form-field', className)}>
       <label htmlFor={id}>
         {label}
-        {isRequired && <> <RequiredIndicator /></>}
+        {isRequired && (
+          <>
+            {' '}
+            <RequiredIndicator />
+          </>
+        )}
       </label>
       {control}
       {hint && (

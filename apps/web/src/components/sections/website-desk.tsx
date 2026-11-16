@@ -287,13 +287,16 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
                   justifyContent: 'flex-start',
                   padding: '6px 8px',
                   borderRadius: 6,
-                  background: selected?.id === row.id ? 'var(--studio-sidebar-hover)' : 'transparent',
+                  background:
+                    selected?.id === row.id ? 'var(--studio-sidebar-hover)' : 'transparent',
                   fontSize: '0.86rem',
                   color: selected?.id === row.id ? 'var(--studio-navy)' : 'var(--studio-text)',
                   fontWeight: selected?.id === row.id ? 600 : 400,
                 }}
               >
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span
+                  style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                >
                   {row.content.title} · {row.state}
                 </span>
               </Button>
@@ -333,7 +336,9 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
             <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--studio-navy)' }}>
               {selected ? 'Edit record' : 'Create draft'}
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--studio-text-subtle)' }}>
+            <p
+              style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--studio-text-subtle)' }}
+            >
               Manual save. Unsaved changes stay only in this tab.{' '}
               {selected && `Version ${selected.version} · ${selected.state}`}
             </p>
@@ -354,9 +359,7 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
             className="inquiry-fields"
             style={{ border: 'none', padding: 0, margin: 0 }}
           >
-            <legend className="sr-only">
-              {isNotice ? 'Announcement content' : 'FAQ content'}
-            </legend>
+            <legend className="sr-only">{isNotice ? 'Announcement content' : 'FAQ content'}</legend>
             <RequiredNote />
 
             <FormField
@@ -443,13 +446,37 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
             </div>
 
             {!isNotice && (
-              <fieldset style={{ marginTop: 16, border: '1px solid var(--studio-border)', borderRadius: 8, padding: 16 }}>
-                <legend style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--studio-navy)', padding: '0 6px' }}>
+              <fieldset
+                style={{
+                  marginTop: 16,
+                  border: '1px solid var(--studio-border)',
+                  borderRadius: 8,
+                  padding: 16,
+                }}
+              >
+                <legend
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    color: 'var(--studio-navy)',
+                    padding: '0 6px',
+                  }}
+                >
                   Helpful links
                 </legend>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                    gap: 10,
+                  }}
+                >
                   {Object.entries(helpfulLinks).map(([href, label]) => (
-                    <label className="consent-line" key={href} style={{ fontSize: '0.84rem', cursor: 'pointer' }}>
+                    <label
+                      className="consent-line"
+                      key={href}
+                      style={{ fontSize: '0.84rem', cursor: 'pointer' }}
+                    >
                       <Checkbox
                         checked={content.links.includes(href as FaqDraft['links'][number])}
                         onChange={(e) =>
@@ -550,11 +577,7 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
 
               {selected && (
                 <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void save('send-review')}
-                  >
+                  <Button type="button" variant="outline" onClick={() => void save('send-review')}>
                     Send for review
                   </Button>
                   {role === 'Admin' && (
@@ -574,8 +597,7 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
                           checked={confirm}
                           onChange={(e) => setConfirm(e.target.checked)}
                         />
-                        I confirm current institutional accuracy and approval.{' '}
-                        <RequiredIndicator />
+                        I confirm current institutional accuracy and approval. <RequiredIndicator />
                       </label>
                       <Button type="button" onClick={() => void save('publish')}>
                         Approve and publish
@@ -603,8 +625,17 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
         )}
 
         {selected && (
-          <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--studio-border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div
+            style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--studio-border)' }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 12,
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <History size={16} style={{ color: 'var(--studio-navy)' }} />
                 <h3 style={{ margin: 0, fontSize: '0.96rem', color: 'var(--studio-navy)' }}>
@@ -644,7 +675,8 @@ export function WebsiteDesk({ kind, role }: { kind: WebsiteKind; role: string })
                       <span style={{ color: 'var(--studio-text-subtle)' }}>
                         {new Date(h.at).toISOString()}
                       </span>{' '}
-                      · <span style={{ color: 'var(--studio-text-muted)' }}>editor {h.actorId}</span>
+                      ·{' '}
+                      <span style={{ color: 'var(--studio-text-muted)' }}>editor {h.actorId}</span>
                     </div>
                     <Button
                       variant="text"

@@ -20,9 +20,17 @@ const checks = [];
 // 1. Node.js version check
 const nodeMajor = parseInt(process.versions.node.split('.')[0], 10);
 if (nodeMajor >= 20) {
-  checks.push({ name: 'Node.js LTS Version', status: 'PASSED', detail: `v${process.versions.node}` });
+  checks.push({
+    name: 'Node.js LTS Version',
+    status: 'PASSED',
+    detail: `v${process.versions.node}`,
+  });
 } else {
-  checks.push({ name: 'Node.js LTS Version', status: 'FAILED', detail: `v${process.versions.node} (Required >= 20.x)` });
+  checks.push({
+    name: 'Node.js LTS Version',
+    status: 'FAILED',
+    detail: `v${process.versions.node} (Required >= 20.x)`,
+  });
 }
 
 // 2. Production artifact verification
@@ -32,13 +40,17 @@ const erpBuild = existsSync(resolve(rootDir, 'apps/erp/.next'));
 checks.push({
   name: 'Web Production Build (.next)',
   status: webBuild ? 'PASSED' : 'WARNING',
-  detail: webBuild ? 'Optimized build artifacts exist' : 'Not built yet (Run: pnpm --filter @scott/web build)',
+  detail: webBuild
+    ? 'Optimized build artifacts exist'
+    : 'Not built yet (Run: pnpm --filter @scott/web build)',
 });
 
 checks.push({
   name: 'ERP Production Build (.next)',
   status: erpBuild ? 'PASSED' : 'WARNING',
-  detail: erpBuild ? 'Optimized build artifacts exist' : 'Not built yet (Run: pnpm --filter @scott/erp build)',
+  detail: erpBuild
+    ? 'Optimized build artifacts exist'
+    : 'Not built yet (Run: pnpm --filter @scott/erp build)',
 });
 
 // 3. Environment Example files check
@@ -87,6 +99,8 @@ if (failed.length > 0) {
   console.error(`\n❌ Preflight checks failed: ${failed.length} blocker(s) identified.`);
   process.exit(1);
 } else {
-  console.log('\n✅ Preflight verification complete. System is ready for production deployment execution.');
+  console.log(
+    '\n✅ Preflight verification complete. System is ready for production deployment execution.',
+  );
   process.exit(0);
 }

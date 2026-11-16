@@ -8,7 +8,14 @@ import { useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-for
 import { z } from '@/lib/validation/runtime';
 import { ArrowRight, Check, FileCheck2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FormField, TextField, Select, Checkbox, RequiredIndicator, RequiredNote } from '@/components/ui/primitives';
+import {
+  FormField,
+  TextField,
+  Select,
+  Checkbox,
+  RequiredIndicator,
+  RequiredNote,
+} from '@/components/ui/primitives';
 import {
   applicantSchema,
   guardianSchema,
@@ -427,7 +434,12 @@ export function AdmissionApplicationForm({
                       required
                       error={form.formState.errors.combination?.message}
                     >
-                      <Select id="apply-combination" required aria-required="true" {...form.register('combination')}>
+                      <Select
+                        id="apply-combination"
+                        required
+                        aria-required="true"
+                        {...form.register('combination')}
+                      >
                         <option value="">Choose a combination</option>
                         {chosen.combinations.map((v) => (
                           <option key={v} value={v}>
@@ -553,12 +565,23 @@ export function AdmissionApplicationForm({
                 <p className="preserve-lines">{policy.guardianConsent}</p>
               </section>
               <label className="approval-check" htmlFor="apply-consent">
-                <Checkbox id="apply-consent" required aria-required="true" {...form.register('consent')} /> I have read the
-                application privacy notice and consent to this application being processed. <RequiredIndicator />
+                <Checkbox
+                  id="apply-consent"
+                  required
+                  aria-required="true"
+                  {...form.register('consent')}
+                />{' '}
+                I have read the application privacy notice and consent to this application being
+                processed. <RequiredIndicator />
               </label>
               <label className="approval-check" htmlFor="apply-guardianConsent">
-                <Checkbox id="apply-guardianConsent" required aria-required="true" {...form.register('guardianConsent')} /> I
-                confirm the guardian consent statement and that I have permission to share these
+                <Checkbox
+                  id="apply-guardianConsent"
+                  required
+                  aria-required="true"
+                  {...form.register('guardianConsent')}
+                />{' '}
+                I confirm the guardian consent statement and that I have permission to share these
                 details. <RequiredIndicator />
               </label>
             </>

@@ -46,7 +46,8 @@ export function StudioFirstLoginBanner({ mustChangePassword }: { mustChangePassw
             Action Recommended: Set Your Personal Password
           </strong>
           <span style={{ fontSize: '13px', color: '#78350f' }}>
-            You are signed in using a temporary editorial password. Please update your password in Account Settings.
+            You are signed in using a temporary editorial password. Please update your password in
+            Account Settings.
           </span>
         </div>
       </div>

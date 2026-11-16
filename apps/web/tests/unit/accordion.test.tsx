@@ -147,7 +147,9 @@ describe('Accordion - Website-wide Single-Open Behavior', () => {
   it('supports keyboard navigation via Enter and Space on summary', () => {
     render(<Accordion items={sampleItems} />);
 
-    const summary1 = screen.getByText('What learning facilities does Scott describe?').closest('summary')!;
+    const summary1 = screen
+      .getByText('What learning facilities does Scott describe?')
+      .closest('summary')!;
     const summary2 = screen.getByText('How can I ask about admission?').closest('summary')!;
 
     // Enter key triggers click

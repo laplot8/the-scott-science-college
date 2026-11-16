@@ -72,7 +72,8 @@ export function LegalDesk({
         const row = list.data.items[0];
         const res = await clientFetch(`/api/editor/website/${kind}/${row.id}`);
         const result = await res.json();
-        if (!ignore && !result.success) throw new Error(result.error?.message ?? 'Unable to load policy.');
+        if (!ignore && !result.success)
+          throw new Error(result.error?.message ?? 'Unable to load policy.');
         if (!ignore) {
           setRecord(result.data);
           setContent(result.data.content);
@@ -197,10 +198,18 @@ export function LegalDesk({
           </div>
         </div>
 
-        <p className="notice" style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Requires institutional legal review. These private fields are review placeholders, not proof
-          of compliance. No automatic deletion deadlines, officers, providers or legal obligations are
-          invented. Manual save; unsaved text stays only in this tab.
+        <p
+          className="notice"
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
+          Requires institutional legal review. These private fields are review placeholders, not
+          proof of compliance. No automatic deletion deadlines, officers, providers or legal
+          obligations are invented. Manual save; unsaved text stays only in this tab.
         </p>
 
         <Button
@@ -341,7 +350,11 @@ export function LegalDesk({
                   Section #{index + 1}: {section.id}
                 </legend>
 
-                <FormField id={`section-title-${index}`} label={`Section ${index + 1} heading`} required>
+                <FormField
+                  id={`section-title-${index}`}
+                  label={`Section ${index + 1} heading`}
+                  required
+                >
                   <TextField
                     id={`section-title-${index}`}
                     value={section.title}
@@ -360,7 +373,11 @@ export function LegalDesk({
                 </FormField>
 
                 <div style={{ marginTop: 12 }}>
-                  <FormField id={`section-body-${index}`} label={`Section ${index + 1} text`} required>
+                  <FormField
+                    id={`section-body-${index}`}
+                    label={`Section ${index + 1} text`}
+                    required
+                  >
                     <Textarea
                       id={`section-body-${index}`}
                       value={section.body}
@@ -460,7 +477,11 @@ export function LegalDesk({
                         ].includes(k),
                   )
                   .map(([k, label]) => (
-                    <label key={k} className="consent-line" style={{ fontSize: '0.84rem', cursor: 'pointer' }}>
+                    <label
+                      key={k}
+                      className="consent-line"
+                      style={{ fontSize: '0.84rem', cursor: 'pointer' }}
+                    >
                       <Checkbox
                         checked={content[k as keyof typeof reviewFlags]}
                         onChange={(e) => patch(k as keyof typeof reviewFlags, e.target.checked)}
@@ -528,8 +549,7 @@ export function LegalDesk({
                           checked={confirm}
                           onChange={(e) => setConfirm(e.target.checked)}
                         />
-                        I confirm institutional approval and current accuracy.{' '}
-                        <RequiredIndicator />
+                        I confirm institutional approval and current accuracy. <RequiredIndicator />
                       </label>
                       <Button type="button" onClick={() => void save('publish')}>
                         Publish approved policy

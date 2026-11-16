@@ -18,20 +18,29 @@ export function formatFriendlyError(error: unknown): FriendlyErrorResult {
   if (error instanceof Error) {
     const msg = error.message;
 
-    if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('ECONNREFUSED')) {
+    if (
+      msg.includes('Failed to fetch') ||
+      msg.includes('NetworkError') ||
+      msg.includes('ECONNREFUSED')
+    ) {
       return {
-        message: 'Unable to connect to the ERP server. Please verify your connection or contact IT support.',
+        message:
+          'Unable to connect to the ERP server. Please verify your connection or contact IT support.',
       };
     }
 
     if (msg.includes('E11000') || msg.includes('duplicate key')) {
       if (msg.includes('code')) {
-        return { message: 'A student, staff, or course with this ID code already exists in the registry.' };
+        return {
+          message: 'A student, staff, or course with this ID code already exists in the registry.',
+        };
       }
       if (msg.includes('email')) {
         return { message: 'This email address is already associated with an existing account.' };
       }
-      return { message: 'A duplicate record was detected. Please ensure all identifiers are unique.' };
+      return {
+        message: 'A duplicate record was detected. Please ensure all identifiers are unique.',
+      };
     }
 
     if (msg.includes('INVALID_CREDENTIALS') || msg.includes('Invalid credentials')) {
@@ -39,7 +48,9 @@ export function formatFriendlyError(error: unknown): FriendlyErrorResult {
     }
 
     if (msg.includes('MFA_REQUIRED')) {
-      return { message: 'Two-factor authentication is required. Please provide your 6-digit code.' };
+      return {
+        message: 'Two-factor authentication is required. Please provide your 6-digit code.',
+      };
     }
 
     if (msg.includes('MFA_INVALID')) {
@@ -47,14 +58,20 @@ export function formatFriendlyError(error: unknown): FriendlyErrorResult {
     }
 
     if (msg.includes('RATE_LIMIT_EXCEEDED') || msg.includes('Too many requests')) {
-      return { message: 'Too many attempts. For security reasons, please wait a minute before retrying.' };
+      return {
+        message: 'Too many attempts. For security reasons, please wait a minute before retrying.',
+      };
     }
 
     if (msg.includes('Cast to ObjectId failed') || msg.includes('invalid id')) {
       return { message: 'The specified record could not be found.' };
     }
 
-    if (msg.includes('Authentication required') || msg.includes('Unauthorized') || msg.includes('401')) {
+    if (
+      msg.includes('Authentication required') ||
+      msg.includes('Unauthorized') ||
+      msg.includes('401')
+    ) {
       return { message: 'Your session has expired. Please sign in again.' };
     }
 

@@ -26,7 +26,9 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
   const [csvText, setCsvText] = useState('');
   const [fileName, setFileName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [validationResult, setValidationResult] = useState<BulkValidationResponse['data'] | null>(null);
+  const [validationResult, setValidationResult] = useState<BulkValidationResponse['data'] | null>(
+    null,
+  );
   const [commitResult, setCommitResult] = useState<BulkCommitResponse['data'] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const notify = useToast();
@@ -64,7 +66,10 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
       });
       const json: BulkValidationResponse = await res.json();
       if (!res.ok || !json.ok) {
-        throw new Error((json as unknown as { error?: { message?: string } })?.error?.message || 'Validation failed');
+        throw new Error(
+          (json as unknown as { error?: { message?: string } })?.error?.message ||
+            'Validation failed',
+        );
       }
       setValidationResult(json.data);
       if (json.data.validCount > 0) {
@@ -96,10 +101,15 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
       });
       const json: BulkCommitResponse = await res.json();
       if (!res.ok || !json.ok) {
-        throw new Error((json as unknown as { error?: { message?: string } })?.error?.message || 'Import failed');
+        throw new Error(
+          (json as unknown as { error?: { message?: string } })?.error?.message || 'Import failed',
+        );
       }
       setCommitResult(json.data);
-      notify(`Successfully imported ${json.data.importedCount} students! Credentials generated.`, 'success');
+      notify(
+        `Successfully imported ${json.data.importedCount} students! Credentials generated.`,
+        'success',
+      );
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : 'Failed to commit student import.', 'error');
     } finally {
@@ -109,7 +119,14 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
 
   const downloadCredentialsCsv = () => {
     if (!commitResult?.credentials) return;
-    const headers = ['Roll Number', 'Full Name', 'Portal Username', 'Temporary Password', 'Program', 'Section'];
+    const headers = [
+      'Roll Number',
+      'Full Name',
+      'Portal Username',
+      'Temporary Password',
+      'Program',
+      'Section',
+    ];
     const rows = commitResult.credentials.map((c) => [
       c.rollNumber,
       `"${c.fullName.replace(/"/g, '""')}"`,
@@ -129,14 +146,25 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
   };
 
   return (
-    <div className="bulk-ingestion-card" style={{ marginTop: '24px', borderTop: '1px solid var(--border)', paddingTop: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+    <div
+      className="bulk-ingestion-card"
+      style={{ marginTop: '24px', borderTop: '1px solid var(--border)', paddingTop: '24px' }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '16px',
+        }}
+      >
         <div>
           <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--ink)' }}>
             Batch Student Onboarding & Deployment
           </h3>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
-            Bulk import students with automated Roll Number generation, account provisioning, and welcome notifications.
+            Bulk import students with automated Roll Number generation, account provisioning, and
+            welcome notifications.
           </p>
         </div>
         <a
@@ -174,7 +202,15 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
         </div>
 
         <div style={{ marginBottom: '12px' }}>
-          <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
+          <label
+            style={{
+              display: 'block',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: 'var(--muted)',
+              marginBottom: '4px',
+            }}
+          >
             Or paste CSV content directly:
           </label>
           <textarea
@@ -186,7 +222,14 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
             }}
             rows={5}
             placeholder="full_name,guardian_name,gender,date_of_birth,program,grade,section,shift,personal_email&#10;Muhammad Ali,Tariq Mehmood,Male,2008-05-12,FSc Pre-Medical,11th Grade,Section A,Morning,ali@example.test"
-            style={{ width: '100%', fontFamily: 'monospace', fontSize: '12px', padding: '10px', borderRadius: '6px', border: '1px solid var(--border)' }}
+            style={{
+              width: '100%',
+              fontFamily: 'monospace',
+              fontSize: '12px',
+              padding: '10px',
+              borderRadius: '6px',
+              border: '1px solid var(--border)',
+            }}
           />
         </div>
 
@@ -212,14 +255,51 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
       </form>
 
       {validationResult && (
-        <div style={{ marginTop: '20px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            backgroundColor: 'var(--surface)',
+            border: '1px solid var(--border)',
+            borderRadius: '8px',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '14px',
+            }}
+          >
             <div style={{ display: 'flex', gap: '12px' }}>
-              <span className="badge" style={{ backgroundColor: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>
+              <span
+                className="badge"
+                style={{
+                  backgroundColor: '#f0fdf4',
+                  color: '#166534',
+                  border: '1px solid #bbf7d0',
+                  padding: '4px 10px',
+                  borderRadius: '12px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
                 ✓ {validationResult.validCount} Ready to Ingest
               </span>
               {validationResult.invalidCount > 0 && (
-                <span className="badge" style={{ backgroundColor: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>
+                <span
+                  className="badge"
+                  style={{
+                    backgroundColor: '#fef2f2',
+                    color: '#991b1b',
+                    border: '1px solid #fecaca',
+                    padding: '4px 10px',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                  }}
+                >
                   ✕ {validationResult.invalidCount} Rejected
                 </span>
               )}
@@ -233,15 +313,29 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
                 onClick={handleCommit}
                 style={{ backgroundColor: '#15803d', borderColor: '#15803d' }}
               >
-                {loading ? 'Ingesting...' : `Confirm & Ingest ${validationResult.validCount} Students`}
+                {loading
+                  ? 'Ingesting...'
+                  : `Confirm & Ingest ${validationResult.validCount} Students`}
               </button>
             )}
           </div>
 
-          <div style={{ maxHeight: '280px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '6px' }}>
+          <div
+            style={{
+              maxHeight: '280px',
+              overflowY: 'auto',
+              border: '1px solid var(--border)',
+              borderRadius: '6px',
+            }}
+          >
             <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ backgroundColor: 'var(--surface-soft)', borderBottom: '1px solid var(--border)' }}>
+                <tr
+                  style={{
+                    backgroundColor: 'var(--surface-soft)',
+                    borderBottom: '1px solid var(--border)',
+                  }}
+                >
                   <th style={{ padding: '8px 12px', textAlign: 'left' }}>#</th>
                   <th style={{ padding: '8px 12px', textAlign: 'left' }}>Full Name</th>
                   <th style={{ padding: '8px 12px', textAlign: 'left' }}>Guardian</th>
@@ -280,7 +374,15 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
       )}
 
       {commitResult && (
-        <div style={{ marginTop: '20px', backgroundColor: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '20px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            backgroundColor: '#f0fdf4',
+            border: '1px solid #86efac',
+            borderRadius: '8px',
+            padding: '20px',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <span style={{ fontSize: '24px' }}>🎉</span>
             <div>
@@ -288,7 +390,8 @@ export function BulkStudentIngestion({ csrf }: { csrf?: string }) {
                 Batch Ingestion Successfully Completed!
               </strong>
               <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#166534' }}>
-                {commitResult.importedCount} student accounts provisioned with official Roll Numbers and initial temporary passwords.
+                {commitResult.importedCount} student accounts provisioned with official Roll Numbers
+                and initial temporary passwords.
               </p>
             </div>
           </div>

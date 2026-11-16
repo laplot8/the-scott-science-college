@@ -11,6 +11,7 @@ STACK DECISION (unless a demonstrably incompatible constraint arises): Next.js A
 CRITICAL SCOPE: Implement only the public website and website editorial CMS. Never build college ERP roles or screens. Do not show mock student results. Leave a clean extension point for future portal integration, not a fake portal login. No outside payment integrations in this phase.
 
 NON-NEGOTIABLE ENGINEERING RULES:
+
 1. Every visible button/link/form must have a real and tested outcome. No dead links, nonfunctional carousels, placeholder UI, fake submissions, `href="#"` substitutes or silently swallowed errors. If a functionality requires external service credentials, supply a fully working LOCAL substitute, honest configuration instructions and a clearly disclosed production dependency. Do not claim external delivery if only tested against Mailpit.
 2. Mobile first; test viewports at ~360/390, 768, 1024 and 1440 pixels. No horizontal overflow. Keyboard access, good focus states, semantic HTML, reduced-motion accommodations; target WCAG 2.2 AA.
 3. Server-side input validation on all mutations, allowlists, sanitized rendering, URL/file validation, rate limiting, file restrictions, secure session cookies, CSRF protection where relevant, error logging with no leaked secrets, `.env.example`; never commit real credentials or PII.

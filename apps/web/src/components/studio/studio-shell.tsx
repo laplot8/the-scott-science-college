@@ -67,7 +67,12 @@ export function StudioShell({ children, user }: StudioShellProps) {
           websiteRole={user.websiteRole}
           onOpenMobile={() => setMobileOpen(true)}
         />
-        <div id="main-content" className="studio-content-canvas" role="region" aria-label="Studio content">
+        <div
+          id="main-content"
+          className="studio-content-canvas"
+          role="region"
+          aria-label="Studio content"
+        >
           <StudioFirstLoginBanner mustChangePassword={user.mustChangePassword} />
           {children}
         </div>

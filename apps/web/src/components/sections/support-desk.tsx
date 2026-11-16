@@ -159,8 +159,19 @@ function TicketEditor({
           }
         }}
       >
-        <fieldset disabled={busy} className="inquiry-fields" style={{ border: 'none', padding: 0, margin: 0 }}>
-          <legend style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--studio-navy)', marginBottom: 14 }}>
+        <fieldset
+          disabled={busy}
+          className="inquiry-fields"
+          style={{ border: 'none', padding: 0, margin: 0 }}
+        >
+          <legend
+            style={{
+              fontSize: '1rem',
+              fontWeight: 600,
+              color: 'var(--studio-navy)',
+              marginBottom: 14,
+            }}
+          >
             Audited ticket update
           </legend>
           <RequiredNote />
@@ -174,11 +185,13 @@ function TicketEditor({
                 aria-required="true"
                 onChange={(event) => setStatus(event.target.value as TicketStatus)}
               >
-                {[ticket.status, ...ticketTransitions[ticket.status as TicketStatus]].map((value) => (
-                  <option key={value} value={value}>
-                    {value.replaceAll('_', ' ')}
-                  </option>
-                ))}
+                {[ticket.status, ...ticketTransitions[ticket.status as TicketStatus]].map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {value.replaceAll('_', ' ')}
+                    </option>
+                  ),
+                )}
               </Select>
             </FormField>
 
@@ -378,9 +391,16 @@ export function SupportDesk() {
           </div>
         </div>
 
-        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Confidential website support. Latest 50 tickets are shown; use a known ticket reference for
-          older records. Internal notes are separate from visitor replies.
+        <p
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
+          Confidential website support. Latest 50 tickets are shown; use a known ticket reference
+          for older records. Internal notes are separate from visitor replies.
         </p>
 
         <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -450,7 +470,10 @@ export function SupportDesk() {
                     width: '100%',
                     justifyContent: 'flex-start',
                     fontSize: '0.88rem',
-                    color: ticket?.reference === row.reference ? 'var(--studio-blue)' : 'var(--studio-navy)',
+                    color:
+                      ticket?.reference === row.reference
+                        ? 'var(--studio-blue)'
+                        : 'var(--studio-navy)',
                     fontWeight: ticket?.reference === row.reference ? 600 : 400,
                   }}
                 >
@@ -464,7 +487,12 @@ export function SupportDesk() {
 
       {ticket && (
         <div style={{ marginTop: 16 }}>
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => void load(ticket.reference)}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => void load(ticket.reference)}
+          >
             Reload selected ticket
           </Button>
           <TicketEditor

@@ -42,7 +42,9 @@ export function AccountPassword() {
         if (Object.keys(errors).length > 0) {
           setFieldErrors(errors);
           const firstKey = Object.keys(errors)[0];
-          document.getElementById(firstKey === 'currentPassword' ? 'current-password' : 'new-password')?.focus();
+          document
+            .getElementById(firstKey === 'currentPassword' ? 'current-password' : 'new-password')
+            ?.focus();
           return;
         }
 
@@ -111,8 +113,7 @@ export function AccountPassword() {
             aria-invalid={!!fieldErrors.newPassword}
             aria-describedby={fieldErrors.newPassword ? 'new-password-error' : undefined}
             onChange={() => {
-              if (fieldErrors.newPassword)
-                setFieldErrors((prev) => ({ ...prev, newPassword: '' }));
+              if (fieldErrors.newPassword) setFieldErrors((prev) => ({ ...prev, newPassword: '' }));
             }}
           />
         </FormField>

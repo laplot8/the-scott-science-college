@@ -10,12 +10,11 @@ export const codeSchema = z
   .string()
   .trim()
   .toUpperCase()
-  .regex(/^(?:DEMO|[A-Z]{2,6})-[A-Z0-9-]{1,32}$/, 'Use a valid identifier (e.g. STU-2026-0001 or DEMO-STU-1).');
-export const nameSchema = z
-  .string()
-  .trim()
-  .min(3)
-  .max(100);
+  .regex(
+    /^(?:DEMO|[A-Z]{2,6})-[A-Z0-9-]{1,32}$/,
+    'Use a valid identifier (e.g. STU-2026-0001 or DEMO-STU-1).',
+  );
+export const nameSchema = z.string().trim().min(3).max(100);
 export const reasonSchema = z.string().trim().min(5).max(300);
 const id = z.uuid();
 const base = {

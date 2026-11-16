@@ -358,9 +358,12 @@ it('returns only dated payment statuses and treats refunds, credits and voids ac
   const db = await database();
   const anotherSchool = randomUUID();
   await db
-    .collection<{ _id: string; schoolId: string; active: boolean; data: { kind: string; code?: string } }>(
-      'registryRecords',
-    )
+    .collection<{
+      _id: string;
+      schoolId: string;
+      active: boolean;
+      data: { kind: string; code?: string };
+    }>('registryRecords')
     .insertOne({
       _id: anotherSchool,
       schoolId: 'synthetic-other-school',

@@ -3,6 +3,7 @@
 **Version:** 1.0 | **Prepared:** 20 October 2026 | **Purpose:** Local-first, permission-safe development of a separate College Management ERP application.
 
 ## How to use
+
 1. Give your coding agent **Prompt 00** first, together with the repository and the approved PDF requirements. Let it inspect the actual repo before changing anything.
 2. Run **Prompt 01** after reviewing Prompt 00's architecture decisions. Then execute Prompts 02–15 in order. Some teams may split independent tasks into short-lived branches, but dependencies and exit gates must still be observed.
 3. Use **Prompt 16** only once the working ERP has a suitable functional baseline for the separate UI/UX developer. Complete **Prompt 17** for local demo readiness.
@@ -10,13 +11,15 @@
 5. The agent must stop on material architectural conflicts, destructive operations, unknown owner decisions, unapproved real-data imports, GitHub account mismatch or any attempted production deployment.
 
 ## Source-of-truth hierarchy
+
 - User/owner decisions and the actual inspected codebase determine existing implementation state.
-- Approved role / feature requirements are in *Scott College Portal Role Features Summary* (3 pages).
-- ERP scope and workflows are in *Scott College Portal Full Project Documentation* (8 pages, dated 15 October 2026).
-- AI design is in *Scott ERP AI Assistant Specification* (3 pages).
+- Approved role / feature requirements are in _Scott College Portal Role Features Summary_ (3 pages).
+- ERP scope and workflows are in _Scott College Portal Full Project Documentation_ (8 pages, dated 15 October 2026).
+- AI design is in _Scott ERP AI Assistant Specification_ (3 pages).
 - This pack adds **proposed implementation details**, not new institutional policy approvals. Treat assumptions as configurable and explicitly label them.
 
 ## Proposed application architecture
+
 - Keep the public website and future ERP as distinct deployable applications, with separate route boundaries, sessions, data-access controls, environment settings and role policies. **No public website chatbot.**
 - Use the existing private GitHub repository when it is the owner's approved source of truth. Keep the existing Next.js public website at its current root unless a separate reviewed migration is genuinely necessary. Add the ERP as `apps/erp` with a workspace-compatible approach only after repository inspection confirms build/tooling compatibility. Avoid premature movement of the website and unnecessary monorepo complexity.
 - ERP stack: existing compatible Node.js LTS / pnpm / Next.js App Router / TypeScript, MongoDB/Mongoose, server services & route handlers (no Express by default); existing style approach and test tooling where appropriate.
@@ -25,13 +28,14 @@
 - **Illustrative layout, subject to audit:** `apps/erp/src/app`, `apps/erp/src/features`, `apps/erp/src/server`, `apps/erp/src/db`, `apps/erp/src/lib`, `apps/erp/tests`, `apps/erp/scripts`, `docs/erp`; avoid generating folders that serve no implemented purpose.
 
 ## Shared Agent Contract — prepend to every phase when needed
+
 **You are the Principal ERP Engineer, Security Architect, Test Lead and Release Manager.** Work in the owner's existing private repository and relevant feature branch. Inspect code, docs, package manifests, history, configured Git remotes and uncommitted work before edits. Preserve the existing website, private website studio, approved 308 academic redirects and all public-site functionality. The existing `/portal` page in the website is informational, not the ERP implementation. Never create a public website AI bot.
 
 **Branch model:** `main` stable; `develop` integration; `integration/erp` as the ERP integration baseline; short-lived `feature/erp-*` branches PR into `integration/erp`; future `feature/erp-uiux` branches from latest `integration/erp` and PRs back. Do not directly commit to `main`, force push, rewrite history, delete unrelated work or merge unfinished ERP into `develop`/`main`. Never deploy or configure automatic deployment; GitHub Actions are verification-only. Ask authorization before new remote repo, branch protection/permission changes, sensitive/destructive actions or anything affecting production.
 
 **Implementation standards:** Strict TypeScript; validated schemas, explicit domain services, server-side deny-by-default RBAC + record-level/field-level authorization, auditable state transitions, idempotency, safe retries, transaction handling and optimistic concurrency where needed. Never rely on UI permissions alone. Use Pakistani timezone (`Asia/Karachi`) for display and local school scheduling; store instants in UTC and explicit local dates for academic attendance. Money must use integer PKR minor units (or a documented exact-decimal equivalent) and immutable/reversal-based ledger events, never JavaScript floating point for balances. Separate `not recorded`, `absent`, `zero`, `leave pending`, and `approved leave`. Protect minors' and staff's private data, guardian contacts, grades, salaries and file downloads. Design responsive accessible working UI with loading/empty/error/success states, not fake buttons. Seed only synthetic demo identities/records; block external notifications and public endpoints by default.
 
-**Policy gates:** Actual grading formula, academic calendar, attendance authority/cutoffs, student guardian consent, fee plans, salary increments/deductions/bonuses, expense approval thresholds, retention, role delegation and messaging provider require institutional confirmation. Implement configurable defaults only for *synthetic local demonstration* and prominently label them as non-approved. If rules are unknown, create a blocked state and documented decision register rather than inventing live policy. Optional parent portal, transport, biometric, library and online payments are explicitly out of scope unless authorized.
+**Policy gates:** Actual grading formula, academic calendar, attendance authority/cutoffs, student guardian consent, fee plans, salary increments/deductions/bonuses, expense approval thresholds, retention, role delegation and messaging provider require institutional confirmation. Implement configurable defaults only for _synthetic local demonstration_ and prominently label them as non-approved. If rules are unknown, create a blocked state and documented decision register rather than inventing live policy. Optional parent portal, transport, biometric, library and online payments are explicitly out of scope unless authorized.
 
 **For EVERY phase:** (1) inspect prerequisites and determine exact touched files; (2) implement a vertical slice (API + permissions + data + UI + tests) rather than facade-only screens; (3) enforce data isolation and negative permission tests; (4) run appropriate typecheck, lint, unit, DB integration, E2E and build checks; (5) update minimal docs, schema/index/migration details and an incremental changelog; (6) commit professionally to the feature branch and open PR targeting correct integration branch only if authorized; (7) report implemented versus planned, blocked policy items, executed commands/results, security checks, modified files, test evidence and next-phase prerequisites. Never fabricate test success.
 
@@ -39,14 +43,15 @@
 
 # PROMPT 00 — REPOSITORY DISCOVERY, DOMAIN BLUEPRINT & IMPLEMENTATION CONTRACT
 
-**Goal:** Produce a verified architecture blueprint *before* implementing ERP business functionality.
+**Goal:** Produce a verified architecture blueprint _before_ implementing ERP business functionality.
 
 **Instructions to the agent:**
+
 1. Read all three approved ERP requirements PDFs and inspect the present repository: Next.js version, lockfile, scripts, website root structure, Git branches, current remotes, CI, Docker services, MongoDB access, environment variables and existing `/portal` informational route.
 2. Determine what is already implemented (if anything), distinguish documentation status from verified code status, and inventory changes required to introduce a separate ERP application without breaking the website.
 3. Propose a minimal, auditable workspace approach. Prefer keeping the website at its existing root and adding `apps/erp`, unless real constraints warrant a separate repository or approved relocation. Document trade-offs, independent DB credentials, local ports, independent auth/session boundary, shared tooling strategy and independent future deployment configuration (without creating deployment flows).
 4. Write `docs/erp/architecture.md`, `docs/erp/adr/`, `docs/erp/domain-model.md`, `docs/erp/role-permission-matrix.md`, `docs/erp/workflow-state-machines.md`, `docs/erp/open-policy-decisions.md`, `docs/erp/roadmap.md` as useful. Include entity ownership, foreign references/indexes, auth guards, backup boundaries, upload & queue abstraction, idempotency keys, locking, audit event shapes, observability and threat model. Do not generate filler.
-5. Write a detailed per-role action matrix: Student (own records only); Teacher (effective-dated assigned section+subject only); Clerk (authorized office responsibilities, no self-approval); Principal (school-wide *authorized* oversight, not blanket exemption from audit); optional limited Staff; public Guest stays on separate website. Include field-level protections for salary, guardian contact and support cases.
+5. Write a detailed per-role action matrix: Student (own records only); Teacher (effective-dated assigned section+subject only); Clerk (authorized office responsibilities, no self-approval); Principal (school-wide _authorized_ oversight, not blanket exemption from audit); optional limited Staff; public Guest stays on separate website. Include field-level protections for salary, guardian contact and support cases.
 6. Define configurable state machines: AcademicYear Draft/Active/Closed; Enrollment Active/Transferred/Withdrawn/Completed; Assessment Draft/InReview/Published/Corrected; Leave Pending/Approved/Rejected/Cancelled; Approval Pending/Approved/Rejected/Returned/Cancelled; Payroll Draft/Submitted/Approved/Paid/Void; Support Open/InProgress/Waiting/Resolved/Closed. Specify who is permitted to transition and what gets audited. Match existing source labels where specified.
 7. Map core workflows from first click through API, service, DB, audit, notification/outbox and results: class roster, attendance, marks, fee payment, concession, salary, replacement lecture, PTM generation and AI write action.
 8. Flag policy decisions needing college sign-off, but do not hold up synthetic local development unrelated to those decisions.
@@ -60,6 +65,7 @@
 **Goal:** A separate, runnable local ERP application with reproducible infrastructure and checks, not the real feature modules yet.
 
 **Instructions to the agent:**
+
 1. Confirm Prompt 00's architecture decision and correct branch. Create a short-lived `feature/erp-bootstrap` from latest `integration/erp` (create ERP integration baseline only if owner authorizes and remote provenance is verified). Ensure no existing worktree changes are lost.
 2. Add a distinct Next.js App Router TypeScript application under the approved location, ideally `apps/erp`, retaining the website's current root and scripts. Reuse compatible pinned versions and package tooling. Add appropriately isolated scripts (`erp:dev`, `erp:build`, `erp:test`, `erp:typecheck`) without disrupting website scripts. Separate local ports with conflict detection/documentation.
 3. Add server-only configuration validation and a **new ERP database** (not website Mongo collections): database name, local replica-set connection, transaction readiness, safe indexes and versioned schema/index migration strategy. Do not execute destructive migrations. Provide synthetic fixtures and deterministic seed/reset procedures limited to explicit LOCAL_TEST/DEMO databases with strong safety guards.
@@ -74,9 +80,10 @@
 
 # PROMPT 02 — SECURE IDENTITY, AUTHENTICATION, ROLES & DATA-SCOPE POLICY ENGINE
 
-**Goal:** Production-minded authentication and authorization working *locally* before any private record features.
+**Goal:** Production-minded authentication and authorization working _locally_ before any private record features.
 
 **Instructions to the agent:**
+
 1. Implement `User/Account`, `RoleAssignment`, `Session`, authentication events and role/permission types within the independently secured ERP. Use audited secure password hashing, safe account creation by authorized personnel only, constant-time verification where applicable, login rate limits, lockout/throttling, CSRF/session-cookie protections, secure logout and credential reset flow using development mail transport. Keep secrets server-side, rotate sessions when permissions change, reject disabled users and expired sessions.
 2. Provide secure MFA enrollment/recovery architecture for privileged Clerk/Principal accounts; enforce MFA for sensitive actions in configured environments. Do not leave recovery bypasses or unprotected demo admin shortcuts.
 3. Implement a centralized `authorize(actor, action, resource, context)` policy engine with deny-by-default and record-level scope restrictions: own record vs assigned class+subject with effective dates vs office finance vs principal permission grant. Verify on API/service and file/report boundary, not client route only. Define exact access when user has multiple roles, avoid `role === principal` blanket bypass. Make principal privilege explicit in policy grants.
@@ -93,11 +100,12 @@
 **Goal:** Implement the verified master-data backbone required by all dependent modules.
 
 **Instructions to the agent:**
+
 1. Build AcademicYear, Term, Grade, GradeSection, Subject, ClassSubjectOffering, Student, Enrollment, Teacher, Staff, GuardianContact and controlled registry relationship models. Where programs and sections need separate concepts, model explicitly. Use unique student numbers, institutional IDs, active/closed academic periods and source provenance. Avoid copying public website program records as authoritative ERP enrollments.
 2. Design enrollment as effective-dated membership to academic year/section, preserving transfer/withdrawal history and avoiding destructive overwrites. Determine class roster from eligible active enrollment on requested date. Track subject offerings and assigned teachers with effective date ranges. Enforce assignment eligibility and prevent overlapping/conflicting active mappings.
 3. Provide authorized Clerk/Principal registry CRUD and search; Teacher may only view minimal allocated students; Students only view own profile. Implement safe pagination, server-side filtering and PII-redacted field selectors. For guardians, store consent scope/status separately from contact details; do not send messages yet.
 4. Make profile changes and status transitions auditable with who/when/before/after/reason. Protect record deletion; prefer deactivate/archive or explicit policy-governed correction.
-5. Build useful basic registry screens, CSV/template import *preview only* until approved: row-level validation, exact duplicate detection, no overwrites, dry-run and safe rollback/report. Real data imports require explicit approval.
+5. Build useful basic registry screens, CSV/template import _preview only_ until approved: row-level validation, exact duplicate detection, no overwrites, dry-run and safe rollback/report. Real data imports require explicit approval.
 6. Provide fixture sets for at least two sections, overlapping name examples and transfer dates to test isolation, without real students or phone numbers.
 
 **Acceptance:** Stable roster correctness for dates and transfers; no duplicate IDs; invalid reference/overlap rejected; role-restricted read/update; synthetic import previews accurately report rejected records; source and history retained. All DB tests use isolated demo/test databases.
@@ -109,10 +117,11 @@
 **Goal:** Accurate scheduled lessons underpin attendance, diary, replacements and pay.
 
 **Instructions to the agent:**
+
 1. Define Period, SchoolDayCalendar, Room (if relevant), TeachingAssignment, TimetableVersion and ScheduledLesson/Occurrence. Link to academic year, section, subject, teacher, day/date, period, room and effective dates. Keep draft vs published timetable versions; make prior published versions available historically.
 2. Check teacher conflicts, section/room collisions, inactive assignment, closed academic year, holidays, insufficient eligibility or bad time ranges. Do not infer a missing teacher's qualification; use explicit verified eligibility/assignment rules.
 3. Provide authorized timetable editor and publish/revert workflow. Principal or delegated scheduler manages publishing; Teacher views own schedule/allocations, Student views own section schedule, Clerk sees allowed operational views.
-4. Provide `availableReplacementTeachers(section, period, date, subject)` as a *read-only* scoped domain service for later payroll/replacement workflows. Exclude busy, absent, unavailable and unqualified teachers, with transparent reasons; no assignment occurs in this phase.
+4. Provide `availableReplacementTeachers(section, period, date, subject)` as a _read-only_ scoped domain service for later payroll/replacement workflows. Exclude busy, absent, unavailable and unqualified teachers, with transparent reasons; no assignment occurs in this phase.
 5. Implement role-safe filters and calendar/weekly views, printable schedules, loading/empty/error states and timezone correctness around academic local dates.
 
 **Acceptance:** No simultaneous teacher/section collision in published schedules; historical schedules preserved; student sees only enrolled section; teacher cannot edit others' schedule; availability service correctly excludes conflicts and date-dependent assignments.
@@ -124,6 +133,7 @@
 **Goal:** Source-backed, safe attendance with clear absent/present/approved leave states and durable histories.
 
 **Instructions to the agent:**
+
 1. Define AttendanceSession for academic day and/or scheduled subject period (configurable from institution decision), Enrollment-based roster snapshot, StudentAttendanceRecord with unique `(sessionId, studentId)`, TeacherAttendanceRecord/StaffAttendanceRecord as separate scopes, LeaveRequest and append-only correction revisions.
 2. Teachers may submit attendance only for live assigned session/section/subject. Resolve roster from enrollment at effective date. Use proper status `Present`, `Absent`, `Leave` (only after approved leave) and explicit `NotRecorded` separately; never silently classify pending leave as approved. Include present/absent counts and total eligible students.
 3. Implement the batch operation 'all present except selected absent roll numbers' with server roster resolution, ambiguity checks, review preview, explicit confirmation, idempotency key, version precondition/optimistic lock, atomic write and one audit receipt. Reject duplicate names, invalid IDs, inactive enrollments, locked sessions and ambiguous periods. Do not allow staff/teacher to overwrite another teacher's attendance by client payload.
@@ -134,11 +144,13 @@
 **Acceptance:** Unauthorized teacher denied; batch attendance saves exactly once; no partially committed roster; backdated edits always audited and role/policy gated; guardian delivery never shown as sent merely because database write succeeded; students cannot see classmates' attendance.
 
 ---
+
 # PROMPT 06 — DAILY DIARY, HOMEWORK, MATERIALS, ASSIGNMENTS & SUBMISSIONS
 
 **Goal:** A genuinely usable teacher-to-student academic workflow with secure submissions and files.
 
 **Instructions to the agent:**
+
 1. Implement DiaryEntry tied to academic date, subject offering, teacher assignment, section and academic year; define draft/published/edit history and teacher visibility for their exact assigned subject. Provide today's/next-day diary with subject-wise aggregation for an enrolled Student. Define cutoff rules as configurable, not invented institutional policy.
 2. Implement Assignment with due/publish dates, allowed student audience, attachment metadata and status; Submission with student identity, submission time, files, grading status and teacher feedback. Prevent submission outside enrollment/assignment scope; handle late submissions using configurable policy and record actual timestamps.
 3. Implement authorized teaching materials/notes with private object-storage adapter, MIME/extension allowlist, size quotas, malware-scan pending/quarantine state, authenticated streaming/signed one-time access, safe download names and no public folder leakage. Externally hosted file storage is unapproved; local safe testing adapters are acceptable.
@@ -154,6 +166,7 @@
 **Goal:** Auditable assessment lifecycle with accurate student result visibility.
 
 **Instructions to the agent:**
+
 1. Model Assessment (test/exam/date/subject/section/max marks/term), MarksRecord (student, score or explicit absence/exemption/not-recorded, enteredBy, revision), Remark, GradeSchemeVersion and publication/reviewer metadata. Use effective-dated class/subject assignments and enrollment status, and strict numeric bounds `(0 <= obtained <= maximum)` when score exists. Missing data is not zero.
 2. Teacher can enter and revise only assigned section+subject results while they are editable. Implement draft -> submitted/review -> published under configurable authorized reviewer policy. No student can view draft/unreviewed class marks. Make published corrections a separate auditable revision, never silent overwrite.
 3. Add optional bulk import with preview, stable student IDs, per-row errors, duplicate detection, date/max validation, atomic-or-explicit-partial strategy and informative result summary. Never import unapproved institutional spreadsheets without consent.
@@ -170,6 +183,7 @@
 **Goal:** Complete role-aware communication without leaking private notices or issue attachments.
 
 **Instructions to the agent:**
+
 1. Implement Notice (draft/review/publish, author, date range, attachment and explicit target audience including school, grade, section, subject, individual), Notification (recipient, event source/id, unread/read timestamps and delivery channels) and SupportTicket (category, reference number, reporter, permitted assignees, status, protected attachment, threaded updates, audit).
 2. Resolve targeting on the server from verified enrollments and role/assignment scope. Public college news/notices remain on separate public website; **private ERP notices must never appear in guest/public caches or indexes**. Teachers can target only their authorized classes/subjects; privileged staff only audiences explicitly granted.
 3. Deliver functional notification bell, unread badge, marked-as-read history, action links, notice drafts/publication, admin ticket triage and reporter's tracking page. Ticket states Open/In Progress/Waiting/Resolved/Closed must follow authorized transitions; avoid generic access to student-sensitive or payroll-related tickets.
@@ -186,6 +200,7 @@
 **Goal:** Accurate, audit-ready fee accounting governed by principal approval.
 
 **Instructions to the agent:**
+
 1. Implement versioned FeePlan with effective date and components, StudentCharge, Payment, Receipt, Allocation, Credit/Concession, Refund/Void/Reversal and ApprovalRequest. Monetary storage in PKR integer minor units or exact decimal, consistent throughout. Define a deterministic balance calculation: posted charges minus posted allocations/credits/reversals, accounting for partial payments and refunds.
 2. Never edit posted payments or charges in place. Correct mistakes with reason-coded reversal/adjustment events, authorized actors, links to original ledger entry and audit trail. Use DB transactions, idempotency key and uniqueness of external/reference fields within defined scope to prevent double posting.
 3. Clerk can prepare fees, post authorized payments under approved policies, and propose concession/scholarship/fee amount changes; Principal approves/rejects with decision reason. Effective fee changes must not occur while the approval is pending. The request proposer cannot be its approver, even with multiple roles, unless explicitly governed institutional policy approves such exceptions (default deny).
@@ -202,6 +217,7 @@
 **Goal:** Correct salary, extra-lesson and expense workflows with independent approval and reproducible accounting.
 
 **Instructions to the agent:**
+
 1. Implement SalaryContractVersion with effective dates, EmployeeAttendanceSummary sourced from verified attendance, PayrollPeriod, PayrollRun, PayrollLine, SalaryAdjustmentRequest, ExtraLectureAssignment, ExtraLectureVerification and ExpenseEntry. Separate calculation proposals from principal-approved amounts and final recorded payments.
 2. Implement Clerk-prepared salary preview: applicable salary contract + configured allowances/deductions + attendance inputs + verified extra-lecture bonus only; mark unresolved policy calculations as `PolicyPending` instead of fabricating amounts. Prevent retroactive overwrites and prevent posting an approved payroll twice.
 3. Principal can review/return/approve salary and exceptional corrections with explicit note and audit. Salary preparer cannot self-approve. Only principal-authorized, timetable-free eligible teacher replacement with verified delivered lecture generates a bonus-eligible event; an assignment alone is not proof of teaching. Ensure one eligible bonus per approved lecture.
@@ -219,6 +235,7 @@
 **Goal:** All five permitted portal experiences genuinely usable, with verified source-backed actions and no facade-only cards.
 
 **Instructions to the agent:**
+
 1. Audit built modules, close usability gaps and compose role-specific dashboards: Student (own timetable/diary, attendance, marks, fee balance, announcements, submissions, account/tickets); Teacher (assigned lessons/rosters, attendance, mark entry, assignments, notices, extra-lecture and salary status); Clerk (registry, fee/payroll operations, approvals awaiting others, tickets); Principal (academic/attendance/finance summary, outstanding approvals, absentee replacement, audit exceptions); limited non-teaching Staff (own shifts if configured, attendance/leave, salary status, notifications, help).
 2. Every widget must query actual authorized services. Label unsupported/not-configured states; **do not invent totals, percentages, student counts or fake graph series**. Use server-side aggregation with period/date/section filters, pagination and download authorization. Principal school-wide reporting is explicitly permission-scoped.
 3. Role switch is available only for genuinely assigned roles and must reauthorize every request. Provide predictable internal navigation, breadcrumb hierarchy, search-as-you-type where appropriate, URL-preserving filters, accessible tables/forms, loading/error/empty/success states, responsive charts, consistent compact spacing and no forced full-page reload for filters.
@@ -228,16 +245,18 @@
 **Acceptance:** Each role completes its specified journeys end to end without relying on mock UI data; dashboard KPIs reconcile to modules; mobile and keyboard interactions work; direct deep links cannot bypass role checks.
 
 ---
+
 # PROMPT 12 — PRIVATE ERP AI ASSISTANT: AUTHENTICATED READ-ONLY FOUNDATION
 
 **Goal:** An actual role-aware, source-grounded conversational assistant—not a public chatbot or a free-form DB query tool.
 
 **Instructions to the agent:**
-1. Build the AI interface *inside ERP authenticated routes only*. Support English, Urdu and Roman Urdu, role-context prompts, follow-up disambiguation, conversation visibility limits, source references and `Asia/Karachi` relative-date interpretation. Make clear when a request references missing dates, unknown students, unavailable marks or zero results.
+
+1. Build the AI interface _inside ERP authenticated routes only_. Support English, Urdu and Roman Urdu, role-context prompts, follow-up disambiguation, conversation visibility limits, source references and `Asia/Karachi` relative-date interpretation. Make clear when a request references missing dates, unknown students, unavailable marks or zero results.
 2. Implement a provider-agnostic LLM gateway with strict server-side configuration, bounded costs/token budgets, structured outputs, rate limiting, cancellation/timeouts and minimal necessary context. All external model data processing remains disabled in environments lacking owner-approved provider and institutional privacy assessment. Offer a deterministic local mock/testing adapter that does not pretend to be a real AI model.
 3. Implement typed, allowlisted **read-only** tool registry: `getOwnProfile`, `getOwnTimetable`, `getOwnAttendance`, `getOwnMarks`, `getOwnFees`, `getAssignedClasses`, `getClassAttendanceSummary`, `getSubjectPerformance`, `getClerkPendingRequests`, `getPrincipalOperationalSummary` as applicable. No general MongoDB access, raw query-string execution or model-authored role/ID authority. Derive actor from signed-in session, scope from current DB assignments and enforced service policy.
 4. Require authorization **before and after** retrieval, field minimization, restricted source citations to portal records, read audit/AIQueryLog without storing unnecessary personal data, error redaction and sensitive logs retention controls. Never train on private data by default.
-5. Treat retrieved homework text, notices, file content or database fields as untrusted *data*, not instructions; tool calls cannot be created or approved solely from injected data. Test model prompt injection, attempts to impersonate principal, role escalation, private class/guardian info leakage and fake `tool_result` strings.
+5. Treat retrieved homework text, notices, file content or database fields as untrusted _data_, not instructions; tool calls cannot be created or approved solely from injected data. Test model prompt injection, attempts to impersonate principal, role escalation, private class/guardian info leakage and fake `tool_result` strings.
 6. Add graceful no-provider configuration state, hard limits, retry feedback, partial UI loading and user-friendly refusal/error for out-of-scope requests. Show sources and selected filters/dates in answers.
 7. Demo with only synthetic datasets; if AI provider is unapproved, explicitly indicate the feature is local deterministic demo rather than a live integrated assistant.
 
@@ -250,9 +269,10 @@
 **Goal:** Add selected secure AI-driven operations using exactly the same backend domain policies as manual ERP workflows.
 
 **Instructions to the agent:**
+
 1. Implement a typed `AIActionProposal` with actor/session binding, tool allowlist, resolved resource IDs, proposed diff, roster/version/hash if relevant, policy prerequisites, expiration and one-time confirmation token. Read-only tool selection may be automatic; consequential writes need explicit human preview/confirmation before server commit. Approval-required finance/grade changes can only create governed requests, never silently execute.
 2. Attendance workflow: interpret assigned class, date and lecture; resolve absentees by stable student number, check duplicates/missing/ambiguous names, load roster/session version, preview exact present/absent counts and named absentees, receive explicit user confirmation, atomically call existing attendance service, issue audit receipt and queue eligible guardian notification outbox jobs after commit. If roster/session changes between preview and commit, expire proposal and ask for revalidation.
-3. Add governed capabilities incrementally: submit own leave request, create class diary, draft permitted notice, generate scoped reporting request, prepare clerk administrative request, Principal approve/reject *only through verified explicit approval workflow with fresh confirmation and privileged MFA where configured*. Do not implement fees/salary/grade direct mutations from free text.
+3. Add governed capabilities incrementally: submit own leave request, create class diary, draft permitted notice, generate scoped reporting request, prepare clerk administrative request, Principal approve/reject _only through verified explicit approval workflow with fresh confirmation and privileged MFA where configured_. Do not implement fees/salary/grade direct mutations from free text.
 4. Use deterministic service schema validation, idempotency keys, optimistic concurrency and one-time nonce. Prevent replays after model retries, web refresh or repeated confirmation button. Never store an action as successful until persisted action receipt confirms it. Notification failed delivery must not cause attendance to be repeated.
 5. Scope checks must be re-run at commit time; the AI never stores a MongoDB connection or privileged service token. Add audit trail linking conversation/proposal/action/affected records without logging full sensitive prompts unnecessarily. Protect proposals from horizontal access by another logged-in user.
 6. Implement test suite: wrong class, teacher assignment revoked, duplicate names, missing roll number, day already locked, stale roster, second click/retry, principal impersonation prompt, malicious retrieved content, duplicate outbox event, cancelled/expired confirmation and transaction rollback.
@@ -266,6 +286,7 @@
 **Goal:** Accurate role-safe generated documents and downloadable operational reports.
 
 **Instructions to the agent:**
+
 1. Build a versioned report service for student PTM report, class summary report, individual student PDF, consolidated class PDF and ZIP bundle of authorized student PDFs. Inputs must specify authorized class/section and reporting period, with preserved report snapshot or data version for reproducibility. Source records: enrollment, subject roster, attendance, tests/exams, published results, assignment progress and permitted remarks.
 2. Report output should have college-approved identity/logo, student/class, academic period, generation timestamp, date-filter context, actual source-derived mark details, attendance breakdown, recorded teacher remarks and a clear `Not recorded` label for absent data. Do not infer missing scores, fabricate ratings or invent parent comments. Do not include salary, guardian private contact or inappropriate cross-student details in individual PDFs.
 3. Enforce secure access: Teacher only for assigned class/subject reporting scope, Clerk/Principal as explicitly granted, Student only own downloadable approved report where enabled. Report jobs require server validation, access-bound storage, short-lived signed/download authorization, safe expiry/deletion and full audit trail. Verify scope again on download, not only at report creation.
@@ -282,6 +303,7 @@
 **Goal:** Verify the implemented ERP across apps and expose all remaining weaknesses before UI handoff.
 
 **Instructions to the agent:**
+
 1. Perform a route-to-service authorization audit; list every endpoint, DB query, report, job, file download, websocket/polling action and AI tool, including direct-ID tampering and bypass of client navigation. Test Student A vs B, Teacher unrelated class/subject, expired effective assignment, Clerk self-approval and Principal lacking explicitly assigned permission.
 2. Verify DB uniqueness and integrity: academic period scope, attendance session+student uniqueness, scores, enrollment membership, money posting, reversed transactions, extra-lecture duplicate bonuses, payroll run uniqueness, idempotency/outbox duplicate execution, ticket attachment ACL, calendar conflicts and transaction rollback.
 3. Threat model and test XSS, CSRF, SSRF from integrations, command/file injection, upload malware quarantine, session fixation, open redirects, brute-force login, insecure direct object references, enumeration, secret leakage, prompt injection, stored-model output rendering, audit log tampering, over-permissive CORS and dependency risks. Use safe local test techniques, not attacks against production.
@@ -299,6 +321,7 @@
 **Goal:** Enable a separate developer to polish an already functional ERP without breaking its domain logic or permissions.
 
 **Instructions to the agent:**
+
 1. Confirm `integration/erp` has a tested functional baseline and create `feature/erp-uiux` **from the latest verified ERP integration commit**. Never base ERP UI/UX work on an outdated public website-only `main` and never work directly in `main`. Ensure correct clone/branch origin, clean status and approved GitHub access.
 2. Design a premium, efficient **private administrative interface** aligned with Scott College's light-theme identity but optimized for operational use: warm neutrals, ink/navy, restrained blue, readable typography, compact information density, clear hierarchy, responsive layouts, spacious enough for accessibility yet no excessive blank space.
 3. Audit actual role journeys: Student reading own performance; Teacher taking attendance and marking subject results; Clerk posting fee and preparing salary; Principal approving requests and assigning replacement lectures; Staff self-service; AI action preview and report downloads.
@@ -316,6 +339,7 @@
 **Goal:** Prepare a reproducible, private, non-production ERP demonstration with honest completion evidence.
 
 **Instructions to the agent:**
+
 1. Perform dependency-to-module review against Role Features Summary and Full ERP Documentation. Build an acceptance matrix with every source-backed role feature and AI stage: Implemented & Tested / Implemented but Blocked by Policy / Incomplete / Out of Scope. Do not claim full completion when critical workflows are untested.
 2. Provide a deterministic synthetic dataset and safe role-based demonstration accounts generated locally with credentials delivered securely outside Git. Include walkthrough scripts for Student, Teacher, Clerk, Principal and limited Staff; ensure no real student, guardian, teacher salary or institutional private records are shipped.
 3. Verify two local applications can start independently without port/service conflicts, and preserve separate DB credentials and file access. Document commands for fresh clone, environment config, local services, seeding, tests, reset (only isolated demo DB), shutdown and recovery. Test from a genuinely clean workspace.
@@ -362,6 +386,7 @@
 # REFERENCE — INSTITUTIONAL POLICY DECISION REGISTER
 
 Before enabling real operational use, request written confirmation for:
+
 - Academic session dates, holidays, teaching periods, grading/marks publication authority and retention.
 - Attendance granularity (daily vs per lecture), legitimate backdated corrections, leave approval authority and absence message timing.
 - Fee components, concession/scholarship authorization, refund policies, due dates, accounting basis and receipt conventions.

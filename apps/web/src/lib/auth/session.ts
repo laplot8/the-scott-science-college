@@ -45,7 +45,11 @@ export async function requireEditor(admin = false, options?: { stepUp?: boolean 
     user.role === 'Admin' &&
     (!user.mfaVerifiedAt || Date.now() - new Date(user.mfaVerifiedAt).getTime() > 15 * 60 * 1000)
   ) {
-    throw new AppError('VERIFICATION_REQUIRED', 403, 'Verify your authenticator again for this action.');
+    throw new AppError(
+      'VERIFICATION_REQUIRED',
+      403,
+      'Verify your authenticator again for this action.',
+    );
   }
   return user;
 }

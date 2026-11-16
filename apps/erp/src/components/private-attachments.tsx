@@ -39,9 +39,9 @@ export function PrivateAttachments({
     <div className="private-files">
       <h4>Private attachments</h4>
       <p>
-        This workspace accepts local test attachments only: UTF-8 .txt or .md, up to 64 KiB.
-        Test files must begin with the word “Synthetic”. Quarantined or unscanned files cannot
-        be downloaded. Limit: 50 retained attachments and 1 MiB per user in this module.
+        This workspace accepts local test attachments only: UTF-8 .txt or .md, up to 64 KiB. Test
+        files must begin with the word “Synthetic”. Quarantined or unscanned files cannot be
+        downloaded. Limit: 50 retained attachments and 1 MiB per user in this module.
       </p>
       <Feedback error={error || action.error} message={message || action.message} />
       {!files.length && <p>No attached files.</p>}

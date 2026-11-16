@@ -32,7 +32,11 @@ export function FirstLoginPasswordBanner({ mustChangePassword }: { mustChangePas
   if (!mustChangePassword || dismissed) return null;
 
   return (
-    <div className="first-login-banner" role="status" aria-label="First-time login security advisory">
+    <div
+      className="first-login-banner"
+      role="status"
+      aria-label="First-time login security advisory"
+    >
       <div className="first-login-banner__content">
         <span className="first-login-banner__icon" aria-hidden="true">
           🛡️

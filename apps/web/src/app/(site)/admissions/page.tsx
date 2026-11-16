@@ -439,9 +439,9 @@ export default async function Admissions({
                 content: (
                   <>
                     <p>
-                      Check application availability before preparing an online application. Online intake
-                      requires an open approved program and the college’s approved application and consent
-                      policy.
+                      Check application availability before preparing an online application. Online
+                      intake requires an open approved program and the college’s approved
+                      application and consent policy.
                     </p>
                     <Link href={apply}>Check application availability</Link>
                   </>
@@ -453,8 +453,8 @@ export default async function Admissions({
                 content: (
                   <>
                     <p>
-                      Use your application reference and application email to follow up. A one-time email
-                      code is required before a private status can be shown.
+                      Use your application reference and application email to follow up. A one-time
+                      email code is required before a private status can be shown.
                     </p>
                     <Link href="/admissions/track">Application follow-up</Link>
                   </>
@@ -466,8 +466,8 @@ export default async function Admissions({
                 content: (
                   <>
                     <p>
-                      Yes. Send a question through the contact form and describe the help you need. Avoid
-                      including identity documents or private academic records.
+                      Yes. Send a question through the contact form and describe the help you need.
+                      Avoid including identity documents or private academic records.
                     </p>
                     <Link href={inquiry}>Ask for help</Link>
                   </>

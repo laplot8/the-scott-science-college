@@ -14,7 +14,9 @@
 .workspace-content:has(.office-premium) > .workspace-heading .eyebrow {
   display: none;
 }
-.workspace-content:has(.office-premium) > .workspace-heading :is(.breadcrumbs, .breadcrumbs a, .workspace-guide) {
+.workspace-content:has(.office-premium)
+  > .workspace-heading
+  :is(.breadcrumbs, .breadcrumbs a, .workspace-guide) {
   color: #e3edf3;
 }
 .workspace-content:has(.office-premium) > .workspace-heading a:focus-visible {

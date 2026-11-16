@@ -67,7 +67,9 @@ test.describe('Website-Wide Form Validation & Required Field Indicators', () => 
     await expect(page.locator('#name')).toHaveValue('Muhammad Ali');
   });
 
-  test('Report a Problem form validates required inputs and preserves user state', async ({ page }) => {
+  test('Report a Problem form validates required inputs and preserves user state', async ({
+    page,
+  }) => {
     await page.goto(`${origin}/report-a-problem`);
 
     const form = page.locator('form.inquiry-form');
@@ -99,7 +101,9 @@ test.describe('Website-Wide Form Validation & Required Field Indicators', () => 
     await expect(page.locator('#ticket-message-error')).toContainText('at least 20 characters');
   });
 
-  test('Admission tracker validates reference and email before sending verification', async ({ page }) => {
+  test('Admission tracker validates reference and email before sending verification', async ({
+    page,
+  }) => {
     await page.goto(`${origin}/admissions/track`);
 
     const form = page.locator('section.tracking-panel form');
@@ -116,7 +120,9 @@ test.describe('Website-Wide Form Validation & Required Field Indicators', () => 
     // Verify inline error and focus on reference
     await expect(page.locator('#tracking-reference')).toBeFocused();
     await expect(page.locator('#tracking-reference-error')).toBeVisible();
-    await expect(page.locator('#tracking-reference-error')).toContainText('Enter your application reference');
+    await expect(page.locator('#tracking-reference-error')).toContainText(
+      'Enter your application reference',
+    );
 
     // Enter reference but no email
     await page.locator('#tracking-reference').fill('SC-12345678-1234-4123-8123-123456789abc');
@@ -126,7 +132,9 @@ test.describe('Website-Wide Form Validation & Required Field Indicators', () => 
     await expect(page.locator('#tracking-email-error')).toContainText('Enter the email address');
   });
 
-  test('Studio sign-in form displays required indicators and provides inline errors', async ({ page }) => {
+  test('Studio sign-in form displays required indicators and provides inline errors', async ({
+    page,
+  }) => {
     await page.goto(`${origin}/studio`);
 
     const loginEmail = page.locator('#login-email');
@@ -146,7 +154,9 @@ test.describe('Website-Wide Form Validation & Required Field Indicators', () => 
     // Check focus on Email and inline error
     await expect(loginEmail).toBeFocused();
     await expect(page.locator('#login-email-error')).toBeVisible();
-    await expect(page.locator('#login-email-error')).toContainText('Please enter your email address');
+    await expect(page.locator('#login-email-error')).toContainText(
+      'Please enter your email address',
+    );
 
     // Fill valid email format, leave password blank
     await loginEmail.fill('admin@scott.test');

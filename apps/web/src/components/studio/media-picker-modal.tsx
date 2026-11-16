@@ -33,7 +33,8 @@ export function MediaPickerModal({
   const openerRef = useRef<HTMLElement | null>(null);
 
   const openPicker = () => {
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSearch('');
     setIsOpen(true);
   };
@@ -47,9 +48,11 @@ export function MediaPickerModal({
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
-        'input:not(:disabled),button:not(:disabled),a[href]',
-      )).filter((node) => node.getClientRects().length > 0);
+      const controls = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'input:not(:disabled),button:not(:disabled),a[href]',
+        ),
+      ).filter((node) => node.getClientRects().length > 0);
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -115,7 +118,14 @@ export function MediaPickerModal({
           </div>
 
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontWeight: 600, fontSize: '0.88rem', color: 'var(--studio-navy)' }}>
+            <p
+              style={{
+                margin: 0,
+                fontWeight: 600,
+                fontSize: '0.88rem',
+                color: 'var(--studio-navy)',
+              }}
+            >
               {selectedImage.alt}
             </p>
             <span style={{ fontSize: '0.74rem', color: 'var(--studio-text-subtle)' }}>
@@ -149,7 +159,9 @@ export function MediaPickerModal({
           style={{ width: '100%' }}
         >
           <ImageIcon size={28} style={{ color: 'var(--studio-blue)', margin: '0 auto 8px' }} />
-          <p style={{ margin: 0, fontWeight: 600, fontSize: '0.88rem', color: 'var(--studio-navy)' }}>
+          <p
+            style={{ margin: 0, fontWeight: 600, fontSize: '0.88rem', color: 'var(--studio-navy)' }}
+          >
             Choose Approved Image
           </p>
           <span style={{ fontSize: '0.76rem', color: 'var(--studio-text-subtle)' }}>
@@ -198,8 +210,17 @@ export function MediaPickerModal({
 
             <div className="studio-modal-body">
               {filteredImages.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '36px 0', color: 'var(--studio-text-muted)' }}>
-                  <ImageIcon size={36} style={{ color: 'var(--studio-text-subtle)', margin: '0 auto 8px' }} />
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '36px 0',
+                    color: 'var(--studio-text-muted)',
+                  }}
+                >
+                  <ImageIcon
+                    size={36}
+                    style={{ color: 'var(--studio-text-subtle)', margin: '0 auto 8px' }}
+                  />
                   <p style={{ margin: 0 }}>No approved photographs match your search.</p>
                 </div>
               ) : (

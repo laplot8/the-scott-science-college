@@ -60,7 +60,8 @@ export function JobApplicationForm({ slug, local }: { slug: string; local: boole
           errors.phone = 'Enter a Pakistan phone number, for example 0300 1234567.';
         }
         if (!summary || summary.length < 20) {
-          errors.summary = 'Please provide your qualifications and experience (at least 20 characters).';
+          errors.summary =
+            'Please provide your qualifications and experience (at least 20 characters).';
         }
         if (!file || file.size === 0) {
           errors.file = 'Please attach your resume (PDF or DOCX, up to 3 MB).';
@@ -185,11 +186,7 @@ export function JobApplicationForm({ slug, local }: { slug: string; local: boole
             maxLength={3000}
             rows={5}
             aria-invalid={!!fieldErrors.summary}
-            aria-describedby={
-              fieldErrors.summary
-                ? 'job-summary-error'
-                : 'job-summary-hint'
-            }
+            aria-describedby={fieldErrors.summary ? 'job-summary-error' : 'job-summary-hint'}
             onChange={() => {
               if (fieldErrors.summary) setFieldErrors((prev) => ({ ...prev, summary: '' }));
             }}
@@ -212,11 +209,7 @@ export function JobApplicationForm({ slug, local }: { slug: string; local: boole
             aria-required="true"
             accept=".pdf,.docx"
             aria-invalid={!!fieldErrors.file}
-            aria-describedby={
-              fieldErrors.file
-                ? 'job-file-error'
-                : 'job-file-hint'
-            }
+            aria-describedby={fieldErrors.file ? 'job-file-error' : 'job-file-hint'}
             onChange={() => {
               if (fieldErrors.file) setFieldErrors((prev) => ({ ...prev, file: '' }));
             }}

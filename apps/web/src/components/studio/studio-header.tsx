@@ -3,12 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  Menu,
-  ChevronRight,
-  ExternalLink,
-  LogOut,
-} from 'lucide-react';
+import { Menu, ChevronRight, ExternalLink, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { clientFetch } from '@/lib/client-request';
 
@@ -41,11 +36,7 @@ const routeTitles: Record<string, string> = {
   '/studio/account': 'My Account Security',
 };
 
-export function StudioHeader({
-  displayName,
-  websiteRole,
-  onOpenMobile,
-}: StudioHeaderProps) {
+export function StudioHeader({ displayName, websiteRole, onOpenMobile }: StudioHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -75,7 +66,9 @@ export function StudioHeader({
       router.replace('/studio');
       router.refresh();
     } catch (error) {
-      setLogoutError(error instanceof Error ? error.message : 'Could not sign out. Please try again.');
+      setLogoutError(
+        error instanceof Error ? error.message : 'Could not sign out. Please try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -108,7 +101,9 @@ export function StudioHeader({
       </div>
 
       <div className="studio-header-right">
-        <span className="studio-env-pill" title="Private, role-restricted content workspace">Editorial Workspace</span>
+        <span className="studio-env-pill" title="Private, role-restricted content workspace">
+          Editorial Workspace
+        </span>
 
         <Link
           href="/"
@@ -204,7 +199,9 @@ export function StudioHeader({
           <span className="sr-only sm:not-sr-only">{busy ? 'Signing out…' : 'Sign out'}</span>
         </Button>
         {logoutError && (
-          <p role="alert" className="studio-logout-error">{logoutError}</p>
+          <p role="alert" className="studio-logout-error">
+            {logoutError}
+          </p>
         )}
       </div>
     </div>

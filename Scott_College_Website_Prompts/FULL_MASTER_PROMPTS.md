@@ -1,4 +1,5 @@
 # THE SCOTT SCIENCE COLLEGE — PREMIUM PUBLIC WEBSITE REBUILD
+
 ## Agent-ready, sequential prompts | Version 1.0 | October 2026
 
 **Usage:** Give Prompt 00 to your coding agent first and ask it to save it as `PROJECT_BRIEF.md` plus `AGENTS.md` in the repository. Then run Prompts 01–25 **one at a time** in the order listed. Each stage must retain the full previous context, modify the existing repo (never start another app), run its acceptance checks, and report actual test output. Approve each stage before continuing. These are implementation prompts, not claims that the website is already built.
@@ -7,10 +8,9 @@
 
 **Historical site to inspect:** `https://www.scott.edu.pk/` (canonical domain to be confirmed with domain owner) and existing page paths including `/index/aboutus`, `/index/courses`, `/index/faculties`, `/index/gallery`, `/index/contactus`, `/index/admission`, `/index/career`, `/index/result`. The old site currently displays admission info, founders, some faculty information, academic programs, photographs, a gallery, contact details and several placeholder-looking content areas. Everything must be re-verified; do not repeat unverified claims. Source: original website itself.
 
-**Suggested information architecture:** Primary navigation: Home `/`, About `/about`, Academics `/academics`, Admissions `/admissions`, News `/news`, Gallery `/gallery`, Contact `/contact`. Additional: `/academics/[slug]`, `/news/[slug]`, `/faculty`, `/careers`, `/careers/[slug]` if listings exist, `/admissions/apply`, `/admissions/track`, `/report-a-problem`, `/faq`, `/privacy`, `/terms`. System: `not-found`, `error`, `loading`, user-friendly 500, sitemap, robots, OG imagery, maintenance state as appropriate. Secured internal *website CMS* (not college ERP): `/studio` or equivalent with admin/editor authorization and noindex.
+**Suggested information architecture:** Primary navigation: Home `/`, About `/about`, Academics `/academics`, Admissions `/admissions`, News `/news`, Gallery `/gallery`, Contact `/contact`. Additional: `/academics/[slug]`, `/news/[slug]`, `/faculty`, `/careers`, `/careers/[slug]` if listings exist, `/admissions/apply`, `/admissions/track`, `/report-a-problem`, `/faq`, `/privacy`, `/terms`. System: `not-found`, `error`, `loading`, user-friendly 500, sitemap, robots, OG imagery, maintenance state as appropriate. Secured internal _website CMS_ (not college ERP): `/studio` or equivalent with admin/editor authorization and noindex.
 
 ---
-
 
 ## PROMPT 00 — GLOBAL PROJECT CHARTER AND NON-NEGOTIABLE RULES (SEND FIRST)
 
@@ -21,6 +21,7 @@ STACK DECISION (unless a demonstrably incompatible constraint arises): Next.js A
 CRITICAL SCOPE: Implement only the public website and website editorial CMS. Never build college ERP roles or screens. Do not show mock student results. Leave a clean extension point for future portal integration, not a fake portal login. No outside payment integrations in this phase.
 
 NON-NEGOTIABLE ENGINEERING RULES:
+
 1. Every visible button/link/form must have a real and tested outcome. No dead links, nonfunctional carousels, placeholder UI, fake submissions, `href="#"` substitutes or silently swallowed errors. If a functionality requires external service credentials, supply a fully working LOCAL substitute, honest configuration instructions and a clearly disclosed production dependency. Do not claim external delivery if only tested against Mailpit.
 2. Mobile first; test viewports at ~360/390, 768, 1024 and 1440 pixels. No horizontal overflow. Keyboard access, good focus states, semantic HTML, reduced-motion accommodations; target WCAG 2.2 AA.
 3. Server-side input validation on all mutations, allowlists, sanitized rendering, URL/file validation, rate limiting, file restrictions, secure session cookies, CSRF protection where relevant, error logging with no leaked secrets, `.env.example`; never commit real credentials or PII.
@@ -63,6 +64,7 @@ ACCEPTANCE: All accessible pages reviewed; asset inventory exists; no unsupporte
 Read project rules and approved audit. Scaffold one maintainable Next.js App Router TypeScript web project, with optional `packages/` shared modules only if useful. Do not add unnecessary separate Express services. Set up pnpm lockfile, Node engine constraints, formatting, lint, typecheck, testing configuration, Docker Compose for MongoDB and Mailpit, and copyable `.env.example`. Document separate commands for local host Node development and all-Docker development. No external paid dependency required for the local happy path.
 
 Prefer layout:
+
 - `src/app/(site)/` public pages
 - `src/app/(editor)/studio/` secured website-only editorial tools
 - `src/app/api/` API route handlers
@@ -371,34 +373,34 @@ At finish, report: exact pages/routes, working backend flows, MongoDB models, lo
 
 # ROUTES & EXECUTION ORDER
 
-| Prompt | Scope | Page/functional area |
-|---|---|---|
-| 00 | GLOBAL PROJECT CHARTER AND NON-NEGOTIABLE RULES | Shared/infrastructure |
-| 01 | LIVE WEBSITE RECONNAISSANCE, CONTENT & ASSET AUDIT | Shared/infrastructure |
-| 02 | REPOSITORY, DEVELOPMENT ENVIRONMENT, DATA MODEL & BASE BACKEND | Shared/infrastructure |
-| 03 | GLOBAL DESIGN SYSTEM, SHELL, NAVIGATION & ALL SHARED STATES | Shared/infrastructure |
-| 04 | HOME PAGE | Shared/infrastructure |
-| 05 | ABOUT US PAGE | /about |
-| 06 | NEWS & ANNOUNCEMENTS PAGE | /news |
-| 07 | INDIVIDUAL NEWS ARTICLE PAGE | /news/[slug] |
-| 08 | GALLERY PAGE | /gallery |
-| 09 | CONTACT US PAGE | /contact |
-| 10 | ACADEMICS / PROGRAMS LIST PAGE | /academics |
-| 11 | INDIVIDUAL PROGRAM PAGE | /academics/[slug] |
-| 12 | ADMISSIONS OVERVIEW PAGE | /admissions |
-| 13 | MULTI-STEP ADMISSION FORM | /admissions/apply |
-| 14 | SECURE ADMISSION TRACKING | /admissions/track |
-| 15 | FACULTY & LEADERSHIP PAGE | /faculty |
-| 16 | CAREERS LISTING PAGE | /careers |
-| 17 | INDIVIDUAL VACANCY & APPLICATION | /careers/[slug] |
-| 18 | REPORT A PROBLEM / COMPLAINTS | /report-a-problem |
-| 19 | FAQ PAGE | /faq |
-| 20 | PRIVACY POLICY PAGE | /privacy |
-| 21 | TERMS OF USE PAGE | /terms |
-| 22 | WEBSITE-ONLY EDITORIAL CMS / CONTENT STUDIO | /studio |
-| 23 | TECHNICAL SEO, CONTENT SEO, PERFORMANCE & ACCESSIBILITY PASS | Shared/infrastructure |
-| 24 | TEST SUITE, API RESILIENCE, SECURITY REVIEW, CI/CD & LOCAL OPERATIONS | Shared/infrastructure |
-| 25 | FINAL PRODUCT POLISH, CROSS-PAGE CONSISTENCY & RELEASE CANDIDATE | Shared/infrastructure |
+| Prompt | Scope                                                                 | Page/functional area  |
+| ------ | --------------------------------------------------------------------- | --------------------- |
+| 00     | GLOBAL PROJECT CHARTER AND NON-NEGOTIABLE RULES                       | Shared/infrastructure |
+| 01     | LIVE WEBSITE RECONNAISSANCE, CONTENT & ASSET AUDIT                    | Shared/infrastructure |
+| 02     | REPOSITORY, DEVELOPMENT ENVIRONMENT, DATA MODEL & BASE BACKEND        | Shared/infrastructure |
+| 03     | GLOBAL DESIGN SYSTEM, SHELL, NAVIGATION & ALL SHARED STATES           | Shared/infrastructure |
+| 04     | HOME PAGE                                                             | Shared/infrastructure |
+| 05     | ABOUT US PAGE                                                         | /about                |
+| 06     | NEWS & ANNOUNCEMENTS PAGE                                             | /news                 |
+| 07     | INDIVIDUAL NEWS ARTICLE PAGE                                          | /news/[slug]          |
+| 08     | GALLERY PAGE                                                          | /gallery              |
+| 09     | CONTACT US PAGE                                                       | /contact              |
+| 10     | ACADEMICS / PROGRAMS LIST PAGE                                        | /academics            |
+| 11     | INDIVIDUAL PROGRAM PAGE                                               | /academics/[slug]     |
+| 12     | ADMISSIONS OVERVIEW PAGE                                              | /admissions           |
+| 13     | MULTI-STEP ADMISSION FORM                                             | /admissions/apply     |
+| 14     | SECURE ADMISSION TRACKING                                             | /admissions/track     |
+| 15     | FACULTY & LEADERSHIP PAGE                                             | /faculty              |
+| 16     | CAREERS LISTING PAGE                                                  | /careers              |
+| 17     | INDIVIDUAL VACANCY & APPLICATION                                      | /careers/[slug]       |
+| 18     | REPORT A PROBLEM / COMPLAINTS                                         | /report-a-problem     |
+| 19     | FAQ PAGE                                                              | /faq                  |
+| 20     | PRIVACY POLICY PAGE                                                   | /privacy              |
+| 21     | TERMS OF USE PAGE                                                     | /terms                |
+| 22     | WEBSITE-ONLY EDITORIAL CMS / CONTENT STUDIO                           | /studio               |
+| 23     | TECHNICAL SEO, CONTENT SEO, PERFORMANCE & ACCESSIBILITY PASS          | Shared/infrastructure |
+| 24     | TEST SUITE, API RESILIENCE, SECURITY REVIEW, CI/CD & LOCAL OPERATIONS | Shared/infrastructure |
+| 25     | FINAL PRODUCT POLISH, CROSS-PAGE CONSISTENCY & RELEASE CANDIDATE      | Shared/infrastructure |
 
 # VERIFICATION MESSAGE TO SEND AFTER EVERY PROMPT
 

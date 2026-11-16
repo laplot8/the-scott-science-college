@@ -45,7 +45,8 @@ describe('Website Editorial Studio MFA Security', () => {
     });
 
     // 1. Session created without MFA verification (needsMfa: true)
-    const token = '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456';
+    const token =
+      '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456';
     const session = await EditorialSession.create({
       userId: admin._id,
       tokenHash: digest(token),
@@ -82,10 +83,7 @@ describe('Website Editorial Studio MFA Security', () => {
 
     // 5. Recovery code consumption: Once consumed, it is pulled from array
     expect(replayedUser?.recoveryCodes).toContain(hashedRecovery);
-    await EditorialUser.updateOne(
-      { _id: admin._id },
-      { $pull: { recoveryCodes: hashedRecovery } },
-    );
+    await EditorialUser.updateOne({ _id: admin._id }, { $pull: { recoveryCodes: hashedRecovery } });
     const updatedUser = await EditorialUser.findById(admin._id).select('+recoveryCodes');
     expect(updatedUser?.recoveryCodes).not.toContain(hashedRecovery);
   });

@@ -57,18 +57,9 @@ export default async function Studio() {
 
   // Fetch pending review items to populate actionable approval queue
   const [newsReviews, programReviews, albumReviews, noticeReviews] = await Promise.all([
-    NewsArticle.find({ state: 'review' })
-      .select('title slug updatedAt')
-      .limit(4)
-      .lean(),
-    Program.find({ state: 'review' })
-      .select('title slug updatedAt')
-      .limit(3)
-      .lean(),
-    GalleryAlbum.find({ state: 'review' })
-      .select('title slug updatedAt')
-      .limit(3)
-      .lean(),
+    NewsArticle.find({ state: 'review' }).select('title slug updatedAt').limit(4).lean(),
+    Program.find({ state: 'review' }).select('title slug updatedAt').limit(3).lean(),
+    GalleryAlbum.find({ state: 'review' }).select('title slug updatedAt').limit(3).lean(),
     WebsiteRecord.find({ kind: 'notices', state: 'review' })
       .select('content slug updatedAt')
       .limit(3)
@@ -99,7 +90,10 @@ export default async function Studio() {
     })),
     ...noticeReviews.map((r) => ({
       id: String(r._id),
-      title: typeof r.content === 'object' && r.content && 'title' in r.content ? String(r.content.title) : 'Announcement',
+      title:
+        typeof r.content === 'object' && r.content && 'title' in r.content
+          ? String(r.content.title)
+          : 'Announcement',
       type: 'Announcement',
       href: `/studio/notices`,
       updatedAt: r.updatedAt ? new Date(r.updatedAt).toLocaleDateString('en-PK') : 'Recently',
@@ -147,7 +141,10 @@ export default async function Studio() {
         <div className="studio-stat-card stat-published">
           <div className="studio-stat-header">
             <span className="studio-stat-label">Live Published Content</span>
-            <div className="studio-stat-icon" style={{ background: 'var(--studio-success-bg)', color: 'var(--studio-success)' }}>
+            <div
+              className="studio-stat-icon"
+              style={{ background: 'var(--studio-success-bg)', color: 'var(--studio-success)' }}
+            >
               <CheckCircle2 size={18} />
             </div>
           </div>
@@ -158,7 +155,10 @@ export default async function Studio() {
         <div className="studio-stat-card stat-review">
           <div className="studio-stat-header">
             <span className="studio-stat-label">Awaiting Verification</span>
-            <div className="studio-stat-icon" style={{ background: 'var(--studio-warning-bg)', color: 'var(--studio-warning)' }}>
+            <div
+              className="studio-stat-icon"
+              style={{ background: 'var(--studio-warning-bg)', color: 'var(--studio-warning)' }}
+            >
               <Clock size={18} />
             </div>
           </div>
@@ -193,7 +193,10 @@ export default async function Studio() {
             </div>
             <div className="studio-stat-value">{dashboard.unreadInquiries}</div>
             <div className="studio-stat-subtext">
-              <Link href="/studio/inquiries" style={{ color: 'var(--studio-blue)', fontWeight: 600 }}>
+              <Link
+                href="/studio/inquiries"
+                style={{ color: 'var(--studio-blue)', fontWeight: 600 }}
+              >
                 Open inquiries inbox →
               </Link>
             </div>
@@ -227,7 +230,9 @@ export default async function Studio() {
                 <Clock size={20} style={{ color: 'var(--studio-warning)' }} />
                 <span>Pending Approval Queue</span>
               </h2>
-              <p>Items submitted by editors requiring administrative verification before publication.</p>
+              <p>
+                Items submitted by editors requiring administrative verification before publication.
+              </p>
             </div>
           </div>
 
@@ -280,7 +285,9 @@ export default async function Studio() {
           <div className="studio-metrics">
             {dashboard.items.map((item) => (
               <article className="card" key={item.href}>
-                <h3 style={{ margin: '0 0 12px', fontSize: '1.05rem', color: 'var(--studio-navy)' }}>
+                <h3
+                  style={{ margin: '0 0 12px', fontSize: '1.05rem', color: 'var(--studio-navy)' }}
+                >
                   <Link href={item.href} style={{ textDecoration: 'none', color: 'inherit' }}>
                     {item.label} ↗
                   </Link>

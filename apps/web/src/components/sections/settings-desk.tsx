@@ -234,9 +234,17 @@ export function SettingsDesk({ role }: { role: string }) {
           </div>
         </div>
 
-        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Institutional settings require verified facts. Saving a draft withdraws the previous public
-          approval. Private server secrets and SMTP credentials are configured outside this editor.
+        <p
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
+          Institutional settings require verified facts. Saving a draft withdraws the previous
+          public approval. Private server secrets and SMTP credentials are configured outside this
+          editor.
         </p>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -346,15 +354,18 @@ export function SettingsDesk({ role }: { role: string }) {
 
               {key === 'organization' && (
                 <p style={{ fontSize: '0.82rem', color: 'var(--studio-text-muted)' }}>
-                  The verified HTTPS canonical origin must match the separately configured production
-                  APP_URL before indexing can be enabled. This editor does not enable indexing.
+                  The verified HTTPS canonical origin must match the separately configured
+                  production APP_URL before indexing can be enabled. This editor does not enable
+                  indexing.
                 </p>
               )}
 
               {/* Contact Specific Fields */}
               {key === 'publicContact' && (
                 <div style={{ marginTop: 24 }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', color: 'var(--studio-navy)' }}>
+                  <h4
+                    style={{ margin: '0 0 12px', fontSize: '0.92rem', color: 'var(--studio-navy)' }}
+                  >
                     Office Operating Hours
                   </h4>
                   <KeyValueBuilder
@@ -379,7 +390,13 @@ export function SettingsDesk({ role }: { role: string }) {
                     />
                   </FormField>
 
-                  <h4 style={{ margin: '24px 0 12px', fontSize: '0.92rem', color: 'var(--studio-navy)' }}>
+                  <h4
+                    style={{
+                      margin: '24px 0 12px',
+                      fontSize: '0.92rem',
+                      color: 'var(--studio-navy)',
+                    }}
+                  >
                     Institutional Social Channels
                   </h4>
                   <KeyValueBuilder
@@ -434,7 +451,13 @@ export function SettingsDesk({ role }: { role: string }) {
                   </div>
 
                   <div style={{ marginTop: 24 }}>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', color: 'var(--studio-navy)' }}>
+                    <h4
+                      style={{
+                        margin: '0 0 12px',
+                        fontSize: '0.92rem',
+                        color: 'var(--studio-navy)',
+                      }}
+                    >
                       Key Features & Spotlights
                     </h4>
                     <KeyValueBuilder
@@ -462,7 +485,13 @@ export function SettingsDesk({ role }: { role: string }) {
               )}
 
               {/* Source Verification & Expiry */}
-              <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--studio-border)' }}>
+              <div
+                style={{
+                  marginTop: 24,
+                  paddingTop: 16,
+                  borderTop: '1px solid var(--studio-border)',
+                }}
+              >
                 <FormField id="setting-source" label="Private verification / approval reference">
                   <Textarea
                     id="setting-source"
@@ -515,11 +544,8 @@ export function SettingsDesk({ role }: { role: string }) {
                         marginRight: 6,
                       }}
                     >
-                      <Checkbox
-                        checked={confirm}
-                        onChange={(e) => setConfirm(e.target.checked)}
-                      />
-                      I confirm genuine current institutional facts.
+                      <Checkbox checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />I
+                      confirm genuine current institutional facts.
                     </label>
                     <Button type="button" onClick={() => void save('publish')}>
                       Approve settings
@@ -565,7 +591,10 @@ export function SettingsDesk({ role }: { role: string }) {
                         <span style={{ color: 'var(--studio-text-subtle)' }}>
                           {new Date(h.at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}
                         </span>{' '}
-                        · <span style={{ color: 'var(--studio-text-muted)' }}>editor {h.actorId}</span>
+                        ·{' '}
+                        <span style={{ color: 'var(--studio-text-muted)' }}>
+                          editor {h.actorId}
+                        </span>
                       </div>
                       <Button
                         disabled={busy}

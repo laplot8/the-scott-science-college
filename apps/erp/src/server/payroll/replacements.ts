@@ -212,8 +212,15 @@ export async function replacementView(
     if (query.from) dateFilters.$gte = query.from;
     if (query.to) dateFilters.$lte = query.to;
   } else if (heads.length > 0) {
-    const minStart = heads.map((h) => h.start).filter(Boolean).sort()[0];
-    const maxEnd = heads.map((h) => h.end).filter(Boolean).sort().reverse()[0];
+    const minStart = heads
+      .map((h) => h.start)
+      .filter(Boolean)
+      .sort()[0];
+    const maxEnd = heads
+      .map((h) => h.end)
+      .filter(Boolean)
+      .sort()
+      .reverse()[0];
     if (minStart) dateFilters.$gte = minStart;
     if (maxEnd) dateFilters.$lte = maxEnd;
   }

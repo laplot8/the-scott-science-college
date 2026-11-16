@@ -109,7 +109,14 @@ export function InquiryDesk() {
           </div>
         </div>
 
-        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
+        <p
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
           Confidential website inquiries. Opening details is audited. Internal notes are not emailed
           to the sender. Retention or disposal requires the approved operator process.
         </p>
@@ -125,7 +132,11 @@ export function InquiryDesk() {
         >
           <div style={{ flex: '1 1 200px' }}>
             <FormField id="inquiry-status" label="Filter inquiry status">
-              <Select id="inquiry-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <Select
+                id="inquiry-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
                 {['', 'received', 'in-review', 'closed'].map((v) => (
                   <option key={v} value={v}>
                     {v ? v.charAt(0).toUpperCase() + v.slice(1) : 'All statuses'}
@@ -152,7 +163,10 @@ export function InquiryDesk() {
       </div>
 
       {loaded && !items.length && (
-        <div className="studio-card" style={{ padding: 32, textAlign: 'center', color: 'var(--studio-text-subtle)' }}>
+        <div
+          className="studio-card"
+          style={{ padding: 32, textAlign: 'center', color: 'var(--studio-text-subtle)' }}
+        >
           <p style={{ margin: 0 }}>No matching inquiries found.</p>
         </div>
       )}
@@ -180,7 +194,10 @@ export function InquiryDesk() {
                     width: '100%',
                     justifyContent: 'flex-start',
                     fontSize: '0.88rem',
-                    color: detail?.reference === row.reference ? 'var(--studio-blue)' : 'var(--studio-navy)',
+                    color:
+                      detail?.reference === row.reference
+                        ? 'var(--studio-blue)'
+                        : 'var(--studio-navy)',
                     fontWeight: detail?.reference === row.reference ? 600 : 400,
                   }}
                 >
@@ -192,12 +209,22 @@ export function InquiryDesk() {
 
           <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
             {page > 1 && (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => void load('', page - 1)}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void load('', page - 1)}
+              >
                 Previous inquiries
               </Button>
             )}
             {page * 20 < total && (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => void load('', page + 1)}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void load('', page + 1)}
+              >
                 Next inquiries
               </Button>
             )}
@@ -229,7 +256,13 @@ export function InquiryDesk() {
               <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--studio-navy)' }}>
                 {detail.subject || 'Website inquiry'}
               </h2>
-              <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: 'var(--studio-text-subtle)' }}>
+              <p
+                style={{
+                  margin: '2px 0 0',
+                  fontSize: '0.82rem',
+                  color: 'var(--studio-text-subtle)',
+                }}
+              >
                 {detail.reference}
               </p>
             </div>
@@ -312,8 +345,19 @@ export function InquiryDesk() {
               }
             }}
           >
-            <fieldset disabled={busy} className="inquiry-fields" style={{ border: 'none', padding: 0, margin: 0 }}>
-              <legend style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--studio-navy)', marginBottom: 12 }}>
+            <fieldset
+              disabled={busy}
+              className="inquiry-fields"
+              style={{ border: 'none', padding: 0, margin: 0 }}
+            >
+              <legend
+                style={{
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  color: 'var(--studio-navy)',
+                  marginBottom: 12,
+                }}
+              >
                 Internal review
               </legend>
               <RequiredNote />
@@ -361,7 +405,10 @@ export function InquiryDesk() {
               <li key={i} style={{ marginBottom: 12 }}>
                 <span style={{ color: 'var(--studio-text-subtle)' }}>{h.at}</span> ·{' '}
                 <strong>{h.status}</strong> · editor {h.actorId}
-                <p className="preserve-lines" style={{ margin: '4px 0 0', color: 'var(--studio-navy)' }}>
+                <p
+                  className="preserve-lines"
+                  style={{ margin: '4px 0 0', color: 'var(--studio-navy)' }}
+                >
                   {h.note}
                 </p>
               </li>

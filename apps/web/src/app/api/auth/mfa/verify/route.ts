@@ -7,7 +7,10 @@ import { EditorialUser, EditorialSession } from '@/models';
 import { AppError } from '@/lib/errors';
 
 const verifySchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app.'),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app.'),
 });
 
 export const POST = endpoint(async (request, id) => {
@@ -23,7 +26,11 @@ export const POST = endpoint(async (request, id) => {
 
   const step = verifyTotp(user.mfaSecret, input.code);
   if (step === null || step <= (user.lastMfaStep ?? 0)) {
-    throw new AppError('VALIDATION_ERROR', 422, 'Invalid or expired authenticator code. Check time sync.');
+    throw new AppError(
+      'VALIDATION_ERROR',
+      422,
+      'Invalid or expired authenticator code. Check time sync.',
+    );
   }
 
   const now = new Date();

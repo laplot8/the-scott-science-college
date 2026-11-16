@@ -329,8 +329,8 @@ export function AttendanceWorkspace({
             <details className="academic-task">
               <summary>Mark attendance</summary>
               <p>
-                Enter roll numbers for absent students. The preview keeps approved leave and
-                marks other eligible students Present. Check the roster before confirming.
+                Enter roll numbers for absent students. The preview keeps approved leave and marks
+                other eligible students Present. Check the roster before confirming.
               </p>
               <form
                 {...safeForm}
@@ -645,9 +645,7 @@ export function AttendanceWorkspace({
                 {d.policy?.mode ?? 'PolicyPending'} mode. Initial backdate window:{' '}
                 {d.policy?.initialBackdateDays ?? 'unavailable'} days.
               </p>
-              <p>
-                Attendance policies apply to lesson recording and leave scheduling.
-              </p>
+              <p>Attendance policies apply to lesson recording and leave scheduling.</p>
               <form
                 {...safeForm}
                 onSubmit={async (e) => {

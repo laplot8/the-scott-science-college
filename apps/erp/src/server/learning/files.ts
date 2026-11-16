@@ -193,8 +193,7 @@ export async function scanFile(
   if (!unlink) {
     try {
       const bytes = await privateLearningStore.read(file.objectKey);
-      scan =
-        hash(bytes) === file.digest ? await scanFileBuffer(bytes) : 'Rejected';
+      scan = hash(bytes) === file.digest ? await scanFileBuffer(bytes) : 'Rejected';
     } catch {
       scan = 'Unavailable';
     }

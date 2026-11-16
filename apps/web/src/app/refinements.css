@@ -319,7 +319,9 @@ p {
   border-radius: 6px;
   min-height: 44px;
   min-width: 44px;
-  transition: transform var(--duration-base, 150ms) ease, background 120ms ease;
+  transition:
+    transform var(--duration-base, 150ms) ease,
+    background 120ms ease;
 }
 .mobile-accordion-toggle:hover {
   background: var(--pale-blue, #e8f3f9);
@@ -793,7 +795,9 @@ dialog[open]::backdrop {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 .home-people .person-card:hover {
   transform: translateY(-2px);

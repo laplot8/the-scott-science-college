@@ -46,7 +46,9 @@ export function StudioDataTable<T>({
   pageSize = 15,
 }: StudioDataTableProps<T>) {
   const [query, setQuery] = useState('');
-  const [statusTab, setStatusTab] = useState<'all' | 'published' | 'draft' | 'review' | 'archived'>('all');
+  const [statusTab, setStatusTab] = useState<'all' | 'published' | 'draft' | 'review' | 'archived'>(
+    'all',
+  );
   const [page, setPage] = useState(1);
 
   // Filter items by status tab and search query
@@ -58,7 +60,8 @@ export function StudioDataTable<T>({
         if (statusTab === 'published' && itemStatus !== 'published') return false;
         if (statusTab === 'draft' && itemStatus !== 'draft') return false;
         if (statusTab === 'review' && !itemStatus.includes('review')) return false;
-        if (statusTab === 'archived' && itemStatus !== 'archived' && itemStatus !== 'closed') return false;
+        if (statusTab === 'archived' && itemStatus !== 'archived' && itemStatus !== 'closed')
+          return false;
       }
 
       // Search query filter
@@ -157,19 +160,32 @@ export function StudioDataTable<T>({
       <div className="studio-table-container">
         {pagedItems.length === 0 ? (
           <div style={{ padding: '48px 24px', textAlign: 'center' }}>
-            <Inbox size={40} style={{ color: 'var(--studio-text-subtle)', margin: '0 auto 12px' }} />
+            <Inbox
+              size={40}
+              style={{ color: 'var(--studio-text-subtle)', margin: '0 auto 12px' }}
+            />
             <h3 style={{ margin: '0 0 6px', color: 'var(--studio-navy)', fontSize: '1.05rem' }}>
               {emptyTitle}
             </h3>
-            <p role="status" style={{ margin: 0, color: 'var(--studio-text-muted)', fontSize: '0.86rem' }}>
-              {query || statusTab !== 'all' ? 'No records match your active filters.' : emptyDescription}
+            <p
+              role="status"
+              style={{ margin: 0, color: 'var(--studio-text-muted)', fontSize: '0.86rem' }}
+            >
+              {query || statusTab !== 'all'
+                ? 'No records match your active filters.'
+                : emptyDescription}
             </p>
             {(query || statusTab !== 'all') && (
-              <Button type="button" size="sm" variant="outline" onClick={() => {
-                setQuery('');
-                setStatusTab('all');
-                setPage(1);
-              }}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setQuery('');
+                  setStatusTab('all');
+                  setPage(1);
+                }}
+              >
                 Clear search and filters
               </Button>
             )}
@@ -200,7 +216,10 @@ export function StudioDataTable<T>({
 
       {/* Keep the result count visible even when no pagination is needed. */}
       {totalPages === 1 && filteredItems.length > 0 && (
-        <p role="status" style={{ padding: '8px 24px', color: 'var(--studio-text-muted)', fontSize: '0.82rem' }}>
+        <p
+          role="status"
+          style={{ padding: '8px 24px', color: 'var(--studio-text-muted)', fontSize: '0.82rem' }}
+        >
           Showing {filteredItems.length} of {items.length} records
         </p>
       )}
@@ -220,7 +239,8 @@ export function StudioDataTable<T>({
         >
           <span>
             Showing {(currentPage - 1) * pageSize + 1}–
-            {Math.min(currentPage * pageSize, filteredItems.length)} of {filteredItems.length} records
+            {Math.min(currentPage * pageSize, filteredItems.length)} of {filteredItems.length}{' '}
+            records
           </span>
 
           <div style={{ display: 'flex', gap: 6 }}>

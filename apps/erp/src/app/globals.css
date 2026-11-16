@@ -1774,7 +1774,10 @@ body:has(.sign-in-panel) footer {
    ========================================================================== */
 .role-dashboard-metric,
 .principal-kpi {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .role-dashboard-metric:hover,
@@ -1784,7 +1787,10 @@ body:has(.sign-in-panel) footer {
 }
 
 .dashboard-tasks .dashboard-journeys a {
-  transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    padding-left 0.15s ease;
 }
 
 .dashboard-tasks .dashboard-journeys a:hover {
@@ -1803,7 +1809,10 @@ summary:hover {
 }
 
 button:not(:disabled) {
-  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease,
+    box-shadow 0.15s ease;
 }
 
 button:not(:disabled):active {
@@ -2074,4 +2083,3 @@ button:not(:disabled):active {
 .erp-toast--info .erp-toast-title {
   color: var(--ink);
 }
-

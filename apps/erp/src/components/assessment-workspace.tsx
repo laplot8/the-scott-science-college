@@ -383,7 +383,8 @@ export function AssessmentWorkspace({
         <details className="academic-task">
           <summary>Grading scheme and review policy</summary>
           <p>
-            Scheme versions are reproducible and preserved. Create a new version for changed thresholds.
+            Scheme versions are reproducible and preserved. Create a new version for changed
+            thresholds.
           </p>
           <form
             {...safeForm}

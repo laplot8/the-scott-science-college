@@ -71,7 +71,12 @@ export function LoginForm() {
           });
           const result = await response.json();
           if (result.success) {
-            if (result.data.requiresMfa && !result.data.setupMfaRequired && !totpCode && !recoveryCode) {
+            if (
+              result.data.requiresMfa &&
+              !result.data.setupMfaRequired &&
+              !totpCode &&
+              !recoveryCode
+            ) {
               setNeedsMfa(true);
               setCredentials({ email, password });
             } else {
@@ -135,7 +140,8 @@ export function LoginForm() {
       ) : (
         <>
           <p className="text-sm text-slate-600 mb-4">
-            A second authentication factor is required for this account. Enter the 6-digit code from your authenticator application.
+            A second authentication factor is required for this account. Enter the 6-digit code from
+            your authenticator application.
           </p>
           <FormField id="login-totp" label="Authenticator Code" error={fieldErrors.totpCode}>
             <TextField
@@ -152,7 +158,11 @@ export function LoginForm() {
               aria-describedby={fieldErrors.totpCode ? 'login-totp-error' : undefined}
             />
           </FormField>
-          <FormField id="login-recovery" label="Or Emergency Recovery Code" error={fieldErrors.recoveryCode}>
+          <FormField
+            id="login-recovery"
+            label="Or Emergency Recovery Code"
+            error={fieldErrors.recoveryCode}
+          >
             <TextField
               name="recoveryCode"
               id="login-recovery"

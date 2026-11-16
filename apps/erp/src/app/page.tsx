@@ -6,8 +6,8 @@ export default function Home() {
       <p className="eyebrow">COLLEGE OPERATIONS</p>
       <h1>A dedicated workspace for college administration.</h1>
       <p>
-        The Scott Science College private management portal provides dedicated role-based
-        access for academic, administrative, and institutional operations.
+        The Scott Science College private management portal provides dedicated role-based access for
+        academic, administrative, and institutional operations.
       </p>
       <div className="actions">
         <Link className="button" href="/sign-in">

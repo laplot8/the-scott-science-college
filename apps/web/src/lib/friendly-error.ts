@@ -18,27 +18,41 @@ export function formatFriendlyError(error: unknown): FriendlyErrorResult {
   if (error instanceof Error) {
     const msg = error.message;
 
-    if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('ECONNREFUSED')) {
+    if (
+      msg.includes('Failed to fetch') ||
+      msg.includes('NetworkError') ||
+      msg.includes('ECONNREFUSED')
+    ) {
       return {
-        message: 'Unable to connect to the server. Please check your internet connection or server status.',
+        message:
+          'Unable to connect to the server. Please check your internet connection or server status.',
       };
     }
 
     if (msg.includes('E11000') || msg.includes('duplicate key')) {
       if (msg.includes('slug')) {
-        return { message: 'A page or article with this URL title already exists. Please choose a different title.' };
+        return {
+          message:
+            'A page or article with this URL title already exists. Please choose a different title.',
+        };
       }
       if (msg.includes('email')) {
         return { message: 'This email address is already registered in the system.' };
       }
-      return { message: 'This record already exists. Please modify the unique title or identifier.' };
+      return {
+        message: 'This record already exists. Please modify the unique title or identifier.',
+      };
     }
 
     if (msg.includes('Cast to ObjectId failed') || msg.includes('invalid id')) {
       return { message: 'The requested record could not be found or has an invalid reference.' };
     }
 
-    if (msg.includes('Authentication required') || msg.includes('Unauthorized') || msg.includes('401')) {
+    if (
+      msg.includes('Authentication required') ||
+      msg.includes('Unauthorized') ||
+      msg.includes('401')
+    ) {
       return { message: 'Your session has expired. Please log in again to continue.' };
     }
 

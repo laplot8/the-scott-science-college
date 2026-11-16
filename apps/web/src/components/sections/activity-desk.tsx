@@ -89,7 +89,14 @@ export function ActivityDesk() {
           </div>
         </div>
 
-        <p style={{ fontSize: '0.86rem', color: 'var(--studio-text-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
+        <p
+          style={{
+            fontSize: '0.86rem',
+            color: 'var(--studio-text-muted)',
+            lineHeight: 1.5,
+            margin: '0 0 16px',
+          }}
+        >
           Editor-attributed request audit. Bodies, passwords, customer details and live tokens are
           excluded. &ldquo;Attempted&rdquo; means a final result was not recorded; check the saved
           record before retrying.
@@ -109,7 +116,10 @@ export function ActivityDesk() {
       )}
 
       {loaded && !items.length && (
-        <div className="studio-card" style={{ padding: 32, textAlign: 'center', color: 'var(--studio-text-subtle)' }}>
+        <div
+          className="studio-card"
+          style={{ padding: 32, textAlign: 'center', color: 'var(--studio-text-subtle)' }}
+        >
           <p style={{ margin: 0 }}>No activity recorded.</p>
         </div>
       )}
@@ -133,7 +143,13 @@ export function ActivityDesk() {
                     borderBottom: '1px solid var(--studio-border)',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
                     <p style={{ margin: 0, fontSize: '0.9rem' }}>
                       <strong style={{ color: 'var(--studio-navy)' }}>
                         {item.method} {item.path}
@@ -154,7 +170,13 @@ export function ActivityDesk() {
                       </span>
                     </p>
                   </div>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--studio-text-subtle)' }}>
+                  <p
+                    style={{
+                      margin: '4px 0 0',
+                      fontSize: '0.82rem',
+                      color: 'var(--studio-text-subtle)',
+                    }}
+                  >
                     {new Date(item.createdAt).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}{' '}
                     (Pakistan time) · editor {item.actorId}
                     {item.resourceId ? ` · record ${item.resourceId}` : ''}
@@ -166,12 +188,22 @@ export function ActivityDesk() {
 
           <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
             {page > 1 && (
-              <Button size="sm" variant="outline" onClick={() => void load(page - 1)} disabled={busy}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void load(page - 1)}
+                disabled={busy}
+              >
                 Previous activity
               </Button>
             )}
             {page * 30 < total && (
-              <Button size="sm" variant="outline" onClick={() => void load(page + 1)} disabled={busy}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void load(page + 1)}
+                disabled={busy}
+              >
                 Next activity
               </Button>
             )}
