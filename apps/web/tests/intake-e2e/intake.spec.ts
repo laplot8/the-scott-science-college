@@ -336,7 +336,9 @@ test.describe.serial('Application and independent-channel tracking', () => {
       .getByLabel('Email verification code')
       .fill(code === '00000000' ? '11111111' : '00000000');
     await page.getByRole('button', { name: 'Verify and view status' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'could not be verified' })).toBeVisible();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'could not be verified' }),
+    ).toBeVisible();
     await page.getByLabel('Email verification code').fill(code);
     await page.getByRole('button', { name: 'Verify and view status' }).click();
     await expect(page.locator('.tracking-current')).toHaveText('Received');
@@ -416,7 +418,9 @@ test.describe.serial('Application and independent-channel tracking', () => {
     await expect(page.getByRole('status')).toContainText('If these details match');
     await page.getByLabel('Email verification code').fill('00000000');
     await page.getByRole('button', { name: 'Verify and view status' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'could not be verified' })).toBeVisible();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'could not be verified' }),
+    ).toBeVisible();
     await shot(page, 'tracking-unknown-error');
     const started = await (
       await browserContext.request.post('/api/admissions/tracking/start', {
