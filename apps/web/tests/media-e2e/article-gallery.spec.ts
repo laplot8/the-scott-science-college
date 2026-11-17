@@ -434,13 +434,18 @@ test.describe.serial('Article and Gallery acceptance in an isolated database', (
     await page.getByRole('link', { name: 'Create album' }).click();
     await page.getByLabel('Album title').fill('Synthetic studio album');
     await page.getByLabel('Album URL slug').fill('studio-album');
-    await page.getByLabel('Album source / approval reference').fill(source);
-    await page.getByLabel('Development/test album (cannot be published)').uncheck();
+    await page.getByLabel('Source / approval reference').fill(source);
+    await page.getByLabel('Development/test album', { exact: true }).uncheck();
     await page.getByLabel('Album publication date & time').fill(karachiInput(past));
     await page.getByRole('button', { name: 'Save album draft' }).click();
     await expect(page).toHaveURL(/\/studio\/gallery\/[a-f0-9]{24}$/, { timeout: 30000 });
+    await page.getByRole('button', { name: 'Add photograph', exact: true }).click();
     const add = page.getByRole('region', { name: 'Add a photograph' });
-    await add.getByLabel('Approved photograph').selectOption(assets[15].id);
+    await add.getByRole('button', { name: 'Choose an approved image from library' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: `Choose image: ${assets[15].alt}` })
+      .click();
     await add.getByLabel('Photograph title', { exact: true }).fill('Synthetic studio photograph');
     await add.getByLabel('Meaningful image alt text').fill(assets[15].alt);
     await add
@@ -449,6 +454,8 @@ test.describe.serial('Article and Gallery acceptance in an isolated database', (
     await add.getByLabel('Photograph approval reference').fill(source);
     await add.getByLabel('Development/test photograph (cannot be published)').uncheck();
     await add.getByRole('button', { name: 'Save photograph draft' }).click();
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     const edit = page.getByRole('region', { name: 'Edit photograph: Synthetic studio photograph' });
     await edit.getByLabel('I have verified this photograph’s caption', { exact: false }).check();
     await edit.getByRole('button', { name: 'Approve photograph', exact: true }).click();
@@ -460,25 +467,31 @@ test.describe.serial('Article and Gallery acceptance in an isolated database', (
     );
     await shot(page, 'gallery-studio-published');
     await axe(page);
-    await page.getByRole('link', { name: 'View public album' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synthetic studio album');
-    await page.route('**/api/media/*/optimized?*', (route) => {
+    const [publicAlbum] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name: 'View public album' }).click(),
+    ]);
+    await publicAlbum.waitForLoadState();
+    await expect(publicAlbum.getByRole('heading', { level: 1 })).toHaveText(
+      'Synthetic studio album',
+    );
+    await publicAlbum.route('**/api/media/*/optimized?*', (route) => {
       const value = new URL(route.request().url()).pathname;
       return value === `/api/media/${assets[15].id}/optimized`
         ? route.fulfill({ status: 404, body: '' })
         : route.continue();
     });
-    await page.reload();
-    await expect(page.getByRole('button', { name: 'Retry image' })).toBeVisible();
-    await page.getByRole('button', { name: 'Retry image' }).click();
+    await publicAlbum.reload();
+    await expect(publicAlbum.getByRole('button', { name: 'Retry image' })).toBeVisible();
+    await publicAlbum.unroute('**/api/media/*/optimized?*');
+    await publicAlbum.getByRole('button', { name: 'Retry image' }).click();
     await expect
       .poll(() =>
-        page
+        publicAlbum
           .locator('.gallery-grid img')
           .evaluate((el) => (el as HTMLImageElement).naturalWidth > 0),
       )
       .toBe(true);
-    await page.unroute('**/api/media/*/optimized?*');
     await login(request);
     const records = await data<{ items: EditorAlbum[] }>(
       await request.get('/api/editor/gallery/albums'),

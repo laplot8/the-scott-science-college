@@ -158,8 +158,10 @@ test.describe.serial('Application and independent-channel tracking', () => {
     await page.goto('/admissions/apply?program=synthetic-science');
     await expect(page.getByLabel('Applicant full name')).toBeEnabled();
     await next(page);
-    await expect(page.locator('main').getByRole('alert')).toContainText('Please check');
-    await expect(page.locator('main').getByRole('alert')).toBeFocused();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Please check these fields.' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Applicant full name')).toBeFocused();
     await shot(page, 'apply-validation');
     await page.getByLabel('Applicant full name').fill('Synthetic Applicant');
     await page
@@ -181,9 +183,9 @@ test.describe.serial('Application and independent-channel tracking', () => {
     await page.getByLabel('Total marks', { exact: true }).fill('1100');
     await page.getByLabel('Obtained marks').fill('1200');
     await next(page);
-    await expect(page.locator('main').getByRole('alert')).toContainText(
-      'Obtained marks cannot exceed total marks',
-    );
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Academic record 1, obtained marks' }),
+    ).toContainText('Obtained marks cannot exceed total marks');
     await shot(page, 'apply-invalid-marks');
     await page.getByLabel('Obtained marks').fill('900');
     await page.getByRole('button', { name: 'Add academic record' }).click();
@@ -220,7 +222,7 @@ test.describe.serial('Application and independent-channel tracking', () => {
       await route.abort('connectionreset');
     });
     await page.getByRole('button', { name: 'Submit application', exact: true }).click();
-    await expect(page.locator('main').getByRole('alert')).toContainText('Your entries remain');
+    await expect(page.getByRole('alert').filter({ hasText: 'Your entries remain' })).toBeVisible();
     expect(intercepted).toBe(true);
     expect(await db.collection('admissionapplications').countDocuments()).toBe(1);
     await shot(page, 'apply-retry');
@@ -334,7 +336,7 @@ test.describe.serial('Application and independent-channel tracking', () => {
       .getByLabel('Email verification code')
       .fill(code === '00000000' ? '11111111' : '00000000');
     await page.getByRole('button', { name: 'Verify and view status' }).click();
-    await expect(page.locator('main').getByRole('alert')).toContainText('could not be verified');
+    await expect(page.getByRole('alert').filter({ hasText: 'could not be verified' })).toBeVisible();
     await page.getByLabel('Email verification code').fill(code);
     await page.getByRole('button', { name: 'Verify and view status' }).click();
     await expect(page.locator('.tracking-current')).toHaveText('Received');
@@ -414,7 +416,7 @@ test.describe.serial('Application and independent-channel tracking', () => {
     await expect(page.getByRole('status')).toContainText('If these details match');
     await page.getByLabel('Email verification code').fill('00000000');
     await page.getByRole('button', { name: 'Verify and view status' }).click();
-    await expect(page.locator('main').getByRole('alert')).toContainText('could not be verified');
+    await expect(page.getByRole('alert').filter({ hasText: 'could not be verified' })).toBeVisible();
     await shot(page, 'tracking-unknown-error');
     const started = await (
       await browserContext.request.post('/api/admissions/tracking/start', {
