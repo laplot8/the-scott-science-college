@@ -1432,7 +1432,9 @@ details {
       block-size: 0;
     }
   }
-  .accordion details::details-content {
+  .accordion details::details-content,
+  details.nav-dropdown::details-content,
+  details.nav-menu-dropdown::details-content {
     transition: none;
     opacity: 1;
     block-size: auto;

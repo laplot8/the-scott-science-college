@@ -123,6 +123,15 @@ async function approveAlbum(request: APIRequestContext, record: EditorAlbum) {
 }
 async function axe(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await page.evaluate(() => {
+    document.getAnimations?.().forEach((a) => {
+      try {
+        a.finish();
+      } catch {
+        // Infinite animations cannot be finished.
+      }
+    });
+  });
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violations = await page.evaluate(
     async () =>

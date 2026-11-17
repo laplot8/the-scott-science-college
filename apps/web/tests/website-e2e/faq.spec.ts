@@ -81,6 +81,15 @@ test.describe.serial('Approved FAQ workflow', () => {
       );
       await page.screenshot({ path: `${output}/faq-${width}.png`, fullPage: true });
     }
+    await page.evaluate(() => {
+      document.getAnimations?.().forEach((a) => {
+        try {
+          a.finish();
+        } catch {
+          // Infinite animations cannot be finished.
+        }
+      });
+    });
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     expect(
       (

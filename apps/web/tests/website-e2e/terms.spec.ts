@@ -50,6 +50,15 @@ test('Terms anchors, dates, legal draft labeling, print and recoverable CMS revi
       );
       await page.screenshot({ path: `${output}/terms-${width}.png`, fullPage: true });
     }
+    await page.evaluate(() => {
+      document.getAnimations?.().forEach((a) => {
+        try {
+          a.finish();
+        } catch {
+          // Infinite animations cannot be finished.
+        }
+      });
+    });
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     expect(
       (

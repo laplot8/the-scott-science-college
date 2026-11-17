@@ -18,6 +18,15 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${output}/${name}.png`, fullPage: true });
 }
 async function axe(page: Page) {
+  await page.evaluate(() => {
+    document.getAnimations?.().forEach((a) => {
+      try {
+        a.finish();
+      } catch {
+        // Infinite animations cannot be finished.
+      }
+    });
+  });
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violations = await page.evaluate(
     async () =>

@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
   exceptionDeadline,
+  exceptionExpiryFor,
   permittedDevelopmentException,
 } from './dependency-exception-policy.mjs';
 const args = ['audit', '--json'];
@@ -41,9 +42,9 @@ const result = {
     severity: a.severity,
     module: a.module_name,
     paths: a.findings,
-    expiresAt: deadline,
+    expiresAt: exceptionExpiryFor(a),
     reason:
-      'Development lint only, repository-owned glob patterns; no public input or runtime path. No patched version published. Remove exception immediately when a fix is available.',
+      'Development lint/test tooling only, repository-owned glob patterns; no public input or runtime path. No patched version published. Remove exception immediately when a fix is available.',
   })),
   blocked,
 };

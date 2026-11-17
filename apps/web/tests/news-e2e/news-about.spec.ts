@@ -59,7 +59,13 @@ async function approve(request: APIRequestContext, record: EditorNews) {
 async function axeCheck(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await page.evaluate(() => {
-    document.getAnimations?.().forEach((a) => a.finish?.());
+    document.getAnimations?.().forEach((a) => {
+      try {
+        a.finish();
+      } catch {
+        // Infinite animations cannot be finished.
+      }
+    });
   });
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const results = await page.evaluate(
