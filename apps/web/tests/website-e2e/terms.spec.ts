@@ -50,6 +50,7 @@ test('Terms anchors, dates, legal draft labeling, print and recoverable CMS revi
       );
       await page.screenshot({ path: `${output}/terms-${width}.png`, fullPage: true });
     }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       document.getAnimations?.().forEach((a) => {
         try {

@@ -66,6 +66,7 @@ async function publish(request: APIRequestContext, record: EditorProgram) {
   );
 }
 async function axe(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     document.getAnimations?.().forEach((a) => {
       try {

@@ -107,6 +107,7 @@ test.describe.serial('Private recruitment', () => {
       );
       await page.screenshot({ path: `${output}/application-${width}.png`, fullPage: true });
     }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       document.getAnimations?.().forEach((a) => {
         try {

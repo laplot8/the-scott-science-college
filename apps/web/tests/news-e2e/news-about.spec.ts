@@ -58,6 +58,7 @@ async function approve(request: APIRequestContext, record: EditorNews) {
 }
 async function axeCheck(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     document.getAnimations?.().forEach((a) => {
       try {

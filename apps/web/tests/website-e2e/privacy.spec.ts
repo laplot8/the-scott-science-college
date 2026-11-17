@@ -49,6 +49,7 @@ test('draft privacy TOC, print, all collection sections, form links and restrict
       );
       await page.screenshot({ path: `${output}/privacy-${width}.png`, fullPage: true });
     }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       document.getAnimations?.().forEach((a) => {
         try {

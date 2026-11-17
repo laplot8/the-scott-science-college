@@ -81,6 +81,7 @@ test.describe.serial('Approved FAQ workflow', () => {
       );
       await page.screenshot({ path: `${output}/faq-${width}.png`, fullPage: true });
     }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       document.getAnimations?.().forEach((a) => {
         try {

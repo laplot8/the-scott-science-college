@@ -104,6 +104,7 @@ test.describe.serial('Private website ticket lifecycle', () => {
       );
       await page.screenshot({ path: `${output}/report-${width}.png`, fullPage: true });
     }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       document.getAnimations?.().forEach((a) => {
         try {

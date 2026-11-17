@@ -123,6 +123,7 @@ async function approveAlbum(request: APIRequestContext, record: EditorAlbum) {
 }
 async function axe(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     document.getAnimations?.().forEach((a) => {
       try {

@@ -73,6 +73,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${output}/${name}.png`, fullPage: true, caret: 'initial' });
 }
 async function axe(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     document.getAnimations?.().forEach((a) => {
       try {
