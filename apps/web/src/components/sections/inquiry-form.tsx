@@ -9,14 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/validation/runtime';
 import { contactSchema, contactCategories, supportSchema } from '@/lib/validation';
 import { Button } from '@/components/ui/button';
-import {
-  TextField,
-  Textarea,
-  Select,
-  Checkbox,
-  RequiredIndicator,
-  RequiredNote,
-} from '@/components/ui/primitives';
+import { TextField, Textarea, Select, Checkbox } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast-provider';
 import type { Failure, Success } from '@/types/api';
 const formSchema = contactSchema.extend({
@@ -205,12 +198,9 @@ export function InquiryForm({
         <legend className="sr-only">
           {kind === 'support' ? 'Website feedback' : 'Contact inquiry'}
         </legend>
-        <RequiredNote />
         <div className="inquiry-two">
           <div>
-            <label htmlFor="name">
-              Name <RequiredIndicator />
-            </label>
+            <label htmlFor="name">Name</label>
             <TextField
               id="name"
               autoComplete="name"
@@ -220,14 +210,12 @@ export function InquiryForm({
               aria-invalid={!!errors.name}
               aria-describedby="name-error"
             />
-            <p id="name-error" className="error" role="alert">
+            <p id="name-error" className="error">
               {errors.name?.message}
             </p>
           </div>
           <div>
-            <label htmlFor="email">
-              Email address <RequiredIndicator />
-            </label>
+            <label htmlFor="email">Email address</label>
             <TextField
               id="email"
               type="email"
@@ -238,7 +226,7 @@ export function InquiryForm({
               aria-invalid={!!errors.email}
               aria-describedby="email-error"
             />
-            <p id="email-error" className="error" role="alert">
+            <p id="email-error" className="error">
               {errors.email?.message}
             </p>
           </div>
@@ -257,14 +245,12 @@ export function InquiryForm({
                   aria-invalid={!!errors.phone}
                   aria-describedby="phone-error"
                 />
-                <p id="phone-error" className="error" role="alert">
+                <p id="phone-error" className="error">
                   {errors.phone?.message}
                 </p>
               </div>
               <div>
-                <label htmlFor="category">
-                  Inquiry category <RequiredIndicator />
-                </label>
+                <label htmlFor="category">Inquiry category</label>
                 <Select id="category" {...register('category')} aria-required="true">
                   {Object.entries(contactCategories).map(([key, label]) => (
                     <option key={key} value={key}>
@@ -282,7 +268,7 @@ export function InquiryForm({
               aria-invalid={!!errors.subject}
               aria-describedby="subject-error"
             />
-            <p id="subject-error" className="error" role="alert">
+            <p id="subject-error" className="error">
               {errors.subject?.message}
             </p>
             <div className="form-honeypot" aria-hidden="true">
@@ -293,18 +279,14 @@ export function InquiryForm({
         )}
         {kind === 'support' && (
           <>
-            <label htmlFor="category">
-              Issue category <RequiredIndicator />
-            </label>
+            <label htmlFor="category">Issue category</label>
             <Select id="category" {...register('category')} aria-required="true">
               <option value="technical">Technical issue</option>
               <option value="accessibility">Accessibility</option>
               <option value="content">Content correction</option>
               <option value="other">Other</option>
             </Select>
-            <label htmlFor="pageUrl">
-              Page path <RequiredIndicator />
-            </label>
+            <label htmlFor="pageUrl">Page path</label>
             <TextField
               id="pageUrl"
               {...register('pageUrl')}
@@ -315,14 +297,12 @@ export function InquiryForm({
             <p id="path-help" className="field-hint">
               For example /academics. Include only the path, without personal details.
             </p>
-            <p id="path-error" className="error" role="alert">
+            <p id="path-error" className="error">
               {errors.pageUrl?.message}
             </p>
           </>
         )}
-        <label htmlFor="message">
-          Message <RequiredIndicator />
-        </label>
+        <label htmlFor="message">Message</label>
         <Textarea
           id="message"
           rows={6}
@@ -336,7 +316,7 @@ export function InquiryForm({
           Share your question. Please leave out identity documents, marks and other sensitive
           records.
         </p>
-        <p id="message-error" className="error" role="alert">
+        <p id="message-error" className="error">
           {errors.message?.message}
         </p>
         <label htmlFor="consent" className="approval-check">
@@ -347,10 +327,9 @@ export function InquiryForm({
             aria-invalid={!!errors.consent}
             aria-describedby="consent-error"
           />{' '}
-          I agree that my inquiry and contact details may be stored and used to respond.{' '}
-          <RequiredIndicator />
+          I agree that my inquiry and contact details may be stored and used to respond.
         </label>
-        <p id="consent-error" className="error" role="alert">
+        <p id="consent-error" className="error">
           {errors.consent?.message}
         </p>
         <Button type="submit" loading={isSubmitting}>

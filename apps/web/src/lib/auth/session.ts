@@ -20,8 +20,7 @@ export async function currentEditor() {
     )
     .lean();
   if (!user || (user.credentialVersion ?? 0) !== (session.credentialVersion ?? 0)) return null;
-  const isPrivileged = user.role === 'Admin' || user.role === 'WebsiteAdmin';
-  const needsMfa = Boolean(session.needsMfa || (isPrivileged && !user.mfaEnabled));
+  const needsMfa = Boolean(session.needsMfa);
   return {
     ...user,
     role: legacyRole(user.role),

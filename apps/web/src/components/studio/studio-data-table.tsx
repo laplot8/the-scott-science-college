@@ -167,10 +167,7 @@ export function StudioDataTable<T>({
             <h3 style={{ margin: '0 0 6px', color: 'var(--studio-navy)', fontSize: '1.05rem' }}>
               {emptyTitle}
             </h3>
-            <p
-              role="status"
-              style={{ margin: 0, color: 'var(--studio-text-muted)', fontSize: '0.86rem' }}
-            >
+            <p style={{ margin: 0, color: 'var(--studio-text-muted)', fontSize: '0.86rem' }}>
               {query || statusTab !== 'all'
                 ? 'No records match your active filters.'
                 : emptyDescription}
@@ -216,10 +213,7 @@ export function StudioDataTable<T>({
 
       {/* Keep the result count visible even when no pagination is needed. */}
       {totalPages === 1 && filteredItems.length > 0 && (
-        <p
-          role="status"
-          style={{ padding: '8px 24px', color: 'var(--studio-text-muted)', fontSize: '0.82rem' }}
-        >
+        <p style={{ padding: '8px 24px', color: 'var(--studio-text-muted)', fontSize: '0.82rem' }}>
           Showing {filteredItems.length} of {items.length} records
         </p>
       )}

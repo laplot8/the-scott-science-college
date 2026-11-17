@@ -554,7 +554,7 @@ export function ProgramEditor({
                 <div style={{ marginTop: 12 }}>
                   <FormField
                     id="program-release"
-                    label="Publication date & time"
+                    label="Program publication date & time"
                     hint="Pakistan time (UTC+05:00)."
                   >
                     <TextField
@@ -607,8 +607,8 @@ export function ProgramEditor({
                         checked={confirmed}
                         onChange={(e) => setConfirmed(e.target.checked)}
                       />{' '}
-                      I have verified this program’s offering, category and details with the
-                      college. <RequiredIndicator />
+                      I have verified this program’s current offering, category, details and media
+                      permissions with the college. <RequiredIndicator />
                     </label>
                   </div>
                 )}

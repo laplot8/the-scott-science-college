@@ -65,16 +65,15 @@ test('disclosure keyboard order, native selectors and browser history remain usa
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto('/');
   await expect(page.locator('.site-header')).toHaveAttribute('data-enhanced');
-  const summary = page.locator('.nav-dropdown summary');
+  const dropdown = page.locator('.nav-dropdown').first();
+  const summary = dropdown.locator('summary');
   await summary.focus();
   await page.keyboard.press('ArrowDown');
-  await expect(
-    page.getByRole('link', { name: 'Explore programs', exact: true }).first(),
-  ).toBeFocused();
+  await expect(dropdown.locator('.dropdown-panel a').first()).toBeFocused();
   await page.keyboard.press('End');
-  await expect(page.getByRole('link', { name: 'Meet the faculty' })).toBeFocused();
+  await expect(dropdown.locator('.dropdown-panel a').last()).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(page.locator('.dropdown-panel a').first()).toBeFocused();
+  await expect(dropdown.locator('.dropdown-panel a').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(summary).toBeFocused();
   await page.goto('/news?q=unmatched');

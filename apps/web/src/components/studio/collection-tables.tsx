@@ -134,10 +134,6 @@ export function NewsDeskTable({ items }: { items: NewsItemDto[] }) {
     <StudioDataTable<NewsItemDto>
       title="All News Articles"
       description="Manage drafts, schedules, and public releases."
-      createHref="/studio/news/new"
-      createLabel="Create Article"
-      viewPublicHref="/news"
-      viewPublicLabel="View Public News"
       items={items}
       columns={columns}
       keyExtractor={(item) => item.id}
@@ -263,10 +259,6 @@ export function ProgramDeskTable({ items }: { items: ProgramItemDto[] }) {
     <StudioDataTable<ProgramItemDto>
       title="Academic Offerings"
       description="Publish college-verified degree programs, prerequisites, and syllabi."
-      createHref="/studio/programs/new"
-      createLabel="Create Program"
-      viewPublicHref="/academics"
-      viewPublicLabel="View Academics"
       items={items}
       columns={columns}
       keyExtractor={(item) => item.id}
@@ -383,10 +375,6 @@ export function GalleryDeskTable({ items }: { items: GalleryAlbumDto[] }) {
     <StudioDataTable<GalleryAlbumDto>
       title="Photo Albums"
       description="Curate college events, sports days, campus ceremonies, and exhibitions."
-      createHref="/studio/gallery/new"
-      createLabel="Create Album"
-      viewPublicHref="/gallery"
-      viewPublicLabel="View Public Gallery"
       items={items}
       columns={columns}
       keyExtractor={(item) => item.id}
@@ -478,10 +466,6 @@ export function DirectoryDeskTable({
           ? 'Manage academic appointments, qualifications, and faculty leadership.'
           : 'Publish active job openings, recruitment criteria, and application details.'
       }
-      createHref={`/studio/directory/${kind}/new`}
-      createLabel={`Create ${isFaculty ? 'Profile' : 'Vacancy'}`}
-      viewPublicHref={publicHref}
-      viewPublicLabel={isFaculty ? 'View Faculty' : 'View Careers'}
       items={items}
       columns={columns}
       keyExtractor={(item) => item.id}

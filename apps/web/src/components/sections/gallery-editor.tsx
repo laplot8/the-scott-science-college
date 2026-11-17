@@ -306,8 +306,8 @@ export function GalleryAlbumEditor({
                       checked={confirmed}
                       onChange={(e) => setConfirmed(e.target.checked)}
                     />{' '}
-                    I have confirmed this album’s details and photo permissions.{' '}
-                    <RequiredIndicator />
+                    I have confirmed this album’s title, event details and photo permissions with
+                    the college. <RequiredIndicator />
                   </label>
                 </div>
               )}

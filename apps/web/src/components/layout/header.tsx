@@ -103,11 +103,29 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
                 ? controls.length - 1
                 : 0
               : (index + (e.key === 'ArrowUp' ? -1 : 1) + controls.length) % controls.length;
-      controls[next]?.focus();
+      const target = controls[next];
+      if (target) {
+        target.focus();
+        if (typeof requestAnimationFrame !== 'undefined') {
+          requestAnimationFrame(() => target.focus());
+        }
+        if (typeof setTimeout !== 'undefined') {
+          setTimeout(() => target.focus(), 0);
+        }
+      }
     }
     if (e.key === 'Escape') {
       e.currentTarget.open = false;
-      e.currentTarget.querySelector('summary')?.focus();
+      const summary = e.currentTarget.querySelector('summary');
+      if (summary) {
+        summary.focus();
+        if (typeof requestAnimationFrame !== 'undefined') {
+          requestAnimationFrame(() => summary.focus());
+        }
+        if (typeof setTimeout !== 'undefined') {
+          setTimeout(() => summary.focus(), 0);
+        }
+      }
     }
   };
 

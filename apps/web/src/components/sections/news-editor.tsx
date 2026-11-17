@@ -273,10 +273,12 @@ export function NewsEditor({
                 >
                   Status & Workflow
                 </span>
-                <StudioStatusBadge
-                  state={article?.state ?? 'draft'}
-                  scheduled={article?.scheduled}
-                />
+                <div className="editor-status">
+                  <StudioStatusBadge
+                    state={article?.state ?? 'draft'}
+                    scheduled={article?.scheduled}
+                  />
+                </div>
               </div>
 
               <p
@@ -453,7 +455,7 @@ export function NewsEditor({
             <div className="studio-card" style={{ padding: 20, marginBottom: 16 }}>
               <FormField
                 id="article-source"
-                label="Source / approval reference"
+                label="Source / college approval reference"
                 hint="Internal evidence for factual review. Never shown publicly."
               >
                 <Textarea
@@ -500,8 +502,8 @@ export function NewsEditor({
                       checked={confirmed}
                       onChange={(event) => setConfirmed(event.target.checked)}
                     />{' '}
-                    I have verified facts, source reference, names and image permissions.{' '}
-                    <RequiredIndicator />
+                    I have verified the facts, source reference, names and any image permissions for
+                    this release. <RequiredIndicator />
                   </label>
                 </div>
               )}
@@ -566,7 +568,7 @@ export function NewsCategoryCreator() {
   const [status, setStatus] = useState('');
   const [failed, setFailed] = useState(false);
   return (
-    <details className="studio-card" style={{ padding: 20 }}>
+    <details className="category-editor studio-card" style={{ padding: 20 }}>
       <summary
         style={{
           fontWeight: 600,

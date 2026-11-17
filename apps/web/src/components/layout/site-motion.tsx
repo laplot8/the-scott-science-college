@@ -26,7 +26,7 @@ export function SiteMotion() {
           const photographic = !!entry.target.querySelector('img');
           const animation = entry.target.animate(
             [
-              { opacity: photographic ? 1 : 0.7, transform: 'translateY(16px)' },
+              { opacity: 0.7, transform: 'translateY(16px)' },
               { opacity: 1, transform: 'translateY(0)' },
             ],
             { duration, delay: photographic ? 0 : index * 60, easing, fill: 'backwards' },

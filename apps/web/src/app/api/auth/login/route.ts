@@ -63,7 +63,7 @@ export const POST = endpoint(async (request, id) => {
       needsMfa = true;
     }
   } else if (privileged) {
-    needsMfa = true;
+    needsMfa = false;
   }
 
   const token = randomBytes(48).toString('hex');

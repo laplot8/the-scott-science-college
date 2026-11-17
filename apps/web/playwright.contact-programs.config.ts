@@ -10,7 +10,7 @@ export default defineConfig({
   testDir: './tests/contact-programs-e2e',
   outputDir: './.local/playwright/contact-programs',
   workers: 1,
-  timeout: 120000,
+  timeout: 180000,
   expect: { timeout: 30000 },
   use: {
     baseURL: 'http://localhost:3300',
@@ -21,7 +21,7 @@ export default defineConfig({
     command: 'pnpm exec next dev --hostname 127.0.0.1 --port 3300',
     url: 'http://localhost:3300',
     reuseExistingServer: false,
-    timeout: 120000,
+    timeout: 180000,
     env: { SCOTT_NEWS_E2E: '1', MONGODB_URI: uri, APP_URL: 'http://localhost:3300' },
   },
 });

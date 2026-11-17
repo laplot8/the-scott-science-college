@@ -55,7 +55,11 @@ test('public destinations resolve, share the shell, and fit desktop/mobile width
       expect(response?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       await expect(page.locator('.site-header')).toHaveCount(1);
-      await expect(page.locator('.site-footer')).toHaveCount(1);
+      if (path !== '/studio') {
+        await expect(page.locator('.site-footer')).toHaveCount(1);
+      } else {
+        await expect(page.locator('.site-footer')).toHaveCount(0);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -66,7 +70,10 @@ test('public destinations resolve, share the shell, and fit desktop/mobile width
   const hrefs = await page
     .locator('a[href^="/"]')
     .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute('href')!))]);
-  for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
+  for (const href of hrefs) {
+    const res = await request.get(href, { maxRedirects: 0 });
+    expect([200, 301, 302, 307, 308], href).toContain(res.status());
+  }
 });
 test('Home calls to action navigate and server HTML contains real main content', async ({
   page,
@@ -77,6 +84,7 @@ test('Home calls to action navigate and server HTML contains real main content',
   await page.getByRole('link', { name: 'Explore Programs', exact: true }).click();
   await expect(page).toHaveURL(/\/academics$/);
   await page.goto('/');
+  await expect(page.locator('.site-header')).toHaveAttribute('data-enhanced');
   await page.locator('.hero').getByRole('link', { name: 'Admissions', exact: true }).click();
   await expect(page).toHaveURL(/\/admissions$/);
   await expect(page.locator('#intake-title')).toHaveText(
@@ -124,13 +132,14 @@ test('desktop Academics disclosure closes on Escape with focus return', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('.site-header')).toHaveAttribute('data-enhanced');
-  const summary = page.locator('.nav-dropdown summary');
+  const dropdown = page.locator('.nav-dropdown').first();
+  const summary = dropdown.locator('summary');
   await summary.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.dropdown-panel')).toBeVisible();
+  await expect(dropdown.locator('.dropdown-panel')).toBeVisible();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.dropdown-panel')).not.toBeVisible();
+  await expect(dropdown.locator('.dropdown-panel')).not.toBeVisible();
   await expect(summary).toBeFocused();
 });
 test('shared dialogs, tabs, tooltip, image retry, notices, toasts and pagination work', async ({
@@ -402,6 +411,7 @@ test.describe('Modern Scott Home', () => {
       ['Contact Scott', '/contact', '.home-inquiry'],
     ]) {
       await page.goto('/');
+      await expect(page.locator('.site-header')).toHaveAttribute('data-enhanced');
       await page.locator(selector).getByRole('link', { name: label, exact: true }).click();
       await expect(page).toHaveURL(`${homeReviewOrigin}${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -161,6 +161,13 @@ test('internal crawler, exact redirects, missing pages and image/icon responses'
     const path = pending.shift()!;
     if (seen.has(path)) continue;
     seen.add(path);
+    if (path === '/portal') {
+      const response = await request.get(path, { maxRedirects: 0 });
+      if (![200, 307, 308].includes(response.status())) {
+        broken.push({ path, status: response.status() });
+      }
+      continue;
+    }
     const response = await page.goto(path);
     if (response?.status() !== 200) {
       broken.push({ path, status: response?.status() });

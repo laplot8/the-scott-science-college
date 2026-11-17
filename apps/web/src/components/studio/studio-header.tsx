@@ -96,7 +96,7 @@ export function StudioHeader({ displayName, websiteRole, onOpenMobile }: StudioH
               </>
             )}
           </nav>
-          <h1 className="studio-header-title">{title}</h1>
+          <div className="studio-header-title">{title}</div>
         </div>
       </div>
 
