@@ -238,7 +238,7 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
             onBlur={handleDropdownBlur}
             onKeyDown={handleDropdownKeyDown}
           >
-            <summary className={isCategoryActive(path, aboutCat) ? 'active' : ''}>
+            <summary tabIndex={0} className={isCategoryActive(path, aboutCat) ? 'active' : ''}>
               About
               <ChevronDown size={14} aria-hidden />
             </summary>
@@ -260,7 +260,7 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
             onBlur={handleDropdownBlur}
             onKeyDown={handleDropdownKeyDown}
           >
-            <summary className={isCategoryActive(path, newsCat) ? 'active' : ''}>
+            <summary tabIndex={0} className={isCategoryActive(path, newsCat) ? 'active' : ''}>
               News
               <ChevronDown size={14} aria-hidden />
             </summary>
@@ -280,7 +280,7 @@ export function Header({ logo }: { logo?: ApprovedImage }) {
             onBlur={handleDropdownBlur}
             onKeyDown={handleDropdownKeyDown}
           >
-            <summary className={isCategoryActive(path, helpCat) ? 'active' : ''}>
+            <summary tabIndex={0} className={isCategoryActive(path, helpCat) ? 'active' : ''}>
               Help
               <ChevronDown size={14} aria-hidden />
             </summary>

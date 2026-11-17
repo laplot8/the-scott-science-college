@@ -68,6 +68,7 @@ test('disclosure keyboard order, native selectors and browser history remain usa
   const dropdown = page.locator('.nav-dropdown').first();
   const summary = dropdown.locator('summary');
   await summary.focus();
+  await expect(summary).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(dropdown.locator('.dropdown-panel a').first()).toBeFocused();
   await page.keyboard.press('End');
