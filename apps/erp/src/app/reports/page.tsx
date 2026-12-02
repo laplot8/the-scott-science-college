@@ -7,7 +7,6 @@ export default async function Reports() {
     <WorkspaceShell
       me={me}
       title="Reports"
-      eyebrow="ACADEMIC & INSTITUTIONAL REPORTS"
       guide="Generate and download student performance sheets and parent-teacher meeting reports."
     >
       <ReportWorkspace csrf={me.csrf} student={me.roles.includes('Student')} />

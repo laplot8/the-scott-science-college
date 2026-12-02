@@ -15,12 +15,12 @@ test('authenticated navigation has current-page semantics, keyboard mobile discl
   const f = fixtures();
   await signInDemo(page, f.uiux?.principal ?? f.dashboard.Principal);
   const nav = page.getByRole('navigation', { name: 'ERP account navigation', exact: true });
-  await expect(nav.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(nav.getByRole('link', { name: 'Dashboard', exact: true })).toHaveCSS(
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveCSS(
     'transition-duration',
     '0s',
   );
@@ -34,6 +34,7 @@ test('authenticated navigation has current-page semantics, keyboard mobile discl
   await expect(nav).not.toBeVisible();
   await expect(menu).toBeFocused();
   await menu.press('Enter');
+  await nav.getByText('More', { exact: true }).click();
   await nav.getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Reports', level: 1, exact: true })).toBeVisible();
   await expect(

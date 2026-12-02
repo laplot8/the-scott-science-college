@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Action } from '@/server/identity/types';
 import { WorkspaceIcon } from './workspace-icon';
@@ -38,35 +37,6 @@ export const academicReadActions = areas.flatMap(({ grants }) => grants);
 
 export function academicAreas(actions: readonly string[]) {
   return areas.filter(({ grants }) => grants.some((grant) => actions.includes(grant)));
-}
-
-export function AcademicWorkspaceFrame({
-  actions,
-  current,
-  children,
-}: {
-  actions: readonly string[];
-  current: string;
-  children: ReactNode;
-}) {
-  const visible = academicAreas(actions);
-  return (
-    <div className="academic-premium">
-      {visible.length > 0 && (
-        <nav className="academic-nav no-print" aria-label="Academic workspaces">
-          <Link href="/academics" aria-current={current === '/academics' ? 'page' : undefined}>
-            Overview
-          </Link>
-          {visible.map(({ href, label }) => (
-            <Link href={href} key={href} aria-current={current === href ? 'page' : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
-      {children}
-    </div>
-  );
 }
 
 export function AcademicOverview({ actions }: { actions: readonly string[] }) {

@@ -33,7 +33,7 @@ test('Teacher records zero and absence, Principal publishes, Student receives on
     .selectOption(f.assignmentB);
   await page.getByLabel('Assessment term', { exact: true }).selectOption(f.termId);
   await page.getByLabel('Assessment academic date', { exact: true }).fill('2026-10-19');
-  await page.getByLabel('Synthetic assessment title', { exact: true }).fill(title);
+  await page.getByLabel('Test or exam title', { exact: true }).fill(title);
   await page.getByLabel('Maximum points', { exact: true }).fill('100');
   await page
     .getByLabel('Assessment creation reason', { exact: true })

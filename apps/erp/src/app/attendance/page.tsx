@@ -8,12 +8,7 @@ export default async function Attendance() {
   const me = await moduleSession(['attendance.read']);
   const staffView = me.roles.includes('Staff') && staffSelfService(me.actions, 'attendance');
   return (
-    <WorkspaceShell
-      me={me}
-      title={staffView ? 'My attendance and leave' : 'Attendance and leave'}
-      eyebrow="ATTENDANCE & LEAVE RECORDS"
-      guide="View and record attendance for classes and staff, or submit and review leave requests."
-    >
+    <WorkspaceShell me={me} title={staffView ? 'My attendance and leave' : 'Attendance and leave'}>
       <div className="academic-premium attendance-premium">
         <AttendanceWorkspace
           staffPresentation={staffView}

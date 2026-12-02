@@ -123,7 +123,7 @@ describe('Student dashboard uses actual grants and source-owned context', () => 
     expect(links.slice(0, 3)).toEqual(['/timetable', '/learning', '/attendance']);
     expect(links.sort()).toEqual([...data.journeys.map((j) => j.href), '/account'].sort());
     expect(tasks).toContain('>Homework</span>');
-    expect(markup).toContain('Good day, Student');
+    expect(markup).toContain('Activity &amp; follow-up');
   });
   it('does not treat an assigned Student label as academic source authority', () => {
     reset();

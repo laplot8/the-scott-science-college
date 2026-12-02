@@ -30,6 +30,7 @@ test('Teacher publishes quarantined homework; enrolled Student submits and recei
   await page
     .getByLabel('Learning content', { exact: true })
     .fill('Synthetic complete local browser homework content');
+  await page.getByText('Schedule visibility', { exact: true }).click();
   await page.getByLabel('Publish time (Pakistan)', { exact: true }).fill(f.learning.publish);
   await page.getByLabel('Assignment deadline (Pakistan)', { exact: true }).fill(f.learning.due);
   await page

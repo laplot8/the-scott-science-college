@@ -10,12 +10,7 @@ export default async function Registry() {
       ['registry.manage', 'registry.roster', 'registry.guardian'].includes(a),
     );
   return (
-    <WorkspaceShell
-      me={me}
-      title={staffView ? 'My profile' : 'Academic registry'}
-      eyebrow="STUDENTS & STAFF REGISTRY"
-      guide="Browse student profiles, class rosters, staff records, and contact details."
-    >
+    <WorkspaceShell me={me} title={staffView ? 'My profile' : 'Academic registry'}>
       <RegistryWorkspace
         staffPresentation={staffView}
         ownKind={

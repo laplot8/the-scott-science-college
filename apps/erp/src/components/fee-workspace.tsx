@@ -675,8 +675,9 @@ export function FeeWorkspace({
                 </div>
               )}
               {prepare && selected.area === 'payments' && (
-                <FinanceDisclosure title="Record payment with exact allocations">
+                <FinanceDisclosure title="Record a payment">
                   <FeePaymentForm
+                    key={selectedAccount.studentId}
                     account={selectedAccount}
                     send={send}
                     error={action.setError}

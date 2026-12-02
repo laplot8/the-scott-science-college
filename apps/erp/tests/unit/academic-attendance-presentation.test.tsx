@@ -1,10 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import {
-  AcademicOverview,
-  AcademicWorkspaceFrame,
-  academicAreas,
-} from '@/components/academic-workspace-frame';
+import { AcademicOverview, academicAreas } from '@/components/academic-workspace-frame';
 import { AttendanceSummary, attendanceSelection } from '@/components/attendance-overview';
 import type { attendanceView } from '@/server/attendance/service';
 
@@ -61,13 +57,9 @@ describe('Academics overview permissions', () => {
     ).toEqual([]);
   });
 
-  it('only renders entitled routes and marks the current page for keyboard and assistive technology', () => {
-    const markup = renderToStaticMarkup(
-      <AcademicWorkspaceFrame actions={['schedule.read']} current="/timetable">
-        <AcademicOverview actions={['schedule.read']} />
-      </AcademicWorkspaceFrame>,
-    );
-    expect(markup).toContain('aria-current="page" href="/timetable"');
+  it('only renders entitled destinations on the bookmarked overview', () => {
+    const markup = renderToStaticMarkup(<AcademicOverview actions={['schedule.read']} />);
+    expect(markup).toContain('href="/timetable"');
     expect(markup).not.toMatch(/href="\/(?:registry|learning|assessments)/);
   });
 });

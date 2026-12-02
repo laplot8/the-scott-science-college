@@ -6,6 +6,7 @@ import { attendanceStatuses, statusCounts, type Status } from '@/server/attendan
 import { Field, Feedback, Save, safeForm, useDomainAction } from './domain-forms';
 import { useDomainView } from './use-domain-view';
 import { AttendanceBadge, attendanceSelection, AttendanceSummary } from './attendance-overview';
+import { addDays } from '@/server/scheduling/schema';
 import { teachingDate } from './teaching-presentation';
 
 const attendanceAreas = [
@@ -16,6 +17,7 @@ const attendanceAreas = [
 ] as const;
 type Area = (typeof attendanceAreas)[number][0];
 type View = Awaited<ReturnType<typeof attendanceView>>;
+type Roster = Awaited<ReturnType<typeof import('@/server/attendance/service').attendanceRoster>>;
 type Preview = {
   id: string;
   version: number;
@@ -23,6 +25,7 @@ type Preview = {
   rows: { studentId: string; code: string; name: string; status: Status }[];
   counts: ReturnType<typeof statusCounts>;
   expiresAt: string;
+  reason: string;
 };
 const values = (f: HTMLFormElement) => Object.fromEntries(new FormData(f));
 export function AttendanceWorkspace({
@@ -42,6 +45,7 @@ export function AttendanceWorkspace({
 }) {
   const view = useDomainView<View>('attendance', 'view'),
     action = useDomainAction('attendance', csrf),
+    [lessonId, setLessonId] = useState(''),
     [preview, setPreview] = useState<Preview | null>(null),
     [correctionSession, setCorrectionSession] = useState(''),
     [selectedArea, setSelectedArea] = useState<Area | null>(null),
@@ -50,6 +54,8 @@ export function AttendanceWorkspace({
   const d = view.data,
     busy = action.busy || view.loading,
     has = (a: string) => actions.includes(a);
+  const canTake = has('attendance.take');
+  const roster = useDomainView<Roster>('attendance', `roster/${lessonId}`, canTake && !!lessonId);
   const staffView = staffPresentation && staffSelfService(actions, 'attendance');
   const Frame = staffView ? 'div' : Fragment;
   async function run(path: string, input: unknown, message?: string) {
@@ -68,16 +74,23 @@ export function AttendanceWorkspace({
         )}
       </>
     );
-  const canTake = has('attendance.take');
+  const firstDate = today && d.policy ? addDays(today, -d.policy.initialBackdateDays) : '';
+  const lockedLessons = new Set(
+    d.sessions.filter(({ state }) => state === 'Locked').map(({ occurrenceId }) => occurrenceId),
+  );
+  const availableLessons = d.lessons.filter(
+    ({ id, date }) =>
+      !lockedLessons.has(id) && (!today || date <= today) && (!firstDate || date >= firstDate),
+  );
   const canMonitor = has('attendance.monitor');
+  const canManageEmployees =
+    canMonitor || has('attendance.employee.record') || has('attendance.employee.verify');
+  const hasOwnEmployeeHistory =
+    d.employees.some((row) => row.ownerId === userId) ||
+    d.employeeCorrections.some((correction) => correction.ownerId === userId);
   const available = {
     daily: studentPerspective || canTake || canMonitor || d.studentRows.length > 0,
-    employees:
-      has('attendance.employee.record') ||
-      has('attendance.employee.verify') ||
-      d.people.some((p) => p.kind === 'Teacher' || p.kind === 'Staff') ||
-      d.employees.length > 0 ||
-      d.employeeCorrections.length > 0,
+    employees: canManageEmployees || hasOwnEmployeeHistory,
     leave: has('leave.request') || has('leave.review') || d.leaves.length > 0,
     review:
       has('attendance.correct.request') ||
@@ -113,10 +126,10 @@ export function AttendanceWorkspace({
           id={staffView ? 'staff-attendance-history' : undefined}
           tabIndex={staffView ? -1 : undefined}
         >
-          {staffView ? 'My attendance history' : 'Teacher and staff attendance'}
+          {canManageEmployees ? 'Teacher and staff attendance' : 'My attendance history'}
         </h2>
         <p>
-          {staffView ? (
+          {!canManageEmployees ? (
             'Your attendance entries and their verification status.'
           ) : (
             <>
@@ -162,7 +175,7 @@ export function AttendanceWorkspace({
             </form>
           </details>
         )}
-        {staffView ? (
+        {!canManageEmployees ? (
           <StaffEmployeeHistory data={d} userId={userId} />
         ) : (
           <>
@@ -260,7 +273,7 @@ export function AttendanceWorkspace({
                     if (id !== 'daily') setPreview(null);
                   }}
                 >
-                  {label}
+                  {id === 'employees' && !canManageEmployees ? 'My attendance' : label}
                 </button>
               ))}
             </nav>
@@ -293,6 +306,152 @@ export function AttendanceWorkspace({
               <p>School dates use Asia/Karachi. A missing entry does not count as an absence.</p>
             </div>
           </div>
+          {canTake && (
+            <details className="academic-task">
+              <summary>Mark attendance</summary>
+              <p>Choose a lesson, tick the absent students, then review and save.</p>
+              <form
+                {...safeForm}
+                onChange={() => setPreview(null)}
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const reason = String(f.get('reason') ?? '').trim();
+                  const result = await action.run<Omit<Preview, 'reason'>>(
+                    'preview',
+                    { occurrenceId: lessonId, absentCodes: f.getAll('absent'), reason },
+                    'POST',
+                    'Ready for review. Confirm to record attendance.',
+                  );
+                  if (result) setPreview({ ...result, reason });
+                }}
+              >
+                <Field name="occurrenceId" label="Assigned lesson">
+                  <select
+                    name="occurrenceId"
+                    required
+                    value={lessonId}
+                    disabled={busy}
+                    onChange={(event) => setLessonId(event.currentTarget.value)}
+                  >
+                    <option value="">Choose a lesson</option>
+                    {availableLessons.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.date} · {o.section} · {o.subject}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {!availableLessons.length && <p>No assigned lessons are open for attendance.</p>}
+                {roster.loading && <p role="status">Loading class list…</p>}
+                {roster.error && (
+                  <div>
+                    <Feedback error={roster.error} message="" />
+                    <button type="button" onClick={roster.reload}>
+                      Reload class list
+                    </button>
+                  </div>
+                )}
+                {roster.data && !roster.loading && (
+                  <fieldset key={lessonId} className="attendance-roster" disabled={busy}>
+                    <legend>Who was absent?</legend>
+                    <p>Other students are marked present. Approved leave is shown below.</p>
+                    {roster.data.map((row) => (
+                      <label key={row.studentId} className="attendance-roster-row">
+                        <input
+                          type="checkbox"
+                          name="absent"
+                          value={row.code}
+                          disabled={row.status === 'Leave'}
+                          aria-label={`Mark ${row.name} (${row.code}) absent`}
+                        />
+                        <span>
+                          {row.name} · {row.code}
+                        </span>
+                        {row.status === 'Leave' && <span>Approved leave</span>}
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                <Field name="reason" label="Attendance entry reason">
+                  <input name="reason" required minLength={5} maxLength={300} readOnly={busy} />
+                </Field>
+                <Save busy={busy || roster.loading || !roster.data}>Review attendance</Save>
+              </form>
+              {preview && (
+                <article className="record-block">
+                  <h3>Confirm reviewed roster</h3>
+                  <p>
+                    {preview.counts.total} eligible · {preview.counts.present} Present ·{' '}
+                    {preview.counts.absent} Absent · {preview.counts.leave} Leave · expires{' '}
+                    {new Date(preview.expiresAt).toLocaleTimeString('en-PK', {
+                      timeZone: 'Asia/Karachi',
+                    })}
+                  </p>
+                  <div
+                    className="table-wrap"
+                    role="region"
+                    aria-label="Attendance preview"
+                    tabIndex={0}
+                  >
+                    <table className="attendance-preview-table">
+                      <caption>Attendance preview</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Student</th>
+                          <th scope="col">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {preview.rows.map((r) => (
+                          <tr key={r.studentId}>
+                            <td>
+                              {r.name}
+                              <br />
+                              <small>{r.code}</small>
+                            </td>
+                            <td>
+                              <AttendanceBadge status={r.status} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <form
+                    {...safeForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (
+                        await run(
+                          'confirm',
+                          {
+                            previewId: preview.id,
+                            expectedVersion: preview.version,
+                            confirm: true,
+                            reason: preview.reason,
+                          },
+                          'Attendance confirmed and locked. Guardian delivery remains blocked.',
+                        )
+                      ) {
+                        setPreview(null);
+                        setLessonId('');
+                      }
+                    }}
+                  >
+                    <label className="check">
+                      <input type="checkbox" required />I reviewed the complete dated roster and
+                      confirm these statuses
+                    </label>
+                    <Save busy={busy}>Confirm and lock attendance</Save>
+                  </form>
+                  <button disabled={busy} onClick={() => setPreview(null)}>
+                    Discard preview
+                  </button>
+                </article>
+              )}
+            </details>
+          )}
           <div className="attendance-filters">
             <Field name="attendanceDate" label="Attendance date">
               <input
@@ -325,120 +484,6 @@ export function AttendanceWorkspace({
             )}
           </div>
           <AttendanceSummary counts={selection.counts} />
-          {canTake && (
-            <details className="academic-task">
-              <summary>Mark attendance</summary>
-              <p>
-                Enter roll numbers for absent students. The preview keeps approved leave and marks
-                other eligible students Present. Check the roster before confirming.
-              </p>
-              <form
-                {...safeForm}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = values(e.currentTarget);
-                  const result = await action.run<Preview>(
-                    'preview',
-                    {
-                      occurrenceId: f.occurrenceId,
-                      absentCodes: String(f.absentCodes ?? '')
-                        .split(/[\s,;]+/)
-                        .filter(Boolean),
-                      reason: f.reason,
-                    },
-                    'POST',
-                    'Preview ready. Review every status before confirming.',
-                  );
-                  if (result) setPreview(result);
-                }}
-              >
-                <Field name="occurrenceId" label="Assigned lesson">
-                  <select name="occurrenceId" required onChange={() => setPreview(null)}>
-                    <option value="">Choose a dated lesson</option>
-                    {d.lessons.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.date} · {o.section} · {o.subject}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field name="absentCodes" label="Absent roll identifiers (DEMO- codes)">
-                  <textarea name="absentCodes" rows={3} maxLength={8000} />
-                </Field>
-                <Field name="reason" label="Attendance entry reason" required maxLength={300} />
-                <Save busy={busy}>Preview all present except absences</Save>
-              </form>
-              {preview && (
-                <article className="record-block">
-                  <h3>Confirm reviewed roster</h3>
-                  <p>
-                    {preview.counts.total} eligible · {preview.counts.present} Present ·{' '}
-                    {preview.counts.absent} Absent · {preview.counts.leave} Leave · expires{' '}
-                    {new Date(preview.expiresAt).toLocaleTimeString('en-PK', {
-                      timeZone: 'Asia/Karachi',
-                    })}
-                  </p>
-                  <div
-                    className="table-wrap"
-                    role="region"
-                    aria-label="Attendance preview; scroll horizontally"
-                    tabIndex={0}
-                  >
-                    <table className="attendance-table">
-                      <caption>Attendance preview</caption>
-                      <thead>
-                        <tr>
-                          <th>Roll No.</th>
-                          <th>Name</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {preview.rows.map((r) => (
-                          <tr key={r.studentId}>
-                            <td>{r.code}</td>
-                            <td>{r.name}</td>
-                            <td>
-                              <AttendanceBadge status={r.status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <form
-                    {...safeForm}
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (
-                        await run(
-                          'confirm',
-                          {
-                            previewId: preview.id,
-                            expectedVersion: preview.version,
-                            confirm: true,
-                            reason: values(e.currentTarget).reason,
-                          },
-                          'Attendance confirmed and locked. Guardian delivery remains blocked.',
-                        )
-                      )
-                        setPreview(null);
-                    }}
-                  >
-                    <label className="check">
-                      <input type="checkbox" required />I reviewed the complete dated roster and
-                      confirm these statuses
-                    </label>
-                    <Field name="reason" label="Confirmation reason" required />
-                    <Save busy={busy}>Confirm and lock attendance</Save>
-                  </form>
-                  <button disabled={busy} onClick={() => setPreview(null)}>
-                    Discard preview
-                  </button>
-                </article>
-              )}
-            </details>
-          )}
           {selection.visible.length ? (
             <div
               className="table-wrap attendance-records"

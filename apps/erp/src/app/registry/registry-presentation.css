@@ -168,7 +168,7 @@
   display: grid;
   max-inline-size: none;
   align-items: end;
-  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 0.8fr)) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 10px;
   margin-block: 12px 8px;
 }
@@ -187,6 +187,10 @@
   > button {
   grid-column: auto;
   min-block-size: 44px;
+  margin: 0;
+}
+.registry-premium .registry-filters .registry-search-options {
+  grid-column: 1 / -1;
   margin: 0;
 }
 .registry-premium .registry-results {
@@ -414,11 +418,6 @@ body:has(.registry-drawer[open]) {
 .registry-premium .registry-history-title time {
   color: var(--muted);
   font-size: 0.85rem;
-}
-@media (max-width: 1050px) {
-  .workspace-layout .workspace-body .registry-premium .registry-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 690px) {
   .registry-premium .registry-views a {

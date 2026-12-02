@@ -10,11 +10,7 @@ export default async function Actions() {
       </WorkspaceShell>
     );
   return (
-    <WorkspaceShell
-      me={me}
-      title="Review and confirm an action"
-      eyebrow="AUTHORIZED WORKSPACE ACTIONS"
-    >
+    <WorkspaceShell me={me} title="Review and confirm an action">
       <ActionWorkspace csrf={me.csrf} />
     </WorkspaceShell>
   );

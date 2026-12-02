@@ -137,7 +137,11 @@ export function AssessmentWorkspace({
             }}
           >
             <Field name="assignmentId" label="Assessment teaching assignment">
-              <select name="assignmentId" required>
+              <select
+                name="assignmentId"
+                defaultValue={d.assignments.length === 1 ? d.assignments[0].id : ''}
+                required
+              >
                 <option value="">Choose your dated assignment</option>
                 {d.assignments.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -147,7 +151,11 @@ export function AssessmentWorkspace({
               </select>
             </Field>
             <Field name="termId" label="Assessment term">
-              <select name="termId" required>
+              <select
+                name="termId"
+                defaultValue={d.terms.length === 1 ? d.terms[0].id : ''}
+                required
+              >
                 <option value="">Choose an academic term</option>
                 {d.terms.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -163,8 +171,10 @@ export function AssessmentWorkspace({
                 <option>Exam</option>
               </select>
             </Field>
-            <Field name="title" label="Synthetic assessment title" required />
-            <Field name="maximum" label="Maximum points" required />
+            <Field name="title" label="Test or exam title" required />
+            <Field name="maximum" label="Maximum points">
+              <input name="maximum" inputMode="decimal" required />
+            </Field>
             <Field name="schemeId" label="Grading scheme">
               <select name="schemeId">
                 <option value="">No grading; raw points/status only</option>

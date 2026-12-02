@@ -90,6 +90,23 @@ async function api(
     { params: Promise.resolve({ segments: path.split('/') }) },
   );
 }
+it('lets the assigned teacher read the class list without creating a session', async () => {
+  const db = await database();
+  const filter = { occurrenceId: f.lessonId };
+  const sessions = db.collection<AttendanceSession>('attendanceSessions');
+  const before = await sessions.countDocuments(filter);
+  const response = await api(`roster/${f.lessonId}`, 'GET', teacher);
+  expect(response.status).toBe(200);
+  const { data } = await response.json();
+  expect(data.map((row: { studentId: string }) => row.studentId).sort()).toEqual(
+    [f.studentA, f.studentB].sort(),
+  );
+  expect(
+    data.every((row: Record<string, unknown>) => row.status === 'Present' && !('ownerId' in row)),
+  ).toBe(true);
+  expect(await sessions.countDocuments(filter)).toBe(before);
+  expect((await api(`roster/${f.lessonId}`, 'GET', student)).status).toBe(403);
+});
 it('pending leave never becomes Leave in the server-resolved preview', async () => {
   await requestLeave(
     student.context,

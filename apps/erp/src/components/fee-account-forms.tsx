@@ -26,6 +26,7 @@ function chargeLabel(charge: Account['charges'][number]) {
 
 export function FeePaymentForm({ account, send, error, busy }: Work) {
   const [rows, setRows] = useState([0]);
+  const [split, setSplit] = useState(false);
   const [nextId, setNextId] = useState(1);
   const [manual, setManual] = useState<Record<number, boolean>>({});
   const open = account.charges.filter(
@@ -43,7 +44,7 @@ export function FeePaymentForm({ account, send, error, busy }: Work) {
           const amount = toMinor(String(d.get('amount')));
           const allocations = rows.map((row) => ({
             chargeId: String(d.get(manual[row] ? `chargeOverride-${row}` : `charge-${row}`)).trim(),
-            amount: toMinor(String(d.get(`allocation-${row}`))),
+            amount: split ? toMinor(String(d.get(`allocation-${row}`))) : amount,
           }));
           if (new Set(allocations.map((line) => line.chargeId)).size !== allocations.length)
             throw new Error('Choose a charge only once.');
@@ -68,16 +69,16 @@ export function FeePaymentForm({ account, send, error, busy }: Work) {
         <input name="amount" inputMode="decimal" required />
       </Field>
       <fieldset className="finance-allocations">
-        <legend>Allocate the payment</legend>
-        <p>
-          Choose a charge and enter the amount applied to it. The allocations must add up to the
-          payment total.
-        </p>
+        <legend>{split ? 'Split payment across charges' : 'Apply payment to a charge'}</legend>
+        {split && (
+          <p>Enter the portion for each charge. The portions must add up to the payment total.</p>
+        )}
         {rows.map((row, index) => (
           <div className="finance-allocation" key={row}>
             <Field name={`charge-${row}`} label={`Charge ${index + 1}`}>
               <select
                 name={`charge-${row}`}
+                defaultValue={index === 0 && open.length === 1 ? open[0].id : ''}
                 required
                 onChange={(e) =>
                   setManual((prev) => ({ ...prev, [row]: e.target.value === 'other' }))
@@ -95,9 +96,11 @@ export function FeePaymentForm({ account, send, error, busy }: Work) {
             {manual[row] && (
               <Field name={`chargeOverride-${row}`} label={`Charge ID ${index + 1}`} required />
             )}
-            <Field name={`allocation-${row}`} label={`Allocated amount ${index + 1} (PKR)`}>
-              <input name={`allocation-${row}`} inputMode="decimal" required />
-            </Field>
+            {split && (
+              <Field name={`allocation-${row}`} label={`Allocated amount ${index + 1} (PKR)`}>
+                <input name={`allocation-${row}`} inputMode="decimal" required />
+              </Field>
+            )}
             {rows.length > 1 && (
               <button
                 className="secondary"
@@ -109,7 +112,7 @@ export function FeePaymentForm({ account, send, error, busy }: Work) {
             )}
           </div>
         ))}
-        {rows.length < 50 && (
+        {split && rows.length < 50 && (
           <button
             className="secondary"
             type="button"
@@ -121,6 +124,22 @@ export function FeePaymentForm({ account, send, error, busy }: Work) {
             Add allocation
           </button>
         )}
+        <button
+          className="secondary"
+          type="button"
+          disabled={busy}
+          aria-pressed={split}
+          onClick={() => {
+            if (split) setRows([rows[0]]);
+            else {
+              setRows([rows[0], nextId]);
+              setNextId(nextId + 1);
+            }
+            setSplit(!split);
+          }}
+        >
+          {split ? 'Apply to one charge' : 'Split payment'}
+        </button>
       </fieldset>
       <Field name="reason" label="Payment reason" required />
       <Save busy={busy} confirm="Record payment and receipt">

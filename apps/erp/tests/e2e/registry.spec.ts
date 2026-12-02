@@ -90,6 +90,7 @@ test('authorized registry creates, searches, corrects and archives a synthetic p
   await expect(
     page.getByRole('status').filter({ hasText: 'Saved with audit history.' }),
   ).toBeVisible();
+  await page.getByText('Search filters', { exact: true }).click();
   await page.getByLabel('Record status', { exact: true }).selectOption('false');
   await expect(
     page.getByRole('cell', { name: 'Synthetic Corrected Browser Student', exact: true }),

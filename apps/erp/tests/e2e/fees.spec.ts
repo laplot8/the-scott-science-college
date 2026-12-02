@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { signInDemo, confirmReview, type DemoLogin } from './helpers';
+import { signInDemo, confirmReview, openWorkspacePage, type DemoLogin } from './helpers';
 test('Clerk prepares, Owner Finance approves, exact partial payment produces an own-only receipt and responsive ledger', async ({
   page,
   browser,
@@ -19,7 +19,7 @@ test('Clerk prepares, Owner Finance approves, exact partial payment produces an 
     }
   ).fees;
   await signInDemo(page, f.clerk);
-  await page.getByRole('link', { name: 'Fees & receipts', exact: true }).click();
+  await openWorkspacePage(page, '/fees');
   await page.getByLabel('Search fee student name, code or ID', { exact: true }).fill(f.prefix);
   await page.getByRole('button', { name: 'Apply due filters', exact: true }).click();
   await page.getByRole('button', { name: 'Plans & approvals', exact: true }).click();
@@ -120,12 +120,12 @@ test('Clerk prepares, Owner Finance approves, exact partial payment produces an 
     .click();
   const ledger = page.getByRole('dialog', { name: 'Payment and receipts', exact: true });
   await expect(ledger).toContainText('PKR 1100.03');
-  await ledger.getByText('Record payment with exact allocations', { exact: true }).click();
+  await ledger.getByText('Record a payment', { exact: true }).click();
   await ledger.getByLabel('Payment date', { exact: true }).fill('2026-04-02');
   await ledger.getByLabel('Payment DEMO reference', { exact: true }).fill(`DEMO-RCPT-${f.prefix}`);
   await ledger.getByLabel('Payment total (PKR)', { exact: true }).fill('400.01');
   await ledger.getByLabel('Charge 1', { exact: true }).selectOption(account.charges[0].id);
-  await ledger.getByLabel('Allocated amount 1 (PKR)', { exact: true }).fill('400.01');
+  await expect(ledger.getByLabel('Allocated amount 1 (PKR)', { exact: true })).toHaveCount(0);
   await ledger.getByLabel('Payment reason', { exact: true }).fill('Synthetic receipt collection');
   await ledger.getByRole('button', { name: 'Record payment and receipt', exact: true }).click();
   await expect(

@@ -214,7 +214,7 @@ describe('Principal academic experience', () => {
       'assessment.monitor',
     ]);
     const html = render(safe);
-    expect(html).toContain('<h1>Good day, Principal</h1>');
+    expect(html).toContain('<h1>College activity &amp; follow-up</h1>');
     expect(html.indexOf('Academic highlights')).toBeLessThan(html.indexOf('Needs attention'));
     expect(html).toContain('Assessment approvals');
     expect(html).toContain('1 item');

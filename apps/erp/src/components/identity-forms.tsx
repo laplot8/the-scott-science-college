@@ -233,7 +233,6 @@ export function AccountSecurity({
     <WorkspaceShell
       me={me}
       title="Account & security"
-      eyebrow="PRIVATE ACCOUNT"
       guide="Manage your personal account settings and password."
     >
       <h2>{me.displayName}</h2>
@@ -494,7 +493,6 @@ export function AccountManager({ me }: { me: Me }) {
     <WorkspaceShell
       me={me}
       title="Manage user accounts"
-      eyebrow="USER ACCOUNTS"
       guide="Manage authorized system accounts and assigned user roles."
     >
       <Feedback error={error} message={message} />

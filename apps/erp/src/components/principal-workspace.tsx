@@ -47,7 +47,7 @@ export function PrincipalWorkspace({
   const from = filters.from ?? overview?.from ?? today;
   const to = filters.to ?? overview?.to ?? from;
   const update = (changes: Partial<PrincipalFilters>) => {
-    const next = new URLSearchParams();
+    const next = new URLSearchParams({ overview: '1' });
     for (const [key, value] of Object.entries({ ...filters, page: undefined, ...changes })) {
       if (value) next.set(key, value);
     }
@@ -63,8 +63,8 @@ export function PrincipalWorkspace({
     <div className="principal-premium">
       <div className="principal-welcome">
         <div className="principal-greeting">
-          <p className="principal-kicker">College overview</p>
-          <h1>Good day, Principal</h1>
+          <Link href="/dashboard">Home</Link>
+          <h1>College activity & follow-up</h1>
           <p>Academic activity and priorities for your college.</p>
         </div>
         <div className="principal-toolbar">

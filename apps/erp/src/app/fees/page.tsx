@@ -11,12 +11,7 @@ export default async function Fees() {
       </WorkspaceShell>
     );
   return (
-    <WorkspaceShell
-      me={me}
-      title="Fees and student accounts"
-      eyebrow="FEES & STUDENT ACCOUNTS"
-      guide="Manage student fee accounts, record fee payments, and review account statements."
-    >
+    <WorkspaceShell me={me} title="Fees and student accounts">
       <FeeWorkspace csrf={me.csrf} actions={me.actions} userId={me.id} />
     </WorkspaceShell>
   );

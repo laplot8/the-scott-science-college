@@ -7,7 +7,6 @@ export default async function Communications() {
     <WorkspaceShell
       me={me}
       title="Communications"
-      eyebrow="COLLEGE COMMUNICATIONS"
       guide="Read official college notices, announcements, and track support requests."
     >
       <CommunicationWorkspace roles={me.roles} csrf={me.csrf} actions={me.actions} userId={me.id} />

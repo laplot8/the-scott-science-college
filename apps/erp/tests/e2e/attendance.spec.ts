@@ -23,28 +23,23 @@ test('Teacher reviews exact rolls, confirms once and Student sees only own absen
 }) => {
   const f = fixture();
   await signInDemo(page, f.attendanceTeacher);
-  await page.getByText('People & attendance', { exact: true }).click();
-  await page.getByRole('link', { name: 'Attendance & leave', exact: true }).click();
+  await page
+    .locator('.home-task-grid')
+    .getByRole('link', { name: 'Attendance & leave', exact: true })
+    .click();
   await page.getByText('Mark attendance', { exact: true }).click();
   await page.getByRole('button', { name: 'All loaded dates', exact: true }).click();
   await page.getByLabel('Assigned lesson', { exact: true }).selectOption(f.lessonId);
-  await page
-    .getByLabel('Absent roll identifiers (DEMO- codes)', { exact: true })
-    .fill(f.studentBCode);
+  await page.getByRole('checkbox', { name: `(${f.studentBCode}) absent` }).check();
   await page
     .getByLabel('Attendance entry reason', { exact: true })
     .fill('Synthetic browser roll verification');
-  await page
-    .getByRole('button', { name: 'Preview all present except absences', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Review attendance', exact: true }).click();
   await expect(page.getByRole('table', { name: 'Attendance preview', exact: true })).toBeVisible();
   await expect(page.getByText(/2 eligible · 1 Present · 1 Absent · 0 Leave/)).toBeVisible();
   await page
     .getByLabel('I reviewed the complete dated roster and confirm these statuses', { exact: true })
     .check();
-  await page
-    .getByLabel('Confirmation reason', { exact: true })
-    .fill('Confirm synthetic browser roster');
   await page.getByRole('button', { name: 'Confirm and lock attendance', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Attendance confirmed and locked.' }),
@@ -55,7 +50,7 @@ test('Teacher reviews exact rolls, confirms once and Student sees only own absen
       .getByRole('row'),
   ).toHaveCount(3);
   await page.screenshot({
-    path: '../../docs/evidence/erp/phase05/teacher-confirmation.png',
+    path: '../../.local/erp/attendance-roster-confirmation.png',
     fullPage: true,
   });
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();

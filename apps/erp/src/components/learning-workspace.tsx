@@ -60,7 +60,8 @@ export function LearningWorkspace({
   const [query, setQuery] = useState(''),
     view = useDomainView<View>('learning', `view${query ? '?' + query : ''}`),
     action = useDomainAction('learning', csrf),
-    [history, setHistory] = useState('');
+    [history, setHistory] = useState(''),
+    [draftKind, setDraftKind] = useState('Assignment');
   const draft = useUnsaved(),
     d = view.data,
     teacher = actions.includes('learning.write'),
@@ -108,8 +109,8 @@ export function LearningWorkspace({
           <details className="learning-create-panel academic-task" id="teacher-create-learning">
             <summary>Create diary, homework or material</summary>
             <p>
-              Choose your published lesson. The server derives its subject, offering, section,
-              academic year and enrolled audience.
+              Choose a lesson to teach the right class. Save a draft first, then publish it when
+              ready.
             </p>
             <form
               {...safeForm}
@@ -117,7 +118,8 @@ export function LearningWorkspace({
               onChange={draft.onChange}
               onSubmit={async (e) => {
                 e.preventDefault();
-                const f = values(e.currentTarget);
+                const form = e.currentTarget;
+                const f = values(form);
                 const r = await run(
                   'items',
                   {
@@ -125,17 +127,27 @@ export function LearningWorkspace({
                     kind: f.kind,
                     title: f.title,
                     body: f.body,
-                    publishAt: instant(String(f.publishAt)),
+                    publishAt: f.publishAt
+                      ? instant(String(f.publishAt))
+                      : new Date().toISOString(),
                     ...(f.kind === 'Assignment' ? { dueAt: instant(String(f.dueAt)) } : {}),
                     reason: f.reason,
                   },
                   'Draft saved; not published or notified.',
                 );
-                if (r) draft.saved();
+                if (r) {
+                  form.reset();
+                  setDraftKind('Assignment');
+                  draft.saved();
+                }
               }}
             >
               <Field name="occurrenceId" label="Learning lesson">
-                <select name="occurrenceId" required>
+                <select
+                  name="occurrenceId"
+                  required
+                  defaultValue={d.lessons.length === 1 ? d.lessons[0].id : ''}
+                >
                   <option value="">Choose an assigned dated lesson</option>
                   {d.lessons.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -145,23 +157,33 @@ export function LearningWorkspace({
                 </select>
               </Field>
               <Field name="kind" label="Learning type">
-                <select name="kind">
-                  <option>Diary</option>
-                  <option>Assignment</option>
-                  <option>Material</option>
+                <select
+                  name="kind"
+                  value={draftKind}
+                  onChange={(event) => setDraftKind(event.target.value)}
+                >
+                  <option value="Assignment">Homework</option>
+                  <option value="Diary">Class diary</option>
+                  <option value="Material">Study material</option>
                 </select>
               </Field>
               <Field name="title" label="Learning title" required maxLength={160} />
               <Field name="body" label="Learning content">
                 <textarea name="body" required minLength={8} maxLength={6000} />
               </Field>
-              <Field
-                name="publishAt"
-                label="Publish time (Pakistan)"
-                type="datetime-local"
-                required
-              />
-              <Field name="dueAt" label="Assignment deadline (Pakistan)" type="datetime-local" />
+              {draftKind === 'Assignment' && (
+                <Field
+                  name="dueAt"
+                  label="Assignment deadline (Pakistan)"
+                  type="datetime-local"
+                  required
+                />
+              )}
+              <details>
+                <summary>Schedule visibility</summary>
+                <p>Leave this blank to make the item available as soon as you publish it.</p>
+                <Field name="publishAt" label="Publish time (Pakistan)" type="datetime-local" />
+              </details>
               <Field name="reason" label="Creation reason" required maxLength={300} />
               {draft.dirty && <p>Unsaved learning edits.</p>}
               <Save busy={busy}>Save learning draft</Save>

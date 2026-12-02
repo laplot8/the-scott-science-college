@@ -38,7 +38,7 @@ describe('presentation respects the existing session DTO and current action gran
       expect(html).toContain('aria-label="ERP account navigation"');
       expect(html).toContain('href="/dashboard" aria-current="page"');
       expect(html).toContain('href="/account"');
-      expect(html.includes('href="/assistant"')).toBe(role !== 'Principal');
+      expect(html).not.toContain('href="/assistant"');
       expect(html).toContain('aria-hidden="true"');
       expect(html.includes('href="/accounts"')).toBe(role === 'Principal');
       expect(html.includes('href="/fees"')).toBe(['Clerk', 'Student'].includes(role));
@@ -67,15 +67,15 @@ describe('presentation respects the existing session DTO and current action gran
     expect(html).toContain('disabled=""');
     expect(html).toContain('aria-haspopup="dialog"');
   });
-  it('shell exposes one page heading, current breadcrumb and assigned role context', () => {
+  it('shell exposes one page heading, a way Home and the assigned role in navigation', () => {
     const html = renderToStaticMarkup(
       <WorkspaceShell me={syntheticAccount('Principal')} title="Synthetic page">
         Synthetic content
       </WorkspaceShell>,
     );
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('aria-current="page">Synthetic page');
-    expect(html).toContain('aria-label="Current assigned roles"');
+    expect(html).toContain('aria-label="Workspace breadcrumb"><a href="/dashboard">Home</a>');
+    expect(html).toContain('<span>Principal</span>');
     expect(html).toContain('Synthetic content');
   });
 });

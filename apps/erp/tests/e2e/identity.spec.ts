@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import mongoose from 'mongoose';
-import { signInDemo as signIn, mfaCode, type DemoLogin as Identity } from './helpers';
+import {
+  signInDemo as signIn,
+  mfaCode,
+  openWorkspacePage,
+  type DemoLogin as Identity,
+} from './helpers';
 type Fixtures = {
   a: Identity;
   b: Identity;
@@ -22,7 +27,7 @@ test('Student own account/file access, IDOR denial and browser cookie host isola
 }) => {
   const f = fixtures();
   await signIn(page, f.a);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good day, Student');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Welcome,/);
   expect((await page.request.get(`/api/identity/accounts/${f.a.id}`)).status()).toBe(200);
   expect((await page.request.get(`/api/identity/accounts/${f.b.id}`)).status()).toBe(403);
   expect((await page.request.get(`/api/identity/files/${f.files.own}`)).status()).toBe(200);
@@ -248,7 +253,7 @@ test('password management rotates the browser session and accepts the new creden
 }) => {
   const f = fixtures();
   await signIn(page, f.a);
-  await page.getByRole('link', { name: 'Account & security', exact: true }).click();
+  await openWorkspacePage(page, '/account');
   const password = randomBytes(20).toString('hex');
   await page.getByLabel('Current password', { exact: true }).fill(f.a.password);
   await page.getByLabel('New password', { exact: true }).fill(password);

@@ -6,16 +6,16 @@ import { FirstLoginPasswordBanner } from './first-login-banner';
 export function WorkspaceShell({
   me,
   title,
-  eyebrow = 'PRIVATE COLLEGE WORKSPACE',
   guide,
+  home = false,
   principalDashboard = false,
   roleDashboard = false,
   children,
 }: {
   me: Awaited<ReturnType<typeof sessionView>>;
   title: string;
-  eyebrow?: string;
   guide?: string;
+  home?: boolean;
   principalDashboard?: boolean;
   roleDashboard?: boolean;
   children: ReactNode;
@@ -35,17 +35,11 @@ export function WorkspaceShell({
         <FirstLoginPasswordBanner mustChangePassword={me.mustChangePassword} />
         {!principalDashboard && !roleDashboard && (
           <div className="workspace-heading">
-            <div className="workspace-topbar">
+            {!home && !me.needsMfa && (
               <nav className="breadcrumbs no-print" aria-label="Workspace breadcrumb">
-                <Link href="/dashboard">College workspace</Link>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">{title}</span>
+                <Link href="/dashboard">Home</Link>
               </nav>
-              <div className="workspace-role" role="group" aria-label="Current assigned roles">
-                {me.roles.join(' · ')}
-              </div>
-            </div>
-            <p className="eyebrow">{eyebrow}</p>
+            )}
             <h1>{title}</h1>
             {guide && <p className="workspace-guide">{guide}</p>}
           </div>

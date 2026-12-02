@@ -349,31 +349,37 @@ export function RegistryWorkspace({
               value={q}
               onValue={(value) => filter({ q: value, page: 1 })}
             />
-            {manage && (
-              <Field name="kind" label="Record type">
+            <Save busy={records.loading}>Search</Save>
+            <details
+              className="registry-search-options"
+              open={active !== 'true' || (manage && kind !== 'Student') || undefined}
+            >
+              <summary>Search filters</summary>
+              {manage && (
+                <Field name="kind" label="Record type">
+                  <select
+                    value={kind}
+                    onChange={(e) => filter({ kind: e.currentTarget.value, page: 1 })}
+                  >
+                    {kinds.map((k) => (
+                      <option key={k} value={k}>
+                        {labels[k]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <Field name="active" label="Record status">
                 <select
-                  value={kind}
-                  onChange={(e) => filter({ kind: e.currentTarget.value, page: 1 })}
+                  value={active}
+                  onChange={(e) => filter({ active: e.currentTarget.value, page: 1 })}
                 >
-                  {kinds.map((k) => (
-                    <option key={k} value={k}>
-                      {labels[k]}
-                    </option>
-                  ))}
+                  <option value="true">Active</option>
+                  <option value="false">Archived</option>
+                  <option value="all">All</option>
                 </select>
               </Field>
-            )}
-            <Field name="active" label="Record status">
-              <select
-                value={active}
-                onChange={(e) => filter({ active: e.currentTarget.value, page: 1 })}
-              >
-                <option value="true">Active</option>
-                <option value="false">Archived</option>
-                <option value="all">All</option>
-              </select>
-            </Field>
-            <Save busy={records.loading}>Search</Save>
+            </details>
           </form>
           {records.loading ? (
             <p className="registry-state" role="status">

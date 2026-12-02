@@ -1,3 +1,5 @@
+import { WorkspaceHome } from '@/components/workspace-home';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { WorkspaceShell } from '@/components/workspace-shell';
 import { pageSession } from '@/server/identity/page-guard';
 import { Suspense } from 'react';
@@ -18,13 +20,13 @@ type Session = Awaited<ReturnType<typeof pageSession>>;
 async function PrincipalDashboard({
   me,
   today,
-  searchParams,
+  query,
 }: {
   me: Session;
   today: string;
-  searchParams: Promise<Search>;
+  query: Search;
 }) {
-  const filters = principalFilters(await searchParams);
+  const filters = principalFilters(query);
   let overview: PrincipalOverview | undefined;
   let errorCode: string | undefined;
   try {
@@ -54,25 +56,27 @@ async function PrincipalDashboard({
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<Search> }) {
   const me = await pageSession();
+  const { overview, ...filters } = await searchParams;
+  if (overview !== '1' && Object.keys(filters).length === 0) {
+    return (
+      <WorkspaceShell me={me} title={`Welcome, ${me.displayName}`} home>
+        <WorkspaceHome me={me} />
+      </WorkspaceShell>
+    );
+  }
+
   const today = localDate();
   const isPrincipal = me.roles.includes('Principal');
   return (
     <WorkspaceShell
       me={me}
       title="Dashboard"
-      eyebrow="YOUR COLLEGE WORKSPACE"
       principalDashboard={isPrincipal}
       roleDashboard={!isPrincipal}
     >
-      <Suspense
-        fallback={
-          <p role="status" className={isPrincipal ? 'principal-loading' : undefined}>
-            Loading overview…
-          </p>
-        }
-      >
+      <Suspense fallback={<WorkspaceSkeleton label="Loading activity" />}>
         {isPrincipal ? (
-          <PrincipalDashboard me={me} today={today} searchParams={searchParams} />
+          <PrincipalDashboard me={me} today={today} query={filters} />
         ) : (
           <DashboardWorkspace roles={me.roles} actions={me.actions} userId={me.id} today={today} />
         )}

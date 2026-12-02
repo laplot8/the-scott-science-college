@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { AnchorHTMLAttributes } from 'react';
-import { organizeNavigation, isCurrentRoute, taskLabel } from '@/components/navigation-groups';
+import { isCurrentRoute, taskLabel } from '@/components/navigation-groups';
+import { workspaceLinks } from '@/components/workspace-links';
+import { WorkspaceHome } from '@/components/workspace-home';
 import { SessionNavigation } from '@/components/workspace-navigation';
 import { Field } from '@/components/domain-forms';
 import { simpleAccount, simpleOverview, simpleLearning } from '../presentation/simple-fixtures';
@@ -31,20 +33,8 @@ describe('navigation respects grants and Principal presentation limits', () => {
         const expected = [
           '/dashboard',
           '/account',
-          ...(!principal ? ['/assistant'] : []),
           ...(has('report.read') ? ['/reports'] : []),
           ...(has('profile.read', 'registry.manage', 'registry.roster') ? ['/registry'] : []),
-          ...(has(
-            'schedule.read',
-            'registry.manage',
-            'registry.roster',
-            'learning.read',
-            'learning.monitor',
-            'assessment.read',
-            'assessment.monitor',
-          )
-            ? ['/academics']
-            : []),
           ...(has('schedule.read') ? ['/timetable'] : []),
           ...(has('attendance.read') ? ['/attendance'] : []),
           ...(has('learning.read', 'learning.monitor') ? ['/learning'] : []),
@@ -60,11 +50,11 @@ describe('navigation respects grants and Principal presentation limits', () => {
       }
     });
   it('opens only the active containing group on the first render, including nested routes', () => {
-    location.pathname = '/learning/retained';
+    location.pathname = '/communications/retained';
     const html = renderToStaticMarkup(<SessionNavigation me={syntheticAccount('Student')} />);
     expect(html.match(/open=""/g)).toHaveLength(1);
     expect(html).toContain('open="" data-current="true"');
-    expect(html).toContain('Diary &amp; homework');
+    expect(html).toContain('Notices &amp; help');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('Contains current page');
     location.pathname = '/dashboard';
@@ -79,27 +69,21 @@ describe('navigation respects grants and Principal presentation limits', () => {
     expect(isCurrentRoute('/learning-old', '/learning')).toBe(false);
     expect(isCurrentRoute('/assistant/session', '/assistant')).toBe(true);
   });
-  it('never inserts or drops an unknown caller-authorized destination', () => {
-    const links = [
-      { href: '/dashboard', label: 'Overview' },
-      { href: '/existing-extra', label: 'Existing permitted page' },
-    ];
-    const groups = organizeNavigation(links, false);
-    expect(groups.flatMap((g) => g.links.map((l) => l.href)).sort()).toEqual(
-      links.map((l) => l.href).sort(),
-    );
-    expect(groups.every((g) => g.links.length > 0)).toBe(true);
+  it('shows four role priorities at most and keeps unrelated options out of Home', () => {
+    for (const role of reviewRoles) {
+      const me = syntheticAccount(role);
+      const { daily, more } = workspaceLinks(me);
+      expect(daily.length).toBeLessThanOrEqual(4);
+      expect(hrefs(renderToStaticMarkup(<WorkspaceHome me={me} />))).toEqual([
+        ...daily.map(({ href }) => href),
+        '/dashboard?overview=1',
+      ]);
+      expect(more.some(({ href }) => href === '/assistant')).toBe(false);
+    }
   });
-  it('uses grant-derived office labels and does not imply salary access for fees alone', () => {
-    const links = [
-      { href: '/registry', label: 'Academic registry' },
-      { href: '/fees', label: 'Fees & receipts' },
-    ];
-    expect(organizeNavigation(links, true)[0].links[0].label).toBe('Students, staff & classes');
-    expect(organizeNavigation(links, false)[0].links[0].label).toBe('My profile & class');
-    expect(organizeNavigation(links, false).find((g) => g.id === 'finance')?.label).toBe(
-      'Fees & receipts',
-    );
+  it('keeps other modules out of navigation until MFA is complete', () => {
+    const me = { ...syntheticAccount('Principal'), needsMfa: true };
+    expect(hrefs(renderToStaticMarkup(<SessionNavigation me={me} />))).toEqual(['/account']);
   });
   it('keeps helpful action text separate from unchanged destinations', () => {
     expect(taskLabel('/timetable?start=2026-10-28', 'Open')).toBe('View timetable');

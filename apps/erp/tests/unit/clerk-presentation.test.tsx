@@ -208,12 +208,13 @@ describe('Clerk financial presentation never recalculates or relabels source amo
       'reference',
       'amount',
       'charge-0',
-      'allocation-0',
       'reason',
       'chargeId',
       'originalId',
     ])
       expect(markup).toContain(`name="${name}"`);
+    expect(markup).not.toContain('name="allocation-0"');
+    expect(markup).toContain('Split payment');
     for (const label of [
       'Review Record payment and receipt',
       'Keep editing',
@@ -318,7 +319,7 @@ describe('Clerk daily tasks preserve grant-selected destinations', () => {
     const links = [...task.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(links.slice(0, 2)).toEqual(['/registry', '/fees']);
     expect(links.sort()).toEqual([...data.journeys.map((j) => j.href), '/account'].sort());
-    expect(markup).toContain('Good day, Clerk');
+    expect(markup).toContain('Activity &amp; follow-up');
     expect(task).toContain('>Students</span>');
   });
   it('does not infer registry or fee links from a role name alone', () => {

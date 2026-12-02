@@ -326,6 +326,7 @@ try {
     await page
       .getByLabel('Learning content', { exact: true })
       .fill('Synthetic component submission shape; never persisted.');
+    await page.getByText('Schedule visibility', { exact: true }).click();
     await page.getByLabel('Publish time (Pakistan)', { exact: true }).fill('2026-10-28T08:00');
     await page
       .getByLabel('Assignment deadline (Pakistan)', { exact: true })

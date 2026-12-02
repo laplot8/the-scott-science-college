@@ -179,6 +179,43 @@ describe('Staff attendance and leave retain exact status and ownership meaning',
     expect(markup).toContain('No employee attendance recorded in your scope.');
     expect(markup).not.toContain('Absent');
   });
+  it('hides the employee tab from teachers who have only a linked profile', () => {
+    reset();
+    const data = staffAttendance();
+    data.people[0].kind = 'Teacher';
+    data.employees = [];
+    data.employeeCorrections = [];
+    source.data = { attendance: data };
+    const markup = html(
+      <AttendanceWorkspace
+        csrf="synthetic-only"
+        actions={['attendance.read', 'attendance.take', 'leave.request']}
+        userId={staffUserId}
+      />,
+    );
+    expect(markup).toContain('>Daily attendance<');
+    expect(markup).toContain('>Leave<');
+    expect(markup).not.toContain('>Employee attendance<');
+    expect(markup).not.toContain('>My attendance<');
+  });
+  it('shows personal history only under My attendance and keeps the office tab for monitors', () => {
+    reset();
+    const data = staffAttendance();
+    const [own] = data.employees;
+    data.employees = [own, { ...own, _id: 'UNRELATED-EMPLOYEE', ownerId: 'other' }];
+    source.data = { attendance: data };
+    const sharedProps = { csrf: 'synthetic-only', userId: staffUserId };
+    const teacher = html(<AttendanceWorkspace {...sharedProps} actions={['attendance.read']} />);
+    expect(teacher).toContain('>My attendance<');
+    expect(teacher).toContain('My attendance history');
+    expect(teacher).toContain(own._id);
+    expect(teacher).not.toContain('UNRELATED-EMPLOYEE');
+    expect(teacher).not.toContain('Teacher and staff attendance');
+    const monitor = html(
+      <AttendanceWorkspace {...sharedProps} actions={['attendance.read', 'attendance.monitor']} />,
+    );
+    expect(monitor).toContain('>Employee attendance<');
+  });
   it('keeps granted own leave fields, safe fallback, Pending state and reason-required cancellation', () => {
     reset();
     source.data = { attendance: staffAttendance() };

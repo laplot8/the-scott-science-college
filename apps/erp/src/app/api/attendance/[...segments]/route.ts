@@ -7,6 +7,7 @@ import {
   previewAttendance,
   confirmAttendance,
   attendanceView,
+  attendanceRoster,
   requestLeave,
   reviewLeave,
   recordEmployee,
@@ -31,6 +32,8 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ segments
       checkCsrf(context, req.headers.get('x-csrf-token'));
     }
     if (req.method === 'GET' && path === 'view') return ok(await attendanceView(context));
+    if (req.method === 'GET' && parts.length === 2 && parts[0] === 'roster')
+      return ok(await attendanceRoster(context, parts[1]));
     if (req.method === 'POST') {
       const input = await jsonInput(req);
       if (path === 'preview') return ok(await previewAttendance(context, input, key));

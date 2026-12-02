@@ -55,7 +55,7 @@ for (const [key, role] of roles)
   test(`seeded ${key} has a working private ${role} journey with current record boundaries`, async ({
     page,
   }) => {
-    const heading = `Good day, ${role}`;
+    const heading = role === 'Principal' ? 'College activity & follow-up' : 'Activity & follow-up';
     const csrf = await sign(page, key);
     await page.goto(`/dashboard?role=${role}&from=${manifest.anchor}&to=${manifest.anchor}`);
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();

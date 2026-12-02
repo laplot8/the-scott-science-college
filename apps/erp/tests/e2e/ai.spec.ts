@@ -22,7 +22,7 @@ test('Student private demo reads own sources, clarifies Urdu dates and remains a
   const f = fixture();
   await signInDemo(page, f.student);
   await page.getByText('Messages & help', { exact: true }).click();
-  await page.getByRole('link', { name: 'Private assistant', exact: true }).click();
+  await page.goto('/assistant');
   await expect(
     page.getByText('Local deterministic demo — not a real AI model.', { exact: true }),
   ).toBeVisible();

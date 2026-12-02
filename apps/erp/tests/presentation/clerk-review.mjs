@@ -503,7 +503,7 @@ try {
       await expect(
         page.getByRole('heading', { name: 'Payment receipts', exact: true }).first(),
       ).toBeFocused();
-      await ledger.getByText('Record payment with exact allocations', { exact: true }).click();
+      await ledger.getByText('Record a payment', { exact: true }).click();
       await ledger
         .getByLabel('Payment date ' + fixture.clerkStudentId, { exact: true })
         .fill('2026-10-28');

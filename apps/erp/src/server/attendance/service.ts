@@ -70,7 +70,7 @@ async function sessionResource(db: Store, id: string, tx?: Tx) {
   if (!s) throw new AppError('NOT_FOUND', 404);
   return { s, ...(await liveLesson(db, s.occurrenceId, tx)) };
 }
-async function batchRows(db: Store, o: Occurrence, absentCodes: string[], tx: Tx) {
+async function batchRows(db: Store, o: Occurrence, absentCodes: string[], tx?: Tx) {
   if (new Set(absentCodes).size !== absentCodes.length)
     conflict('Duplicate roll identifiers; names are not accepted as roll numbers.');
   const enrollments = await db
@@ -133,6 +133,31 @@ async function batchRows(db: Store, o: Occurrence, absentCodes: string[], tx: Tx
     fingerprint: digest(JSON.stringify([o.versionId, o.assignmentId, versions, absentCodes])),
   };
 }
+export async function attendanceRoster(context: Context, rawId: unknown) {
+  const occurrenceId = idSchema.parse(rawId);
+  const db = await database();
+  const { o, resource } = await liveLesson(db, occurrenceId);
+  const { user } = await authorize(context, 'attendance.take', resource, { db });
+  assignedTeacher(user._id, o);
+  const p = await policy(db);
+  backdate(o.date, p.initialBackdateDays);
+  const session = await db
+    .collection<AttendanceSession>('attendanceSessions')
+    .findOne({ schoolId: SCHOOL, occurrenceId, state: 'Locked' });
+  if (session) conflict('Attendance is locked. Request a correction to change it.');
+  const { rows } = await batchRows(db, o, []);
+  return rows.map(({ studentId, code, name, status }) => ({ studentId, code, name, status }));
+}
+
+function assignedTeacher(userId: string, lesson: Occurrence) {
+  if (userId !== lesson.teacherUserId)
+    throw new AppError(
+      'TEACHER_AUTHOR_REQUIRED',
+      403,
+      'Only this lesson’s assigned teacher can originate its attendance.',
+    );
+}
+
 export async function previewAttendance(context: Context, raw: unknown, key: string) {
   const input = previewInput.parse(raw);
   return write(
@@ -165,12 +190,7 @@ export async function previewAttendance(context: Context, raw: unknown, key: str
       }
       if (s.state !== 'Open')
         conflict('Attendance is locked. Request an independently reviewed correction.');
-      if (by !== o.teacherUserId)
-        throw new AppError(
-          'TEACHER_AUTHOR_REQUIRED',
-          403,
-          'Only this lesson’s assigned teacher can originate its attendance.',
-        );
+      assignedTeacher(by, o);
       const resolved = await batchRows(db, o, input.absentCodes, tx),
         id = randomUUID();
       const row: Preview = {

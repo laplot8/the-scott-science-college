@@ -156,13 +156,16 @@ export function DashboardWorkspace({
     router = useRouter(),
     pathname = usePathname();
   const [searchRequested, setSearchRequested] = useState(false);
+  const query = new URLSearchParams(params);
+  query.delete('overview');
   const { data, error, loading, reload } = useDomainView<View>(
     'dashboard',
-    `?${params.toString()}`,
+    `?${query}`,
     !roles.includes('Principal'),
   );
   function update(values: Record<string, string>) {
     const next = new URLSearchParams(params);
+    next.set('overview', '1');
     if (!('page' in values)) next.delete('page');
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
@@ -273,8 +276,8 @@ export function DashboardWorkspace({
     <div className="dashboard-workspace role-dashboard">
       <header className="role-dashboard-welcome">
         <div>
-          <p className="role-dashboard-kicker">{role} workspace</p>
-          <h1>Good day{role ? `, ${role}` : ''}</h1>
+          <Link href="/dashboard">Home</Link>
+          <h1>Activity & follow-up</h1>
           <p>{design?.description ?? 'Choose a task to get started.'}</p>
         </div>
         <div className="role-dashboard-tools">

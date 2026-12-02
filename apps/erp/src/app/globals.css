@@ -2083,3 +2083,114 @@ button:not(:disabled):active {
 .erp-toast--info .erp-toast-title {
   color: var(--ink);
 }
+
+.workspace-home {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.workspace-home h2 {
+  margin: 0 0 0.75rem;
+}
+
+.home-task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.home-task-grid a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  min-height: 4.5rem;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-task-grid a:hover {
+  background: var(--surface-soft);
+  border-color: var(--accent);
+}
+
+.home-task-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--surface-soft);
+}
+
+.home-overview-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.workspace-skeleton {
+  width: 100%;
+  max-width: 52rem;
+  padding: 1rem;
+}
+
+.workspace-skeleton-bars {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.workspace-skeleton-bars span {
+  height: 2.75rem;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.workspace-skeleton-bars span:first-child {
+  width: 60%;
+}
+
+.workspace-skeleton-bars span:last-child {
+  width: 80%;
+}
+
+.attendance-roster {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.attendance-roster-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.workspace-body .attendance-roster-row input {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+}
+
+.attendance-roster-row:has(input:checked) {
+  background: var(--surface-soft);
+  border-color: var(--accent);
+}
+
+.attendance-preview-table th:last-child {
+  width: 6.5rem;
+}

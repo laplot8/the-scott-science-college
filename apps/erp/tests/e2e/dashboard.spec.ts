@@ -25,10 +25,14 @@ for (const role of ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'])
     await signInDemo(page, fixtures()[role]);
     const overviewHeading = () =>
       page.getByRole('heading', {
-        name: `Good day, ${role}`,
+        name: role === 'Principal' ? 'College activity & follow-up' : 'Activity & follow-up',
         level: 1,
         exact: true,
       });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Welcome,/);
+    await expect(page.locator('.home-task-grid a')).toHaveCount(4);
+    expect(protectedReads).toEqual([]);
+    await page.getByRole('link', { name: 'View activity & follow-up' }).click();
     await expect(overviewHeading()).toBeVisible();
     if (role === 'Principal') await page.locator('.principal-range > summary').click();
     else await page.getByText('Overview dates and filters', { exact: true }).click();
@@ -96,20 +100,22 @@ for (const role of ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'])
       expect((await page.request.get('/api/payroll/view')).status()).toBe(403);
     }
     if (role === 'Student') {
-      await page.goto('/dashboard');
+      await page.goto('/dashboard?overview=1');
       await expect(overviewHeading()).toBeVisible();
     }
-    await page.goto('/dashboard');
+    await page.goto('/dashboard?overview=1');
     await expect(overviewHeading()).toBeVisible();
     await expect(page.getByText('Loading authorized sources…', { exact: true })).not.toBeVisible();
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Welcome,/);
     for (const width of [320, 360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      mkdirSync('../../docs/evidence/erp/phase16', { recursive: true });
+      mkdirSync('../../.local/erp/starter-workspace-evidence', { recursive: true });
       await page.screenshot({
-        path: `../../docs/evidence/erp/phase16/${role.toLowerCase()}-${width}.png`,
+        path: `../../.local/erp/starter-workspace-evidence/${role.toLowerCase()}-${width}.png`,
         fullPage: true,
       });
     }
@@ -124,6 +130,8 @@ for (const role of ['Student', 'Teacher', 'Clerk', 'Principal', 'Staff'])
       return result.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
     });
     expect(serious).toEqual([]);
+    await page.getByRole('link', { name: 'View activity & follow-up' }).click();
+    await expect(overviewHeading()).toBeVisible();
     if (role === 'Principal') {
       const categories = page.getByText('Change review category', {
         exact: true,
